@@ -1,3 +1,11 @@
+## Privacy
+
+Everything this project publishes describes a **fictional household**: code, fixtures, docs, commit messages, issues and comments, research notes, and the deployed site. A real household's details exist only in its own browser at runtime.
+
+- **Write** generic capabilities ("supports a mortgage"), the jurisdiction (Canada, BC), and invented example figures.
+- **Never write** a real person's name, age, employer, pension plan, balance, income, spending, property value or personal date. This covers the owners and anyone whose planner inspired this one.
+- Real details learned in a conversation or from a local file stay in that conversation.
+
 ## Agent skills
 
 ### Issue tracker
