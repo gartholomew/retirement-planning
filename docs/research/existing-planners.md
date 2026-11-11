@@ -87,9 +87,9 @@ The **Payroll Deductions Online Calculator** computes federal and provincial tax
 
 ### Open-source projects
 
-**RetireePlan** (github.com/JoeRegnier/retiree-plan) describes a deterministic year-by-year engine, 1,000-trial Monte Carlo runs with normal, log-normal or historical-bootstrap returns, and replay against market data from 1970 to 2024. Its tax engine claims all 13 provinces and territories, CPP, EI, the OAS clawback, capital gains inclusion, dividend credits, pension income splitting and RRIF minimums. It tracks account ownership per member and reports per-member tax. The engine is a separate package, `packages/finance-engine`, and the project lists Vitest unit tests and Playwright end-to-end tests. The repository was created on 2026-03-15, last pushed on 2026-10-26, and had 17 stars when read. It needs a server and database, so it is not a static page.
+**RetireePlan** describes a deterministic year-by-year engine, 1,000-trial Monte Carlo runs with normal, log-normal or historical-bootstrap returns, and replay against market data from 1970 to 2024. Its tax engine claims all 13 provinces and territories, CPP, EI, the OAS clawback, capital gains inclusion, dividend credits, pension income splitting and RRIF minimums. It tracks account ownership per member and reports per-member tax. The engine is a separate package, `packages/finance-engine`, and the project lists Vitest unit tests and Playwright end-to-end tests. The repository was created on 2026-03-15, last pushed on 2026-10-26, and had 17 stars when read. It needs a server and database, so it is not a static page.
 
-**forecaster** (github.com/ChrisCScott/forecaster) is a Python library described as "a personal finances forecasting tool for Canadian retirement planning". It was last pushed in January 2022 and its licence is not a standard one. Its code was not read.
+**forecaster** is a Python library described as "a personal finances forecasting tool for Canadian retirement planning". It was last pushed in January 2022 and its licence is not a standard one. Its code was not read.
 
 ## Every Dollar Counts FIRE calculator, in depth
 
