@@ -13,7 +13,7 @@ Research primer for ticket #7. Observed on 2026-11-10 and 2026-11-11. Tax figure
 - **Deterministic projection is the core everywhere; randomness is a layer on top.** Every planner starts with a year-by-year deterministic cash-flow projection. Monte Carlo simulation, historical backtests and named stress tests are added to produce a "success rate", and are usually a paid feature.
 - **For tax owing there are three usable references, with different reach.** Hand calculation from the official tables (any year, slow), the TaxTips.ca calculator (2025 and 2026, two spouses with pension splitting, third-party), and NETFILE-certified tax software (exact, but certified only up to tax year 2025 as of this writing).
 - **One open-source Canadian planner is active.** RetireePlan (MIT licence, TypeScript, with a separate pure-TypeScript finance engine package) was created in March 2026 and is unverified, but its source is a readable second implementation.
-- **BC's 2026 rate change makes payroll calculators awkward as a check.** The CRA's payroll calculator lists prorated 2026 values for BC from 1 July 2026, so a pay-period result does not annualise to the tax a full-year return would show.
+- **BC changed its rules in 2026 in ways a generic tool can miss.** The lowest rate rose from 5.06% to 5.60%, the BC tax reduction credit rose to $690, and indexation of BC's basic personal credits is paused for 2027 to 2030. The CRA's payroll calculator lists prorated 2026 values for BC from 1 July 2026, so a pay-period result does not annualise to the tax a full-year return would show.
 
 ## Terms used
 
@@ -143,6 +143,7 @@ Outputs: FIRE age, Coast FIRE age, "retirement success" (either "Portfolio lasts
 | RRSP dollar limit | $33,810 | $33,810 for 2026 | Agrees |
 | TFSA annual limit | $7,000 | $7,000 for 2026 | Agrees |
 | CPP contribution rate and exemption | 5.95%; $3,500 | Same | Agrees |
+| Capital gains inclusion rate | 50% | "Fifty percent of the capital gain would be taxable" (CRA, 2025 example) | Agrees |
 
 ### What disagrees
 
@@ -173,13 +174,14 @@ These follow from the source code, set against the official pages read.
 - **CPP earned, not assumed.** The CPP amount is a preset or a typed figure. The methodology page itself says it "does not yet reduce CPP for fewer contribution years when someone leaves work earlier".
 - **RRIF timing details.** The CRA uses the age at the start of the year, requires no minimum in the year a RRIF is set up, and allows the younger partner's age to be elected. The calculator applies the age-71 factor in the year labelled 71. Whether that is a year early depends on what its age label means, which the source does not settle.
 - **Full repayment of a deferred OAS pension.** The calculator removes the whole pension at the published upper thresholds, which are derived from an undeferred pension.
+- **Credits that do not rise with inflation.** The calculator inflates every bracket and credit by the inflation assumption each year. BC's page says Budget 2026 "paused the indexation of basic personal tax credits for the 2027 to 2030 tax years", resuming in 2031.
 
 ### What could not be verified
 
 - **Inflation presets** (2.6363%, 2.1650% and 2.4245% for the last 10, 20 and 40 years to 2025). The cited Bank of Canada page is an interactive calculator; the averages were not reproduced.
 - **Return presets** (for example 8% to 9% nominal for the S&P 500 over 20 years). The page calls them "planning assumptions built into the calculator" and cites no source.
 - **Savings-rate presets** (4.4% attributed to Statistics Canada for the fourth quarter of 2025; 15% attributed to Fidelity Canada). Not checked.
-- **Capital gains inclusion rate of 50%, the 4% rate on the second CPP ceiling, and the FHSA limits.** Not checked against an official page in this pass. The FHSA inputs are hidden on the page.
+- **The 4% rate on the second CPP ceiling, and the FHSA limits.** Not checked against an official page in this pass. The FHSA inputs are hidden on the page.
 - **Who maintains the site.** The About page names no person or organisation and states no licence for the code.
 
 ## References: what can check an engine, and how
@@ -242,7 +244,7 @@ Two points stand out for the testing ticket. First, the references divide cleanl
 - **Projection Assumption Guidelines figures** come from search summaries of the Institute's announcement. The official PDF could not be converted to text here, so the figures were not read from the document.
 - **OAS Benefits Estimator.** Its landing page does not say which benefits it covers or whether it handles deferral.
 - **The return forms were not read.** The exact order of calculation on the federal return and the BC form, and when the 2026 versions and 2026 software certification appear, are for the tax ticket.
-- **BC indexation.** BC's credits page carries a note that indexation is paused for 2027 to 2030. What exactly is paused was not established. It matters because EDC, and probably other planners, inflate every bracket and credit by the inflation assumption each year.
+- **BC indexation.** BC's credits page says indexation of the basic personal tax credits, and of the tax reduction credit, is paused for 2027 to 2030. Whether BC's bracket thresholds keep rising in those years was not established; the rates page says only that the 2026 brackets rose by 2.2%. How other planners handle the pause is unknown.
 - **EDC reuse.** No licence was found for EDC's code. It was read to understand the calculator, not as code to copy.
 - **Tools not surveyed.** Bank calculators, adviser-only software, and US planners were left out. `forecaster` was identified but not read.
 - **Official pages move.** Canada.ca pages are edited in place; the dates below are the "date modified" shown when read.
@@ -268,6 +270,7 @@ Official rules and figures
 - CRA, minimum amount from a RRIF (modified 2026-01-07): https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/minimum-amount-a-rrif.html
 - CRA, RRSP options when you turn 71 (modified 2026-01-29): https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/rrsp-options-when-you-turn-71.html
 - CRA, line 31400 pension income amount (modified 2026-01-20): https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31400-pension-income-amount.html
+- CRA, calculating and reporting capital gains and losses (modified 2026-02-05): https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/calculating-reporting-your-capital-gains-losses.html
 - CRA, RRSP, TFSA, YMPE and YAMPE limits (modified 2026-10-28): https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
 - CRA, CPP contribution rates (modified 2026-11-09): https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html
 - CRA, EI premium rates (modified 2025-09-16): https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
