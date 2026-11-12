@@ -1,0 +1,5 @@
+#!/bin/sh
+# Block a commit whose added lines match the privacy denylist (see scripts/privacy_check.py).
+git diff --cached --no-color --no-ext-diff -U0 | grep '^+' | grep -v '^+++ ' |
+  python3 scripts/privacy_check.py ||
+  { echo "Commit blocked: the staged changes match the privacy denylist." >&2; exit 1; }
