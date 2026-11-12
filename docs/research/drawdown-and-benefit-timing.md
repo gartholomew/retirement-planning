@@ -27,7 +27,7 @@ Research primer for ticket #5 on the v1 planning map. It lays out options and ev
 - **OAS (Old Age Security):** a residence-based public pension payable from 65. [S3]
 - **GIS (Guaranteed Income Supplement):** an income-tested top-up to OAS for low-income pensioners. [S3]
 - **OAS recovery tax** (often called the "clawback"): repayment of OAS when a person's net income exceeds a threshold. [S2]
-- **RRSP / RRIF:** tax-deferred registered accounts. No tax is paid until withdrawal, and withdrawals are taxed as income. A RRIF is the payout form of an RRSP and has a required minimum withdrawal every year. [S8]
+- **RRSP / RRIF:** tax-deferred registered accounts. No tax is paid until withdrawal, and withdrawals are taxed as income. A RRIF is the payout form of an RRSP and has a required minimum withdrawal every year, set as a percentage of the balance that rises with age. [S8][S11]
 - **TFSA:** a registered account funded with after-tax money, with a lifetime contribution limit. Withdrawals are not taxable income. [S8]
 - **Non-registered account:** an ordinary taxable investment account. Investment income is taxed as it arises and gains are taxed when realised. [S8]
 - **Actuarial adjustment factor:** the monthly percentage by which a pension is reduced or increased for starting before or after 65. [S4]
@@ -47,6 +47,7 @@ The main Canadian study, "Retirement Drawdown Choices" (FP Canada Research Found
 - A RRIF defers tax. Whether continuing to defer is worthwhile depends on four things: the tax on a discretionary withdrawal now; the tax on investment income once the money sits outside the RRIF; the tax that would apply later if it stayed in; and how many years pass before the money is needed.
 - The first is known. The other three depend on future returns, on how long each partner lives, and on future tax rules.
 - At death the whole RRIF balance and half of any unrealised non-registered capital gain are taxed at once, unless the RRIF rolls over to a spouse. So "later" often means a high rate at the second death. Income-tested recoveries such as the OAS recovery tax do not apply to an estate.
+- Deferral is limited by the RRIF minimum withdrawal. The CRA's prescribed factor is 1 ÷ (90 − age) up to age 70, which is 4.00% at 65, then 5.28% at 71, 5.82% at 75, 6.82% at 80, 8.51% at 85, 11.92% at 90 and 20% from 95 (page dated 2025-10-01). The CRA's table is headed by the age of the annuitant "or spouse or common-law partner"; the study notes a couple can elect to use the younger partner's age. [S8][S11]
 
 Every strategy below is a rule of thumb for that trade-off. The study's model uses this default order when income falls short of spending: non-registered, then RRIF, then TFSA. [S8]
 
@@ -123,7 +124,8 @@ Share of the age-65 pension by start age (32nd CPP Actuarial Report, Table 118):
 - Earliest start is 65. Each month of delay adds 0.6% (7.2% a year), up to 36% at 70.
 - Maximum monthly OAS for a start at 70, October to December 2026: $1,037.00.
 - GIS and the Allowance cannot be received without OAS and do not grow with deferral. The page says there is no benefit to waiting for someone eligible for GIS.
-- OAS rises by 10% at 75. [S8]
+- "You will get an automatic 10% increase of your OAS pension the month following your 75th birthday." Amounts are adjusted for the cost of living every January, April, July and October. (Page dated 2026-10-13.) [S10]
+- Maximum monthly OAS shown on that page: $762.50 at 65 to 74 and $838.75 at 75 and over. The page does not name the quarter; $762.50 × 1.36 equals the $1,037.00 age-70 maximum given for October to December 2026, so these are that quarter's figures. [S3][S10]
 
 **How the CPP amount is built** (it matters for early retirees): [S4]
 
@@ -307,7 +309,7 @@ Ranked from the evidence above. "Large" and "small" describe the effect on lifet
 | Spending level, including the survivor's | Very large | Ruin probability 46.0% against 16.6% for a 25% cut in survivor spending, in the 2022 study's couple. Spending and asset mix are "more important than the drawdown strategy". [S8] |
 | Planning horizon and age at death | Very large | "A key determinant" of whether a drawdown strategy succeeds; guidelines call for ±5-year tests. [S6][S8] |
 | CPP benefit timing | Large | About 50% more inflation-adjusted income for life at 70 than at 65; about 2.2 times at 70 against 60 on the factors. Deferral did better in 66% to 81% of simulations. [S1][S4][S7] |
-| OAS benefit timing | Medium | At most 36%, on a smaller pension, with no wage-growth bonus. [S3] |
+| OAS benefit timing | Medium | At most 36%, on a smaller pension, with no wage-growth bonus: a maximum of $762.50 a month at 65 against $1,037.00 at 70, late 2026. [S3][S10] |
 | The survivor case | Large | One OAS and much of one CPP pension lost; single-filer tax. [S4][S8] |
 | OAS recovery tax | Nil to large | Irrelevant well below $95,323 of individual net income (2026); up to a whole OAS pension per person near or above it. [S2] |
 | Pension income splitting | Medium to large for unequal partners; nil for equal ones | Lower effective rates for couples than for singles at the same household income. [S5][S8] |
@@ -328,7 +330,7 @@ To compare these strategies and timings, for each person and each year:
 2. CPP and OAS as functions of start month, with the CPP estimate built so that years without earnings before the start date are reflected once and not ignored.
 3. A personal tax calculation per person (federal and BC), after an explicit pension-income-splitting step and optional CPP sharing.
 4. The OAS recovery tax per person, with its one-year lag.
-5. RRIF minimum withdrawals, with the option to use the younger partner's age.
+5. RRIF minimum withdrawals from the prescribed factors, with the option to use the younger partner's age.
 6. The drawdown strategy as a rule the engine runs each year, plus a rule for surplus cash (TFSA first or non-registered).
 7. Death ages per person, CPP survivor and combined-benefit rules, loss of the deceased's OAS, spousal rollover, single-filer tax afterwards, survivor spending as its own assumption, and tax on the final return.
 8. Outcome measures computed identically for every scenario, in inflation-adjusted dollars, with the horizon varied.
@@ -337,13 +339,13 @@ The 2022 study's model is a worked example of this structure: each year it funds
 
 ## Open questions and caveats
 
-1. **The 2020 National Institute on Ageing paper could not be opened** (its host refused the connection). The quotation in 2.3 comes from its author's April 2021 handout, which was read. The widely repeated figure that starting CPP at 60 instead of 70 costs an average recipient more than $100,000 of lifetime income is known here only from press headlines listed in that handout, so it is not used as a finding. [S9]
+1. **The 2020 National Institute on Ageing paper could not be opened** (its published address refused the connection, then returned "not found"). The quotation in 2.3 comes from its author's April 2021 handout, which was read. The widely repeated figure that starting CPP at 60 instead of 70 costs an average recipient more than $100,000 of lifetime income is known here only from press headlines listed in that handout, so it is not used as a finding. [S9]
 2. **Sources disagree on how many people defer** because they are from different years. The 2020 actuarial paper says more than 95% had claimed at 65 or earlier, and press coverage of the 2020 research said fewer than 1% waited to 70; the Chief Actuary reports over 7% starting at 70 in 2024. The Chief Actuary's figure is the current one. [S4][S7][S9]
 3. **The 2020 actuarial paper assumed low interest rates.** Its conclusion is stated to depend on "current investment returns". The 2026 guideline for fixed income (1.1 points above inflation) is close to its 1% real risk-free assumption, but the paper has not been re-run on 2026 assumptions by anyone found here. [S6][S7]
 4. **Credible sources pull in different directions on early RRSP drawdown.** Practitioner analyses reviewed in the 2022 study find that topping up to a bracket beats leaving the RRIF until last; the study's own stochastic analysis finds the gain rarely survives uncertainty. The practitioner analyses are deterministic. This is contested, not settled. [S8]
 5. **The drawdown evidence does not cover an early retirement.** The 2022 study's households are 65 or older with benefits in pay, under 2022 law; one case uses British Columbia rules. No study found tests the years between stopping work and 65, and none tests proportional withdrawal rigorously.
 6. **No Canadian research on OAS deferral alone was read**, and none on how benefit timing and drawdown order interact when chosen together.
-7. **Not confirmed on a government page in this primer:** the age by which an RRSP must be converted, the RRIF minimum withdrawal percentages, the current capital gains inclusion rate, TFSA limits, the OAS increase at 75, the end of OAS at death, the spousal RRIF rollover, and whether OAS received in the year of death is subject to the recovery tax on the final return. Where stated, they rest on the 2022 study and its 2022 rules. They belong to the tax and accounts research.
+7. **Not confirmed on a government page in this primer:** the age by which an RRSP must be converted, the current capital gains inclusion rate, TFSA limits and the statement that TFSA withdrawals do not affect income-tested benefits, the end of OAS at death, the spousal RRIF rollover and tax on the RRIF at death, and whether OAS received in the year of death is subject to the recovery tax on the final return. Where stated, they rest on the 2022 study and its 2022 rules. They belong to the tax and accounts research.
 8. **"Sustainable spending" and "lifetime tax" are not defined by any source read.** Their rows in section 4 are this primer's analysis.
 9. **The additional-CPP factors could change.** The Chief Actuary's calculated factors are lower than the law's; ministers may recommend a change. Nothing has been enacted as of the report. Start-age factors are best held as dated rule data. [S4]
 10. **Survival and life-expectancy figures are population-level.** The guideline table is built from pension-plan members and overstates longevity for people in poor health. [S6]
@@ -359,6 +361,8 @@ Primary (government and the Office of the Chief Actuary):
 - **[S3]** Government of Canada, "When to start your Old Age Security pension". Page dated 2026-10-02. https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/when-start.html
 - **[S4]** Office of the Chief Actuary, "Actuarial Report (32nd) on the Canada Pension Plan (Revised version)", as at 31 December 2024; revised version tabled 27 May 2026. Used: mortality and take-up assumptions (section 4), plan provisions (Appendix A), take-up rates (Appendix B.7.4), adjustment factors (Appendix F). https://www.osfi-bsif.gc.ca/en/oca/actuarial-reports/actuarial-report-32nd-canada-pension-plan-revised-version
 - **[S5]** Canada Revenue Agency, "Pension income splitting". Page dated 2026-01-20. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/pension-income-splitting.html
+- **[S10]** Government of Canada, "Old Age Security: How much you could receive". Page dated 2026-10-13. https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/benefit-amount.html
+- **[S11]** Canada Revenue Agency, "Chart: Prescribed factors" (RRIF minimum amount). Page dated 2025-10-01. https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/chart-prescribed-factors.html
 
 Professional standards and institutional research:
 
@@ -367,4 +371,4 @@ Professional standards and institutional research:
 - **[S8]** FP Canada Research Foundation (now the Canadian Foundation for Financial Planning), "Retirement Drawdown Choices: RRIF, TFSA and Non-registered Accounts", October 2022. https://static1.squarespace.com/static/64c7e096e5d5186500621504/t/650cad368243d45f234cabf5/1695389575516/foundation-dc-en-retirement-drawdown-choices-paper.pdf
 - **[S9]** National Institute on Ageing with FP Canada Research Foundation, "Get the Most from the Canada & Quebec Pension Plans by Delaying Benefits", December 2020. Paper (not retrievable): https://www.niageing.ca/s/FINAL-NIA_GettheMostfromtheCanadaQuebecPensionPlansbyDelayingBenefits.pdf . Presentation handout, April 2021 (read): https://static1.squarespace.com/static/5c2fa7b03917eed9b5a436d8/t/6091a8606ef6d45398f8f909/1620158561382/REVISED.PensionDelayHandout.WorkingLinks.MAY4.pdf
 
-How the sources were read: [S1], [S2], [S3] and [S5] through a page-summarising fetch tool, with figures requested verbatim; [S4] as page text searched directly; [S6], [S7] and [S8] as text extracted from the published PDFs. Claims attributed to practitioner analyses in section 1 are those analyses as summarised by [S8], and were not read in the original.
+How the sources were read: [S1], [S2], [S3], [S5], [S10] and [S11] through a page-summarising fetch tool, with figures requested verbatim (page titles for [S10] and [S11] are approximate); [S4] as page text searched directly; [S6], [S7] and [S8] as text extracted from the published PDFs. Claims attributed to practitioner analyses in section 1 are those analyses as summarised by [S8], and were not read in the original.
