@@ -31,18 +31,18 @@ Figures: npm registry, 2026-11-12. "Stable releases" counts non-prerelease versi
 |---|---|---|---|---|---|
 | Latest (date) | React 19.3.1 (2026-10-14) | 7.92.0 (2026-11-11); 8.0.0-beta.5 | 1.33.5 (2026-08-11); 2.0.0-alpha.3 | 2.4.9 (2025-11-10) | 1.21.3 (2026-10-31) |
 | Stable releases 2025 / 2026 | n/a | 22 / 28 | 103 / 21 | 2 / 0 | 27 / 16 |
-| Health | React core | Very active; v8 beta changes `id` to `key` in field arrays, `any` to `unknown`, drops `watch(callback)` | Active; v2 alpha renames APIs | Dormant: last commit 2025-11-10, 841 open issues | Active, one main maintainer |
+| Health | React core | Very active; v8 beta changes `id` to `key` in field arrays, `any` to `unknown`, drops `watch(callback)` | Active; v2 alpha renames APIs | Dormant: last commit 2025-11-10, 841 open issues | Active; one author made 625 of the commits, the next human 23 |
 | React 19 | Native | Peer `^19`; several React Compiler bugs fixed in 2025–2026, v8 targets compiler support | Peer `^19` | Peer `>=16.8`; a React 19 ref fix in the last release | Peer `>=18` |
-| Packages installed | 0 | 0 (+1 for `@hookform/resolvers`) | 6 | 9 (lodash, lodash-es and others) | 1 (+1 per schema adapter) |
+| Packages installed | 0 | 0 (+2 with `@hookform/resolvers`) | 6 | 9 (lodash, lodash-es and others) | 1 (+1 per schema adapter) |
 | Gzipped (measured) | 0 | 15.9 kB | 17.6 kB | 13.9 kB | 9.2 kB |
 | Weekly downloads | n/a | 62.3 M | 6.9 M | 5.9 M | 0.42 M |
 | Model | Controlled state you own | Uncontrolled-first; `Controller` for controlled components | Controlled, typed field paths, headless | Controlled | Reads the DOM form as `FormData`, server-first |
-| With MUI `TextField` | Pass `value`, `onChange`, `error`, `helperText` | Wrap each field in `Controller` | Field render prop wires `value`/`onChange`/`onBlur` | `Field` with `component` or `useField` | `getInputProps` on the native input; MUI docs page in Conform |
+| With MUI `TextField` | Pass `value`, `onChange`, `error`, `helperText` | Wrap each field in `Controller` | Field render prop wires `value`/`onChange`/`onBlur` | `Field` with `component` or `useField` | `useControl` hook for custom controls; an MUI example in its repo, no MUI guide |
 | Fits a live, never-submitted form | Yes | Partly: live values need `useWatch` across the form | Yes, via store subscriptions | Partly; dormant | Poorly: its strengths are server actions and no-JS forms |
 | Agent reliability (judgement) | High; plain React | High; most common, but v7 vs v8 idioms will mix | Medium; fewer examples, API changed across 0.x, 1.x, 2.x | High but dated patterns | Low |
 | Reviewability (judgement) | Plain code, more of it | Compact; behaviour hidden in registration and modes | Verbose render props, explicit types | Familiar, verbose | Concise but unfamiliar |
 
-Others worth naming: **Final Form** (`react-final-form` 7.0.1, May 2026, about one release a year); **Mantine Form** (`@mantine/form` 9.8.0, 3 packages, Standard Schema built in; usable without Mantine's components); **Formisch** (`@formisch/react` 1.2.0, from Valibot's author, needs Valibot; 12,700 weekly downloads). shadcn/ui documents React Hook Form, TanStack Form and Formisch, with React `useActionState` "coming soon" ([shadcn/ui, Forms](https://ui.shadcn.com/docs/forms)).
+Others worth naming: **Final Form** (`react-final-form` 7.0.1, May 2026, about one release a year); **Mantine Form** (`@mantine/form` 9.8.0, 3 packages, Standard Schema through `schemaResolver` ([Mantine, schema validation](https://mantine.dev/form/schema-validation/)); it does not depend on `@mantine/core`, so it works without Mantine's components); **Formisch** (`@formisch/react` 1.2.0, from Valibot's author, needs Valibot; 12,700 weekly downloads). shadcn/ui documents React Hook Form, TanStack Form and Formisch, with React `useActionState` "coming soon" ([shadcn/ui, Forms](https://ui.shadcn.com/docs/forms)).
 
 ### Validation and schemas
 
@@ -59,7 +59,7 @@ Others worth naming: **Final Form** (`react-final-form` 7.0.1, May 2026, about o
 | Unknown keys | Whatever you write | Stripped by default | Stripped by default | Kept by default |
 | `NaN` / `Infinity` for `number` | Whatever you write | Both rejected | `NaN` rejected, `Infinity` accepted | `NaN` rejected, `Infinity` accepted |
 | Code generation (`new Function`) | No | Yes by default; `jitless` turns it off | No | Yes by default; `jitless` option |
-| Agent reliability (judgement) | High for small guards, error-prone for large nested ones | Highest; risk of Zod 3 idioms, all marked `@deprecated` | Good; pipe API less common | Lower; string-based type syntax |
+| Agent reliability (judgement) | High for small guards, error-prone for large nested ones | Highest; risk of Zod 3 idioms: deprecated ones are marked `@deprecated`, removed ones fail type-checking | Good; pipe API less common | Lower; string-based type syntax |
 | Reviewability (judgement) | Long but ordinary code | Declarative method chains | Declarative `pipe` calls | Compact strings, its own mini-language |
 
 **Standard Schema** is not a library to choose between: it is a TypeScript interface (`@standard-schema/spec` 1.1.0, 2025-12-15, type-only) that lets a form library accept any compliant schema "with no library-specific adapters" ([standardschema.dev](https://standardschema.dev/)). It keeps the schema choice reversible.
@@ -114,8 +114,8 @@ Hand-written guards are reasonable only for the tiny envelope check (`schemaVers
 
 ### If the component library is not MUI
 
-- **Mantine:** it ships `NumberInput` (built on `react-number-format`) with thousands separators, prefixes and decimal scale, which removes most of the house `NumberField`. `@mantine/form` is first-party, accepts Standard Schema, and is reasonable to use with Mantine. `@mantine/dates` requires Day.js ("you cannot change it to another date library") and offers `YearPickerInput` and `MonthPickerInput`; they are not needed either ([Mantine Dates](https://mantine.dev/dates/getting-started/)).
-- **shadcn/ui:** components are copied into the repo. Its forms docs cover React Hook Form, TanStack Form and Formisch around a library-agnostic `Field` component. There is no number input, so the house `NumberField` stays. Its Calendar uses `react-day-picker`, which depends on date-fns and `@date-fns/tz`; again, not needed for years and months.
+- **Mantine:** it ships `NumberInput`, which "is based on react-number-format" and takes `thousandSeparator`, `prefix`, `suffix` and `decimalScale` ([Mantine, NumberInput](https://mantine.dev/core/number-input/)). That removes most of the house `NumberField`. `@mantine/form` is first-party, accepts Standard Schema, and is reasonable to use with Mantine. `@mantine/dates` requires Day.js ("you cannot change it to another date library") and offers `YearPickerInput` and `MonthPickerInput`; they are not needed either ([Mantine Dates](https://mantine.dev/dates/getting-started/)).
+- **shadcn/ui:** components are copied into the repo. Its forms docs cover React Hook Form, TanStack Form and Formisch around a `Field` component whose examples also work with plain inputs; `FieldError` accepts issues from any Standard Schema validator ([shadcn/ui, Field](https://ui.shadcn.com/docs/components/base/field)). Its component list has no number input ([shadcn/ui, Components](https://ui.shadcn.com/docs/components)), so the house `NumberField` stays. Its Calendar uses `react-day-picker`, which depends on date-fns and `@date-fns/tz`; again, not needed for years and months.
 - The validation and date recommendations do not change.
 
 ## Forms in detail
@@ -219,9 +219,12 @@ const migrations: Record<number, (old: any) => unknown> = {
   2: (v2: ProfileV2) => ({ ...v2, schemaVersion: 3, oneTimeCosts: v2.lumpSums ?? [] }),
 };
 
+// `json` is plain text: any decryption or decompression of the shared envelope has already happened.
 export function loadProfile(json: string): Result<Profile> {
-  let data: unknown = JSON.parse(json);
-  const { schemaVersion } = Envelope.parse(data);
+  let data: unknown = JSON.parse(json); // throws on malformed text; the caller reports it
+  const envelope = Envelope.safeParse(data);
+  if (!envelope.success) return refuse('Not a household profile');
+  const { schemaVersion } = envelope.data;
   if (schemaVersion > CURRENT_VERSION) return refuse('Saved by a newer version of the app');
   for (let v = schemaVersion; v < CURRENT_VERSION; v++) data = migrations[v](data);
   return ProfileSchema.safeParse(data); // validates the migrated result against today's schema
@@ -283,7 +286,7 @@ These are easier to review and test than any library call, and they round-trip t
 
 - `Date` is needed only for "what year and month is it now". `new Date().getFullYear()` and `getMonth()` use local time, which is what a household in BC expects.
 - The trap to avoid is parsing date strings. "Date-only" ISO strings imply UTC, so `Date.parse("2019-01-01")` is midnight UTC, while `Date.parse("2019-01-01T00:00:00")` is local midnight ([MDN, `Date.parse`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse)). In BC, the first is 4 p.m. or 5 p.m. on 31 December. Storing integers sidesteps it.
-- `Intl.DateTimeFormat` formats month names in the user's language; `Intl.NumberFormat` formats currency (`style: 'currency', currency: 'CAD'`) and percentages (`style: 'percent'`, which multiplies by 100) ([MDN, `Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat)). `Intl` is Baseline Widely available (web-features `intl`).
+- `Intl.DateTimeFormat` formats month names in the user's language; `Intl.NumberFormat` formats currency (`style: 'currency', currency: 'CAD'`) and percentages (`style: 'percent'`, which multiplies by 100: MDN's example formats `0.55` as `+55%`) ([MDN, `Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat)). `Intl` is Baseline Widely available (web-features `intl`).
 
 ### Temporal
 
@@ -310,6 +313,15 @@ All three solve problems this app does not have: time zones, durations, parsing 
 - Cost measured here: `DatePicker`, `LocalizationProvider` and `AdapterDayjs` with Day.js came to 54.5 kB gzipped on top of MUI's core and Emotion, and 19 more packages installed besides the date library.
 - For a birth year and month, a year `NumberField` and a 12-item `Select` give the same result with no new dependency. The native `<input type="month">` is not an option: web-features shows no support in desktop Firefox or desktop Safari.
 
+## Not verified, and open questions
+
+- **Agent reliability** is a judgement, not a measurement. No benchmark of coding agents on these libraries was found.
+- **Safari 27.3's release date** is from press coverage ("early December" 2026), not Apple. Temporal's Widely available date depends on it.
+- **MUI X year-only view:** the docs show `views={['month', 'year']}` but no year-only example. Moot if no picker is used.
+- **Whether the project enables React Compiler** is not decided; it affects React Hook Form v7 more than the other options.
+- **Whether the site sets a CSP** is not decided; if it forbids `'unsafe-eval'`, Zod needs `jitless`, and Valibot needs nothing.
+- **The house `NumberField`'s parsing rules** (which thousands separators, negative amounts, French-Canadian input such as `12 500,50`) need a decision when the UI is designed; Base UI's `NumberField` has a `locale` prop (default: the user's runtime locale) and parses typed text, though its docs do not spell out which formats it accepts.
+
 ## Method
 
 All commands were run on 2026-11-12, with Node 24.15.0 and npm 11.12.1.
@@ -331,8 +343,10 @@ Checked 2026-11-12 unless noted.
 - TanStack Form: [Validation](https://tanstack.com/form/latest/docs/framework/react/guides/validation); [UI libraries](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries); [releases](https://github.com/TanStack/form/releases)
 - Formik: [repository](https://github.com/jaredpalmer/formik)
 - Conform: [repository](https://github.com/edmundhung/conform)
-- shadcn/ui: [Forms](https://ui.shadcn.com/docs/forms)
-- Mantine: [Dates, getting started](https://mantine.dev/dates/getting-started/); [Form, schema validation](https://mantine.dev/form/schema-validation/)
+- shadcn/ui: [Forms](https://ui.shadcn.com/docs/forms); [Field](https://ui.shadcn.com/docs/components/base/field)
+- Conform: [UI libraries](https://conform.guide/integration/ui-libraries)
+- shadcn/ui: [Components](https://ui.shadcn.com/docs/components)
+- Mantine: [NumberInput](https://mantine.dev/core/number-input/); [Dates, getting started](https://mantine.dev/dates/getting-started/); [Form, schema validation](https://mantine.dev/form/schema-validation/)
 - MUI: [Text Field](https://mui.com/material-ui/react-text-field/); [Number Field](https://mui.com/material-ui/react-number-field/) (page shows Material UI v9.5.0); [Date Pickers, getting started](https://mui.com/x/react-date-pickers/getting-started/) (v9.17.0); [Date Picker](https://mui.com/x/react-date-pickers/date-picker/); [mui/mui-x#4399](https://github.com/mui/mui-x/issues/4399)
 - Base UI: [Number Field](https://base-ui.com/react/components/number-field)
 - GOV.UK Design System: [Text input](https://design-system.service.gov.uk/components/text-input/)
@@ -342,6 +356,6 @@ Checked 2026-11-12 unless noted.
 - Standard Schema: [standardschema.dev](https://standardschema.dev/); [spec README](https://github.com/standard-schema/standard-schema/tree/main/packages/spec)
 - TC39: [Temporal proposal](https://github.com/tc39/proposal-temporal); [finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md); [meeting notes, 2026-03-11](https://github.com/tc39/notes/blob/HEAD/meetings/2026-03/march-11.md#temporal-for-stage-4)
 - Apple: [Safari 27.3 beta release notes](https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes) (2026-11-03)
-- MDN: [`Date.parse`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse) (last modified 2025-07-10); [`Intl.NumberFormat`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat); [browser-compat-data, Temporal](https://github.com/mdn/browser-compat-data/blob/main/javascript/builtins/Temporal.json)
+- MDN: [`Date.parse`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse) (last modified 2025-07-10); [`Intl.NumberFormat()` constructor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat) (last modified 2026-08-21); [browser-compat-data, Temporal](https://github.com/mdn/browser-compat-data/blob/main/javascript/builtins/Temporal.json)
 - web-features: [`temporal`](https://github.com/web-platform-dx/web-features/blob/main/features/temporal.yml) and the `web-features` npm package 3.46.0
 - npm registry and download API, queried 2026-11-12
