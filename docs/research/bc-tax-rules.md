@@ -14,6 +14,7 @@ Source labels such as [F1] point to the [Sources](#sources) list at the end. "Co
 - **Withholding is a prepayment, not the tax.** RRSP withdrawals have 10%, 20% or 30% withheld depending on the size of each withdrawal [F6]; RRIF payments have nothing withheld on the yearly minimum and the same rates on any excess [L8]. Final tax is settled on the return, so a yearly projection needs withholding only for cash-flow timing.
 - **Payroll deductions for 2026** top out at $4,646.45 of CPP contributions and $1,123.07 of EI premiums per employee [F10]. For 2027 the base CPP rate falls, taking the main employee rate from 5.95% to 5.75% [F8][O1].
 - **Two official sources are machine-readable.** The CRA's payroll formulas guide (T4127) publishes its rate and threshold tables as CSV files twice a year [F10], and Statistics Canada serves the Consumer Price Index through a JSON API with open cross-origin headers, from which both indexation factors can be reproduced [C1]. Every other source of yearly figures read for this primer is an HTML table.
+- **What moves the result most** (computed here for invented households, 2026 rules): the progressive brackets applied per person, indexation, the OAS recovery tax, pension income splitting (worth about $2,700 to $4,800 a year in two examples) and the capital gains half inclusion. The age amount, dividend treatment, CPP and EI while working, and the BC indexation pause are medium; the pension income amount, BC tax reduction, spouse amount and the 2027 CPP rate cut are small; withholding and instalments only shift timing.
 - **Some figures need a finer key than a tax year.** The OAS recovery tax is set by one year's income and collected from payments in a later July-to-June period [S1][L7]. The payroll tables are keyed by edition (January and July), and the July edition can carry catch-up rates that are not the annual rate [F10]. A rate changed mid-year appears on the return as a blended full-year rate [D1].
 
 ## Brackets and rates
@@ -253,7 +254,50 @@ Why it matters to a projection:
 
 ## Materiality
 
-_Not yet assessed in this draft._ See Open questions.
+This section ranks the rules by how much they move a two-income household's yearly result, so that fidelity can be scoped later. The dollar figures are **computed here** with a throwaway sketch of the 2026 federal and BC calculation built from the figures in this primer. They are not official, and they leave out the alternative minimum tax, the top-up tax credit and minor credits. Every household and amount in the examples is invented. The example OAS of $9,000 a year is a round placeholder; ticket #3 owns OAS amounts.
+
+### The marginal-rate stack
+
+The **effective marginal rate** is the share of one extra dollar of income lost to tax and clawbacks together. For a 67-year-old with $9,000 of OAS, drawing extra RRIF income, 2026:
+
+| Net income | Effective marginal rate | Made up of (rounded) | Same income, under 65, no OAS |
+| --- | --- | --- | --- |
+| $20,000 | 0% | income below the credits | 14.0% |
+| $30,000 to $44,952 | 23.2% | 14% federal + 5.6% BC + 3.56% BC tax reduction phase-out | 23.2% |
+| $50,000 | 22.5% | 14% + 2.1% federal age clawback + 5.6% + 0.84% BC age clawback | 19.6% |
+| $60,000 to $83,632 | 31.1% | 20.5% + 2.1% + 7.7% + 0.84% | 28.2% |
+| $100,000 | 40.8% | 15% OAS recovery, plus 85% of (20.5% + 2.1% + 7.7%) because the recovery tax is deductible | 28.2% |
+| $120,000 | 42.9% | 15% OAS recovery, plus 85% of (20.5% + 12.29%) | 38.3% |
+| $150,000 | 49.6% | 15% OAS recovery, plus 85% of (26% + 14.7%) | 40.7% |
+
+The recovery tax is deductible in computing net income: the Act deducts "the amount of the taxpayer's tax payable under Part I.2", which is the OAS recovery tax [L10][L7]. So between $95,323 and the point where the whole OAS has been repaid (about $155,000 in the example), the recovery tax adds 15 points less the bracket tax it shields: about 9 to 11 points net, depending on the bracket. The age amount clawback adds 2.94 points (2.1 federal, 0.84 BC) in a lower band.
+
+### Ranking
+
+| Rule | Typical size, per person per year, 2026 | When it bites | Materiality |
+| --- | --- | --- | --- |
+| Progressive brackets, applied to each person separately | The whole tax bill; marginal rates from 0% to about 50% above | Every year | **Large** |
+| Indexation of thresholds and credit amounts | Over a multi-decade projection in nominal dollars, failing to index would push every threshold steadily lower in real terms | Every year | **Large** |
+| OAS recovery tax | Up to the whole OAS, about $9,000 in the example. At $110,000 of net income it is $2,202 | Net income above $95,323 | **Large** for households with large RRSP or RRIF balances or a big one-time gain; zero otherwise |
+| Pension income splitting | Saved $2,705 a year for example partners with $81,000 and $25,000 of income, and $4,822 for $120,000 and $30,000, where it also avoided most of the OAS recovery tax | Both 65 or older (for RRIF income) with unequal incomes | **Large** |
+| Capital gains half inclusion, and tracking cost base | Halves the tax on a realised gain; timing of sales sets the year | Non-registered accounts, downsizing a non-principal property, employer shares | **Large** when non-registered assets are large |
+| Age amount and its clawback | Worth up to $1,289 federal plus $332 BC; adds about 2.9 points to the marginal rate in its phase-out band | 65 or older with net income under about $108,000 | **Medium** |
+| Dividend gross-up and credit | $10,000 of eligible dividends on top of $50,000 of other income cost $7 of extra tax against $2,552 for the same interest; on top of $90,000 they cost $1,389, almost all of it OAS recovery triggered by the gross-up | Non-registered accounts holding Canadian shares | **Medium**; depends on the assumed mix of returns |
+| CPP and EI while working | $5,769.52 a year at or above about $85,000 of salary | Working years | **Medium**: fixed and simple, but it sets how much can be saved |
+| BC indexation pause, 2027 to 2030 | For a constant real income and an example BC inflation of 2.4% a year: $163 to $605 more BC tax in 2030, in 2026 dollars, for real incomes of $40,000 to $120,000; the gap continues after 2031 | Every year from 2027 | **Small to medium** |
+| Spouse amount; transfer of unused credits | Up to $2,303 federal plus $634 BC for the spouse amount | Only when one partner's income is near zero, for example a gap year | **Small** for a two-income household |
+| Pension income amount | $280 federal plus $56 BC | 65 or older with eligible pension income | **Small** |
+| BC tax reduction credit | Up to $690 | Net income under $44,952 | **Small** |
+| Canada employment amount | $210 federal ($1,501 × 14%) | Working years | **Small** |
+| 2027 base CPP rate cut | About $146 less contribution and $29 less credit at the maximum, so about $118 more take-home pay | Working years from 2027 | **Small** |
+| Top-up tax credit; alternative minimum tax | Zero in ordinary years | Credit amounts above $58,523; a very large capital gain | **Small**, but the alternative minimum tax was not researched |
+| Withholding on RRSP and RRIF withdrawals; OAS recovery withholding; instalments | No effect on the year's tax; shifts cash by months | Every withdrawal year | **Timing only** |
+
+### What the ranking suggests about fidelity, as facts for the later decision
+
+- The large effects all come from **per-person** calculation: brackets, clawbacks and splitting depend on how income is divided between the partners. A household-level shortcut (one bracket table for combined income) would miss all of them.
+- The clawbacks and the dividend gross-up act through **net income**, so the engine has to compute net income per person before it computes tax.
+- Several small items are cheap to model exactly, because each is one formula on net income. The items that need data the household profile may not hold (the mix of investment returns, cost base, the split fraction each year) are where simplification choices lie.
 
 ## Sources of yearly figures
 
@@ -308,9 +352,9 @@ The federal Budget 2026 tax annex, as read, proposes no change to brackets, rate
 
 ## Open questions and caveats
 
-Not yet done in this draft:
+About the materiality figures:
 
-1. **Materiality** of each rule for a two-income household has not been assessed.
+1. **The materiality examples come from a sketch,** not from the CRA's calculator or a tax return. Its marginal rates were checked by hand against the bracket and clawback rates, but no example was reconciled with official software. They rank effects; they are not test cases.
 
 Could not confirm, or not read:
 
@@ -379,6 +423,7 @@ Federal legislation, Justice Laws website, Income Tax Act current to 2026-10-19:
 - [L7] Income Tax Act, section 180.2, tax on Old Age Security benefits. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-180.2.html
 - [L8] Income Tax Regulations, section 103, lump sum payments. https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.,_c._945/section-103.html
 - [L9] Income Tax Act, section 60.03, pension income splitting. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.03.html
+- [L10] Income Tax Act, section 60, other deductions, including paragraphs (e.1) enhanced CPP contributions and (w) tax under Part I.2. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html
 
 British Columbia:
 
