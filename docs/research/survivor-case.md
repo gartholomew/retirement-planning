@@ -6,7 +6,7 @@ Source labels such as [A5] point to the [Sources](#sources) list at the end. "Co
 
 ## Findings
 
-- **At the first death the household loses one OAS pension outright and most of one CPP pension.** OAS stops with the payment for the month of death and has no survivor benefit [O1 s.8(3)]. CPP pays the survivor a *survivor's pension* of at most 60% of the deceased's pension (2026 maximum $904.59 a month at 65 or over), and less when the survivor has a CPP pension of their own [A5][S1].
+- **At the first death the household loses one OAS pension outright and 40% to 100% of one CPP pension.** OAS stops with the payment for the month of death and has no survivor benefit [O1 s.8(3)]. CPP pays the survivor a *survivor's pension* of at most 60% of the deceased's pension (2026 maximum $904.59 a month at 65 or over), and less when the survivor has a CPP pension of their own [A5][S1].
 - **The CPP combined-benefit rule, from the Act: survivor's part = 60% of the deceased's pension − the lesser of (40% of that 60%) and (40% of the survivor's own pension).** The Chief Actuary states the same rule another way: the person receives the larger of the two benefits (their own pension, or the 60% survivor's benefit) plus 60% of the smaller [A5][Q1]. It is applied separately to the base CPP and to each enhancement part, with both pensions taken without their early-start or late-start adjustments. Only the base part is capped: the survivor's own base pension plus the survivor's base part cannot exceed the maximum base pension at 65 ($1,441.25 a month in 2026). This reproduces Service Canada's published 2026 combined maximum of $1,531.56 to within a cent of rounding (computed here). A survivor with their own pension therefore gets between 36% and 60% of the deceased's pension, and two partners with full CPP records get almost no base survivor's pension.
 - **A deferral increase does not carry over to the survivor.** The survivor's pension is computed from the deceased's pension "with no actuarial adjustment": without the 0.7%-a-month increase for starting after 65, or the cut for starting before [A4 s.57(2)][A5 s.58(3)][Q1]. If the deceased had not started CPP, it uses the pension they would have had if their contributory period had ended at death [Q1]. Deferring CPP raises the household's income only while the deferring partner lives.
 - **The CPP death benefit is a flat $2,500 lump sum, taxed to the estate, not on the deceased's final return.** It is $5,000 only when the deceased never drew a CPP retirement or disability pension and leaves no one entitled to a survivor's pension, so for a retired couple it is $2,500. It is fixed in the Act, not indexed [A4][S3][T1 s.56(1)(a.1)][C1].
@@ -73,7 +73,7 @@ What the formula means:
 - The survivor's part ranges from **36% of D** (once S is at least 60% of D) up to **60% of D** (when S is zero).
 - Two partners who each have the maximum base pension get **no base survivor's pension at all**: S already equals the cap.
 - **Check against the published figure (computed here):** a survivor with the 2026 maximum pension, whose partner also had the maximum, has S = D in every part. The base part adds nothing (cap). The enhancement parts of a 2026 maximum pension total $1,507.65 − $1,441.25 = $66.40 [P-cpp], and 36% of $66.40 is $23.90. $1,507.65 + $23.90 = $1,531.55, against Service Canada's published 2026 combined maximum of $1,531.56 [S1]. The one-cent difference is rounding. This match, and the Chief Actuary's description below, are the evidence that the reading above is right.
-- The survivor's own pension is still paid with its own start-age adjustment; only the survivor's-pension calculation ignores it. The Chief Actuary: "where the retirement pension is taken early (before age 65), the final retirement amount is actuarially adjusted" [Q1].
+- The survivor's own pension is still paid with its own start-age adjustment; only the survivor's-pension calculation ignores it. The Chief Actuary: "where the retirement pension is taken early (before age 65), the final retirement amount is actuarially adjusted" [Q1]. One exception softens an early start: when the survivor's pension has been reduced under this formula, the early-start (downward) factor on the survivor's own pension applies only to the part of it that exceeds the amount of that reduction [A10 s.46(5)]. A late-start (upward) factor applies in full.
 
 **The same rule, as the Chief Actuary words it.** "For the earnings-related components, the beneficiary receives the larger one and 60% of the smaller one", and "the total combined earnings-related component is limited to the maximum retirement pension at age 65"; the enhancement parts follow the same rule "except that there are no flat-rate benefits payable, and the earnings-related amounts are not subject to limits" [Q1]. The two "components" are the survivor's own pension S and the survivor's benefit 60% × D, not the two partners' pensions. The formulations agree (computed here): if S is at least 60% × D, the total is S + 60% × (60% × D) = S + 36% × D; otherwise it is 60% × D + 60% × S, which is what S + 60% × D − 40% × S gives. The drawdown primer's lead, "the larger earnings-related amount plus 60% of the smaller" [P-draw], quotes this wording; it is correct when read this way, and wrong if read as the larger of the two partners' pensions plus 60% of the smaller.
 
@@ -91,7 +91,7 @@ What the formula means:
 
 - The survivor's CPP after the first death is not "own CPP plus something"; it needs the formula above, part by part, and the unadjusted pension of each partner. The CPP primer's calculation already produces the base and enhancement parts before the start-age factor is applied [P-cpp], so the inputs exist.
 - The more equal the partners' CPP records, the more CPP the household loses at the first death. For two full-career earners almost all of one CPP pension disappears.
-- **An implication, this primer's inference from the formula, not stated by Service Canada:** a widowed person aged 65 to 70 who has not yet started their own CPP receives the full 60% survivor's pension meanwhile. Starting their own pension later grows it by 0.7% a month, while the reduction to the survivor's pension is computed from the unadjusted own pension. A survivor's own CPP timing is therefore a lever worth modelling in its own right; no source read here analyses it.
+- **An implication, this primer's inference from the formula, not stated by Service Canada:** a widowed person who has not yet started their own CPP receives the full survivor's pension meanwhile. Starting their own pension later grows it by 0.7% a month after 65, while the reduction to the survivor's pension is computed from the unadjusted own pension; starting it early costs less than usual because of the s.46(5) relief above. A survivor's own CPP timing is therefore a lever worth modelling in its own right; no source read here analyses it.
 
 ### The CPP death benefit
 
@@ -110,9 +110,9 @@ A couple who share their CPP pensions (each pension split in proportion to the m
 
 "The pension shall continue to be paid during the lifetime of the pensioner and shall cease with the payment for the month in which the pensioner dies" [O1 s.8(3)]. There is no survivor's OAS. The deceased's OAS for the year of death goes on the final return, and the OAS recovery tax applies on that return [P-tax].
 
-If the deceased was entitled to OAS but had not applied (for example, while deferring), the estate can apply within one year after the death and the application is treated as received on the date of death [O1 s.29]. The 0.6%-a-month deferral increase is lost from then on, as with CPP.
+If the deceased was entitled to OAS but had not applied (for example, while deferring), the estate can apply within one year after the death and the application is treated as received on the date of death [O1 s.29]; how much back pay that yields was not researched. As with CPP, deferring OAS pays off only while the deferring partner lives; the survivor inherits nothing of it.
 
-Why it matters: a full OAS pension is $762.50 a month at 65 to 74 and $838.75 from 75 (October to December 2026) [S4]. Losing one is a fixed, predictable drop of roughly $9,000 a year in household income, which no lever can offset.
+Why it matters: a full OAS pension is $762.50 a month at 65 to 74 and $838.75 from 75 (October to December 2026) [S4]. Losing one is a fixed, predictable drop of roughly $9,000 a year in household income.
 
 ### GIS and the Allowance for the Survivor
 
@@ -158,7 +158,7 @@ Tax in Canada is computed per person [P-tax], so nothing about the survivor's ow
 
 ### A fictional before-and-after example
 
-**This example is fictional and its figures are invented.** Tax is computed here with the 2026 federal and BC brackets and credits from the BC tax primer [P-tax]: basic personal, age and pension income amounts, the BC tax reduction, and the OAS recovery tax. Both partners are 72, live in BC, started CPP and OAS at 65, and have no other income. For simplicity each CPP pension is treated as all base CPP.
+**This example is fictional and its figures are invented.** Tax is computed here with the 2026 federal and BC brackets and credits from the BC tax primer [P-tax]: basic personal, age and pension income amounts, the BC tax reduction, and the OAS recovery tax. Both partners are 72, live in BC, started CPP and OAS at 65, and have no other income. RRIF withdrawals are assumed to be at or above the yearly minimums. For simplicity each CPP pension is treated as all base CPP.
 
 *Before:* Partner A has CPP of $14,000 a year, OAS of $9,100 and RRIF withdrawals of $30,000. Partner B has CPP of $9,000, OAS of $9,100 and RRIF withdrawals of $20,000. They split pension income to minimise tax (here it moves $2,800 of RRIF income from A to B and saves only $40, because their incomes are already close).
 
@@ -289,6 +289,7 @@ BC estate law matters to a projection only when there is no will or beneficiary 
 - [A7] Section 68, retirement pension ceases with the payment for the month of death. https://laws-lois.justice.gc.ca/eng/acts/C-8/section-68.html
 - [A8] Section 71, death benefit payable to the estate, and exceptions. https://laws-lois.justice.gc.ca/eng/acts/C-8/section-71.html
 - [A9] Section 72, commencement of the survivor's pension. https://laws-lois.justice.gc.ca/eng/acts/C-8/section-72.html
+- [A10] Section 46, amount of the retirement pension; subsections (3) and (3.1), start-age adjustment; subsection (5), relief from the downward adjustment when a survivor's pension is reduced. https://laws-lois.justice.gc.ca/eng/acts/C-8/section-46.html
 
 **Old Age Security Act**, read as full text:
 
