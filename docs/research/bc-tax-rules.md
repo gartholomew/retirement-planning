@@ -135,11 +135,15 @@ Income earned inside an RRSP, RRIF or TFSA is outside this section; the account 
 
 ### Interest
 
-Interest is included in income in full and taxed at the person's marginal rate. It has no special inclusion rate and no credit. _This statement was not traced to a CRA page for this primer; see Open questions._
+Interest and other investment income "form part of your total income and must be reported on your return" [F12]. Unlike gains and dividends it has no inclusion rate below 100% and no credit, so it is taxed at the person's full marginal rate. Foreign interest is reported in Canadian dollars, and foreign dividends get no dividend tax credit [F12].
+
+Interest is taxed as it is **earned, not when it is paid**. For investments where interest accumulates over more than a year, such as a compound GIC, the person must report "the interest earned during each complete investment year", even without a tax slip [F12]. A projection can therefore tax interest-bearing holdings every year on the accrued interest.
 
 ### Capital gains
 
 A **capital gain** is the sale price of a property less its **adjusted cost base**, the tax term for what was paid for it including reinvested amounts. The **inclusion rate** is the fraction of the gain that is added to income. The Act sets it at one half: "a taxpayer's taxable capital gain for a taxation year from the disposition of any property is ½ of the taxpayer's capital gain", and an allowable capital loss is likewise one half of the loss [L4]. The federal indexation page for 2026 says the same in passing: "since ½ of the capital gain is taxable" [F2].
+
+A 2024 federal proposal to raise the inclusion rate from one half to two thirds was first deferred to 1 January 2026, with the CRA reverting to "administering the currently enacted capital gains inclusion rate of one-half" [F14], and then dropped. The federal Budget 2025 lists "Cancelling the Proposed Capital Gains Tax Increase and Related Measures" among its policy actions, and attributes softer personal tax revenue to "the cancellation of the proposed increase in the capital gains inclusion rate" [D4]. The Act as consolidated to 2026-10-19 still says one half [L4], and Budget 2026 does not revive the increase [D2].
 
 Why it matters to a projection:
 
@@ -227,11 +231,14 @@ Payroll deductions reduce take-home pay, and so the amount available to save, in
 | YMPE | $74,600 | $76,700 |
 | Rate on earnings between the exemption and the YMPE | 5.95% | 5.75% |
 | Maximum contribution at that rate | $4,230.45 | $4,209.00 |
-| YAMPE | $85,000 | not read |
-| Rate on earnings between the YMPE and the YAMPE ("CPP2") | 4% | not read |
-| Maximum CPP2 contribution | $416.00 | not read |
+| YAMPE [F13] | $85,000 | $87,400 |
+| Rate on earnings between the YMPE and the YAMPE ("CPP2") [F13] | 4% | 4% |
+| Maximum CPP2 contribution [F13] | $416.00 | $428.00 |
 
-The 5.95% is a 4.95% **base** contribution plus a 1% **first additional** contribution. Only the base part earns a tax credit, to a maximum of $3,519.45 for 2026 [B2]. _The treatment of the additional contributions as a deduction from income was not traced to a CRA page for this primer; see Open questions._
+The 5.95% is a 4.95% **base** contribution plus a 1% **first additional** contribution; from 2027 it is 4.75% plus 1%. The two parts are treated differently on the return:
+
+- Only the **base** part earns a non-refundable credit, to a maximum of $3,519.45 for 2026 [B2]. For 2027 that maximum would be $3,477.00 (4.75% of $73,200, computed here).
+- The **additional** parts, the employee contributions under subsections 8(1.1) and (1.2) of the Canada Pension Plan, are **deducted** in computing net income instead [L10]. At the maximums that is $711 plus $416 = $1,127 for 2026 and $732 plus $428 = $1,160 for 2027 (computed here from the rates above). A deduction is worth the person's marginal rate, a credit only the lowest rate, so this matters slightly more for higher earners.
 
 **The 2027 rate cut.** The base CPP rate paid by employees (and matched by employers) falls from 4.95% to 4.75% on 1 January 2027, on the same band of earnings, under Division 5 of Part 3 of Bill C-30, the Spring Economic Update 2026 Implementation Act [O1]. The bill received royal assent on 18 June 2026 [P1]. The CRA's table already shows the resulting 5.75% for 2027 [F8]. The Chief Actuary's report says other CPP provisions are unchanged [O1].
 
@@ -342,6 +349,7 @@ Yearly figures fall into three kinds, and each kind comes from a different place
 | BC lowest rate | 5.60% in the current Act | [B3] |
 | BC tax reduction credit | $690 through 2030 | [B2] |
 | CPP | YMPE $76,700; employee rate 5.75%; maximum $4,209.00. Base rate cut in law since 18 June 2026 | [F8][O1][P1] |
+| CPP2 | YAMPE $87,400; rate 4%; maximum $428.00 | [F13] |
 | EI | Maximum insurable earnings $70,800; rate 1.64%; maximum $1,161.12 | [F9] |
 | OAS recovery threshold for 2027 income | Not published. About $97,800 if indexed by 2.6% (computed here) | [F2][C1] |
 | Filing and balance-due date | Proposed to move to May 15 for all individuals from the 2027 tax year | [D2] |
@@ -358,28 +366,24 @@ About the materiality figures:
 
 Could not confirm, or not read:
 
-2. **Interest income.** The statement that interest is fully taxable with no special treatment was not traced to a CRA page.
-3. **Additional CPP contributions.** That the first additional and second additional contributions are deducted from income, not credited, was not traced to a CRA page. The BC page confirms only that the base contribution alone earns a credit [B2].
-4. **CPP2 for 2027.** The 2027 YAMPE and second additional contribution maximum were not read.
-5. **The cancelled capital gains increase.** A 2024 federal proposal to raise the inclusion rate above one half is not in the Act as consolidated to 2026-10-19 [L4], and the Budget 2026 annex does not revive it [D2]. The announcement cancelling it was not re-read for this primer.
-6. **A federal "top-up tax credit".** Secondary reporting describes a temporary credit that protects people whose credit amounts exceed the first bracket from the cut in the credit rate. The Department of Finance page read here does not mention it [D1], and it was not traced to a primary source. It would affect only people claiming unusually large credit amounts.
-7. **The EI page's date.** The CRA EI page shows a 2027 row but its "date modified" reads 2025-09-16 [F9]. The 2027 figures are consistent with each other (1.64% of $70,800 is $1,161.12), but the page date cannot be used to tell when they appeared.
-8. **BC Budget 2026 itself** was not read. The freeze and rate change are cited to the BC government's tax pages, which name Bill 2, the Budget Measures Implementation Act, 2026, as the legislation [B1][B2], and to the consolidated Act, which already contains them [B3].
-9. **Alternative minimum tax.** BC's minimum tax is 40% of the federal one for 2026 [B1]. The federal alternative minimum tax was not researched; it can apply in a year with a very large capital gain.
-10. **Tax forms.** The return's schedules and worksheets (the federal worksheet and form BC428, both named on the pages read [F5][B2]) define the calculation line by line and would be the natural source of test cases. They were not read.
-11. **OAS maximum thresholds in the latest row.** The Service Canada table's last row (2026 income) shows round maximum thresholds of $155,320 and $161,320 [S1]. They depend on OAS amounts for 2027 to 2028 that are not yet set, so treat them as estimates. The page's note on when maximum thresholds become final was not matched to specific rows.
+2. **The federal top-up tax credit: whether it is law.** Budget 2025 proposed a non-refundable "Top-Up Tax Credit" that "would effectively maintain the current 15-per-cent rate for non-refundable tax credits claimed on amounts in excess of the first income tax bracket threshold", for the 2025 to 2030 taxation years, because the credit rate fell to 14% [D5]. Whether it has been enacted was not checked. It matters only in a year when a person's credit amounts exceed $58,523 (2026), for example with very large medical expenses.
+3. **The EI page's date.** The CRA EI page shows a 2027 row but its "date modified" reads 2025-09-16 [F9]. The 2027 figures are consistent with each other (1.64% of $70,800 is $1,161.12), but the page date cannot be used to tell when they appeared.
+4. **BC Budget 2026 itself** was not read. The freeze and rate change are cited to the BC government's tax pages, which name Bill 2, the Budget Measures Implementation Act, 2026, as the legislation [B1][B2], and to the consolidated Act, which already contains them [B3].
+5. **Alternative minimum tax.** BC's minimum tax is 40% of the federal one for 2026 [B1]. The federal alternative minimum tax was not researched; it can apply in a year with a very large capital gain.
+6. **Tax forms.** The return's schedules and worksheets (the federal worksheet and form BC428, both named on the pages read [F5][B2]) define the calculation line by line and would be the natural source of test cases. They were not read.
+7. **OAS maximum thresholds in the latest row.** The Service Canada table's last row (2026 income) shows round maximum thresholds of $155,320 and $161,320 [S1]. They depend on OAS amounts for 2027 to 2028 that are not yet set, so treat them as estimates. The page's note on when maximum thresholds become final was not matched to specific rows.
 
 Ambiguous or needing care:
 
-12. **The 2027 federal indexation factor of 2.6%** is computed here, not published by the CRA. The Act allows the index to be "adjusted in such manner as may be prescribed" [L1]. The computation reproduces the published 2026 factors, and the 2027 caregiver amounts in the Budget 2026 annex match it [D2], but the CRA's figure governs once published.
-13. **Summarised pages.** Canada.ca pages were read through a fetch tool that returns a summary. Figures were cross-checked where a second source existed: brackets against the T4127 CSV and the BC page, the age amount against the Act, CPP and EI against the CSV and the BC page. On 2026-11-12 the CRA indexation, CPP and EI pages [F2][F8][F9] were re-read, and the BC pages [B1][B2], the BC Act [B3], the Budget 2026 annex [D2], the Chief Actuary's report [O1] and Regulation 103 [L8] were read as full text. The pension income eligibility table [F4] still rests on a single summarised reading.
-14. **The eligibility table for pension income** is condensed from a longer CRA table of tax-slip boxes [F4]. A build should work from the CRA table, not from this summary.
-15. **The pension income amount page** [F4] describes the 2025 return. The $2,000 maximum is fixed in the Act [L2] and is not on the list of indexed amounts [L1].
-16. **Budget 2026 measures are proposals,** not law, as of the annex dated 2026-11-05 [D2].
+8. **The 2027 federal indexation factor of 2.6%** is computed here, not published by the CRA. The Act allows the index to be "adjusted in such manner as may be prescribed" [L1]. The computation reproduces the published 2026 factors, and the 2027 caregiver amounts in the Budget 2026 annex match it [D2], but the CRA's figure governs once published.
+9. **Summarised pages.** Canada.ca pages were read through a fetch tool that returns a summary. Figures were cross-checked where a second source existed: brackets against the T4127 CSV and the BC page, the age amount against the Act, CPP and EI against the CSV and the BC page. On 2026-11-12 the CRA indexation, CPP and EI pages [F2][F8][F9] were re-read, and the BC pages [B1][B2], the BC Act [B3], the Budget 2026 annex [D2], the Chief Actuary's report [O1] and Regulation 103 [L8] were read as full text. The pension income eligibility table [F4], the interest page [F12], the 2027 CPP2 row [F13] and the CRA capital gains notice [F14] rest on a single summarised reading each; the Budget 2025 pages [D4][D5] and the Act [L10] were read as full text.
+10. **The eligibility table for pension income** is condensed from a longer CRA table of tax-slip boxes [F4]. A build should work from the CRA table, not from this summary.
+11. **The pension income amount page** [F4] describes the 2025 return. The $2,000 maximum is fixed in the Act [L2] and is not on the list of indexed amounts [L1].
+12. **Budget 2026 measures are proposals,** not law, as of the annex dated 2026-11-05 [D2].
 
 Outside this ticket, noted so they are not lost:
 
-17. **Tax at death and the survivor's return** (ticket #9), **the principal residence exemption on downsizing** (ticket #10) and **stock option taxation** (ticket #8) are tax rules the projection will need but are not in this ticket's coverage list.
+13. **Tax at death and the survivor's return** (ticket #9), **the principal residence exemption on downsizing** (ticket #10) and **stock option taxation** (ticket #8) are tax rules the projection will need but are not in this ticket's coverage list.
 
 ## Sources
 
@@ -401,6 +405,9 @@ Federal, Canada Revenue Agency:
   - Table 8.6, second additional CPP, 2026: https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/cpp-qpp-scnd-addntl-01-26e.csv
   - Table 8.7, Employment Insurance, 2026: https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jan/ei-01-26e.csv
 - [F11] "T4127 Payroll Deductions Formulas", index of editions, page dated 2026-05-21. https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html
+- [F12] "Line 12100 – Interest and other investment income", page dated 2026-01-20, describing the 2025 return. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
+- [F13] "Second additional CPP contribution rates and maximums", page dated 2026-11-09. https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html
+- [F14] "Update on the Canada Revenue Agency's administration of the proposed capital gains taxation changes", tax tip dated 2025-01-31. https://www.canada.ca/en/revenue-agency/news/newsroom/tax-tips/tax-tips-2025/update-cra-administration-proposed-capital-gains-taxation-changes.html
 
 Federal, other departments:
 
@@ -408,6 +415,8 @@ Federal, other departments:
 - [D1] Department of Finance, "Delivering a middle-class tax cut", page dated 2025-05-27. https://www.canada.ca/en/department-finance/news/2025/05/delivering-a-middle-class-tax-cut.html
 - [D2] Department of Finance, Budget 2026, "Tax measures: Supplementary information", date modified 2026-11-05. https://budget.canada.ca/2026/report-rapport/tm-mf-en.html
 - [D3] Department of Finance, Spring Economic Update 2026, "Tax measures: Supplementary information", 2026-04-28. https://budget.canada.ca/update-miseajour/2026/report-rapport/tm-mf-en.html
+- [D4] Department of Finance, Budget 2025, "Annex 1: Details of economic and fiscal projections", date modified 2025-11-04: the revenue outlook and Table A1.18, "Policy Actions Since FES 2024". https://budget.canada.ca/2025/report-rapport/anx1-en.html
+- [D5] Department of Finance, Budget 2025, "Tax measures: Supplementary information", date modified 2025-11-04: "Top-Up Tax Credit". https://budget.canada.ca/2025/report-rapport/tm-mf-en.html
 - [O1] Office of the Chief Actuary, "33rd Actuarial Report supplementing the Revised 32nd Actuarial Report on the Canada Pension Plan", signed 28 May 2026, page dated 2026-06-08. https://www.osfi-bsif.gc.ca/en/oca/actuarial-reports/33rd-actuarial-report-supplementing-revised-32nd-actuarial-report-canada-pension-plan
 - [P1] Parliament of Canada, LEGISinfo, Bill C-30 (45th Parliament, 1st session), "Spring Economic Update 2026 Implementation Act": royal assent 2026-06-18. https://www.parl.ca/legisinfo/en/bill/45-1/c-30 (also served as JSON at the same address with `/json` appended)
 - [C1] Statistics Canada, Web Data Service, Consumer Price Index all-items series for Canada (vector 41690973) and British Columbia (vector 41692462), monthly to September 2026, released 2026-10-19. Endpoint: https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods
