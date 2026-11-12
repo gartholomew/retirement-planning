@@ -122,7 +122,7 @@ A fictional household borrows **$200,000** at a fixed **4.00%** a year, compound
 
 - A federally regulated lender, such as a bank, must send a renewal statement **at least 21 days** before the term ends, and must give the same notice if it will not renew. The statement gives the balance, rate, payment frequency, term and charges, and the offered rate cannot rise before the renewal date [F4].
 - With no action, the mortgage may renew automatically, possibly not at the best rate [F4].
-- Switching lenders means a new approval on the new lender's criteria, and may involve discharge, registration, appraisal and other fees [F4]. Since 21 November 2024, OSFI no longer requires the minimum qualifying rate (the "stress test") for an uninsured mortgage switched between federally regulated lenders at renewal without increasing the amount or the amortization [O1]. (This claim rests on a search excerpt of the OSFI page; see Open questions.)
+- Switching lenders means a new approval on the new lender's criteria, and may involve discharge, registration, appraisal and other fees [F4]. OSFI does not expect federally regulated lenders to apply the minimum qualifying rate (the "stress test": the greater of the contract rate plus 2% and 5.25%) to an uninsured mortgage switched to another federally regulated lender with no increase in the amount or the amortization [O1]. OSFI's announcement of that exemption dates it to 21 November 2024 [O2].
 - Maximum amortization on a new mortgage with less than 20% down is 25 years, or 30 years for a first-time buyer or a new build; with 20% or more down, the lender sets the maximum [F1].
 
 **Why it matters to a projection.** Each renewal is a rate reset. The engine needs either one assumed rate for the whole remaining amortization (simple; ignores rate risk) or a renewal-rate path (an assumption per term, or one drawn from the same economic scenario as investment returns). The term end date is a household-profile input. A household that retires before its mortgage is paid off may also face a renewal on retirement income; the published sources speak of approval criteria, not of retirees specifically.
@@ -208,11 +208,11 @@ Borrowing against the home to invest changes the tax answer, because interest on
 ### Costs on the sale
 
 - **Real estate commission.** BC sets no rate. The BC Financial Services Authority says there is "no standard rate of commission" and the seller can negotiate any structure; charging commission on the difference between list and sale price is prohibited, and the listing agent must give the seller a form setting out the expected payments when each offer is presented [R1]. (BCFSA's site refused automated fetches; these points come from a search tool's excerpt of its consumer guide.)
-- **GST on commission.** Commission is a fee for a service and attracts 5% GST in BC. This primer did not find a CRA page that says so for commissions specifically; it follows from the general rule that services are taxable unless the Excise Tax Act exempts them. BC's PST does not apply to residential real estate services: the planned extension of PST to *non-residential* real estate services, announced for 1 October 2026, is paused [B5].
+- **GST on commission.** A GST-registered agent "has to charge and remit GST/HST on their commission", and the agent's services are "generally taxable even when the real property in question is exempt" [C5]. In BC that is 5% GST. BC's PST does not apply to residential real estate services: the planned extension of PST to *non-residential* real estate services, announced for 1 October 2026, is paused [B5].
 - **Legal or notary fees.** Fees are not regulated; they are negotiated. Preparing conveyance documents is a legal service, and PST at 7% applies to legal services relating to BC property, on the fees and some charges but not on ordinary disbursements [B4]. GST at 5% also applies to the fees.
 - **Mortgage payout.** The balance, plus a prepayment penalty if the mortgage is closed and mid-term, unless it is ported (see above) [F5]. The FCAC also lists discharge fees among switching costs [F4].
 - **The seller pays no property transfer tax.**
-- **GST on the price.** A home sold by an individual who lived in it is generally exempt from GST [C4].
+- **GST on the price.** "Sales of used owner-occupied homes are usually exempt", because an owner who is not a builder is not selling a taxable supply [C4].
 
 ### Costs on the purchase
 
@@ -229,7 +229,7 @@ Borrowing against the home to invest changes the tax answer, because interest on
 
 - **Newly built home exemption.** A Canadian citizen or permanent resident buying a newly built home (including a new condo unit never occupied) as their principal residence pays no PTT if the fair market value is $1,100,000 or less, with a partial exemption phasing out by $1,150,000 (thresholds since 1 April 2024) [B2]. A downsizer buying a new condo may qualify.
 - **First-time buyer exemption:** not available to a household that has owned a home.
-- **GST on a new home.** A newly built home is subject to GST; resale homes are generally exempt [C4]. (New housing GST rebates were not researched.)
+- **GST on a new home.** "Only homes sold by builders are taxable" [C4], so a newly built home bought from a builder carries GST, while a resale home generally does not. (New housing GST rebates were not researched.)
 - **Legal fees** as on the sale.
 
 ### Flipping rules after a downsizing
@@ -292,16 +292,15 @@ Transaction costs total $62,960, about **4.5%** of the sale price, before moving
 
 1. **Variable-rate compounding may vary by lender.** The FCAC's model variable-rate disclosure compounds half-yearly [F8]; that some lenders compound variable rates monthly rests on search results, not on a lender document read directly. The household's own contract is the source; the engine should take compounding frequency as an input with half-yearly as the default.
 2. **The IRD method is lender-specific** [F5][F9]. The engine can only estimate it from an assumed future posted rate. Whether v1 models it, or assumes sales happen at term end, is a scope choice.
-3. **OSFI and renewal.** The straight-switch exemption from the minimum qualifying rate (effective 21 November 2024) and the current minimum qualifying rate (the greater of the contract rate plus 2% and 5.25%) come from a search tool's excerpt of OSFI pages, not a direct read [O1]. Whether OSFI has changed the rule since was not checked.
-4. **GST on real estate commission** follows from the general GST rule; no CRA page saying so for commissions specifically was found.
-5. **Commission and legal fee levels.** No primary source states typical rates. BCFSA says commissions are negotiable [R1]; its pages could not be fetched directly and were read through search excerpts. Secondary write-ups quote tiered commission structures; none is used here. The worked example's rates are invented.
-6. **Land title registration fees** (Land Title and Survey Authority) and mortgage discharge fees were not researched; both are small.
-7. **House-price growth.** No official planning assumption for Canadian or BC house prices was found. The returns primer reports that the macrohistory data set it reviewed has empty housing-return columns for Canada. Statistics Canada's study assumed 6% a year for its main estimates and showed a 4% rate changes the results materially [S1]; that is a research assumption from 2010, not a recommendation.
-8. **Capital gains inclusion rate.** The partial-shelter example uses the 2026 half inclusion; the BC tax primer owns that rule.
-9. **New housing GST rebates** and the GST treatment of a substantially renovated home were not researched.
-10. **The C.D. Howe estimate [S2]** was read only through a search excerpt of the memo, and it is a think-tank analysis, not an official figure.
-11. **Retirees qualifying for a new mortgage** (for example, a bridge loan while buying before selling) was not researched; the FCAC's renewal page speaks only of the new lender's criteria [F4].
-12. **Home owner grant in 2026.** The pages read state the 2027 amounts and the 2026 threshold; the 2026 grant amounts for northern and rural properties were not stated beyond the $200 supplement that ends in 2027 [B9][B10].
+3. **OSFI and renewal.** OSFI's minimum qualifying rate page (2026-01-29) was read directly and says the rate is reviewed "at least annually" [O1]; the 21 November 2024 effective date of the straight-switch exemption comes from a search excerpt of OSFI's announcement [O2]. The exemption covers federally regulated lenders only; provincially regulated lenders such as BC credit unions were not researched.
+4. **Commission and legal fee levels.** No primary source states typical rates. BCFSA says commissions are negotiable [R1]; its pages could not be fetched directly and were read through search excerpts. Secondary write-ups quote tiered commission structures; none is used here. The worked example's rates are invented.
+5. **Land title registration fees** (Land Title and Survey Authority) and mortgage discharge fees were not researched; both are small.
+6. **House-price growth.** No official planning assumption for Canadian or BC house prices was found. The returns primer reports that the macrohistory data set it reviewed has empty housing-return columns for Canada. Statistics Canada's study assumed 6% a year for its main estimates and showed a 4% rate changes the results materially [S1]; that is a research assumption from 2010, not a recommendation.
+7. **Capital gains inclusion rate.** The partial-shelter example uses the 2026 half inclusion; the BC tax primer owns that rule.
+8. **New housing GST rebates** and the GST treatment of a substantially renovated home were not researched.
+9. **The C.D. Howe estimate [S2]** was read only through a search excerpt of the memo: the PDF downloaded, but its text could not be extracted past the first paragraph. It is a think-tank analysis, not an official figure.
+10. **Retirees qualifying for a new mortgage** (for example, a bridge loan while buying before selling) was not researched; the FCAC's renewal page speaks only of the new lender's criteria [F4].
+11. **Home owner grant in 2026.** The pages read state the 2027 amounts and the 2026 threshold; the 2026 grant amounts for northern and rural properties were not stated beyond the $200 supplement that ends in 2027 [B9][B10].
 
 ## Sources
 
@@ -330,14 +329,16 @@ Primary sources first. Dates are each page's own "last updated" or "page details
 
 **Office of the Superintendent of Financial Institutions (OSFI)**
 
-- [O1] OSFI exempts uninsured mortgage straight switches from the prescribed MQR and implements portfolio LTI limits; and Minimum qualifying rate for uninsured mortgages. Read through a search tool's excerpts, not fetched directly. https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-exempts-uninsured-mortgage-straight-switches-prescribed-mqr-implements-portfolio-lti-limits and https://www.osfi-bsif.gc.ca/en/supervision/financial-institutions/banks/minimum-qualifying-rate-uninsured-mortgages
+- [O1] Minimum qualifying rate for uninsured mortgages (2026-01-29). https://www.osfi-bsif.gc.ca/en/supervision/financial-institutions/banks/minimum-qualifying-rate-uninsured-mortgages
+- [O2] OSFI exempts uninsured mortgage straight switches from the prescribed MQR and implements portfolio LTI limits. Read through a search tool's excerpt. https://www.osfi-bsif.gc.ca/en/guidance/guidance-library/osfi-exempts-uninsured-mortgage-straight-switches-prescribed-mqr-implements-portfolio-lti-limits
 
 **Canada Revenue Agency (CRA)**
 
 - [C1] Principal residence (2026-02-05). https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12700-capital-gains/principal-residence-other-real-estate.html
 - [C2] Income Tax Folio S1-F3-C2, Principal Residence, ¶2.6.1–2.6.6, 2.9–2.20, 2.28, 2.31–2.35, 2.48–2.64. https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html
 - [C3] Reporting the sale of your principal residence for individuals (other than trusts) (2021-06-26). https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/federal-government-budgets/budget-2016-growing-middle-class/reporting-sale-your-principal-residence-individuals.html
-- [C4] GST/HST Info Sheet GI-004, Sales by Individuals of Owner-Occupied Homes. Read through a search tool's excerpt. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/gi-004/sales-individuals-owner-occupied-homes.html
+- [C4] GST/HST Info Sheet GI-004, Sales by Individuals of Owner-Occupied Homes (August 2004; page 2026-10-13). https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/gi-004/sales-individuals-owner-occupied-homes.html
+- [C5] GST/HST in special cases, section "Real estate agents (services)" (2026-06-18). https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-special-cases.html
 
 **Government of British Columbia**
 
