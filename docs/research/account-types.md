@@ -13,11 +13,11 @@ Every example figure below is invented, for a fictional household.
 ## Findings
 
 - **RRSP room is per person and comes from last year's pay.** Each year's new room is the lesser of 18% of the previous year's earned income and the RRSP dollar limit, less the previous year's pension adjustment; unused room carries forward without limit [L1]. The dollar limit is $33,810 for 2026, $35,390 for 2027 and $36,390 for 2028 [C1]. Because room is based on the previous year, the last working year still creates room that can be used the year after retiring, and then new room stops.
-- **An employer match into a group RRSP is taxable pay that the employee then deducts.** The employer's contribution is a taxable benefit, reported on the T4 under code 40 [C2][C3]. The employer need not withhold income tax on it when it has reasonable grounds to believe the employee can deduct it [C3], so with enough room the match is tax-neutral in the year. It uses the employee's own RRSP room. It is pensionable for CPP, and insurable for EI only when the employee can withdraw it [C3]. A projection can model it as extra employment income plus an equal RRSP contribution by that person, drawn from that person's room.
-- **A match paid into a DPSP instead works differently.** Employer contributions to a deferred profit sharing plan (DPSP) are not taxable pay; they reduce the next year's RRSP room through the pension adjustment [L1][C4]. Which kind of plan the match goes into is a household fact the planner has to ask for.
+- **An employer match into a group RRSP is taxable pay that the employee then deducts.** The employer's contribution is a taxable benefit, reported on the T4 under code 40 [C2][C3]. The employer need not withhold income tax on it when it has reasonable grounds to believe the employee can deduct it [C3], so with enough room the match is tax-neutral in the year. It uses the employee's own RRSP room. It is pensionable for CPP, and insurable for EI only when the employee can withdraw it [C3]. A projection can model it as extra employment income plus an equal RRSP contribution by that person, drawn from that person's room. A match paid into a deferred profit sharing plan (DPSP) instead is not taxable pay but reduces the next year's room through the pension adjustment [L11][L12][L1], so which plan receives the match is a household fact the planner has to ask for.
 - **Contributing and deducting are separate events.** Contributions made up to 60 days after year end count for the year [L1]; a contribution need not be deducted in the year it is made and can be carried forward [C4]. Up to $2,000 over the limit is tolerated; beyond that the excess is taxed at 1% a month [C4]. Withdrawals do not restore RRSP room [L1].
 - **A spousal RRSP moves future income to the other partner, with a three-year attribution rule.** The contributor uses their own room and takes the deduction; the partner owns the account and is taxed on withdrawals. If the contributor paid into any spousal RRSP for that partner in the year of a withdrawal or the two years before, the withdrawal is taxed to the contributor, up to the amount of those contributions [L1][C4]. RRIF payments up to the yearly minimum are exempt [L2].
 - **An RRSP must become a RRIF, an annuity or cash by 31 December of the year its owner turns 71** [L1][C4]. A RRIF then has a yearly minimum withdrawal: the 1 January value times a factor for the owner's age on 1 January, which is 1 ÷ (90 − age) below 71, 5.28% at 71, rising to 20% from 95 [L2][L3]. There is no minimum in the year the RRIF is opened, and the owner can elect, before the first payment, to use a younger spouse's age [L2][C4]. The factors are fixed in regulation, unchanged since 2015.
+- **At the first death, registered accounts can pass to the surviving spouse without tax.** Otherwise the whole value of an RRSP or RRIF is taxed as the deceased's income in the year of death [L1][L2]. A spouse can continue a RRIF as successor annuitant, or receive an RRSP or RRIF and deduct it by transferring it to their own plan [L2][C4]. A spouse can become successor holder of a TFSA, or receive it and re-contribute it without using their own room by the end of the following year [L14][L4]. The BC tax primer covers non-registered property at death (a deemed sale, except on transfer to a spouse).
 - **Federal Budget 2026 proposes ending the conversion at 71.** It announces an intention to merge the RRSP and RRIF into a single "RRSP for life", keep minimum withdrawals after 71, and consult on a spousal successor-holder feature and direct tax-free transfers at death; comments close 8 January 2027 [D1]. Nothing is drafted or in force.
 - **TFSA room is $7,000 for 2026, and $109,000 in total for someone who has been 18 or older and resident in Canada every year since 2009** [L4][C5]. Withdrawals are added back to room on 1 January of the following year [C5]. Income and withdrawals are tax-free and do not affect OAS, GIS, EI, the Canada child benefit, the Canada workers benefit or the GST credit [C6]. The 2027 limit was not yet published on 2026-11-12; by the statutory formula it will be $7,000 or $7,500 [L4].
 - **In a non-registered account, tax follows whose money it was, not whose name is on the account.** Income on a joint account is split by contribution [C7]. Income and capital gains on property one spouse gives or lends to the other are taxed back to the giver [L5][L6], except for fair-value sales, loans at the prescribed rate (3% in the fourth quarter of 2026), spousal RRSP premiums and TFSA contributions [L7][C8]. Cost base is averaged across identical holdings [L8].
@@ -91,7 +91,7 @@ A **group RRSP** is a set of individual RRSPs that an employer arranges with one
 
 **How it counts against room:** the employer's contribution goes into the employee's own RRSP, so it is a premium to an RRSP of which the employee is the annuitant, deducted under the same limit as the employee's own contributions [L1]. The income inclusion and the deduction cancel, which is why the employer may skip withholding [C3]. In effect, matched dollars and the employee's own dollars draw on the same room. No CRA page read for this primer says in so many words that the employer's contribution is deducted by the employee (see Open questions).
 
-**A match into a DPSP is different.** Some employers pay the matching portion into a deferred profit sharing plan rather than the group RRSP. Employer contributions to a DPSP are not taxable when made; they produce a pension adjustment on the T4, which reduces the employee's RRSP room the following year [L1][C4]. The DPSP contribution limit is half the money purchase limit: $17,695 for 2026 [C1]. A DPSP may also have a vesting period, which a group RRSP does not.
+**A match into a DPSP is different.** Some employers pay the matching portion into a deferred profit sharing plan rather than the group RRSP. The Act excludes from taxable employment benefits any benefit "derived from the contributions of the taxpayer's employer to or under a deferred profit sharing plan" (a list that includes registered pension plans but not RRSPs) [L11]. Instead, the employee's "pension credit ... under a deferred profit sharing plan" is part of their pension adjustment [L12], reported in box 52 of the T4 [C4], which reduces the employee's RRSP room the following year [L1]. The DPSP contribution limit is half the money purchase limit: $17,695 for 2026 [C1]. Vesting rules for DPSPs were not researched here.
 
 **What a planner needs to model a group RRSP match** (facts for the later fidelity decision):
 
@@ -198,16 +198,16 @@ The dollar limit is credited for every year in which the person is 18 or older a
 
 | Years | Dollar limit each year | Source |
 | --- | --- | --- |
-| 2009–2012 | $5,000 | [L4] |
-| 2013–2014 | $5,500 | [L4] |
-| 2015 | $10,000 | [L4] |
+| 2009–2012 | $5,000 | [L4][C1] |
+| 2013–2014 | $5,500 | [L4][C1] |
+| 2015 | $10,000 | [L4][C1] |
 | 2016–2018 | $5,500 | [C1] |
 | 2019–2022 | $6,000 | [C1] |
 | 2023 | $6,500 | [C1] |
 | 2024–2026 | $7,000 | [C1][C5] |
 | 2027 | not yet published | [C1] |
 
-The total for a person who has qualified every year since 2009 is $109,000 by 2026 (computed here from the table). The 2016–2018 and 2019–2022 rows come from the CRA's limits page as summarised by the fetch tool, which reported rows only from 2022; the earlier rows are consistent with the CRA's statement that the 2026 total is the sum of all limits, but were not re-read row by row (see Open questions).
+The total for a person who has qualified every year since 2009 is $109,000 by 2026 (computed here from the table).
 
 **How the limit is set:** from 2016, the limit is $5,000 indexed to inflation for each year after 2009 under the Act's general indexing rule, rounded to the nearest $500 [L4]. It only moves when cumulative inflation crosses a $500 step.
 
@@ -229,7 +229,12 @@ The attribution rules described under Non-registered accounts do not apply to mo
 
 ### At death
 
-A surviving spouse can become the **successor holder** of a TFSA, so that the account continues as their own [L4]. The details (how this differs from naming the spouse as beneficiary, and how income after death is taxed) were not read for this primer (see Open questions).
+A surviving spouse can take over a TFSA in one of two ways:
+
+- **Successor holder:** the Act treats the survivor as the account's holder "at and after the death" if they acquire all of the deceased's rights as holder [L14], which happens when the contract or will names them as the new holder [C9]. The account continues as the survivor's TFSA.
+- **Beneficiary:** the account ends, and the survivor receives a payment out of it. The survivor can put that payment into their own TFSA as an **exempt contribution**, which uses none of their own room, up to the amount received, by the end of the calendar year after the death, by designating it on a prescribed form within 30 days of contributing [L4][C9].
+
+Either way the survivor can end up holding both partners' TFSA savings tax-free, without needing extra room. How income earned in the account between the death and the payout is taxed was not researched (see Open questions).
 
 ## Non-registered accounts
 
@@ -264,12 +269,14 @@ Unlike registered accounts, non-registered accounts can be held jointly. For tax
 - **Income:** if a person transfers or lends property to their spouse or common-law partner, any income or loss from that property (or property substituted for it) is taxed as the transferor's [L5].
 - **Capital gains:** taxable capital gains and allowable losses on transferred or lent property are likewise taxed to the transferor [L6].
 
-The main exceptions [L7]:
+A related rule sets the tax cost of a gift between spouses. When one spouse transfers capital property (such as shares) to the other, both resident in Canada, the property is deemed sold at its ACB and acquired by the recipient at that same ACB, unless the transferor elects otherwise on their return [L13]. So a gift between spouses triggers no gain at the time, and the eventual gain is attributed back to the giver.
 
-- **Sale at fair value:** the transferor receives property worth at least as much, and elects out of the automatic spousal rollover (subsection 73(1), not read here).
+The main exceptions to attribution [L7]:
+
+- **Sale at fair value:** the transferor receives property worth at least as much, and elects out of the rollover at cost just described, so any gain to date is taxed to the transferor at the time of the sale.
 - **Loan at the prescribed rate:** interest is charged at least at the CRA's prescribed rate in force when the loan was made (or an arm's-length rate, if lower), and each year's interest is paid within 30 days after year end. The prescribed rate for such loans is 3% for the fourth quarter of 2026 [C8]; the rate is locked for the life of the loan.
 - **Spousal RRSP premiums** that are deductible, and **contributions to the spouse's TFSA** while the money stays in the TFSA.
-- The rules stop when the partners are living apart because of a relationship breakdown.
+- Income attribution stops for any period the partners are living apart because of a relationship breakdown; capital-gains attribution also stops then, if they jointly elect it (subsection 74.5(3)).
 
 **Why it matters to a projection:** a household where one partner earns much more will often hold non-registered savings that were built from the higher earner's pay. If the planner lets the user put such savings in the lower earner's name, it will understate tax unless it models attribution. The options for a later ticket range from treating the account's owner as the taxpayer (simple, and correct when each partner saved from their own income) to tracking the source of each account's money.
 
@@ -298,15 +305,14 @@ Per-person figures that are not published but come from each person's own record
 
 1. **The employee's deduction of a group RRSP match was not stated in words by any page read.** The conclusion that the employer's contribution is deducted by the employee, out of the employee's own room, rests on the Act (a premium to the employee's RRSP) [L1] and the T4130 rule that the employer need not withhold tax when it believes "the employee can deduct the contribution" [C3]. Guide T4040 and the line 20800 page, as read, do not mention group RRSP employer contributions. The final third of T4040 (characters 200,000 onward) was not read.
 2. **CPP treatment of a restricted group RRSP match.** T4130 says contributions the employee cannot withdraw before retirement or leaving are "not insurable" for EI, but does not say whether they are pensionable for CPP; the benefits chart, as extracted, was ambiguous [C2][C3]. The effect is small.
-3. **Group RRSP versus DPSP is a household fact to collect.** Many employers pair a group RRSP with a DPSP for the match. Employer pensions are out of v1 scope, but a DPSP match produces a pension adjustment that reduces RRSP room. Whether v1 models a DPSP is a scope question for the map.
+3. **Group RRSP versus DPSP is a household fact to collect.** Some employers pay the match into a DPSP alongside the group RRSP. Employer pensions are out of v1 scope, but a DPSP match produces a pension adjustment that reduces RRSP room. Whether v1 models a DPSP is a scope question for the map.
 4. **The 2027 TFSA limit was not published on 2026-11-12.** By the formula [L4] it is $7,000 or $7,500. A rough calculation here, using historical indexation factors not re-verified and the 2.6% factor for 2027 that the BC tax primer computed (itself not yet published by the CRA), gives an unrounded $7,372, which would round to $7,500. Treat that as an estimate until the CRA publishes it, usually in late November.
-5. **Earlier TFSA limits from the CRA table.** The 2016–2022 limits in the TFSA table come from the CRA limits page, but the fetch returned rows only from 2022 onward; the 2016–2021 values and the $109,000 total were checked for internal consistency, not read row by row.
-6. **"RRSP for life" is proposed, not law.** Budget 2026 announces the intention and consults until 8 January 2027 [D1]. If enacted, the conversion at 71 would go, minimum withdrawals after 71 would stay, and death rules might change (a spousal successor holder for RRSPs, direct transfers to a survivor's plans). No draft legislation or effective date exists. An engine that treats "convert by 71" and "minimum from the year after conversion" as separate rules would adapt more easily.
-7. **2026 RRSP contribution deadline.** 1 March 2027 is computed here from the 60-day rule [L1]; the CRA's statement of the 2026-year date was not read.
-8. **Not traced to a primary source:** how return-of-capital distributions reduce ACB, the superficial loss rule, whether income earned on attributed income ("second-generation income") is itself attributed, and the mechanics of the subsection 73(1) spousal rollover at cost. The archived CRA bulletin IT-511R covers the attribution points but was not read.
-9. **TFSA at death.** The successor-holder rule appears in the Act [L4] but the CRA's death-of-holder page was not read, so the difference between a successor holder and a spouse named as beneficiary is not covered.
-10. **CRA guides read are for the 2025 tax year.** Guide T4040 is Rev. 25, for 2025 returns [C4]. The rules quoted from it are unchanged in the Act as consolidated to 2026-10-19 [L1][L2], but its dated examples (such as the 2 March 2026 deadline) are for 2025.
-11. **Out of scope here:** the Home Buyers' Plan and Lifelong Learning Plan, locked-in accounts, FHSAs, employer pension plans and pension adjustment reversals.
+5. **"RRSP for life" is proposed, not law.** Budget 2026 announces the intention and consults until 8 January 2027 [D1]. If enacted, the conversion at 71 would go, minimum withdrawals after 71 would stay, and death rules might change (a spousal successor holder for RRSPs, direct transfers to a survivor's plans). No draft legislation or effective date exists. An engine that treats "convert by 71" and "minimum from the year after conversion" as separate rules would adapt more easily.
+6. **2026 RRSP contribution deadline.** 1 March 2027 is computed here from the 60-day rule [L1]; the CRA's statement of the 2026-year date was not read.
+7. **Not traced to a primary source:** how return-of-capital distributions reduce ACB, the superficial loss rule, and whether income earned on attributed income ("second-generation income") is itself attributed. The archived CRA bulletin IT-511R covers the attribution points but was not read.
+8. **TFSA at death, remaining gaps.** The successor-holder and exempt-contribution rules are sourced [L4][L14][C9], but how income earned after death and before payout is taxed, and the CRA's subpages for successor holders and beneficiaries, were not read. The CRA notes that whether a successor holder designation works also depends on provincial succession law [C9].
+9. **CRA guides read are for the 2025 tax year.** Guide T4040 is Rev. 25, for 2025 returns [C4]. The rules quoted from it are unchanged in the Act as consolidated to 2026-10-19 [L1][L2], but its dated examples (such as the 2 March 2026 deadline) are for 2025.
+10. **Out of scope here:** the Home Buyers' Plan and Lifelong Learning Plan, locked-in accounts, FHSAs, employer pension plans and pension adjustment reversals.
 
 ## Sources
 
@@ -320,6 +326,7 @@ Canada Revenue Agency:
 - [C6] "What is a TFSA", page dated 2026-09-17. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/what.html
 - [C7] "Line 12100 – Interest and other investment income", page dated 2026-01-20. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
 - [C8] "Prescribed interest rates, fourth calendar quarter 2026", page dated 2026-08-28. https://www.canada.ca/en/revenue-agency/services/tax/prescribed-interest-rates/2026-q4.html
+- [C9] "What happens when a TFSA holder dies", page dated 2026-10-06. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/death-of-holder/what-happens.html
 
 Department of Finance:
 
@@ -337,6 +344,10 @@ Legislation, Justice Laws website, current to 2026-10-19:
 - [L8] Income Tax Act, section 47 (averaging the cost of identical properties). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-47.html
 - [L9] Income Tax Act, section 207.02 (tax on excess TFSA amount). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.02.html
 - [L10] Income Tax Act, section 54 (definition of adjusted cost base). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-54.html
+- [L11] Income Tax Act, paragraph 6(1)(a), subparagraph (i) (benefits from employer contributions to a DPSP and other listed plans excluded from employment income). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-6.html
+- [L12] Income Tax Regulations, subsection 8301(1) (pension adjustment includes the pension credit under a DPSP). https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.,_c._945/section-8301.html
+- [L13] Income Tax Act, subsections 73(1) and (1.01) (transfer of capital property to a spouse deemed at adjusted cost base unless the transferor elects otherwise). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-73.html
+- [L14] Income Tax Act, subsection 146.2(1), definition of holder (a survivor who acquires all the holder's rights becomes the holder). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.2.html
 
 Notes on the sources:
 
