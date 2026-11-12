@@ -1,6 +1,6 @@
 # CPP and OAS: amounts, timing and stopping work early
 
-Research primer for [issue #3](https://github.com/gartholomew/retirement-planning/issues/3), part of the map in [issue #1](https://github.com/gartholomew/retirement-planning/issues/1).
+Research primer for issue #3, part of the map in issue #1.
 Figures are for **2026** unless a row says otherwise, checked on 2026-11-12. Every household, person and amount in an example is fictional.
 
 ## Findings
