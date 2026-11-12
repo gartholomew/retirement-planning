@@ -4,6 +4,8 @@ A planner a household uses to explore when and how its members stop working, and
 
 ## Language
 
+### Plans
+
 **Household profile**:
 The facts about a household that a projection starts from, such as ages, account balances, incomes and debts. Private to the household.
 _Avoid_: Our numbers, inputs, personal data
@@ -20,6 +22,16 @@ _Avoid_: Dial, knob, option
 A named set of lever and assumption settings applied to a household profile.
 _Avoid_: Path, run, what-if
 
+### Working and retiring
+
+**Retirement date**:
+The date a person leaves their career job. Any part-time work after it is phased retirement.
+_Avoid_: Stop date, exit date
+
+**Phased retirement**:
+A span of part-time paid work that starts at a person's retirement date and lasts a set number of years.
+_Avoid_: Semi-retirement, bridge job, part-time retirement
+
 **Drawdown strategy**:
 The rule for which accounts fund spending in retirement, and in what order.
 _Avoid_: Income strategy, withdrawal order, decumulation plan
@@ -27,3 +39,25 @@ _Avoid_: Income strategy, withdrawal order, decumulation plan
 **Benefit timing**:
 The ages at which each person starts their government retirement benefits (CPP and OAS).
 _Avoid_: Pension start, claiming age
+
+**Planning age**:
+The age a projection runs to, set so there is only a one-in-four chance of living longer. For a couple, it is set on the chance that either partner is still alive.
+_Avoid_: Life expectancy, end age
+
+### Spending and outcomes
+
+**Retirement spending**:
+The household's yearly living spending from the first retirement date on, in today's dollars, apart from mortgage payments and one-time costs.
+_Avoid_: Budget, withdrawal, income need
+
+**Survivor spending**:
+Retirement spending after the first death, as a share of the couple's.
+_Avoid_: Widow's budget, single spending
+
+**Sustainable spending**:
+The highest retirement spending that lasts until the last death, given each person's retirement date.
+_Avoid_: Safe spending, safe withdrawal amount, FI spending
+
+**Earliest retirement date**:
+The earliest pair of retirement dates, a set gap apart, at which a given retirement spending lasts until the last death.
+_Avoid_: FIRE date, FI date, freedom date
