@@ -1,19 +1,19 @@
 # BC tax rules for a retirement projection, and yearly figures
 
-Research primer for ticket #4. Written 2026-11-11. Figures are for the **2026 tax year** unless a different year is named beside them. Every household in this document is fictional and every example figure is invented.
+Research primer for ticket #4. Written 2026-11-11; figures for 2026 and 2027 re-checked against their sources on 2026-11-12. Figures are for the **2026 tax year** unless a different year is named beside them. Every household in this document is fictional and every example figure is invented.
 
 Source labels such as [F1] point to the [Sources](#sources) list at the end. "Computed here" marks a figure this primer derived from sourced inputs; it is not an official figure.
 
 ## Findings
 
 - **Income tax is two separate calculations added together.** A BC resident pays federal tax on the federal brackets plus BC tax on the BC brackets, both applied to the same taxable income. For 2026 the federal rates are 14%, 20.5%, 26%, 29% and 33%, and the BC rates are 5.60%, 7.70%, 10.50%, 12.29%, 14.70%, 16.80% and 20.50% [F1][B1].
-- **BC changed two things in 2026.** Its lowest rate rose from 5.06% to 5.60% for the 2026 tax year [B1], and it froze indexation of its bracket thresholds and its credit amounts for the 2027 to 2030 tax years, with indexation resuming in 2031 [B1][B2]. The freeze is in the BC Income Tax Act, section 4.52 (4.25) [B3]. Federal thresholds keep rising each January with the Consumer Price Index: 2.0% for 2026 [F2], and 2.6% for 2027 as computed here from Statistics Canada data, not yet published by the CRA [C1].
+- **BC changed two things in 2026.** Its lowest rate rose from 5.06% to 5.60% for the 2026 tax year [B1], and it froze indexation of its bracket thresholds and its credit amounts for the 2027 to 2030 tax years, with indexation resuming in 2031 [B1][B2]. The freeze is in the BC Income Tax Act, section 4.52 (4.25) [B3]. Federal thresholds keep rising each January with the Consumer Price Index: 2.0% for 2026 [F2], and 2.6% for 2027. The CRA had not published the 2027 factor on 2026-11-12; 2.6% is computed here from Statistics Canada data [C1] and matches the 2027 credit amounts quoted in the federal Budget 2026 annex [D2].
 - **Tax is assessed per person, not per household,** so how income is divided between partners changes the total. Pension income splitting lets one partner allocate up to 50% of eligible pension income to the other [F3]. RRIF payments qualify from age 65; lump-sum RRSP withdrawals, CPP and OAS never qualify [F4][L2].
 - **Clawbacks stack on top of the bracket rates.** The OAS recovery tax takes 15% of net income above $95,323 (2026) [L7][F2]. The age amount shrinks by 15% of net income above $46,432 federally and $44,119 in BC [L2][B3][F2][B2]. Both are tested on each person's own net income, and both count the grossed-up value of dividends and the taxable half of capital gains.
 - **Investment income is taxed three ways.** Interest is taxed in full. Half of a realised capital gain is taxed [L4]. Canadian dividends are grossed up (38% eligible, 15% non-eligible) and then earn a federal and a BC dividend tax credit [L5][L6][B2].
 - **Withholding is a prepayment, not the tax.** RRSP withdrawals have 10%, 20% or 30% withheld depending on the size of each withdrawal [F6]; RRIF payments have nothing withheld on the yearly minimum and the same rates on any excess [L8]. Final tax is settled on the return, so a yearly projection needs withholding only for cash-flow timing.
 - **Payroll deductions for 2026** top out at $4,646.45 of CPP contributions and $1,123.07 of EI premiums per employee [F10]. For 2027 the base CPP rate falls, taking the main employee rate from 5.95% to 5.75% [F8][O1].
-- **One official source is machine-readable.** The CRA's payroll formulas guide (T4127) publishes its rate and threshold tables as CSV files twice a year, served with open cross-origin headers [F10]. Everything else read for this primer is an HTML table. Statistics Canada's CPI is available through a JSON API, and the indexation factors can be reproduced from it [C1].
+- **Two official sources are machine-readable.** The CRA's payroll formulas guide (T4127) publishes its rate and threshold tables as CSV files twice a year [F10], and Statistics Canada serves the Consumer Price Index through a JSON API with open cross-origin headers, from which both indexation factors can be reproduced [C1]. Every other source of yearly figures read for this primer is an HTML table.
 - **Some figures need a finer key than a tax year.** The OAS recovery tax is set by one year's income and collected from payments in a later July-to-June period [S1][L7]. The payroll tables are keyed by edition (January and July), and the July edition can carry catch-up rates that are not the annual rate [F10]. A rate changed mid-year appears on the return as a blended full-year rate [D1].
 
 ## Brackets and rates
@@ -55,7 +55,9 @@ For comparison, the 2025 BC brackets had the same seven rates except the lowest,
 - **Federal:** each indexed amount is multiplied by A/B, where A is the average monthly Consumer Price Index for Canada over the 12 months ended September 30 before the tax year, and B is the same average for the 12 months before that. Averages are rounded to three decimals and results to the nearest dollar [L1]. The factor was 2.0% for 2026, 2.7% for 2025, 4.7% for 2024 and 6.3% for 2023 [F2].
 - **BC:** the same formula using the Consumer Price Index for British Columbia [B3]. The factor was 2.8% for 2025 and 2.2% for 2026 [B2]. A negative factor is treated as zero [B3].
 
-Both formulas use data that is complete once Statistics Canada publishes the September index in mid-October, so next year's factor is knowable about ten weeks before the year starts. Applying the formula to Statistics Canada's published series reproduces both official 2026 factors (2.0% federal, 2.2% BC) and gives **2.6% for the federal 2027 factor** and 2.4% for the BC factor that would have applied to 2027 without the freeze. Both 2027 values are computed here [C1]; the CRA page had no 2027 column when read [F2].
+Both formulas use data that is complete once Statistics Canada publishes the September index in mid-October, so next year's factor is knowable about ten weeks before the year starts. Applying the formula to Statistics Canada's published series reproduces both official 2026 factors (2.0% federal, 2.2% BC) and gives **2.6% for the federal 2027 factor** and 2.4% for the BC factor that would have applied to 2027 without the freeze. Both 2027 values are computed here [C1]; the CRA page still had no 2027 column on 2026-11-12 [F2].
+
+The federal Budget 2026 annex, dated 2026-11-05, corroborates 2.6%. It quotes three Canada caregiver credit figures "for 2027": $9,001, $2,812 and an income threshold of $21,136 [D2]. The CRA's 2026 values are $8,773, $2,740 and $20,601 [F2]. Indexing the unrounded amounts (2025 values times 1.020) by 2.6% reproduces the 2027 figures to within a dollar; 2.5% or 2.7% misses each by $3 to $21 (computed here). The annex also says the $9,001 provides "tax relief of up to $1,260", which is 14% of it, so the federal credit rate stays 14% for 2027.
 
 ### The BC freeze
 
@@ -99,7 +101,7 @@ What each one is:
 - **Pension income amount:** a credit on the first $2,000 (federal) or $1,000 (BC) of **eligible pension income**. Neither figure is indexed [L1][B2]. Eligibility is the same test used for pension income splitting, described in the next section. Worth up to $280 federal and $56 BC per person in 2026 (computed here).
 - **Transfers between spouses:** a person who cannot use all of their age amount, pension income amount or disability amount, because their own tax is already zero, can transfer the unused part to their spouse or common-law partner [L3][B2]. A projection that computes each partner's tax separately needs this step or it will overstate tax for couples with one low-income partner.
 
-**BC tax reduction credit.** A BC-only non-refundable credit for low net incomes. For 2026 the maximum is $690, reduced by 3.56% of net income above $25,570, reaching zero at $44,952. Budget 2026 raised it from $575 to $690 for 2026 to 2030 and paused its indexation for 2027 to 2030 [B2][B3]. It matters in low-income years such as a gap between stopping work and starting benefits, and its phase-out adds 3.56 points to the BC marginal rate inside that band.
+**BC tax reduction credit.** A BC-only non-refundable credit for low net incomes. For 2026 the maximum is $690, reduced by 3.56% of net income above $25,570, reaching zero at $44,952; for 2025 it was $562, reaching zero at $40,807 [B2]. The BC page says Budget 2026 increased it "from $575 to $690 for the 2026 to 2030 tax years" [B2]; $575 is not the 2025 figure, and is presumably what ordinary indexation would have produced for 2026 (an inference, not stated on the page). In the Act the $690 is the base amount with no end date: it was exempted from indexation for 2026, is frozen for 2027 to 2030 like everything else, and so indexes from $690 again from 2031 [B3]. It matters in low-income years such as a gap between stopping work and starting benefits, and its phase-out adds 3.56 points to the BC marginal rate inside that band.
 
 **Not covered here:** the medical expense credit, the disability amount, charitable donations and the caregiver credits exist in both systems [F2][B2] but depend on facts a retirement projection does not usually hold.
 
@@ -230,7 +232,7 @@ Payroll deductions reduce take-home pay, and so the amount available to save, in
 
 The 5.95% is a 4.95% **base** contribution plus a 1% **first additional** contribution. Only the base part earns a tax credit, to a maximum of $3,519.45 for 2026 [B2]. _The treatment of the additional contributions as a deduction from income was not traced to a CRA page for this primer; see Open questions._
 
-**The 2027 rate cut.** The base CPP rate paid by employees falls from 4.95% to 4.75% on 1 January 2027 under Bill C-30, the Spring Economic Update 2026 Implementation Act [O1]. The CRA's table already shows the resulting 5.75% for 2027 [F8]. The Chief Actuary's report says other CPP provisions are unchanged [O1].
+**The 2027 rate cut.** The base CPP rate paid by employees (and matched by employers) falls from 4.95% to 4.75% on 1 January 2027, on the same band of earnings, under Division 5 of Part 3 of Bill C-30, the Spring Economic Update 2026 Implementation Act [O1]. The bill received royal assent on 18 June 2026 [P1]. The CRA's table already shows the resulting 5.75% for 2027 [F8]. The Chief Actuary's report says other CPP provisions are unchanged [O1].
 
 **Employment Insurance (EI) premiums** [F10][F9]:
 
@@ -263,8 +265,8 @@ Yearly figures fall into three kinds, and each kind comes from a different place
 
 | Source | What it publishes | When | Format | Could a program read it? |
 | --- | --- | --- | --- | --- |
-| CRA, T4127 Payroll Deductions Formulas [F10][F11] | Federal and every province's rates, thresholds and bracket constants (Table 8.1); basic amounts, index rates and the BC tax reduction figure (Table 8.2); CPP, CPP2 and EI rates and maximums (Tables 8.3 to 8.7) | Two editions a year, effective 1 January and 1 July. The files for the January 2026 edition were last modified 18 November and 2 December 2025; those for July 2026 on 21 May 2026. No January 2027 edition was listed on 2026-11-11 | HTML, PDF and **CSV** | **Yes.** Plain CSV over HTTPS, served with `access-control-allow-origin: *`, so a browser page on another site can fetch it. See the cautions below |
-| CRA, indexation adjustment page [F2] | The federal indexation factor and every indexed federal amount, four tax years side by side, including the age amount and the OAS recovery threshold | Page dated 2026-03-12; no 2027 column on 2026-11-11 | HTML tables | By scraping only |
+| CRA, T4127 Payroll Deductions Formulas [F10][F11] | Federal and every province's rates, thresholds and bracket constants (Table 8.1); basic amounts, index rates and the BC tax reduction figure (Table 8.2); CPP, CPP2 and EI rates and maximums (Tables 8.3 to 8.7) | Two editions a year, effective 1 January and 1 July. The files for the January 2026 edition were last modified 18 November and 2 December 2025; those for July 2026 on 21 May 2026. No January 2027 edition was listed on 2026-11-11 | HTML, PDF and **CSV** | **Yes.** Plain CSV over HTTPS. The first reading reported `access-control-allow-origin: *`, which would let a browser page on another site fetch it; the header was not re-checked on 2026-11-12. See the cautions below |
+| CRA, indexation adjustment page [F2] | The federal indexation factor and every indexed federal amount, four tax years side by side, including the age amount and the OAS recovery threshold | Page dated 2026-03-12; still no 2027 column on 2026-11-12 | HTML tables | By scraping only |
 | CRA, current-year rates and brackets [F1] | Federal brackets and rates, and every province's, for the current tax year | Page dated 2026-06-25 | HTML tables | By scraping only |
 | BC government, tax rates [B1] and basic credits [B2] | BC brackets, rates, every credit amount, whether each is indexed, the indexation factor, the tax reduction credit, dividend tax credit rates; current and prior year, with archive pages for earlier years | Updated 17 and 20 April 2026, after the February budget | HTML tables | By scraping only |
 | Service Canada, OAS recovery tax [S1] | Recovery thresholds by income year and recovery period, three periods at a time | Page dated 2026-09-29; maximum thresholds are final from October | HTML table | By scraping only |
@@ -275,7 +277,7 @@ Yearly figures fall into three kinds, and each kind comes from a different place
 
 **Cautions about the T4127 CSV files**, from reading them [F10]:
 
-- **They are payroll tables, not tax-return tables.** When a rate changes mid-year, the July edition carries a catch-up rate. The July 2026 file lists BC's first-bracket rate as 6.14%, not 5.60%. That is consistent with employers withholding at the old 5.06% for the first half of the year and 6.14% for the second, which averages 5.60%; the January file was not read to confirm it. The BC tax reduction figure is likewise 805 in the July file against a statutory $690. A program that reads the July file as the annual rate will be wrong.
+- **They are payroll tables, not tax-return tables.** When a rate changes mid-year, the July edition carries a catch-up rate. The July 2026 file lists BC's first-bracket rate as 6.14%, not 5.60%. That is consistent with employers withholding at the old 5.06% for the first half of the year and 6.14% for the second, which averages 5.60%; the January file was not read to confirm it. The BC tax reduction figure is likewise 805 in the July file against a statutory $690; 805 averaged with the $575 the BC page mentions [B2] is 690. A program that reads the July file as the annual rate will be wrong.
 - **They cover only what payroll needs.** They hold no age amount, pension income amount, OAS threshold or dividend rate.
 - **They are laid out for people.** Label rows, blank cells, thousands separators inside quoted strings, ISO-8859-1 encoding, and placeholders such as `BPAF` where the basic personal amount is a formula.
 - **File names change each edition** (for example `rates-income-thresholds-constants-26e.csv` under a `t4127-jul` folder), so a program needs the edition's index page to find them.
@@ -290,12 +292,12 @@ Yearly figures fall into three kinds, and each kind comes from a different place
 
 | Item | 2027 status | Source |
 | --- | --- | --- |
-| Federal brackets and credit amounts | Indexed; factor not yet published by the CRA. 2.6% computed here | [F2][C1] |
-| Federal lowest rate | 14%, unchanged | [D1] |
+| Federal brackets and credit amounts | Indexed; factor not yet published by the CRA. 2.6% computed here, and consistent with the 2027 caregiver amounts in the Budget 2026 annex | [F2][C1][D2] |
+| Federal lowest rate and credit rate | 14%, unchanged | [D1][D2] |
 | BC brackets and credit amounts | Frozen at 2026 values through 2030 | [B1][B2][B3] |
 | BC lowest rate | 5.60% in the current Act | [B3] |
 | BC tax reduction credit | $690 through 2030 | [B2] |
-| CPP | YMPE $76,700; employee rate 5.75%; maximum $4,209.00 | [F8][O1] |
+| CPP | YMPE $76,700; employee rate 5.75%; maximum $4,209.00. Base rate cut in law since 18 June 2026 | [F8][O1][P1] |
 | EI | Maximum insurable earnings $70,800; rate 1.64%; maximum $1,161.12 | [F9] |
 | OAS recovery threshold for 2027 income | Not published. About $97,800 if indexed by 2.6% (computed here) | [F2][C1] |
 | Filing and balance-due date | Proposed to move to May 15 for all individuals from the 2027 tax year | [D2] |
@@ -317,16 +319,16 @@ Could not confirm, or not read:
 4. **CPP2 for 2027.** The 2027 YAMPE and second additional contribution maximum were not read.
 5. **The cancelled capital gains increase.** A 2024 federal proposal to raise the inclusion rate above one half is not in the Act as consolidated to 2026-10-19 [L4], and the Budget 2026 annex does not revive it [D2]. The announcement cancelling it was not re-read for this primer.
 6. **A federal "top-up tax credit".** Secondary reporting describes a temporary credit that protects people whose credit amounts exceed the first bracket from the cut in the credit rate. The Department of Finance page read here does not mention it [D1], and it was not traced to a primary source. It would affect only people claiming unusually large credit amounts.
-7. **Royal assent date for Bill C-30.** The CPP rate cut is cited to the Chief Actuary's report, written when the bill was before Parliament [O1], and to the CRA's 2027 table [F8]. Parliament's own record of assent was not read.
-8. **The EI page's date.** The CRA EI page showed a 2027 row; its page date was not captured reliably.
-9. **BC Budget 2026 itself** was not read. The freeze and rate change are cited to the BC government's tax pages [B1][B2] and to the Act [B3].
-10. **Alternative minimum tax.** BC's minimum tax is 40% of the federal one for 2026 [B1]. The federal alternative minimum tax was not researched; it can apply in a year with a very large capital gain.
-11. **Tax forms.** The return's schedules and worksheets (the federal worksheet and form BC428, both named on the pages read [F5][B2]) define the calculation line by line and would be the natural source of test cases. They were not read.
+7. **The EI page's date.** The CRA EI page shows a 2027 row but its "date modified" reads 2025-09-16 [F9]. The 2027 figures are consistent with each other (1.64% of $70,800 is $1,161.12), but the page date cannot be used to tell when they appeared.
+8. **BC Budget 2026 itself** was not read. The freeze and rate change are cited to the BC government's tax pages, which name Bill 2, the Budget Measures Implementation Act, 2026, as the legislation [B1][B2], and to the consolidated Act, which already contains them [B3].
+9. **Alternative minimum tax.** BC's minimum tax is 40% of the federal one for 2026 [B1]. The federal alternative minimum tax was not researched; it can apply in a year with a very large capital gain.
+10. **Tax forms.** The return's schedules and worksheets (the federal worksheet and form BC428, both named on the pages read [F5][B2]) define the calculation line by line and would be the natural source of test cases. They were not read.
+11. **OAS maximum thresholds in the latest row.** The Service Canada table's last row (2026 income) shows round maximum thresholds of $155,320 and $161,320 [S1]. They depend on OAS amounts for 2027 to 2028 that are not yet set, so treat them as estimates. The page's note on when maximum thresholds become final was not matched to specific rows.
 
 Ambiguous or needing care:
 
-12. **The 2027 federal indexation factor of 2.6%** is computed here, not published. The Act allows the index to be "adjusted in such manner as may be prescribed" [L1]; the computation reproduced the published 2026 factors, which suggests no adjustment is in play, but the CRA's figure governs.
-13. **Summarised pages.** Canada.ca pages were read through a fetch tool that returns a summary. Figures were cross-checked where a second source existed: brackets against the T4127 CSV, the age amount against the Act, CPP and EI against the CSV and the BC page. The pension income eligibility table [F4], the Budget 2026 annex [D2] and the 2027 CPP and EI rows [F8][F9] rest on a single summarised reading.
+12. **The 2027 federal indexation factor of 2.6%** is computed here, not published by the CRA. The Act allows the index to be "adjusted in such manner as may be prescribed" [L1]. The computation reproduces the published 2026 factors, and the 2027 caregiver amounts in the Budget 2026 annex match it [D2], but the CRA's figure governs once published.
+13. **Summarised pages.** Canada.ca pages were read through a fetch tool that returns a summary. Figures were cross-checked where a second source existed: brackets against the T4127 CSV and the BC page, the age amount against the Act, CPP and EI against the CSV and the BC page. On 2026-11-12 the CRA indexation, CPP and EI pages [F2][F8][F9] were re-read, and the BC pages [B1][B2], the BC Act [B3], the Budget 2026 annex [D2], the Chief Actuary's report [O1] and Regulation 103 [L8] were read as full text. The pension income eligibility table [F4] still rests on a single summarised reading.
 14. **The eligibility table for pension income** is condensed from a longer CRA table of tax-slip boxes [F4]. A build should work from the CRA table, not from this summary.
 15. **The pension income amount page** [F4] describes the 2025 return. The $2,000 maximum is fixed in the Act [L2] and is not on the list of indexed amounts [L1].
 16. **Budget 2026 measures are proposals,** not law, as of the annex dated 2026-11-05 [D2].
@@ -340,14 +342,14 @@ Outside this ticket, noted so they are not lost:
 Federal, Canada Revenue Agency:
 
 - [F1] "Current year tax rates and income brackets (2026)", page dated 2026-06-25. https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html
-- [F2] "Indexation adjustment for personal income tax and benefit amounts", page dated 2026-03-12. https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
+- [F2] "Indexation adjustment for personal income tax and benefit amounts", page dated 2026-03-12, re-read 2026-11-12. https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
 - [F3] "Pension income splitting", page dated 2026-01-20. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/pension-income-splitting.html
 - [F4] "Line 31400 – Pension income amount", page dated 2026-01-20. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31400-pension-income-amount.html
 - [F5] "Line 30100 – Age amount", page dated 2026-07-29, describing the 2025 return. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-30100-amount.html
 - [F6] "Tax rates on withdrawals", page dated 2026-01-29. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/making-withdrawals/tax-rates-on-withdrawals.html
 - [F7] "Receiving income from a RRIF", page dated 2026-01-06. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif/receiving-income-a-rrif.html
 - [F8] "CPP contribution rates, maximums and exemptions", page dated 2026-11-09. https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html
-- [F9] "EI premium rates and maximums", read 2026-11-11. https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
+- [F9] "EI premium rates and maximums", page dated 2025-09-16 although it carries a 2027 row, read 2026-11-11 and 2026-11-12. https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
 - [F10] "T4127-JUL Payroll Deductions Formulas – 123rd Edition – Effective July 1, 2026", page dated 2026-06-03, with its CSV files. https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jul.html
   - Table 8.1, rates, income thresholds and constants: https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jul/rates-income-thresholds-constants-26e.csv
   - Table 8.2, other rates and amounts: https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4127-jul/other-rates-amounts-26e.csv
@@ -362,7 +364,8 @@ Federal, other departments:
 - [D1] Department of Finance, "Delivering a middle-class tax cut", page dated 2025-05-27. https://www.canada.ca/en/department-finance/news/2025/05/delivering-a-middle-class-tax-cut.html
 - [D2] Department of Finance, Budget 2026, "Tax measures: Supplementary information", date modified 2026-11-05. https://budget.canada.ca/2026/report-rapport/tm-mf-en.html
 - [D3] Department of Finance, Spring Economic Update 2026, "Tax measures: Supplementary information", 2026-04-28. https://budget.canada.ca/update-miseajour/2026/report-rapport/tm-mf-en.html
-- [O1] Office of the Chief Actuary, "33rd Actuarial Report supplementing the Revised 32nd Actuarial Report on the Canada Pension Plan". https://www.osfi-bsif.gc.ca/en/oca/actuarial-reports/33rd-actuarial-report-supplementing-revised-32nd-actuarial-report-canada-pension-plan
+- [O1] Office of the Chief Actuary, "33rd Actuarial Report supplementing the Revised 32nd Actuarial Report on the Canada Pension Plan", signed 28 May 2026, page dated 2026-06-08. https://www.osfi-bsif.gc.ca/en/oca/actuarial-reports/33rd-actuarial-report-supplementing-revised-32nd-actuarial-report-canada-pension-plan
+- [P1] Parliament of Canada, LEGISinfo, Bill C-30 (45th Parliament, 1st session), "Spring Economic Update 2026 Implementation Act": royal assent 2026-06-18. https://www.parl.ca/legisinfo/en/bill/45-1/c-30 (also served as JSON at the same address with `/json` appended)
 - [C1] Statistics Canada, Web Data Service, Consumer Price Index all-items series for Canada (vector 41690973) and British Columbia (vector 41692462), monthly to September 2026, released 2026-10-19. Endpoint: https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods
 
 Federal legislation, Justice Laws website, Income Tax Act current to 2026-10-19:
