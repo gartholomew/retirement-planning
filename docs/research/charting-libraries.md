@@ -295,7 +295,7 @@ visx 4.0.0 (2026-06-11) added React 19 to its peers, after 19 months without a r
 - **uPlot** 1.6.32 (2025-03-14) is canvas-only. Its released README lists "No stacked series" as a non-feature. The unreleased default branch adds `opts.stack.groups` ([README at 1.6.32](https://github.com/leeoniya/uPlot/blob/1.6.32/README.md)). It is a time-series tool built for speed this data does not need.
 - **AG Charts Community** 14.3.0 is MIT and actively released (12 releases in 2026), but its canvas bundle came to 238 KiB gzipped.
 - **Victory** 38.1.0 (released 2026-11-12) installs 47 packages for the umbrella package. I did not evaluate it further.
-- **Unovis** installs 96 packages through `@unovis/ts`, including map and graph libraries.
+- **Unovis** installs 65 runtime packages (96 with `@types`) through `@unovis/ts`, including map and graph libraries such as `maplibre-gl`, `leaflet` and `three`.
 - **Mantine Charts** is a set of Recharts components styled for Mantine (`recharts >=3.2.1` is a peer). It is a pairing for Recharts rather than a separate option.
 
 ### Pairing with a component library
