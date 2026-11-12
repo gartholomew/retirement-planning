@@ -61,3 +61,33 @@ _Avoid_: Safe spending, safe withdrawal amount, FI spending
 **Earliest retirement date**:
 The earliest pair of retirement dates, a set gap apart, at which a given retirement spending lasts until the last death.
 _Avoid_: FIRE date, FI date, freedom date
+
+**Spending rule**:
+How retirement spending responds to investment results, for example a cut after a market fall.
+_Avoid_: Withdrawal strategy, guardrails, flexible spending
+
+### Markets and uncertainty
+
+**Today's dollars**:
+An amount expressed in this year's purchasing power, with assumed inflation taken out of later years' amounts.
+_Avoid_: Real dollars, constant dollars, inflation-adjusted dollars
+
+**Future dollars**:
+An amount as it will actually be paid in its own year, with inflation left in.
+_Avoid_: Nominal dollars, current dollars
+
+**Investment return**:
+The yearly rate at which the household's investment accounts grow, with inflation left in.
+_Avoid_: Growth rate, yield, rate of return
+
+**Real return**:
+The investment return with inflation taken out.
+_Avoid_: Inflation-adjusted return, net return
+
+**Stress test**:
+A scenario rerun with one assumption made worse in a named way, such as a market fall in the first year of retirement.
+_Avoid_: Stress scenario, adverse case, what-if
+
+**Required return**:
+The steady investment return at which a scenario's money only just lasts until the last death.
+_Avoid_: Break-even return, hurdle rate, minimum rate of return
