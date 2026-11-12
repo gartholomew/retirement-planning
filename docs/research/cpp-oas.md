@@ -10,7 +10,7 @@ Figures are for **2026** unless a row says otherwise, checked on 2026-11-12. Eve
 3. **Zero-earning years before the pension starts lower the base part once the drop-out is used up.** The drop-out is shared with any other low years, such as years in school. Years after 65 are dropped separately, so waiting from 65 to 70 costs nothing in the average. In the fictional example below, stopping work at 55 cuts the age-65 pension by 21% compared with working to 65. For that person, waiting from 60 to 65 raises the payment by 43%, not the headline 56% (1 ÷ 0.64).
 4. **Years without earnings do not dilute the enhanced part.** The divisor is fixed at 40 years, so each year of contributions since 2019 adds 1/40 of the full enhancement, and a year with no earnings adds nothing. People who retire in the 2030s get only part of the enhancement.
 5. **Working while receiving CPP buys a post-retirement benefit (PRB).** Contributions are compulsory before 65 and optional from 65 to 70. Each year of contributions adds a separate, indexed, lifelong top-up from the next January, worth at most $54.69 a month for a 65-year-old in 2026.
-6. **Spouses can share CPP pensions once both are at least 60 and at least one receives a pension.** Each pension is split in proportion to the months lived together, and the couple's total does not change. This is the only way to split CPP for tax, because CPP and OAS do not count as "pension income" under the Income Tax Act.
+6. **Spouses can share CPP pensions once both are at least 60.** If both contributed, both pensions must be in pay; if only one did, the other must be 60 or over. Each pension is split in proportion to the months lived together, and the couple's total does not change. This is the only way to split CPP for tax, because CPP and OAS do not count as "pension income" under the Income Tax Act.
 7. **OAS starts at 65.** A full pension needs 40 years of residence in Canada after age 18. A partial pension pays 1/40 for each full year, with a 10-year minimum. Deferring adds 0.6% a month up to age 70 (+36%), and the pension rises 10% from the month after the 75th birthday. From October to December 2026 the maximum is $762.50 a month at 65 to 74 and $838.75 at 75 and over. Amounts are indexed to the CPI every quarter and never fall.
 8. **The OAS recovery tax takes 15% of net income above a threshold, up to the whole OAS.** The threshold is $93,454 for 2025 income and $95,323 for 2026 income (Service Canada's estimate). The tax is settled on each year's return. Service Canada also withholds it from July-to-June payments, based on the income year before. One lumpy income year therefore triggers the tax and a year of extra withholding.
 9. **GIS and the Allowance matter only for a household whose retirement income is low.** The Guaranteed Income Supplement (GIS) is paid only to someone already receiving OAS, so deferring OAS also defers GIS. The test uses the previous calendar year's income and excludes OAS. In late 2026 a single person needs income under $23,112. The Allowance helps a 60-to-64-year-old whose spouse receives GIS.
@@ -116,12 +116,12 @@ How the example was calculated:
 
 ### Pension sharing between spouses
 
-[CPP Act s.65.1](https://laws-lois.justice.gc.ca/eng/acts/c-8/FullText.html); plain-language page: [sharing your CPP](https://www.canada.ca/en/services/benefits/publicpensions/cpp/share-cpp.html) (linked from the amount page; not opened here).
+[CPP Act s.65.1](https://laws-lois.justice.gc.ca/eng/acts/c-8/FullText.html); plain-language page: [sharing your CPP](https://www.canada.ca/en/services/benefits/publicpensions/cpp/share-cpp.html) (page dated 2025-06-18).
 
-- **Eligibility.** Spouses or common-law partners can apply once both pensions are payable. If only one partner ever contributed, the other must be at least 60.
+- **Eligibility.** Spouses or common-law partners must be living together. If both contributed, the assignment covers both pensions, so both must be in pay (s.65.1(6)). If only one ever contributed, the other must be at least 60 (s.65.1(7)). The canada.ca page states it more loosely: one partner must be receiving, or have applied for, a retirement pension. It sets no age, and the Act is the stricter reading.
 - **Mechanics.** Each pension is assigned to the partner in portions. The portion is 50% × (months living together ÷ months in the *joint contributory period*). The joint contributory period starts when the older partner turned 18 and ends when the later partner's contributory period ends. The base and each enhanced part use their own joint periods (s.65.1(8) and (9)).
 - **Effect.** A couple who lived together for the whole joint period ends up with roughly equal CPP incomes, and the household total is unchanged. Sharing stops on either partner's death, on divorce, 12 months after separation, or when both ask to cancel it (s.65.1(11)).
-- **Why it matters.** Sharing changes each partner's taxable income, and so their tax and OAS recovery tax, without changing household income. CPP and OAS are excluded from "pension income" ([Income Tax Act s.118(8)](https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html)), so the tax-return pension-splitting election cannot move them. Sharing is the only route.
+- **Why it matters.** Sharing changes each partner's taxable income, and so their tax and OAS recovery tax, without changing household income. canada.ca: "The combined total amount of the 2 pensions stays the same", and sharing "is not the same as" the CRA's pension income splitting. CPP and OAS are excluded from "pension income" ([Income Tax Act s.118(8)](https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html)), so the tax-return pension-splitting election cannot move them. Sharing is the only route.
 
 ### CPP figures, 2026 and 2027
 
@@ -289,7 +289,7 @@ Whichever option is chosen, the start-age factor, the PRB and the indexation rul
   - the CPP maximum and PRB maximum were reproduced from the Act's formulas.
 
   Statute and regulation text was read in full from laws-lois.justice.gc.ca.
-- **The sharing page was not opened.** The [canada.ca sharing page](https://www.canada.ca/en/services/benefits/publicpensions/cpp/share-cpp.html) is cited only as the plain-language companion. The rules above come from CPP Act s.65.1.
+- **Sharing eligibility is worded differently in two places.** The [canada.ca sharing page](https://www.canada.ca/en/services/benefits/publicpensions/cpp/share-cpp.html) names no minimum age, while CPP Act s.65.1(6) and (7) imply both partners are at least 60. The primer follows the Act.
 - **Out of scope here, relevant elsewhere:**
   - The CPP survivor's pension, the combined survivor-plus-retirement maximum ($1,531.56 at 65 in 2026) and the death benefit belong to the survivor case (CPP Act s.58; [payment amounts](https://www.canada.ca/en/services/benefits/publicpensions/cpp/payment-amounts.html)).
   - The disability pension.
@@ -321,7 +321,6 @@ Primary, read for this primer:
 - Service Canada, OAS recovery tax (2026-09-29). <https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/recovery-tax.html>
 - CRA, CPP contribution rates, maximums and exemptions (2026-11-09). <https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html>
 - CRA, Second additional CPP contribution rates and maximums (2026-11-09). <https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html>
-
-Cited but not opened: Service Canada, Sharing your CPP pension, <https://www.canada.ca/en/services/benefits/publicpensions/cpp/share-cpp.html>.
+- Service Canada, Sharing your CPP pension (2025-06-18). <https://www.canada.ca/en/services/benefits/publicpensions/cpp/share-cpp.html>
 
 Secondary write-ups were used only to locate the primaries above. They are the only support for the MSCA-estimate assumption flagged in the open questions.
