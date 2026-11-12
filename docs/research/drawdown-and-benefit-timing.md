@@ -78,7 +78,7 @@ Every strategy below is a rule of thumb for that trade-off. The study's model us
 - **Reasoning:** TFSA withdrawals are not taxable income, so they trigger no income tax, no OAS recovery tax and no loss of GIS, and the balance is not taxed at death. It is the most valuable account to hold longest.
 - **Evidence:** [S8]
   - Moving RRIF money into a TFSA "can tend to work out very well", clearly so in the study's low-income case, where GIS offsets the downside.
-  - It is not universal. In the study's single-person case, maximising TFSA contributions raised the expected estate but also raised the ruin probability by 1.2 percentage points, because the extra RRIF withdrawals fell into the OAS recovery range.
+  - It is not universal. In the study's single-person case, maximising TFSA contributions raised the expected estate but also raised the ruin probability (the study says "by 1.2%"), because the extra RRIF withdrawals fell into the OAS recovery range.
   - A TFSA can bridge the gap between government benefits and spending without reducing GIS.
 - **A projection needs:** TFSA contribution room per person per year, including room restored by withdrawals.
 
@@ -167,7 +167,7 @@ What moves the break-even age:
 For scale:
 
 - The Chief Actuary's cohort life expectancy at 65 in 2025, including assumed future improvement, is 21.6 years for men and 24.1 years for women. [S4]
-- FP Canada's 2026 survival table gives a 65-year-old a 50% chance of reaching 89 (men) or 91 (women), and a couple a 50% chance that at least one reaches 94. That table is built from pension-plan members and is deliberately tilted toward long lives. [S6]
+- FP Canada's 2026 survival table gives a 65-year-old a 50% chance of reaching 89 (men) or 91 (women), and a couple a 50% chance that at least one reaches 94. That table is built from pension-plan members and, as the guidelines note, is biased toward longer lives. [S6]
 
 Both are population figures; a household's own health can differ either way.
 
@@ -206,7 +206,7 @@ The 2020 National Institute on Ageing paper, published with the FP Canada Resear
 - They say the survival probabilities can be used "to undertake scenario analysis for claiming public pensions at different ages".
 - Their fixed-income assumption is 1.1 points above inflation, close to the 1% real risk-free return behind the 2020 paper's age-80 break-even.
 
-**On OAS specifically:** no Canadian research focused on OAS deferral was read. The differences from CPP that the sources establish are a lower factor (0.6% against 0.7%), price indexing throughout (no wage-growth bonus), no reduction option before 65, and the recovery tax. [S2][S3]
+**On OAS specifically:** no Canadian research focused on OAS deferral was read. The differences from CPP that the sources establish are a lower factor (0.6% against 0.7%), cost-of-living indexing throughout (no wage-growth bonus), no reduction option before 65, and the recovery tax. [S2][S3][S10]
 
 ## 3. Interactions
 
@@ -266,12 +266,12 @@ Everything else that changes at the first death: [S8]
 - The survivor files alone: no income splitting, one set of brackets and credits, one OAS recovery threshold. For the same household income, tax and benefit recovery are "significantly higher".
 - The deceased's RRIF can roll over to the spouse untaxed. The survivor then owns all the registered money, with minimum withdrawals on the combined balance. A couple can base RRIF minimums on the younger spouse's age, and that continues after the first death.
 - At the second death the remaining RRIF and half of unrealised non-registered gains are taxed in one year.
-- Spending rarely halves. In the 2022 study's couple, keeping the survivor's spending at $100,000 a year gave a 46.0% ruin probability; cutting it to $75,000 gave 16.6%. That assumption moved the result far more than any drawdown strategy tested.
+- Survivor spending is its own assumption. The 2022 study's couple case assumes no drop in spending at the first death, giving a 46.0% ruin probability; a 25% drop, from $100,000 to $75,000 a year, gave 16.6%. That assumption moved the result far more than any drawdown strategy tested.
 
 What it means for comparing strategies and timings:
 
-- Two partners with large CPP pensions get little or no survivor's pension, because the survivor is already near the cap. Most of one CPP pension is lost at the first death.
-- A deferral increase lasts only for the deferrer's own lifetime. The relevant life expectancy for each person's CPP and OAS timing is their own, not the couple's joint figure. The joint figure is the right horizon for savings.
+- Two partners with large CPP pensions get little or no survivor's pension, because the survivor is already near the cap. Most of one CPP pension is lost at the first death. (This primer's inference from the cap rule.)
+- A deferral increase lasts only for the deferrer's own lifetime. So the life expectancy that matters for each person's CPP and OAS timing is their own, while the couple's joint survival sets the horizon for savings. (This primer's inference from the rules above.)
 - The survivor years are the standard argument for early RRSP drawdown: use two sets of brackets while both are alive. The 2022 study found this "difficult to demonstrate" in practice, because when the survivor period starts and ends is so uncertain. [S8]
 
 ## 4. Comparing fairly: outcome measures
@@ -286,6 +286,8 @@ No source prescribes a single measure. The measures found in the research, and w
 | **Probability of more lifetime income** [S7] | Share of simulations in which one benefit timing yields more net income than another | Deferral | Counts wins, not their size |
 | **Sustainable spending** | Highest constant inflation-adjusted after-tax spending the plan supports to the horizon | Deferral, since guaranteed indexed income lasts to any horizon | Depends on the horizon; ignores what is left. Not defined in the sources read; the 2022 study holds spending fixed instead |
 | **Lifetime tax** | Total tax and benefit recovery over the projection | Income smoothing across years and partners | The 2022 study treats tax as a means: "current taxes can be minimized by deferring RRIF withdrawals, but the long-term outcome depends on" future tax too. A plan can pay less tax and still leave the household worse off. No source read uses it as the objective |
+
+The "tends to favour" column combines what the sources tested with this primer's reasoning where they did not; the last two rows are this primer's analysis.
 
 Other measures named in the study's literature review: certainty-equivalent income, percentile bands of retirement income, and the largest drop from initial income. [S8]
 
@@ -302,7 +304,7 @@ A caution for a deterministic v1: the 2022 study found that detailed precision a
 
 ## 5. Materiality
 
-Ranked from the evidence above. "Large" and "small" describe the effect on lifetime outcomes.
+Ranked from the evidence above. "Large" and "small" describe the effect on lifetime outcomes; the size labels are this primer's reading of that evidence, not a published ranking.
 
 | Choice or assumption | Size | Evidence |
 |---|---|---|
@@ -327,7 +329,7 @@ Two cautions on reading this table:
 To compare these strategies and timings, for each person and each year:
 
 1. Balances for RRSP/RRIF, TFSA and non-registered accounts, with the non-registered cost base and TFSA room.
-2. CPP and OAS as functions of start month, with the CPP estimate built so that years without earnings before the start date are reflected once and not ignored.
+2. CPP and OAS as functions of start month, with the CPP amount reflecting any years without earnings between stopping work and the start date.
 3. A personal tax calculation per person (federal and BC), after an explicit pension-income-splitting step and optional CPP sharing.
 4. The OAS recovery tax per person, with its one-year lag.
 5. RRIF minimum withdrawals from the prescribed factors, with the option to use the younger partner's age.
@@ -345,11 +347,11 @@ The 2022 study's model is a worked example of this structure: each year it funds
 4. **Credible sources pull in different directions on early RRSP drawdown.** Practitioner analyses reviewed in the 2022 study find that topping up to a bracket beats leaving the RRIF until last; the study's own stochastic analysis finds the gain rarely survives uncertainty. The practitioner analyses are deterministic. This is contested, not settled. [S8]
 5. **The drawdown evidence does not cover an early retirement.** The 2022 study's households are 65 or older with benefits in pay, under 2022 law; one case uses British Columbia rules. No study found tests the years between stopping work and 65, and none tests proportional withdrawal rigorously.
 6. **No Canadian research on OAS deferral alone was read**, and none on how benefit timing and drawdown order interact when chosen together.
-7. **Not confirmed on a government page in this primer:** the age by which an RRSP must be converted, the current capital gains inclusion rate, TFSA limits and the statement that TFSA withdrawals do not affect income-tested benefits, the end of OAS at death, the spousal RRIF rollover and tax on the RRIF at death, and whether OAS received in the year of death is subject to the recovery tax on the final return. Where stated, they rest on the 2022 study and its 2022 rules. They belong to the tax and accounts research.
+7. **Not confirmed on a government page in this primer:** the age by which an RRSP must be converted, the current capital gains inclusion rate, TFSA limits and the statement that TFSA withdrawals do not affect income-tested benefits, the end of OAS at death, the spousal RRIF rollover and tax on the RRIF at death, and whether OAS received in the year of death is subject to the recovery tax on the final return. Where stated, they rest on the 2022 study and its 2022 rules. They belong to the tax and accounts research, as do the federal and BC bracket thresholds that bracket filling depends on.
 8. **"Sustainable spending" and "lifetime tax" are not defined by any source read.** Their rows in section 4 are this primer's analysis.
 9. **The additional-CPP factors could change.** The Chief Actuary's calculated factors are lower than the law's; ministers may recommend a change. Nothing has been enacted as of the report. Start-age factors are best held as dated rule data. [S4]
 10. **Survival and life-expectancy figures are population-level.** The guideline table is built from pension-plan members and overstates longevity for people in poor health. [S6]
-11. **The contributory-period effect is described, not quantified.** How much an early retiree's base CPP falls between 60 and 65 depends on their earnings history. Service Canada's own estimate for a person is the reliable input.
+11. **The contributory-period effect is described, not quantified.** How much an early retiree's base CPP falls between 60 and 65 depends on their earnings history, so no general figure can be given.
 12. **Break-even figures marked as this primer's arithmetic** ignore tax, returns and survivor effects and are for orientation only.
 
 ## Sources
@@ -371,4 +373,4 @@ Professional standards and institutional research:
 - **[S8]** FP Canada Research Foundation (now the Canadian Foundation for Financial Planning), "Retirement Drawdown Choices: RRIF, TFSA and Non-registered Accounts", October 2022. https://static1.squarespace.com/static/64c7e096e5d5186500621504/t/650cad368243d45f234cabf5/1695389575516/foundation-dc-en-retirement-drawdown-choices-paper.pdf
 - **[S9]** National Institute on Ageing with FP Canada Research Foundation, "Get the Most from the Canada & Quebec Pension Plans by Delaying Benefits", December 2020. Paper (not retrievable): https://www.niageing.ca/s/FINAL-NIA_GettheMostfromtheCanadaQuebecPensionPlansbyDelayingBenefits.pdf . Presentation handout, April 2021 (read): https://static1.squarespace.com/static/5c2fa7b03917eed9b5a436d8/t/6091a8606ef6d45398f8f909/1620158561382/REVISED.PensionDelayHandout.WorkingLinks.MAY4.pdf
 
-How the sources were read: [S1], [S2], [S3], [S5], [S10] and [S11] through a page-summarising fetch tool, with figures requested verbatim (page titles for [S10] and [S11] are approximate); [S4] as page text searched directly; [S6], [S7] and [S8] as text extracted from the published PDFs. Claims attributed to practitioner analyses in section 1 are those analyses as summarised by [S8], and were not read in the original.
+How the sources were read: [S1], [S2], [S3], [S5], [S10] and [S11] through a page-summarising fetch tool, with figures requested verbatim (page titles for [S10] and [S11] are approximate); [S4] as page text searched directly; [S6], [S7], [S8] and the [S9] handout as text extracted from the published PDFs. Claims attributed to practitioner analyses in section 1 are those analyses as summarised by [S8], and were not read in the original.
