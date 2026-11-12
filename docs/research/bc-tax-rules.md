@@ -219,6 +219,16 @@ Why it matters to a projection:
 - It matters for cash flow. A household that needs a given amount in hand must withdraw more than that, and the gap between withholding and actual tax is settled the following spring as a refund or a balance due.
 - A retiree with little withholding may have to pay tax by quarterly **instalments** instead. The federal Budget 2026 proposes raising the instalment threshold from $3,000 to $7,500 of net tax owing for taxation years beginning on or after 1 January 2028 [D2]. Instalments change timing only, not the amount.
 
+### Alternative minimum tax
+
+The **alternative minimum tax (AMT)** is a parallel calculation with fewer deductions and credits. "Taxpayers pay either regular tax or AMT, whichever is higher", and AMT paid above regular tax "can normally be carried forward for up to seven years" as a credit against later regular tax [D2].
+
+- **Federal:** 20.5% of **adjusted taxable income** above an exemption, less a basic minimum tax credit [L12]. The exemption is "the first dollar amount for the year referred to in paragraph 117(2)(d)", which is the threshold where the 29% bracket starts [L12]: $181,440 for 2026 [F2].
+- **Capital gains count in full.** In adjusted taxable income the one-half fraction in section 38 is "read as a reference to '1/1'" [L12].
+- **BC:** BC minimum tax is 40% of the federal AMT for 2026, and the BC minimum tax credit is 40% of the federal one [B1][B2].
+
+Why it matters to a projection: in ordinary retirement years income is far below the exemption and AMT is zero. In a year with a very large capital gain and modest other income, counting the whole gain instead of half can make AMT exceed regular tax. Because the excess can be credited against regular tax over the following seven years, its cost is largely timing when later years have enough regular tax. The basic minimum tax credit (section 127.531) was not read, so the exact crossover point was not computed. How AMT treats employer stock options belongs to ticket #8.
+
 ### In the year of death
 
 The survivor case belongs to ticket #9. Two leads raised on this ticket can be settled here, because they change how the ordinary yearly calculation behaves in the last year.
@@ -310,7 +320,7 @@ The recovery tax is deductible in computing net income: the Act deducts "the amo
 | BC tax reduction credit | Up to $690 | Net income under $44,952 | **Small** |
 | Canada employment amount | $210 federal ($1,501 × 14%) | Working years | **Small** |
 | 2027 base CPP rate cut | About $146 less contribution and $29 less credit at the maximum, so about $118 more take-home pay | Working years from 2027 | **Small** |
-| Top-up tax credit; alternative minimum tax | Zero in ordinary years | Credit amounts above $58,523; a very large capital gain | **Small**, but the alternative minimum tax was not researched |
+| Top-up tax credit; alternative minimum tax | Zero in ordinary years | Credit amounts above $58,523; a very large capital gain with modest other income | **Small**; AMT is mostly timing, since the excess is creditable over seven years |
 | Withholding on RRSP and RRIF withdrawals; OAS recovery withholding; instalments | No effect on the year's tax; shifts cash by months | Every withdrawal year | **Timing only** |
 
 ### What the ranking suggests about fidelity, as facts for the later decision
@@ -382,7 +392,7 @@ Could not confirm, or not read:
 2. **The federal top-up tax credit: whether it is law.** Budget 2025 proposed a non-refundable "Top-Up Tax Credit" that "would effectively maintain the current 15-per-cent rate for non-refundable tax credits claimed on amounts in excess of the first income tax bracket threshold", for the 2025 to 2030 taxation years, because the credit rate fell to 14% [D5]. Whether it has been enacted was not checked. It matters only in a year when a person's credit amounts exceed $58,523 (2026), for example with very large medical expenses.
 3. **The EI page's date.** The CRA EI page shows a 2027 row but its "date modified" reads 2025-09-16 [F9]. The 2027 figures are consistent with each other (1.64% of $70,800 is $1,161.12), but the page date cannot be used to tell when they appeared.
 4. **BC Budget 2026 itself** was not read. The freeze and rate change are cited to the BC government's tax pages, which name Bill 2, the Budget Measures Implementation Act, 2026, as the legislation [B1][B2], and to the consolidated Act, which already contains them [B3].
-5. **Alternative minimum tax.** BC's minimum tax is 40% of the federal one for 2026 [B1]. The federal alternative minimum tax was not researched; it can apply in a year with a very large capital gain.
+5. **Alternative minimum tax detail.** The rate, exemption and full inclusion of gains are sourced to the Act [L12], but the basic minimum tax credit (section 127.531) and the other adjustments in section 127.52 were not read, so no example of when AMT applies was computed.
 6. **Tax forms.** The return's schedules and worksheets (the federal worksheet and form BC428, both named on the pages read [F5][B2]) define the calculation line by line and would be the natural source of test cases. They were not read.
 7. **OAS maximum thresholds in the latest row.** The Service Canada table's last row (2026 income) shows round maximum thresholds of $155,320 and $161,320 [S1]. They depend on OAS amounts for 2027 to 2028 that are not yet set, so treat them as estimates. The page's note on when maximum thresholds become final was not matched to specific rows.
 
@@ -449,6 +459,7 @@ Federal legislation, Justice Laws website, Income Tax Act current to 2026-10-19:
 - [L9] Income Tax Act, section 60.03, pension income splitting. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.03.html
 - [L10] Income Tax Act, section 60, other deductions, including paragraphs (e.1) enhanced CPP contributions and (w) tax under Part I.2. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html
 - [L11] Income Tax Act, section 70, death of a taxpayer, subsections (5) deemed disposition and (6) transfer to a spouse or spouse trust. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-70.html
+- [L12] Income Tax Act, sections 127.51 (minimum amount: rate and exemption), 127.52(1)(d) (capital gains in adjusted taxable income) and 117(2)(d) (the 29% bracket threshold, $177,882 before indexing). https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-127.51.html , https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-127.52.html , https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.html
 
 British Columbia:
 
