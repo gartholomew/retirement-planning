@@ -219,6 +219,19 @@ Why it matters to a projection:
 - It matters for cash flow. A household that needs a given amount in hand must withdraw more than that, and the gap between withholding and actual tax is settled the following spring as a refund or a balance due.
 - A retiree with little withholding may have to pay tax by quarterly **instalments** instead. The federal Budget 2026 proposes raising the instalment threshold from $3,000 to $7,500 of net tax owing for taxation years beginning on or after 1 January 2028 [D2]. Instalments change timing only, not the amount.
 
+### In the year of death
+
+The survivor case belongs to ticket #9. Two leads raised on this ticket can be settled here, because they change how the ordinary yearly calculation behaves in the last year.
+
+- **The OAS recovery tax still applies in the year of death.** The CRA's guide to a deceased person's returns lists the line 23500 deduction, which is where the recovery tax is worked out, among the lines claimed on the **final return**, the return for the year of death [F15].
+- **Credits are not cut down for a part year.** For the basic personal amount and the age amount the guide says "Claim the full credit on all returns you file"; proration applies only to someone who was a resident for part of the year [F15].
+- **Pension income splitting is still available.** The deduction for an elected split-pension amount is listed for the final return [F15].
+- **Capital property is deemed sold at death.** "The taxpayer shall be deemed to have, immediately before the taxpayer's death, disposed of each capital property of the taxpayer and received proceeds of disposition therefor equal to the fair market value" [L11]. The CRA puts it as gains on "all belongings, property and investments, which are deemed to be disposed, even if they are not sold" [F16].
+- **A spousal rollover switches that off.** When the property passes to a spouse or common-law partner resident in Canada, or to a qualifying trust for them, paragraphs 70(5)(a) and (b), the deemed sale at fair market value, "do not apply in respect of the property" [L11], so the gain is deferred to the survivor.
+- **RRSP and RRIF balances appear on the final return** as RRSP income and RRIF income [F16]. When they instead pass to a surviving spouse without tax was not read here.
+
+Why it matters to a projection: without a spouse to roll to, the year of death can be the year with the highest income of the whole projection, because the deemed sale and the registered balances land on one return at once. That return is then taxed at the top brackets and can repay the whole OAS for the year. Modelling this, and the survivor's later years filing alone, is ticket #9's.
+
 ## While working
 
 Payroll deductions reduce take-home pay, and so the amount available to save, in every working year. Three apply to an employee in BC.
@@ -383,7 +396,7 @@ Ambiguous or needing care:
 
 Outside this ticket, noted so they are not lost:
 
-13. **Tax at death and the survivor's return** (ticket #9), **the principal residence exemption on downsizing** (ticket #10) and **stock option taxation** (ticket #8) are tax rules the projection will need but are not in this ticket's coverage list.
+13. **Tax at death and the survivor's return** (ticket #9; the basics are under "In the year of death" above, but when RRSP and RRIF balances roll to a spouse without tax was not read), **the principal residence exemption on downsizing** (ticket #10) and **stock option taxation** (ticket #8) are tax rules the projection will need but are not in this ticket's coverage list.
 
 ## Sources
 
@@ -408,6 +421,8 @@ Federal, Canada Revenue Agency:
 - [F12] "Line 12100 – Interest and other investment income", page dated 2026-01-20, describing the 2025 return. https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
 - [F13] "Second additional CPP contribution rates and maximums", page dated 2026-11-09. https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html
 - [F14] "Update on the Canada Revenue Agency's administration of the proposed capital gains taxation changes", tax tip dated 2025-01-31. https://www.canada.ca/en/revenue-agency/news/newsroom/tax-tips/tax-tips-2025/update-cra-administration-proposed-capital-gains-taxation-changes.html
+- [F15] "Claim deductions and tax credits – Prepare tax returns for someone who died", page dated 2026-01-20. https://www.canada.ca/en/revenue-agency/services/tax/individuals/life-events/doing-taxes-someone-died/prepare-returns/credits-deductions.html
+- [F16] "Report income, transfers, and dispositions – Prepare tax returns for someone who died", page dated 2026-01-20, with subpages for capital gains, RRSP and RRIF income at death (not read). https://www.canada.ca/en/revenue-agency/services/tax/individuals/life-events/doing-taxes-someone-died/prepare-returns/report-income.html
 
 Federal, other departments:
 
@@ -433,6 +448,7 @@ Federal legislation, Justice Laws website, Income Tax Act current to 2026-10-19:
 - [L8] Income Tax Regulations, section 103, lump sum payments. https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.,_c._945/section-103.html
 - [L9] Income Tax Act, section 60.03, pension income splitting. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.03.html
 - [L10] Income Tax Act, section 60, other deductions, including paragraphs (e.1) enhanced CPP contributions and (w) tax under Part I.2. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html
+- [L11] Income Tax Act, section 70, death of a taxpayer, subsections (5) deemed disposition and (6) transfer to a spouse or spouse trust. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-70.html
 
 British Columbia:
 
