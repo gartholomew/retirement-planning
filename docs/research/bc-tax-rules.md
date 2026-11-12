@@ -117,7 +117,7 @@ What each one is:
 | Under 65 | Lifetime benefits from a registered pension plan. Other sources count only if received because a spouse or common-law partner died. |
 | 65 or older | The above, plus payments from a RRIF, annuity payments from an RRSP, and similar annuity income, with no death condition. |
 
-**Never eligible** [F4]: Old Age Security, Canada Pension Plan benefits, lump-sum RRSP withdrawals, death benefits and retiring allowances.
+**Never eligible** [F4]: Old Age Security, Canada Pension Plan benefits, lump-sum RRSP withdrawals, death benefits and retiring allowances. For OAS and CPP the exclusion is in the Act: pension income and qualified pension income "do not include any amount that is (a) the amount of a pension or supplement under the Old Age Security Act ... (b) the amount of a benefit under the Canada Pension Plan" [L2, s. 118(8)].
 
 The CRA tells RRIF holders the same thing from the other side: RRIF income is reported as pension income, and qualifies for the pension income amount, if the recipient was 65 or older on December 31 or received it because a spouse died [F7].
 
@@ -127,7 +127,7 @@ Why it matters to a projection:
 - The age-65 test creates a step change: income drawn from an RRSP before 65 cannot be split, while RRIF income from 65 can. For a household without an employer pension, splitting is unavailable before the year the transferring partner turns 65. The test is on the age of the partner who receives the pension, whom the Act calls the "pensioner", not the partner it is allocated to [L9].
 - It moves net income, so it also moves each partner's position against the OAS recovery threshold and the age amount threshold.
 - The split amount is a choice each year, anywhere from zero to 50%. A projection can search for the best fraction each year or apply a simple rule; that is a fidelity decision for a later ticket.
-- CPP and OAS are excluded from this election. CPP has its own separate sharing arrangement, which belongs to the CPP and OAS ticket (#3) and was not researched here.
+- CPP and OAS are excluded from this election [L2]. As a result, each partner's own CPP and OAS stay in that partner's net income for the OAS recovery and age amount tests whatever split is chosen. CPP has its own separate sharing arrangement, which the CPP and OAS ticket (#3) reports as the only way to divide CPP between partners; it was not verified here.
 
 ## Investment income
 
@@ -444,13 +444,13 @@ Federal, other departments:
 - [D4] Department of Finance, Budget 2025, "Annex 1: Details of economic and fiscal projections", date modified 2025-11-04: the revenue outlook and Table A1.18, "Policy Actions Since FES 2024". https://budget.canada.ca/2025/report-rapport/anx1-en.html
 - [D5] Department of Finance, Budget 2025, "Tax measures: Supplementary information", date modified 2025-11-04: "Top-Up Tax Credit". https://budget.canada.ca/2025/report-rapport/tm-mf-en.html
 - [O1] Office of the Chief Actuary, "33rd Actuarial Report supplementing the Revised 32nd Actuarial Report on the Canada Pension Plan", signed 28 May 2026, page dated 2026-06-08. https://www.osfi-bsif.gc.ca/en/oca/actuarial-reports/33rd-actuarial-report-supplementing-revised-32nd-actuarial-report-canada-pension-plan
-- [P1] Parliament of Canada, LEGISinfo, Bill C-30 (45th Parliament, 1st session), "Spring Economic Update 2026 Implementation Act": royal assent 2026-06-18. https://www.parl.ca/legisinfo/en/bill/45-1/c-30 (also served as JSON at the same address with `/json` appended)
+- [P1] Parliament of Canada, LEGISinfo, Bill C-30 (45th Parliament, 1st session), "Spring Economic Update 2026 Implementation Act": royal assent 2026-06-18, S.C. 2026, c. 22. https://www.parl.ca/legisinfo/en/bill/45-1/c-30 (also served as JSON at the same address with `/json` appended)
 - [C1] Statistics Canada, Web Data Service, Consumer Price Index all-items series for Canada (vector 41690973) and British Columbia (vector 41692462), monthly to September 2026, released 2026-10-19. Endpoint: https://www150.statcan.gc.ca/t1/wds/rest/getDataFromVectorsAndLatestNPeriods
 
 Federal legislation, Justice Laws website, Income Tax Act current to 2026-10-19:
 
 - [L1] Income Tax Act, section 117.1, annual adjustment. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
-- [L2] Income Tax Act, section 118, personal credits, including subsections (2) age, (3) pension and (7) definitions. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+- [L2] Income Tax Act, section 118, personal credits, including subsections (2) age, (3) pension, (7) definitions and (8) exclusions from pension income. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
 - [L3] Income Tax Act, section 118.8, transfer of unused credits to spouse or common-law partner. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.8.html
 - [L4] Income Tax Act, section 38, taxable capital gain and allowable capital loss. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html
 - [L5] Income Tax Act, section 82, taxable dividends received. https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-82.html
