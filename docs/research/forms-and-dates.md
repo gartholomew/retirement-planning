@@ -37,7 +37,7 @@ Figures: npm registry, 2026-11-12. "Stable releases" counts non-prerelease versi
 | Gzipped (measured) | 0 | 15.9 kB | 17.6 kB | 13.9 kB | 9.2 kB |
 | Weekly downloads | n/a | 62.3 M | 6.9 M | 5.9 M | 0.42 M |
 | Model | Controlled state you own | Uncontrolled-first; `Controller` for controlled components | Controlled, typed field paths, headless | Controlled | Reads the DOM form as `FormData`, server-first |
-| With MUI `TextField` | Pass `value`, `onChange`, `error`, `helperText` | Wrap each field in `Controller` | Field render prop wires `value`/`onChange`/`onBlur` | `Field` with `component` or `useField` | `useControl` hook for custom controls; an MUI example in its repo, no MUI guide |
+| With MUI `TextField` | Pass `value`, `onChange`, `error`, `helperText` | Wrap each field in `Controller` | Field render prop passes the value, `handleChange` and `handleBlur` to `TextField` | `Field` with `component` or `useField` | `useControl` hook for custom controls; an MUI example in its repo, no MUI guide |
 | Fits a live, never-submitted form | Yes | Partly: live values need `useWatch` across the form | Yes, via store subscriptions | Partly; dormant | Poorly: its strengths are server actions and no-JS forms |
 | Agent reliability (judgement) | High; plain React | High; most common, but v7 vs v8 idioms will mix | Medium; fewer examples, API changed across 0.x, 1.x, 2.x | High but dated patterns | Low |
 | Reviewability (judgement) | Plain code, more of it | Compact; behaviour hidden in registration and modes | Verbose render props, explicit types | Familiar, verbose | Concise but unfamiliar |
@@ -189,7 +189,7 @@ Ready-made options, if hand parsing grows:
 - **Status:** 1.0.0 on 2025-03-02; 1.33.5 on 2026-08-11; 2.0.0-alpha.0 on 2026-08-10 and alpha.3 on 2026-10-23, with renamed APIs such as `schemaOutputs` becoming `validatorOutputs` ([releases](https://github.com/TanStack/form/releases)). 238 open issues.
 - **Dependencies:** `@tanstack/form-core`, `@tanstack/react-store`, `@tanstack/store`, `@tanstack/pacer-lite`, `@tanstack/devtools-event-client` and `use-sync-external-store`: 6 packages, all but one from TanStack.
 - **Schemas:** "natively supports all libraries following the Standard Schema specification", naming Zod, Valibot, ArkType and Effect Schema; validators run on change, blur or submit, with async debounce ([Validation guide](https://tanstack.com/form/latest/docs/framework/react/guides/validation)).
-- **UI libraries:** "a headless library"; its docs show Material UI, Mantine, shadcn/ui and Chakra wiring `value`, `onChange` and `onBlur` ([UI libraries guide](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries)).
+- **UI libraries:** "a headless library"; its docs show Material UI, Mantine, shadcn/ui and Chakra examples; the MUI `TextField` one passes `defaultValue={state.value}`, `onChange` and `onBlur` ([UI libraries guide](https://tanstack.com/form/latest/docs/framework/react/guides/ui-libraries)).
 
 ### Formik
 
