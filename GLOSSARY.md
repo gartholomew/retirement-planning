@@ -77,7 +77,7 @@ An amount as it will actually be paid in its own year, with inflation left in.
 _Avoid_: Nominal dollars, current dollars
 
 **Investment return**:
-The yearly rate at which the household's investment accounts grow, with inflation left in.
+The yearly rate the household's investment accounts earn, with inflation left in.
 _Avoid_: Growth rate, yield, rate of return
 
 **Real return**:
