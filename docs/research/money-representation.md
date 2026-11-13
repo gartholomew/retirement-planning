@@ -21,7 +21,7 @@ Some terms used throughout:
 4. **Over 60 years, double error is a ten-millionth of a dollar against assumption error of hundreds of thousands (computed here).** An invented 60-year projection ended at $1,255,470.000424 in doubles and in 60-digit decimal alike: a difference of $0.00000007, or a relative error of 5 × 10⁻¹⁴. Across 2,000 random 60-year return paths the worst relative error was 5 × 10⁻¹³. Raising the investment return by 0.1 percentage point moved the same result by $497,366.
 5. **Doubles cause trouble in four specific places, and each has a cheap remedy.**
    - **Equality at a threshold.** `19000.10 + 38000.20` is `57000.299999999996`, so it is neither equal to nor above `57000.30`.
-   - **Rounding ties.** `Math.round(x * 100) / 100` sends 5.9% of ties like $1.005 the wrong way, and so does `toFixed(2)` (computed here).
+   - **Rounding ties.** `Math.round(x * 100) / 100` sends 5.9% of ties like $1.005 the wrong way (computed here), and `(1.005).toFixed(2)` gives `'1.00'`.
    - **Solver tolerances.** A bisection tolerance finer than the spacing of doubles never terminates. Near $1,000,000 that spacing is $0.00000000012.
    - **Cross-browser `**` and `Math.pow`.** The language spec only requires them to be "implementation-approximated", while `+ − × ÷` are exactly specified ([ECMA-262, Number::exponentiate](https://tc39.es/ecma262/#sec-numeric-types-number-exponentiate)).
 6. **Only a few rules require rounding, and the important ones are about rule data, not balances.**
@@ -32,9 +32,9 @@ Some terms used throughout:
    - The OAS recovery tax, the RRIF minimum and the bracket arithmetic have no rounding rule.
    - CRA's electronic-filing specification takes income and credit lines in whole dollars and tax lines in dollars and cents ([RC4018, Appendix G1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4018/chapter-1.html)).
    - No law sets how a mortgage payment is rounded; lenders round it to the cent.
-7. **Exact alternatives are 45 to 1,600 times slower in a solver loop and add 2 to 13 KB (computed here).** One solve, 30 bisection steps of a 60-year toy projection, took 0.015 ms with doubles. It took 0.67 ms with `BigInt` cents, about 8.5 to 48 ms with big.js depending on rounding, about 14 ms with decimal.js or bignumber.js, and 24 ms with Dinero.js. The libraries add 1.9 KB (Dinero.js) to 12.9 KB (decimal.js) minified and gzipped.
+7. **Exact alternatives are 45 times (`BigInt`) to more than 500 times (decimal libraries) slower in a solver loop, and the libraries add 2 to 13 KB (computed here).** One solve, 30 bisection steps of a 60-year toy projection, took 0.015 ms with doubles. It took 0.67 ms with `BigInt` cents, about 8.5 to 48 ms with big.js depending on rounding, about 14 ms with decimal.js or bignumber.js, and 24 ms with Dinero.js. The libraries add 1.9 KB (Dinero.js) to 12.9 KB (decimal.js) minified and gzipped.
 8. **The exact options break the half-yearly mortgage rate.** That rate needs a fractional power, (1 + j/2)^(1/6). big.js and bignumber.js accept only integer exponents, and `BigInt`, Dinero.js and the Decimal proposal have no fractional power at all (tested here; [proposal README](https://github.com/tc39/proposal-decimal)). Code written on them falls back to `Math.pow` and doubles for that step, as Ghostfolio's big.js FIRE calculator already does with `Math.log10`.
-9. **Display and charts work best with `number`.** `Intl.NumberFormat.format` accepts a number, a `BigInt` or a decimal string, and it formats strings exactly ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format)). The string form and the `roundingMode` option became Baseline Widely available on 2026-02-01 (web-features 3.46.0). Chart libraries take numbers, so every other representation needs a conversion at the UI boundary. `JSON.stringify` throws on a `BigInt` ([MDN, BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt#use_within_json)).
+9. **Display, charts and validation work best with `number`.** `Intl.NumberFormat.format` accepts a number, a `BigInt` or a decimal string, and it formats strings exactly ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format)). The string form and the `roundingMode` option became Baseline Widely available on 2026-02-01 (web-features 3.46.0). MUI X Charts 9.17.0 types a series as `readonly (number | null)[]`, and Zod 4's `z.number()` accepts "any finite number", so `number` passes from storage through validation to the chart with no conversion. Every other representation needs a conversion at each of those boundaries, and `JSON.stringify` throws on a `BigInt` ([MDN, BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt#use_within_json)).
 
 ## Comparison
 
@@ -43,12 +43,12 @@ Measured figures are **computed here**: one solve is 30 bisection steps of a 60-
 | Representation | Exact for decimal amounts? | One solve (ratio) | Added to bundle | Fractional power (mortgage rate) | How it reads in review | Charts and `Intl` | Status, 2026-11-12 |
 |---|---|---|---|---|---|---|---|
 | `number`, in dollars | No; about 16 significant digits | 0.015 ms (1×) | 0 | `**`, `Math.pow` | Plain operators | Used directly | Built in |
-| `number`, holding whole cents | Sums exact to 2⁵³ cents; each product with a rate is a double that must be rounded | about 1×, plus a rounding call per product | 0 | `Math.pow`, then round | A `Math.round` on every product; ×100 and ÷100 at the edges | Divide by 100 first | Built in; the Dinero.js model |
+| `number`, holding whole cents | Sums exact to 2⁵³ cents; each product with a rate is a double that must be rounded | Not measured; close to 1×, plus a rounding call per product | 0 | `Math.pow`, then round | A `Math.round` on every product; ×100 and ÷100 at the edges | Divide by 100 first | Built in; the Dinero.js model |
 | `BigInt` cents | Yes for integers; rates must be scaled integers; `/` truncates | 0.67 ms (45×) | 0 | None | A helper for every rate product; `n` literals; no `Math`; cannot mix with `number` | `Number()` for charts; `Intl` formats it; `JSON.stringify` throws | Baseline Widely available since 2023-03-16 |
 | decimal.js 10.6.0 | Yes, to 20 significant digits by default | 14.4 ms (about 950×) | 12.9 KB | Yes (`pow`, `exp`, `ln`) | Method chains; nesting replaces precedence | `.toNumber()` at the boundary | Last release 2025-07; no dependencies |
 | big.js 7.0.1 | Yes; `times` is exact, so digits grow unless rounded | 48 ms unrounded (363 digits after 60 years); 8.5 ms rounded each step (about 570×) | 3.0 KB | No (integer exponents only) | As decimal.js, plus `.round(2)` after each product | `.toNumber()` | Last release 2025-06 |
-| bignumber.js 11.1.5 | Yes, to 20 decimal places for division by default | 13 to 14 ms (about 900×) | 8.7 KB | No (integer exponents only) | Method chains | `.toNumber()` | Last release 2026-07 |
-| Dinero.js 2.0.2 | Integer minor units; rates as `{ amount, scale }` | 23.8 ms (about 1,600×) | 1.9 KB for the functions used | No | `add(subtract(…))`; rescaling after each product | `toDecimal()` gives a string | v2 stable since 2026-03-02 after five years in alpha |
+| bignumber.js 11.1.5 | Yes; `times` is exact, so digits grow unless rounded; division to 20 places | 13 to 14 ms unrounded (354 decimal places after 60 years); 16.9 ms rounded each step (about 900 to 1,100×) | 8.7 KB | No (integer exponents only) | As big.js, with `.dp(2)` | `.toNumber()` | Last release 2026-07 |
+| Dinero.js 2.0.2 | Integer minor units; rates as `{ amount, scale }` | 23.8 ms (about 1,600×) | 1.9 KB for the functions used | No | `add(subtract(…))`; rescaling after each product | `toDecimal()` gives a string | v2 stable since 2026-03-02, after alphas from 2021-07 |
 | TC39 `Decimal` | Yes (Decimal128, 34 digits) | n/a | n/a | No exponentiation in the proposal | `.add()`, `.multiply()` | Planned `toLocaleString` | Stage 1; in no browser |
 
 ## Recommendation
@@ -59,8 +59,8 @@ Measured figures are **computed here**: one solve is 30 bisection steps of a 60-
 
 - **The error is irrelevant to the question the engine answers.** The engine estimates decades ahead from assumed returns and inflation. Double error over 60 years is about 10⁻¹³ of the amount (finding 4), roughly a millionth of a cent on a million dollars. A 0.1-point change in one assumption moves results by a third or more.
 - **It reads best in review.** `balance * (1 + investmentReturn)` reads like the formula in a CRA guide or a Service Canada page. With a library, every line becomes method chains or nested calls, and a reviewer has to check precedence by hand. That costs more than the problem it solves.
-- **It is the only option that covers the whole engine.** The half-yearly mortgage rate needs a fractional power, and decimal libraries other than decimal.js cannot take one. Charts need numbers anyway. Doubles avoid a second number type that has to be converted at each boundary.
-- **It is the cheapest.** It needs no dependency and no supply-chain review. It is 500 to 1,600 times faster in the solver loop than the exact libraries, which leaves room for nested searches such as the earliest retirement date or a later Monte Carlo mode.
+- **It is the only option that covers the whole engine.** The half-yearly mortgage rate needs a fractional power, and decimal libraries other than decimal.js cannot take one. MUI X Charts and Zod's `z.number()` take numbers anyway. Doubles avoid a second number type that has to be converted at each boundary.
+- **It is the cheapest.** It needs no dependency and no supply-chain review. It is roughly 600 to 1,600 times faster in the solver loop than the decimal libraries used correctly, which leaves room for nested searches such as the earliest retirement date or a later Monte Carlo mode.
 - **It matches the comparable tools.** The planners and tax-benefit models I read use doubles or even single-precision floats (finding 3). The one Canadian project that tried `Decimal` throughout went back to floats and said why.
 
 Integer cents buy nothing here: every rate product is still a double that has to be rounded, and no money changes hands that would need exact sums. `BigInt` adds friction everywhere for exactness the engine does not need. Revisit this only if the planner ever has to reproduce a statement or ledger to the cent, such as a lender's schedule or a filed return. Even then, apply a decimal type to that one module rather than to the whole engine.
@@ -82,7 +82,8 @@ Integer cents buy nothing here: every rate product is still a double that has to
 
 4. **Compare continuous rules directly; round the input of a step rule first.** Federal and BC tax, credit phase-outs and the OAS recovery tax are continuous in income, so a 10⁻¹² error at a bracket edge costs about 10⁻¹³ dollars. Some rules jump at a boundary, such as an eligibility cliff or an income test in steps (the GIS uses multiples of $2 and $4). For those, apply the rule's own rounding to the input before comparing. Never use `===` on a computed amount.
 5. **Give solvers a tolerance in the unit of the answer, and cap their iterations.** For sustainable spending, stop when the interval is under $1 (21 steps over $0 to $2,000,000). For a required return, stop at 0.0001. Always cap the step count. Return the side of the interval that satisfies the condition (the spending that lasts), so the answer is never a hair over.
-6. **Round for display only at the edge, and after converting to today's dollars.** Use `Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 })`. Charts take the unrounded numbers.
+6. **Keep `NaN` and `Infinity` out.** These are the double failure modes that actually corrupt a projection: one division by zero spreads through every later year. Validate stored amounts with Zod's `z.number()`, which rejects both. Guard each division by a quantity that can reach zero, such as a balance or an annuity factor.
+7. **Round for display only at the edge, and after converting to today's dollars.** Use `Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 })`. Charts take the unrounded numbers.
 
 ### Comparing amounts in tests
 
@@ -95,6 +96,7 @@ Each test should pick the tolerance that matches what it checks, and say so in i
 | One rule against an official figure that goes through steps the engine skips (Service Canada works in months and rounds in between) | Absolute tolerance of $0.01 to $1, with the reason in the test | The engine is yearly by design. The CPP research branch already computes $1,507.64 against a published $1,507.65 |
 | A whole projection against a saved or independent result (golden test) | Relative tolerance of 10⁻⁹, with a floor of $0.005 | Covers reordered arithmetic and cross-engine `Math.pow` differences (about 10⁻¹³) and still catches a $0.001 change on $1,000,000 |
 | Invariants, for example opening balance + flows + growth = closing balance | The same relative 10⁻⁹ | The same reasoning |
+| Every amount in a projection is finite | `Number.isFinite` on each output | Catches a `NaN` or `Infinity` from a division by zero at its source; a tolerance check fails on it too, but with a less useful message |
 | A solver result | Its defining property: the answer lasts and the answer + $1 does not | Ties the test to the definition rather than to a number |
 | Objects and arrays of amounts | `expect.closeTo(value, 2)` inside `toEqual` | `toEqual` alone compares exactly |
 
@@ -145,8 +147,8 @@ The **Amount** proposal is listed at Stage 2 ([tc39/proposals](https://github.co
 
 - **Dinero.js** stores "the smallest subdivision of the currency, as an integer" and "throws whenever you try to pass a float or any non-integer value" ([Amount](https://dinerojs.com/core-concepts/amount)). With its default `number` calculator, amounts are bounded by `Number.MAX_SAFE_INTEGER`, and it recommends its `bigint` build "when you need to use numbers that exceed the `number` limitations" ([Precision and large numbers](https://dinerojs.com/guides/precision-and-large-numbers)). Version 2.0.0, a rewrite as standalone tree-shakeable functions, went stable on 2026-03-02 after `2.0.0-alpha.17` ([release](https://github.com/dinerojs/dinero.js/releases/tag/v2.0.0)).
 - **big.js**: "The arithmetic methods always return the exact result except `div`, `sqrt` and `pow`" ([README](https://github.com/MikeMcl/big.js#readme)). In a compounding loop each multiplication lengthens the number, so code must call `.round()` itself. Its defaults are 20 decimal places for division, rounding half-up.
-- **decimal.js** and **bignumber.js** round every result to a configurable precision. The defaults are 20 significant digits for decimal.js and 20 decimal places for bignumber.js, both rounding half-up (checked by reading the defaults at runtime).
-- **Recharts** 3.10.1, if it becomes the chart library, already depends on `decimal.js-light` for its axis ticks (`npm view recharts dependencies`). That does not affect the engine.
+- **decimal.js** rounds every result to a configurable precision, by default 20 significant digits, half-up. **bignumber.js** behaves like big.js: its 20-decimal-place default applies to division, while `times` stayed exact and reached 354 decimal places after 60 years of compounding (defaults read at runtime; digit counts computed here).
+- **Recharts** 3.10.1 depends on `decimal.js-light` for its axis ticks (`npm view recharts dependencies`). That explains much of that package's download count and does not affect the engine.
 
 ## What comparable tools use
 
@@ -206,7 +208,7 @@ This matters only when the engine must reproduce a published figure to the cent.
 
 Bisection on doubles needs a stopping rule that can be met. **Computed here:**
 
-- A tolerance of $10⁻¹² never terminates near $1,234,567: the interval stalls at $2.3 × 10⁻¹⁰, which is two steps in the spacing of doubles there ($1.16 × 10⁻¹⁰ near $1,000,000; $1.86 × 10⁻⁹ near $10,000,000). The loop ran to the 5,000-step cap.
+- A tolerance of $10⁻¹² never terminates near $1,234,567: the interval stalls at $2.3 × 10⁻¹⁰, the gap between adjacent doubles at that size. The gap doubles at each power of two: it is $1.16 × 10⁻¹⁰ just under $1,000,000 and $1.86 × 10⁻⁹ near $10,000,000. The loop ran to the 5,000-step cap.
 - A tolerance of $0.01 over $0 to $2,000,000 needs 28 steps; $1 needs 21.
 - cFIREsim's maximum-spending search uses a $0.50 window ([source](https://github.com/boknows/cFIREsim-open/blob/c7c4ba441830c1da457b663d2e602567306e8459/js/cFIREsimOpen.js)).
 
@@ -259,14 +261,14 @@ balanceCents = applyRate(balanceCents + contributionsCents - withdrawalsCents, P
 spendingCents = applyRate(spendingCents, PPB + inflationPpb);
 ```
 
-decimal.js (bignumber.js reads the same):
+decimal.js:
 
 ```ts
 balance = balance.plus(contributions).minus(withdrawals).times(investmentReturn.plus(1));
 spending = spending.times(inflation.plus(1));
 ```
 
-big.js (the `.round(2)` calls are required, or each value grows by several digits a year):
+big.js (the `.round(2)` calls are required, or each value grows by several digits a year; bignumber.js is the same with `.dp(2)`):
 
 ```ts
 balance = balance.plus(contributions).minus(withdrawals).times(investmentReturn.plus(1)).round(2);
@@ -298,7 +300,8 @@ The toy year in the benchmark has one RRIF-style minimum, a two-bracket tax with
 |---|---|---|
 | `number` | 0.014 to 0.016 | 1× |
 | `BigInt` cents | 0.66 to 0.68 | about 45× |
-| bignumber.js | 13.1 to 14.2 | about 900× |
+| bignumber.js, exact products | 13.1 to 14.2 | about 900× |
+| bignumber.js, rounded to the cent after each product | 16.9 | about 1,100× |
 | decimal.js | 14.4 | about 950× |
 | big.js, rounded to the cent after each product | 8.5 | about 570× |
 | big.js, exact products | 48.1 to 48.2 | about 3,200× |
@@ -313,17 +316,21 @@ The real engine's year will cost several times the toy's. The planner also nests
 | Package | Version (published) | Min | Min + gzip | Runtime dependencies | Unpacked | Weekly downloads (2026-11-05 to 11-11) |
 |---|---|---|---|---|---|---|
 | decimal.js | 10.6.0 (2025-07) | 32.4 KB | 12.9 KB | 0 | 284 KB | 137 million |
-| decimal.js-light | 2.5.1 (2022-06) | 13.8 KB | 6.0 KB | 0 | 218 KB | n/a |
+| decimal.js-light | 2.5.1 (2022-06) | 13.8 KB | 6.0 KB | 0 | 218 KB | 62 million |
 | bignumber.js | 11.1.5 (2026-07) | 20.2 KB | 8.7 KB | 0 | 500 KB | 87 million |
 | big.js | 7.0.1 (2025-06) | 6.9 KB | 3.0 KB | 0 | 59 KB | 41 million |
 | dinero.js | 2.0.2 (2026-03-13) | 4.7 KB | 1.9 KB | 0 | 858 KB | 0.9 million |
 | currency.js | 2.0.4 (2025-08) | 2.9 KB | 1.4 KB | 0 | 36 KB | 0.9 million |
-| decimal128 | 22.0.0 (2024-12) | not measured | not measured | 1 (`jsbi`) | 388 KB | not measured |
+| decimal128 | 22.0.0 (2024-12) | not measured | not measured | 1 (`jsbi`) | 388 KB | 23 |
 
-Download counts mostly reflect transitive use, such as Recharts pulling in `decimal.js-light`. They say nothing about fitness. All the libraries are MIT-licensed except `decimal128` (ISC). currency.js, which rounds to cents internally but computes in doubles, solves a checkout problem rather than a projection one, so it is not in the comparison.
+The download counts probably reflect transitive use, such as Recharts pulling in `decimal.js-light`. They say nothing about fitness. All the libraries are MIT-licensed except `decimal128` (ISC). currency.js, which rounds to cents internally but computes in doubles, solves a checkout problem rather than a projection one, so it is not in the comparison.
 
-### Charts and `Intl.NumberFormat`
+### Charts, validation and `Intl.NumberFormat`
 
+The UI uses MUI (Material UI 9) and validates the stored household profile with Zod 4. Both were decided after this research began, so the details below were added on 2026-11-12.
+
+- **MUI X Charts** 9.17.0, the chart package in the MUI family, types line series data as `readonly (number | null)[]` (`models/seriesType/line.d.ts` in the published package) and labels values through a `valueFormatter` that returns a string. An `Intl.NumberFormat` instance plugs straight into it. This primer does not settle whether MUI X Charts is the chart choice.
+- **Zod 4**'s `z.number()` "allows any finite number" and rejects `Infinity` and `NaN` ([Zod API](https://zod.dev/api#numbers)). The [v4 changelog](https://zod.dev/v4/changelog) records the change: "`POSITIVE_INFINITY` and `NEGATIVE_INFINITY` are no longer considered valid values for `z.number()`". That catches the one double failure mode that silently spreads through a projection: a division by zero producing `Infinity` or `NaN` in a stored amount. `z.number().multipleOf(0.01)` is tolerant of binary representation. **Computed here** with Zod 4.6.7: it rejected none of the 1,428,572 two-decimal amounts tested up to $100,000, and it accepted `0.1 + 0.2`. A decimal library would need each amount stored as a string and a schema such as `z.string().regex(…).transform((s) => new Decimal(s))`, plus the reverse on save. `z.bigint()` exists, but `JSON` cannot carry a `BigInt`.
 - **Doubles** go straight to a chart and to `Intl.NumberFormat`. Rounding for display is a formatter option (`maximumFractionDigits: 0`), and `roundingMode: 'halfExpand'` (the default) or `'halfEven'` is available. The `roundingMode`, `roundingIncrement` and `trailingZeroDisplay` options became Baseline Widely available on 2026-02-01 (web-features 3.46.0, `intl` feature, per-key status).
 - **Decimal libraries** need `.toNumber()` before charting. Alternatively, `.toString()` can go to `Intl.NumberFormat.format`, which since ES2023 formats a decimal string "using the exact value that the string represents, avoiding loss of precision" ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/format)). That string form also became Baseline Widely available on 2026-02-01.
 - **`BigInt` cents** format as whole numbers. Showing dollars needs a string such as `` `${cents}E-2` ``, which MDN's own example uses. Charts need `Number(cents) / 100`. `JSON.stringify` throws a `TypeError` on any `BigInt` unless a `toJSON` or replacer is added ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt#use_within_json)), which matters if a projection is ever saved or exported.
@@ -336,4 +343,4 @@ Download counts mostly reflect transitive use, such as Recharts pulling in `deci
 - **PolicyEngine's default test margin.** OpenFisca's `assert_near` defaults to an exact match (margin 0) when no margin is given. I did not confirm that PolicyEngine's fork keeps that default.
 - **Lender payment rounding.** No statute or regulator page was found stating that mortgage payments are rounded to the cent. That claim rests on the `research/mortgage-and-home` branch and on common practice.
 - **CRA rounding of tax owing.** Beyond the electronic-filing line formats, I found no CRA rule on how tax software rounds intermediate amounts. A CRA worked example may still differ from the engine by a cent or two at each step it rounds.
-- **The 2026 edition of RC4018.** The specification read is the one for the 2025 tax year (modified 2025-05-30); the line formats rarely change.
+- **The 2026 edition of RC4018.** The specification read is the one for the 2025 tax year (modified 2025-05-30). The 2026 edition was not checked.
