@@ -6,6 +6,10 @@ Everything this project publishes describes a **fictional household**: code, fix
 - **Never write** a real person's name, age, employer, pension plan, balance, income, spending, property value or personal date. This covers the owners and anyone whose planner inspired this one.
 - Real details learned in a conversation or from a local file stay in that conversation.
 
+## Commits
+
+Write commit messages as Conventional Commits: `type(scope): summary`, the summary imperative and starting lowercase, the scope optional and one word (`docs(glossary): add household link`).
+
 ## Agent skills
 
 ### Issue tracker
