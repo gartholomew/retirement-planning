@@ -26,6 +26,14 @@ _Avoid_: Path, run, what-if
 The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from this year until the last death.
 _Avoid_: Simulation, forecast, model run
 
+**Household link**:
+A link that carries a household profile and its saved scenarios, locked with the household passphrase. It is how a household moves between devices and partners, and the copy that survives if a browser loses its own.
+_Avoid_: Share link, save file, export, backup
+
+**Household passphrase**:
+The secret both partners know that opens a household link.
+_Avoid_: Password, encryption key
+
 ### Working and retiring
 
 **Retirement date**:
