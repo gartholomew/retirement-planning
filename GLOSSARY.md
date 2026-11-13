@@ -22,6 +22,10 @@ _Avoid_: Dial, knob, option
 A named set of lever and assumption settings applied to a household profile.
 _Avoid_: Path, run, what-if
 
+**Projection**:
+The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from this year until the last death.
+_Avoid_: Simulation, forecast, model run
+
 ### Working and retiring
 
 **Retirement date**:
