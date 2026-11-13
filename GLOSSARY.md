@@ -74,6 +74,10 @@ _Avoid_: Safe spending, safe withdrawal amount, FI spending
 The earliest pair of retirement dates, a set gap apart, at which a given retirement spending lasts until the last death.
 _Avoid_: FIRE date, FI date, freedom date
 
+**Headline**:
+The answer a scenario is solved for: its sustainable spending or its earliest retirement date.
+_Avoid_: Result, answer, FI number
+
 **Spending rule**:
 How retirement spending responds to investment results, for example a cut after a market fall.
 _Avoid_: Withdrawal strategy, guardrails, flexible spending
