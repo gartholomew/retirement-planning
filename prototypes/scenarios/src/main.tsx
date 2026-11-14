@@ -13,10 +13,11 @@ const VARIANTS: [string, string][] = [['A', 'Workspace'], ['B', 'Side by side'],
 const VIEWS: Record<string, () => React.ReactElement> = { A: VariantA, B: VariantB, C: VariantC, D: VariantD };
 
 function App() {
-  const [v, setV] = useState(() => new URLSearchParams(location.search).get('variant') ?? 'A');
+  // #B, or ?variant=B: an artifact link keeps only a plain hash.
+  const [v, setV] = useState(() => location.hash.slice(1) || new URLSearchParams(location.search).get('variant') || 'A');
   const change = (k: string) => {
-    const url = new URL(location.href); url.searchParams.set('variant', k);
-    history.replaceState(null, '', url); setV(k); scrollTo(0, 0);
+    try { history.replaceState(null, '', `#${k}`); } catch { /* sandboxed frame */ }
+    setV(k); scrollTo(0, 0);
   };
   const View = VIEWS[v] ?? VariantA;
   return (

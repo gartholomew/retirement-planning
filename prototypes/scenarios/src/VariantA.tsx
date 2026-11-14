@@ -143,9 +143,8 @@ export function VariantA() {
         </Tabs>
         {modified && savedVersion && <Button size="small" onClick={() => setSaved(saved.map((x) => (x.id === s.id ? s : x)))}>Save</Button>}
         <Button size="small" onClick={() => {
-          const name = window.prompt('Name this scenario', `${s.name} (copy)`);
-          if (!name) return;
-          const copy = { ...s, id: crypto.randomUUID(), name };
+          // No prompt(): artifact viewers block it.
+          const copy = { ...s, id: crypto.randomUUID(), name: `Scenario ${saved.length + 1}` };
           setSaved([...saved, copy]); setS(copy);
         }}>Save as new</Button>
       </Stack>
