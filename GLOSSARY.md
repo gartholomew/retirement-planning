@@ -45,8 +45,12 @@ A span of part-time paid work that starts at a person's retirement date and last
 _Avoid_: Semi-retirement, bridge job, part-time retirement
 
 **Drawdown strategy**:
-The rule for which accounts fund spending in retirement, and in what order.
+The rule for which accounts fund a year's shortfall, and in what order.
 _Avoid_: Income strategy, withdrawal order, decumulation plan
+
+**Saving order**:
+The rule for which accounts receive a year's surplus, and in what order.
+_Avoid_: Contribution strategy, savings plan
 
 **Benefit timing**:
 The ages at which each person starts their government retirement benefits (CPP and OAS).
