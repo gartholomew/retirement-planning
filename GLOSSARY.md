@@ -111,3 +111,13 @@ _Avoid_: Stress scenario, adverse case, what-if
 **Required return**:
 The steady investment return at which a scenario's money only just lasts until the last death.
 _Avoid_: Break-even return, hurdle rate, minimum rate of return
+
+### Tax
+
+**OAS recovery tax**:
+The tax that takes back part or all of a person's OAS pension when their net income for the year is above a set threshold.
+_Avoid_: OAS clawback, clawback
+
+**Pension income splitting**:
+The yearly election by which a couple moves up to half of one partner's eligible pension income onto the other partner's tax return.
+_Avoid_: Pension splitting, income splitting
