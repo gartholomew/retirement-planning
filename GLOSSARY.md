@@ -26,6 +26,14 @@ _Avoid_: Path, run, what-if
 The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from this year until the last death.
 _Avoid_: Simulation, forecast, model run
 
+**Employer shares**:
+The shares a person holds in a company they work or worked for.
+_Avoid_: Equity, stock, holdings, lot
+
+**Equity payout**:
+A one-time sale for cash of all the shares one person holds in their employer, for an assumed amount in an assumed year.
+_Avoid_: Exit, liquidity event, windfall
+
 **Household link**:
 A link that carries a household profile and its saved scenarios, locked with the household passphrase. It is how a household moves between devices and partners, and the copy that survives if a browser loses its own.
 _Avoid_: Share link, save file, export, backup
