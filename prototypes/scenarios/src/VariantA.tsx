@@ -98,7 +98,7 @@ export function VariantA() {
   const results = (
     <Stack spacing={2}>
       <Typography variant="h6" sx={{ fontWeight: 400 }}>{summary(r, STEP)}</Typography>
-      <Paper variant="outlined" sx={{ p: 2 }}>
+      <Paper className="headline-card" variant="outlined" sx={{ p: 2 }}>
         <Typography variant="overline">{s.solveFor === 'spending' ? 'Sustainable spending' : s.solveFor === 'date' ? 'Earliest retirement date' : 'Does the money last?'}</Typography>
         <Typography variant="h3">{headlineText(r.headline, STEP)}</Typography>
         {base && <Typography color="text.secondary">{delta(r.headline, base.headline) ?? `baseline: ${headlineText(base.headline, STEP)}`}</Typography>}
@@ -138,7 +138,7 @@ export function VariantA() {
 
   return (
     <Box>
-      <Stack direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider', px: 1, flexWrap: 'wrap' }}>
+      <Stack className="app-band" direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider', px: 1, flexWrap: 'wrap' }}>
         <Tabs value={savedVersion ? s.id : false} onChange={(_, id) => setS(saved.find((x) => x.id === id)!)} variant="scrollable" sx={{ flex: 1, minWidth: 0 }}>
           {saved.map((x) => <Tab key={x.id} value={x.id} label={x.id === s.id && modified ? `${x.name} •` : x.name} />)}
         </Tabs>
