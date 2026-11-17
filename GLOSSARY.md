@@ -64,6 +64,18 @@ _Avoid_: Contribution strategy, savings plan
 The ages at which each person starts their government retirement benefits (CPP and OAS).
 _Avoid_: Pension start, claiming age
 
+**Earnings record**:
+A person's CPP pensionable earnings for each past year, as their Statement of Contributions from Service Canada shows them.
+_Avoid_: Earnings history, contribution history, CPP statement
+
+**Post-retirement benefit**:
+A lifelong top-up to a person's CPP pension, earned by each year they work while receiving it.
+_Avoid_: PRB, CPP top-up
+
+**Survivor's pension**:
+The CPP pension paid to a surviving partner, based on the deceased partner's CPP pension and reduced when the survivor also draws their own.
+_Avoid_: Widow's pension, spousal benefit, survivor benefit
+
 **Planning age**:
 The age a projection runs to, set so there is only a one-in-four chance of living longer. For a couple, it is set on the chance that either partner is still alive.
 _Avoid_: Life expectancy, end age
