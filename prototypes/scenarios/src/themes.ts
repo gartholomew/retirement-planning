@@ -45,15 +45,18 @@ const LEDGER: Record<Mode, Ui> = {
   dark: { primary: '#9db7e8', bg: '#131417', paper: '#1c1d21', text: '#ecebe6', text2: '#b4b1a8', divider: '#33343a', band: '#232c44', hero: '#2b4373' },
 };
 
+const SLATE: Record<Mode, Ui> = {
+  light: { primary: '#1f4b8f', bg: '#eef1f5', paper: '#fbfcfd', text: '#141a24', text2: '#4f5868', divider: '#d9dee7', hero: '#1f4b8f' },
+  dark: { primary: '#9dbcf0', bg: '#0f1319', paper: '#171c24', text: '#e6eaf0', text2: '#aab3c2', divider: '#2a313d', hero: '#28467a' },
+};
+
 export const IDENTITIES: { key: string; name: string; scheme: string; style: Style; light: Ui; dark: Ui }[] = [
+  // Round 3's likes combined: the headline standing out (L), rounder corners, M's page colours with J's outlines.
+  { key: 'O', name: 'Combined', scheme: 'blue', style: { radius: 8, hero: true }, ...SLATE },
   { key: 'J', name: 'Ledger', scheme: 'blue', style: {}, ...LEDGER },
   { key: 'K', name: 'Navy band', scheme: 'blue', style: { radius: 8, band: true }, ...LEDGER },
   { key: 'L', name: 'Navy headline', scheme: 'green', style: { radius: 8, hero: true }, ...LEDGER },
-  {
-    key: 'M', name: 'Slate', scheme: 'coastal', style: { radius: 8, cards: 'tonal' },
-    light: { primary: '#1f4b8f', bg: '#eef1f5', paper: '#fbfcfd', text: '#141a24', text2: '#4f5868', divider: '#d9dee7' },
-    dark: { primary: '#9dbcf0', bg: '#0f1319', paper: '#171c24', text: '#e6eaf0', text2: '#aab3c2', divider: '#2a313d' },
-  },
+  { key: 'M', name: 'Slate', scheme: 'coastal', style: { radius: 8, cards: 'tonal' }, ...SLATE },
   {
     key: 'N', name: 'Stone', scheme: 'green', style: { radius: 12, cards: 'raised' },
     light: { primary: '#0f5c63', bg: '#f0eeeb', paper: '#fbfaf9', text: '#1e1c1a', text2: '#5a5550', divider: '#dfdbd5' },

@@ -1,4 +1,4 @@
-// PROTOTYPE, throw away. Round 3: five candidate looks on layout A, switched with #J to #N (or ?variant=);
+// PROTOTYPE, throw away. Round 3: candidate looks on layout A, switched with #O and #J to #N (or ?variant=);
 // any chart colour scheme can be put on any look.
 // Toy engine and a fictional household; nothing here is the real engine or real figures.
 import { useState } from 'react';
