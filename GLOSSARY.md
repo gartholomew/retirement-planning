@@ -94,6 +94,20 @@ _Avoid_: Result, answer, FI number
 How retirement spending responds to investment results, for example a cut after a market fall.
 _Avoid_: Withdrawal strategy, guardrails, flexible spending
 
+### The mortgage
+
+**Prepayment**:
+A one-time payment against the mortgage balance, on top of the regular payments and within the prepayment privilege.
+_Avoid_: Payoff, lump-sum payoff, extra payment
+
+**Prepayment privilege**:
+The most the mortgage contract lets the household prepay in a year without a penalty.
+_Avoid_: Prepayment limit, lump-sum allowance
+
+**Renewal rate**:
+The interest rate assumed for every mortgage term after the current one.
+_Avoid_: Future mortgage rate, renewal assumption
+
 ### Markets and uncertainty
 
 **Today's dollars**:
