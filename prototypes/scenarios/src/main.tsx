@@ -1,4 +1,4 @@
-// PROTOTYPE, throw away. Four candidate visual identities on layout A, switched with #A to #D (or ?variant=).
+// PROTOTYPE, throw away. Round 2: five candidate visual identities on layout A, switched with #E to #I (or ?variant=).
 // Toy engine and a fictional household; nothing here is the real engine or real figures.
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -30,7 +30,7 @@ function App() {
       <ProfileFormSample open={form} onClose={() => setForm(false)} />
       <Switcher variants={VARIANTS} current={id.key} onChange={change}>
         <select value={fontKey} onChange={(e) => setFontKey(e.target.value)} aria-label="Typeface" style={{ ...bar, maxWidth: 150 }}>
-          <option value="">{FONTS.find((f) => f.key === id.font)!.name.split(' +')[0]} (own type)</option>
+          <option value="">{FONTS.find((f) => f.key === id.font)!.name.split(' + ').pop()} (own type)</option>
           {FONTS.filter((f) => f.key !== id.font).map((f) => <option key={f.key} value={f.key}>{f.name}</option>)}
         </select>
         <button onClick={() => setMode(mode === 'light' ? 'dark' : 'light')} style={bar}>{mode === 'light' ? '☾ Dark' : '☀ Light'}</button>
