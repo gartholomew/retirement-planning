@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import {
   Box, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Table, TableBody, TableCell, TableContainer,
-  TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography,
+  TableHead, TableRow, ToggleButton, ToggleButtonGroup, Typography, useTheme,
 } from '@mui/material';
 import { LineChart } from '@mui/x-charts/LineChart';
 import {
@@ -18,10 +18,12 @@ export const moneyCompact = (n: number) => compact.format(n);
 export const pct = (n: number, digits = 1) => `${n.toFixed(digits)}%`;
 const P = household.people;
 
-export const COLORS = {
-  rrsp: '#4e79a7', tfsa: '#59a14f', nonReg: '#f28e2b', mortgage: '#e15759',
-  employment: '#b07aa1', cpp: '#76b7b2', oas: '#edc948', other: '#9c755f', spending: '#333',
-};
+// Chart colours come from the theme (themes.ts); fills get a thin surface-coloured edge so stacked segments separate.
+function useChartColors() {
+  const t = useTheme();
+  return { ...(t.palette as unknown as { series: Record<string, string> }).series, spending: t.palette.text.primary, baseline: t.palette.text.secondary };
+}
+const gaps = (paper: string) => ({ '& .MuiBarPlot-root rect, & .MuiAreaPlot-root path': { stroke: paper, strokeWidth: 1 } });
 export const SCENARIO_COLORS = ['#4e79a7', '#e15759', '#59a14f', '#b07aa1'];
 
 export function headlineText(h: Headline, step = 1) {
@@ -64,6 +66,7 @@ export function BalancesChart({ result, overlays = [], height = 300, onYearClick
   axisWidth?: number; // lets a layout line the plot up with its own year scale
 }) {
   const ys = result.projection.years;
+  const COLORS = useChartColors(), paper = useTheme().palette.background.paper;
   // Overlays can run past this projection (the longer-life stress test), so the axis covers the longest.
   const years = Array.from({ length: Math.max(ys.length, ...overlays.map((o) => o.data.length)) }, (_, i) => ys[0].year + i);
   return (
@@ -81,7 +84,7 @@ export function BalancesChart({ result, overlays = [], height = 300, onYearClick
         { label: 'Mortgage owed', data: ys.map((y) => y.mortgageBalance), showMark: false, color: COLORS.mortgage, valueFormatter: fmt },
         ...overlays.map((o) => ({ label: o.label, data: o.data, showMark: false, color: o.color, valueFormatter: fmt, id: o.label })),
       ]}
-      sx={Object.fromEntries(overlays.filter((o) => o.dashed).map((o) => [`& path[data-series="${o.label}"]`, { strokeDasharray: '5 4' }]))}
+      sx={{ ...gaps(paper), ...Object.fromEntries(overlays.filter((o) => o.dashed).map((o) => [`& path[data-series="${o.label}"]`, { strokeDasharray: '5 4' }])) }}
     />
   );
 }
@@ -89,6 +92,7 @@ export function BalancesChart({ result, overlays = [], height = 300, onYearClick
 /** Yearly income by source (stacked bars) against spending plus mortgage (a line). */
 export function IncomeChart({ result, height = 300, hideLegend }: { result: Result; height?: number; hideLegend?: boolean }) {
   const ys = result.projection.years;
+  const COLORS = useChartColors(), paper = useTheme().palette.background.paper;
   const both = (f: (p: Year['people'][0]) => number) => ys.map((y) => f(y.people[0]) + f(y.people[1]));
   const bar = (label: string, data: number[], color: string) => ({ type: 'bar' as const, label, data, stack: 'i', color, valueFormatter: fmt });
   return (
@@ -109,7 +113,7 @@ export function IncomeChart({ result, height = 300, hideLegend }: { result: Resu
     >
       <ChartsWrapper legendPosition={{ vertical: 'top', horizontal: 'center' }}>
         {!hideLegend && <ChartsLegend />}
-        <ChartsSurface>
+        <ChartsSurface sx={gaps(paper)}>
           <BarPlot />
           <LinePlot />
           <ChartsAxis />
@@ -220,7 +224,7 @@ export function AuditView({ result, dense, initialYear }: { result: Result; dens
 }
 
 /** Floating bar to flip between variants; ← and → keys too. */
-export function Switcher({ variants, current, onChange }: { variants: [string, string][]; current: string; onChange: (k: string) => void }) {
+export function Switcher({ variants, current, onChange, children }: { variants: [string, string][]; current: string; onChange: (k: string) => void; children?: React.ReactNode }) {
   const i = Math.max(0, variants.findIndex(([k]) => k === current));
   const go = (d: number) => onChange(variants[(i + d + variants.length) % variants.length][0]);
   useEffect(() => {
@@ -234,10 +238,11 @@ export function Switcher({ variants, current, onChange }: { variants: [string, s
     return () => window.removeEventListener('keydown', onKey);
   });
   return (
-    <Box sx={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 2000, bgcolor: '#111', color: '#fff', borderRadius: 99, boxShadow: 6, display: 'flex', alignItems: 'center', px: 1, py: 0.5, gap: 1, whiteSpace: 'nowrap' }}>
+    <Box sx={{ position: 'fixed', bottom: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 2000, bgcolor: '#111', color: '#fff', borderRadius: 4, boxShadow: 6, display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', px: 1, py: 0.5, gap: 1, whiteSpace: 'nowrap', width: 'max-content', maxWidth: 'calc(100vw - 16px)' }}>
       <Box component="button" onClick={() => go(-1)} sx={btn} aria-label="Previous variant">←</Box>
-      <Typography variant="body2" sx={{ minWidth: 170, textAlign: 'center' }}>{variants[i][0]} ({variants[i][1]})</Typography>
+      <Typography variant="body2" sx={{ minWidth: { xs: 0, sm: 130 }, textAlign: 'center', fontFamily: 'system-ui' }}>{variants[i][0]} ({variants[i][1]})</Typography>
       <Box component="button" onClick={() => go(1)} sx={btn} aria-label="Next variant">→</Box>
+      {children}
     </Box>
   );
 }

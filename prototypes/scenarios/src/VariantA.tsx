@@ -3,7 +3,7 @@
 import { useDeferredValue, useState } from 'react';
 import {
   Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Divider, Drawer, Fab, FormControl, InputLabel,
-  MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery,
+  MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { household, realReturn, run, savedScenarios, STRESS, type Headline, type Scenario } from './toyEngine';
 import { AuditView, BalancesChart, headlineText, IncomeChart, money, pct, summary } from './shared';
@@ -45,6 +45,7 @@ export function VariantA() {
   const [audit, setAudit] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const phone = useMediaQuery('(max-width:900px)');
+  const theme = useTheme();
   const r = run(useDeferredValue(s));
   const baseScenario = saved.find((x) => x.id === baselineId);
   const base = baseScenario ? run(baseScenario) : null;
@@ -124,7 +125,7 @@ export function VariantA() {
       </Stack>
       <Paper variant="outlined" sx={{ p: 1 }}>
         <Typography variant="subtitle2" sx={{ px: 1 }}>Investments and mortgage, today's dollars</Typography>
-        <BalancesChart result={r} overlays={base ? [{ label: `Baseline: ${baseScenario!.name}`, data: base.projection.years.map((y) => y.investments), color: '#555', dashed: true }] : []} />
+        <BalancesChart result={r} overlays={base ? [{ label: `Baseline: ${baseScenario!.name}`, data: base.projection.years.map((y) => y.investments), color: theme.palette.text.secondary, dashed: true }] : []} />
       </Paper>
       <Paper variant="outlined" sx={{ p: 1 }}>
         <Typography variant="subtitle2" sx={{ px: 1 }}>Income by source against spending, today's dollars</Typography>
@@ -151,7 +152,7 @@ export function VariantA() {
       {phone ? (
         <Box sx={{ p: 2, pb: 12 }}>
           {results}
-          <Fab variant="extended" color="primary" onClick={() => setDrawer(true)} sx={{ position: 'fixed', right: 16, bottom: 72 }}>Levers</Fab>
+          <Fab variant="extended" color="primary" onClick={() => setDrawer(true)} sx={{ position: 'fixed', right: 16, bottom: 120 }}>Levers</Fab>
           <Drawer anchor="bottom" open={drawer} onClose={() => setDrawer(false)} slotProps={{ paper: { sx: { maxHeight: '75vh' } } }}>{levers}</Drawer>
         </Box>
       ) : (
