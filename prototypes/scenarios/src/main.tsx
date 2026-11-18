@@ -78,7 +78,6 @@ function App() {
             <Button variant="contained" size="large" onClick={() => start(false)}>Set up the household</Button>
             <Button variant="outlined" size="large" onClick={() => start(true)}>Explore the example household</Button>
           </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>Have a household link? Open it on this device instead.</Typography>
         </Paper>
       </Box>
     );
