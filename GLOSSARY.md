@@ -10,6 +10,10 @@ A planner a household uses to explore when and how its members stop working, and
 The facts about a household that a projection starts from, such as ages, account balances, incomes and debts. Private to the household.
 _Avoid_: Our numbers, inputs, personal data
 
+**Balance date**:
+The month the household profile's balances and room were last entered, taken as at its end.
+_Avoid_: As-of date, snapshot date, stamp
+
 **Assumption**:
 A belief about the world that the household does not control, such as investment returns, inflation, or how long each person lives.
 _Avoid_: Parameter, setting
@@ -22,8 +26,12 @@ _Avoid_: Dial, knob, option
 A named set of lever and assumption settings applied to a household profile.
 _Avoid_: Path, run, what-if
 
+**Baseline**:
+The saved scenario another scenario is compared with, solved the same way.
+_Avoid_: Reference scenario, benchmark
+
 **Projection**:
-The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from this year until the last death.
+The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from the balance date until the last death.
 _Avoid_: Simulation, forecast, model run
 
 **Employer shares**:
@@ -145,6 +153,16 @@ _Avoid_: Stress scenario, adverse case, what-if
 **Required return**:
 The steady investment return at which a scenario's money only just lasts until the last death.
 _Avoid_: Break-even return, hurdle rate, minimum rate of return
+
+### Yearly figures
+
+**Yearly figure**:
+An amount the law sets for one year, such as a tax bracket, credit amount, contribution limit or benefit maximum.
+_Avoid_: Rule data, parameter, constant
+
+**Indexation**:
+The yearly increase the law applies to a yearly figure, in line with prices or wages.
+_Avoid_: Inflation adjustment, escalation
 
 ### Tax
 
