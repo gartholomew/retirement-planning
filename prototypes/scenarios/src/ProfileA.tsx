@@ -122,7 +122,7 @@ export function ProfileA({ profile, save, now, mode, onDone }: EntryProps) {
               <Account title="Non-registered, cash included">
                 <NumField label="Value" prefix="$" value={x.nonReg} onChange={(v) => setPerson(i, { nonReg: v })} helperText="If there are US holdings, include them as their CAD value." />
                 <NumField label="Book value" prefix="$" value={x.costBase} onChange={(v) => setPerson(i, { costBase: v })}
-                  helperText="What was paid in, as the statement shows it. If unsure, leave it blank: all of it then counts as a gain, which overstates tax." />
+                  helperText="What was paid in, as seen on the statement. If unsure, leave it blank: all of it then counts as a gain, which overstates tax." />
               </Account>
               {mode !== 'balances' && (
                 <>
