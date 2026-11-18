@@ -67,7 +67,7 @@ export function EarningsRecord({ person, now, onChange, minRows = 4 }: { person:
     <Stack spacing={1}>
       <TextField
         multiline minRows={minRows} maxRows={10} label="Earnings record" value={person.record} onChange={(e) => onChange(e.target.value)}
-        placeholder="Paste the whole table, headings and all" error={r.flagged.length > 0}
+        placeholder="Paste the whole table, headings and all"
         slotProps={{ htmlInput: { style: { fontFamily: 'ui-monospace, monospace', fontSize: 12, whiteSpace: 'pre' } } }}
         helperText={<>Copy the table from the <Link href={MSCA} target="_blank" rel="noreferrer">Statement of Contributions</Link> in My Service Canada Account. Or type one "year amount" line per year.</>}
       />

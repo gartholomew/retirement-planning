@@ -120,7 +120,8 @@ export function check(p: Profile, now: YM): Issues {
     if (!x.record.trim()) notes.push(`${n} has no earnings record, so every past year counts as zero. That understates CPP.`);
     else {
       const r = parseRecord(x.record, now);
-      if (r.flagged.length) errors[k('record')] = `${r.flagged.length} line${r.flagged.length > 1 ? 's' : ''} couldn't be read`;
+      // Unread lines count as zero, which only understates CPP, so they warn and never block.
+      if (r.flagged.length) notes.push(`${n}'s earnings record has ${r.flagged.length} line${r.flagged.length > 1 ? 's' : ''} that couldn't be read. ${r.flagged.length > 1 ? 'They count' : 'It counts'} as zero, which understates CPP.`);
     }
   });
   if (p.spending == null) needed['h.spending'] = 'Enter spending per year';

@@ -110,8 +110,8 @@ export function ProfileB({ profile, save, now, mode, onDone }: EntryProps) {
             const x = p.people[i], r = parseRecord(x.record, now), cpp = toyCpp65(r, x.born, now);
             return (
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-                <Typography variant="body2" color={err(`${i}.record`) ? 'error' : undefined}>
-                  {r.years.size ? `${r.years.size} years${cpp ? ` · CPP at 65 ≈ ${money(Math.round(cpp))}/mo` : ''}${err(`${i}.record`) ? ` · ${err(`${i}.record`)}` : ''}` : 'Not pasted: past years count as zero'}
+                <Typography variant="body2" color={r.flagged.length ? 'warning.main' : undefined}>
+                  {r.years.size ? `${r.years.size} years${cpp ? ` · CPP at 65 ≈ ${money(Math.round(cpp))}/mo` : ''}${r.flagged.length ? ` · ${r.flagged.length} unread, counted as zero` : ''}` : 'Not pasted: past years count as zero'}
                 </Typography>
                 <Button size="small" onClick={() => setPasting(i)}>{x.record ? 'Change' : 'Paste'}</Button>
               </Stack>
