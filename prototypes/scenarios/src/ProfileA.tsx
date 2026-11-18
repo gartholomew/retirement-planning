@@ -144,7 +144,7 @@ export function ProfileA({ profile, save, now, mode, onDone }: EntryProps) {
         {mode !== 'balances' && (
           <ToggleButtonGroup exclusive size="small" sx={{ mb: 2 }} value={draft.mortgage ? 'yes' : 'no'}
             onChange={(_, v) => v && setDraft({ ...draft, mortgage: v === 'yes' ? (profile.mortgage ?? blankMortgage()) : null })}>
-            <ToggleButton value="no">No mortgage</ToggleButton><ToggleButton value="yes">A mortgage</ToggleButton>
+            <ToggleButton value="no">No mortgage</ToggleButton><ToggleButton value="yes">Yes mortgage</ToggleButton>
           </ToggleButtonGroup>
         )}
         {draft.mortgage
@@ -191,7 +191,7 @@ export function ProfileA({ profile, save, now, mode, onDone }: EntryProps) {
 
   return (
     <Container maxWidth="lg" sx={{ py: 3, pb: 14 }}>
-      <Typography variant="h4" sx={{ mb: 2 }}>{mode === 'setup' ? 'Set up our household' : mode === 'balances' ? 'Update balances' : 'Our household'}</Typography>
+      <Typography variant="h4" sx={{ mb: 2 }}>{mode === 'setup' ? 'Set up the household' : mode === 'balances' ? 'Update balances' : 'The household'}</Typography>
       {phone ? (
         <Typography variant="overline">Step {at + 1} of {order.length}: {STEPS[step]}</Typography>
       ) : (

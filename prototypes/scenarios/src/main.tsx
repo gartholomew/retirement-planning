@@ -75,7 +75,7 @@ function App() {
           <Typography variant="h4" gutterBottom>Retirement planner</Typography>
           <Typography color="text.secondary" sx={{ mb: 3 }}>When can each of us stop working, and how much can we spend? Everything entered stays in this browser.</Typography>
           <Stack spacing={1.5}>
-            <Button variant="contained" size="large" onClick={() => start(false)}>Set up our household</Button>
+            <Button variant="contained" size="large" onClick={() => start(false)}>Set up the household</Button>
             <Button variant="outlined" size="large" onClick={() => start(true)}>Explore the example household</Button>
           </Stack>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>Have a household link? Open it on this device instead.</Typography>
@@ -89,7 +89,7 @@ function App() {
     page = (
       <>
         {example && (
-          <Alert severity="info" sx={{ borderRadius: 0 }} action={<Button size="small" onClick={() => start(false)}>Set up our household</Button>}>
+          <Alert severity="info" sx={{ borderRadius: 0 }} action={<Button size="small" onClick={() => start(false)}>Set up the household</Button>}>
             This is the example household. It's fictional, and edits aren't saved.
           </Alert>
         )}
