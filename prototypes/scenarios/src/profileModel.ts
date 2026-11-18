@@ -32,7 +32,7 @@ export type Profile = {
 export const POSITIONS = ['rrsp', 'rrspRoom', 'tfsa', 'tfsaRoom', 'nonReg', 'costBase'] as const;
 const LABELS: Record<string, string> = {
   name: 'name', born: 'birth month', pay: 'pay', yearsAbroad: 'years outside Canada', rrsp: 'RRSP or RRIF', rrspRoom: 'RRSP room left',
-  tfsa: 'TFSA', tfsaRoom: 'TFSA room left', nonReg: 'non-registered', costBase: 'non-registered cost base', sharesBought: 'share purchase year',
+  tfsa: 'TFSA', tfsaRoom: 'TFSA room left', nonReg: 'non-registered', costBase: 'non-registered book value', sharesBought: 'share purchase year',
   balance: 'mortgage balance', rate: 'mortgage rate', payment: 'mortgage payment', termEnd: 'term end', original: 'original mortgage', spending: 'spending',
 };
 
@@ -66,16 +66,16 @@ export const changedPositions = (a: Profile, b: Profile) => positionKeys(b).filt
 /** Entered balances not saved since an earlier month than the balance date: treated as current, which understates. */
 export const staleKeys = (p: Profile) =>
   p.balanceDate ? positionKeys(p).filter((k) => get(p, k) != null && p.saved[k] && ymIndex(p.saved[k]) < ymIndex(p.balanceDate!)) : [];
-/** "Sam's balances are from August 2026", grouped by person. */
+/** "Sam's balances were last updated in August 2026", grouped by person. */
 export function staleSummary(p: Profile) {
   const keys = staleKeys(p);
   if (!keys.length) return '';
   const groups = [...new Set(keys.map((k) => k.split('.')[0]))].map((g) => {
     const ks = keys.filter((k) => k.startsWith(`${g}.`)), all = g !== 'm' && ks.length === POSITIONS.length;
     const what = g === 'm' ? 'The mortgage balance' : all ? `${who(p, +g)}'s balances` : ks.map((k) => keyLabel(p, k)).join(', ');
-    return `${what} ${all || ks.length > 1 ? 'are' : 'is'} from ${ymText(p.saved[ks[0]])}`;
+    return `${what} ${all || ks.length > 1 ? 'were' : 'was'} last updated in ${ymText(p.saved[ks[0]])}`;
   });
-  return `${groups.join('; ')}, treated as current, which understates.`;
+  return `${groups.join('. ')}.`;
 }
 export const balanceAgeMonths = (p: Profile, now: YM) => (p.balanceDate ? ymIndex(now) - ymIndex(p.balanceDate) : 0);
 export const OLD_AFTER_MONTHS = 3;
@@ -114,7 +114,7 @@ export function check(p: Profile, now: YM): Issues {
     }
     if (x.born && x.tfsaRoom != null && x.tfsaRoom > tfsaMax(x.born, now.year))
       errors[k('tfsaRoom')] = `More than anyone ${n}'s age could have in ${now.year} (${money(tfsaMax(x.born, now.year))})`;
-    if (x.nonReg && x.costBase == null) notes.push(`${n}'s non-registered cost base is blank, so all of it is counted as gain. That overstates tax.`);
+    if (x.nonReg && x.costBase == null) notes.push(`${n}'s non-registered book value is blank, so all of it counts as gain. That overstates tax.`);
     if (x.shares && x.sharesBought == null) needed[k('sharesBought')] = 'Enter the year, or untick employer shares';
     if (x.sharesBought != null && x.sharesBought > now.year) errors[k('sharesBought')] = "Can't be in the future";
     if (!x.record.trim()) notes.push(`${n} has no earnings record, so every past year counts as zero. That understates CPP.`);

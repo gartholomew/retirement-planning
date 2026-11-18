@@ -4,28 +4,51 @@
 // swaps the old equity lever and home select for the equity payout and prepayment forms.
 import { useDeferredValue, useState, type ReactNode } from 'react';
 import {
-  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Divider, Drawer, Fab,
+  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Drawer, Fab, Link,
   MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { household, realReturn, run, savedScenarios, STRESS, type Headline, type Scenario } from './toyEngine';
 import { AuditView, BalancesChart, headlineText, IncomeChart, money, pct, summary } from './shared';
 import { EquityPayoutForm, PrepaymentsForm, type Payout, type Prepayment } from './scenarioLists';
 import type { Profile, YM } from './profileModel';
+import { NumField } from './profileFields';
+
+const PAG = 'https://institutpf.org/en/projection-assumption-guidelines';
 
 const STEP = 100; // display rounding in this variant
 const P = household.people;
 
-function Lever({ label, value, text, min, max, step = 1, onChange, disabled }: {
-  label: string; value: number; text: string; min: number; max: number; step?: number; onChange: (v: number) => void; disabled?: boolean;
+/** A slider with a number field beside it; `text` shows instead of the field while the lever is solved or off. */
+function Lever({ label, source, value, text, min, max, step = 1, onChange, disabled, prefix, unit }: {
+  label: string; source?: ReactNode; value: number; text?: string; min: number; max: number; step?: number; onChange: (v: number) => void;
+  disabled?: boolean; prefix?: string; unit?: string;
 }) {
   return (
     <Box sx={{ opacity: disabled ? 0.5 : 1 }}>
-      <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-        <Typography variant="body2">{label}</Typography>
-        <Typography variant="body2" sx={{ fontWeight: 600 }}>{text}</Typography>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
+        <Typography variant="body2">{label}{source && <> {source}</>}</Typography>
+        {disabled ? <Typography variant="body2" sx={{ fontWeight: 600 }}>{text}</Typography> : (
+          <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', flexShrink: 0 }}>
+            <NumField bare label={label} prefix={prefix} value={value} width={prefix ? 112 : 76} onChange={(v) => v != null && onChange(Math.min(max, Math.max(min, v)))} />
+            {unit && <Typography variant="caption" color="text.secondary">{unit}</Typography>}
+          </Stack>
+        )}
       </Stack>
       <Slider size="small" value={value} min={min} max={max} step={step} disabled={disabled} onChange={(_, v) => onChange(v as number)} />
     </Box>
+  );
+}
+
+const Chevron = () => <Box component="span" aria-hidden sx={{ fontSize: 14, lineHeight: 1 }}>▾</Box>;
+/** A lever group that folds away, open by default. */
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Accordion disableGutters defaultExpanded elevation={0} sx={{ bgcolor: 'transparent', borderTop: 1, borderColor: 'divider', '&::before': { display: 'none' } }}>
+      <AccordionSummary expandIcon={<Chevron />} sx={{ px: 0, minHeight: 40, '& .MuiAccordionSummary-content': { my: 0.5 } }}>
+        <Typography variant="overline">{title}</Typography>
+      </AccordionSummary>
+      <AccordionDetails sx={{ px: 0, pt: 0 }}><Stack spacing={1.5}>{children}</Stack></AccordionDetails>
+    </Accordion>
   );
 }
 
@@ -53,6 +76,7 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
   const [baselineId, setBaselineId] = useState('');
   const [audit, setAudit] = useState(false);
   const [drawer, setDrawer] = useState(false);
+  const [leversOpen, setLeversOpen] = useState(true);
   const phone = useMediaQuery('(max-width:900px)');
   const theme = useTheme();
   const r = run(useDeferredValue(s));
@@ -67,34 +91,37 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
 
   const levers = (
     <Stack spacing={1.5} sx={{ p: 2 }}>
-      <Typography variant="overline">Solve for</Typography>
+      <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+        <Typography variant="overline">Solve for</Typography>
+        {!phone && <Button size="small" onClick={() => setLeversOpen(false)}>« Hide</Button>}
+      </Stack>
       <ToggleButtonGroup size="small" exclusive fullWidth value={s.solveFor} onChange={(_, v) => v && set({ solveFor: v })}>
         <ToggleButton value="spending">Spending</ToggleButton>
         <ToggleButton value="date" disabled={profile.people.every((x) => x.retired)}>Date</ToggleButton>
         <ToggleButton value="none">Neither</ToggleButton>
       </ToggleButtonGroup>
-      <Lever label="Retirement spending" value={r.scenario.spending} text={s.solveFor === 'spending' ? 'solved' : money(s.spending)} min={30_000} max={150_000} step={1_000} disabled={s.solveFor === 'spending'} onChange={(v) => set({ spending: v })} />
+      <Lever label="Retirement spending" prefix="$" value={r.scenario.spending} text="solved" min={30_000} max={150_000} step={1_000} disabled={s.solveFor === 'spending'} onChange={(v) => set({ spending: v })} />
       {P.map((p, i) => (
-        <Box key={p.name}>
-          <Divider sx={{ my: 1 }}><Typography variant="overline">{p.name}</Typography></Divider>
+        <Group key={i} title={p.name}>
           {profile.people[i].retired
             ? <Typography variant="body2" color="text.secondary">Retired from career job: no retirement date to choose.</Typography>
-            : <Lever label="Retirement date" value={r.scenario.retire[i]} text={s.solveFor === 'date' ? `solved: ${r.scenario.retire[i]}` : `${s.retire[i]} (age ${s.retire[i] - p.born})`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
-          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} text={s.phasedYears[i] ? `${s.phasedYears[i]}${profile.people[i].retired ? ' more' : ''} years` : 'none'} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
-          <Lever label="CPP starts at" value={s.cppAge[i]} text={String(s.cppAge[i])} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
-          <Lever label="OAS starts at" value={s.oasAge[i]} text={String(s.oasAge[i])} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
-        </Box>
+            : <Lever label="Retirement date" value={r.scenario.retire[i]} text={`solved: ${r.scenario.retire[i]}`} unit={`age ${s.retire[i] - p.born}`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
+          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} unit={profile.people[i].retired ? 'more years' : 'years'} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
+          <Lever label="CPP starts at" value={s.cppAge[i]} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
+          <Lever label="OAS starts at" value={s.oasAge[i]} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
+        </Group>
       ))}
-      <Divider><Typography variant="overline">Household</Typography></Divider>
+      {(profile.mortgage || profile.people.some((x) => x.shares)) && <Group title="One-time events">
       <EquityPayoutForm profile={profile} now={now} value={s.equity ? { who: payoutWho, year: s.equityYear, amount: s.equity } : null}
         onChange={(v: Payout | null) => { if (v) setPayoutWho(v.who); set({ equity: v?.amount ?? 0, equityYear: v?.year ?? s.equityYear }); }} />
       <PrepaymentsForm profile={profile} now={now} inflationPct={s.inflationPct} list={prepayments} onChange={setPrepayments} />
+      </Group>}
       <Accordion disableGutters variant="outlined">
-        <AccordionSummary>Assumptions</AccordionSummary>
+        <AccordionSummary expandIcon={<Chevron />}>Assumptions</AccordionSummary>
         <AccordionDetails>
-          <Lever label="Investment return (PAG 2026: 4.8%)" value={s.returnPct} text={`${pct(s.returnPct)} · ${pct(realReturn(s))} real`} min={1} max={9} step={0.1} onChange={(v) => set({ returnPct: v })} />
-          <Lever label="Inflation (PAG 2026: 2.1%)" value={s.inflationPct} text={pct(s.inflationPct)} min={0} max={6} step={0.1} onChange={(v) => set({ inflationPct: v })} />
-          <Lever label="Survivor spending" value={s.survivorPct} text={`${s.survivorPct}% of the couple's`} min={50} max={100} onChange={(v) => set({ survivorPct: v })} />
+          <Lever label="Investment return" source={<>(<Link href={PAG} target="_blank" rel="noreferrer">PAG 2026</Link>: 4.8%)</>} value={s.returnPct} unit={`% · ${pct(realReturn(s))} real`} min={1} max={9} step={0.1} onChange={(v) => set({ returnPct: v })} />
+          <Lever label="Inflation" source={<>(<Link href={PAG} target="_blank" rel="noreferrer">PAG 2026</Link>: 2.1%)</>} value={s.inflationPct} unit="%" min={0} max={6} step={0.1} onChange={(v) => set({ inflationPct: v })} />
+          <Lever label="Survivor spending" value={s.survivorPct} unit="% of the couple's" min={50} max={100} onChange={(v) => set({ survivorPct: v })} />
         </AccordionDetails>
       </Accordion>
     </Stack>
@@ -105,16 +132,16 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
     <Stack spacing={2}>
       <Typography variant="h6" sx={{ fontWeight: 400 }}>{summary(r, STEP)}</Typography>
       <Paper className="headline-card" variant="outlined" sx={{ p: 2 }}>
-        <Typography variant="overline">{s.solveFor === 'spending' ? 'Sustainable spending' : s.solveFor === 'date' ? 'Earliest retirement date' : 'Does the money last?'}</Typography>
-        <Typography variant="h3">{headlineText(r.headline, STEP)}</Typography>
+        <Typography variant="overline">{s.solveFor === 'spending' ? 'Sustainable retirement spending' : s.solveFor === 'date' ? 'Earliest retirement date' : 'Does the money last?'}</Typography>
+        <Typography variant="h3">{r.headline.kind === 'none' ? (r.headline.lasts ? 'Yup.' : 'Nope.') : headlineText(r.headline, STEP)}</Typography>
         {base && <Typography color="text.secondary">{delta(r.headline, base.headline) ?? `baseline: ${headlineText(base.headline, STEP)}`}</Typography>}
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 0.5, sm: 3 }} sx={{ mt: 1 }}>
-          <Typography variant="body2">{pr.lasts ? `Lasts to ${pr.lastDeath}` : `Runs out ${pr.runsOutYear}`}</Typography>
-          <Typography variant="body2">Lowest {money(pr.lowest.amount, STEP)} in {pr.lowest.year}</Typography>
-          <Typography variant="body2">Left at end {money(pr.leftAtEnd, STEP)} ({money(pr.leftAtEndRrsp, STEP)} untaxed RRSP/RRIF), before estate costs</Typography>
+          <Typography variant="body2">{pr.lasts ? `Lasts to ${pr.lastDeath}` : `Runs out: ${pr.runsOutYear}`}</Typography>
+          <Typography variant="body2">Lowest: {money(pr.lowest.amount, STEP)} in {pr.lowest.year}</Typography>
+          <Typography variant="body2">Left at end: {money(pr.leftAtEnd, STEP)} ({money(pr.leftAtEndRrsp, STEP)} untaxed RRSP/RRIF), before estate costs</Typography>
         </Stack>
         {r.requiredReturn !== null && (
-          <Typography variant="body2" sx={{ mt: 1 }}>Required return {pct(r.requiredReturn, 2)} ({pct(realReturn({ ...s, returnPct: r.requiredReturn }), 2)} real) vs assumed {pct(s.returnPct)}</Typography>
+          <Typography variant="body2" sx={{ mt: 1 }}>Required return: {pct(r.requiredReturn, 2)} ({pct(realReturn({ ...s, returnPct: r.requiredReturn }), 2)} real) vs assumed {pct(s.returnPct)}</Typography>
         )}
         <Stack direction="row" sx={{ mt: 1.5, flexWrap: 'wrap', gap: 1 }}>
           {r.stress.map((x) => (
@@ -130,11 +157,11 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
         </Select>
       </Stack>
       <Paper variant="outlined" sx={{ p: 1 }}>
-        <Typography variant="subtitle2" sx={{ px: 1 }}>Investments and mortgage, today's dollars</Typography>
+        <Typography variant="subtitle2" sx={{ px: 1 }}>Investments and mortgage (today's dollars)</Typography>
         <BalancesChart result={r} overlays={base ? [{ label: `Baseline: ${baseScenario!.name}`, data: base.projection.years.map((y) => y.investments), color: theme.palette.text.secondary, dashed: true }] : []} />
       </Paper>
       <Paper variant="outlined" sx={{ p: 1 }}>
-        <Typography variant="subtitle2" sx={{ px: 1 }}>Income by source against spending, today's dollars</Typography>
+        <Typography variant="subtitle2" sx={{ px: 1 }}>Income by source against spending (today's dollars)</Typography>
         <IncomeChart result={r} />
       </Paper>
       <Button variant="outlined" onClick={() => setAudit(!audit)}>{audit ? 'Hide' : 'Show'} year by year</Button>
@@ -167,8 +194,10 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
           <Drawer anchor="bottom" open={drawer} onClose={() => setDrawer(false)} slotProps={{ paper: { sx: { maxHeight: '75vh' } } }}>{levers}</Drawer>
         </Box>
       ) : (
-        <Box sx={{ display: 'grid', gridTemplateColumns: '340px 1fr', alignItems: 'start' }}>
-          <Box sx={{ position: 'sticky', top: 0, maxHeight: '100vh', overflowY: 'auto', borderRight: 1, borderColor: 'divider' }}>{levers}</Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: leversOpen ? '340px 1fr' : '48px 1fr', alignItems: 'start' }}>
+          <Box sx={{ position: 'sticky', top: 0, maxHeight: '100vh', overflowY: 'auto', borderRight: 1, borderColor: 'divider' }}>
+            {leversOpen ? levers : <Button onClick={() => setLeversOpen(true)} aria-label="Show levers" sx={{ minWidth: 0, width: '100%', mt: 1 }}>»</Button>}
+          </Box>
           <Box sx={{ p: 2, pb: 10, minWidth: 0 }}>{results}</Box>
         </Box>
       )}

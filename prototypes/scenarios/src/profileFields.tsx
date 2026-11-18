@@ -72,9 +72,13 @@ export function EarningsRecord({ person, now, onChange, minRows = 4 }: { person:
         helperText={<>Copy the table from the <Link href={MSCA} target="_blank" rel="noreferrer">Statement of Contributions</Link> in My Service Canada Account. Or type one "year amount" line per year.</>}
       />
       {!person.record.trim() ? (
-        <Alert severity="info" action={<Button size="small" onClick={() => onChange(SAMPLE_STATEMENT)}>Try a sample</Button>}>
-          No record yet: every past year counts as zero, which understates CPP. The sample is invented and has two faults to show the checks.
-        </Alert>
+        <>
+          <Alert severity="info">No record yet: every past year counts as zero, which understates CPP.</Alert>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', p: 1, border: 1, borderStyle: 'dashed', borderColor: 'divider', borderRadius: 1 }}>
+            <Button size="small" variant="outlined" onClick={() => onChange(SAMPLE_STATEMENT)}>Try a sample record</Button>
+            <Typography variant="caption" color="text.secondary">Prototype only: an invented record with two faults, to show the checks.</Typography>
+          </Stack>
+        </>
       ) : (
         <Box>
           <Typography variant="body2">
@@ -91,7 +95,7 @@ export function EarningsRecord({ person, now, onChange, minRows = 4 }: { person:
           )}
           {cpp != null && (
             <Typography variant="body2" sx={{ mt: 1 }}>
-              <b>CPP at 65 from this record: about {money(Math.round(cpp))} a month</b> (toy figure). It should match the age-65 estimate on the same page.
+              <b>CPP at 65 from this record: about {money(Math.round(cpp))} a month</b> (toy figure). It should match the age-65 estimate shown with the <Link href={MSCA} target="_blank" rel="noreferrer">Statement of Contributions</Link>.
             </Typography>
           )}
         </Box>
@@ -100,9 +104,11 @@ export function EarningsRecord({ person, now, onChange, minRows = 4 }: { person:
   );
 }
 
+const CRA = 'https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html';
+const cra = (text: string) => <Link href={CRA} target="_blank" rel="noreferrer">{text}</Link>;
 const ROOM_HELP = {
-  rrsp: (y: number) => `The RRSP deduction limit for ${y} on your ${y - 1} notice of assessment, less any unused contributions it lists and anything put in since.`,
-  tfsa: (y: number) => `Your TFSA room on January 1, ${y} (CRA My Account), less what you've put in this year. Withdrawals this year come back next January.`,
+  rrsp: (y: number) => <>The available RRSP contribution room on the {y - 1} {cra('notice of assessment')}, less anything contributed since.</>,
+  tfsa: (y: number) => <>TFSA room on January 1, {y} in {cra('CRA My Account')}, less anything contributed this year.</>,
 };
 
 /** RRSP or TFSA room left at the balance date, helped three ways: help text, a "work it out" helper, or always two fields. */
@@ -114,8 +120,8 @@ export function RoomField({ kind, value, onChange, now, error, how, bare, note }
   const [open, setOpen] = useState(how === 'two');
   const [start, setStart] = useState<number | null>(how === 'two' ? value : null);
   const [since, setSince] = useState<number | null>(how === 'two' ? 0 : null);
-  const startLabel = kind === 'rrsp' ? `Deduction limit for ${now.year}` : `Room on January 1, ${now.year}`;
-  const sinceLabel = kind === 'rrsp' ? 'Contributed since' : `Put in during ${now.year}`;
+  const startLabel = kind === 'rrsp' ? `Available room for ${now.year}` : `Room on January 1, ${now.year}`;
+  const sinceLabel = kind === 'rrsp' ? 'Contributed since' : `Contributed in ${now.year}`;
   const worked = start != null ? Math.max(0, start - (since ?? 0)) : null;
   if (how === 'two') {
     const set = (a: number | null, b: number | null) => { setStart(a); setSince(b); onChange(a == null ? null : Math.max(0, a - (b ?? 0))); };
@@ -164,20 +170,19 @@ export function MortgageFields({ m, onChange, now, errors }: { m: Mortgage; onCh
         <NumField label="Interest rate" suffix="%" value={m.rate} onChange={(v) => set({ rate: v })} error={errors['m.rate']} helperText="As on the contract, fixed or variable" />
       </Stack>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-        <NumField label="Regular payment" prefix="$" value={m.payment} onChange={(v) => set({ payment: v })} error={errors['m.payment']} helperText="Principal and interest, without property tax" />
-        <TextField select size="small" fullWidth label="Paid" value={m.freq} onChange={(ev) => set({ freq: ev.target.value as Freq })}
-          helperText="Accelerated? Pick bi-weekly or weekly and enter the larger payment.">
+        <NumField label="Regular payment" prefix="$" value={m.payment} onChange={(v) => set({ payment: v })} error={errors['m.payment']} helperText="Principal and interest. If the lender collects property tax with it, leave that part out." />
+        <TextField select size="small" fullWidth label="Paid" value={m.freq} onChange={(ev) => set({ freq: ev.target.value as Freq })}>
           <MenuItem value="monthly">Monthly</MenuItem><MenuItem value="semi-monthly">Twice a month</MenuItem>
           <MenuItem value="bi-weekly">Every two weeks</MenuItem><MenuItem value="weekly">Every week</MenuItem>
         </TextField>
       </Stack>
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-        <MonthField label="Current term ends" value={m.termEnd} onChange={(v) => set({ termEnd: v })} minYear={now.year} maxYear={now.year + 10} openTo="year" error={errors['m.termEnd']} helperText="After it, the renewal rate applies" />
-        <NumField label="Amount first borrowed" prefix="$" value={m.original} onChange={(v) => set({ original: v })} error={errors['m.original']} helperText="Prepayment limits are a share of it" />
+        <MonthField label="Current term ends" value={m.termEnd} onChange={(v) => set({ termEnd: v })} minYear={now.year} maxYear={now.year + 10} openTo="year" error={errors['m.termEnd']} helperText="After this, the planner uses an assumed renewal rate" />
+        <NumField label="Amount first borrowed" prefix="$" value={m.original} onChange={(v) => set({ original: v })} error={errors['m.original']} helperText="Used to work out how much can be prepaid each year" />
       </Stack>
       {e?.payoff && (
         <Typography variant="body2" color="text.secondary">
-          At this payment it's paid off around <b>{ymText(e.payoff)}</b>, if the rate stayed the same. Check that against your lender's statement.
+          At this payment, it's paid off around <b>{ymText(e.payoff)}</b> if the rate stays the same. Check that against the lender's statement.
         </Typography>
       )}
     </Stack>

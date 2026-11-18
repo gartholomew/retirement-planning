@@ -3,7 +3,7 @@
 // Toy engine and fictional households; nothing here is the real engine or real figures, and nothing is saved.
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Alert, Box, Button, Chip, CssBaseline, Paper, Stack, ThemeProvider, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, CssBaseline, Divider, Paper, Stack, ThemeProvider, Typography } from '@mui/material';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Switcher } from './shared';
@@ -63,7 +63,7 @@ function App() {
   const chip = (
     <Chip
       size="small" sx={{ ml: 1 }} color={old || stale.length ? 'warning' : 'default'} variant={old || stale.length ? 'filled' : 'outlined'} onClick={() => openEntry('balances')}
-      label={!profile.balanceDate ? 'No balances yet' : `${old ? `Balances ${age} months old` : `Balances as of ${ymText(profile.balanceDate, false)}`}${stale.length ? ` · ${stale.length} older` : ''}`}
+      label={!profile.balanceDate ? 'No balances yet' : `${old ? `Balances updated ${age} months ago` : `Balances updated ${ymText(profile.balanceDate, false)}`}${stale.length ? ' · some older' : ''}`}
     />
   );
 
@@ -73,12 +73,12 @@ function App() {
       <Box sx={{ minHeight: '80vh', display: 'grid', placeItems: 'center', p: 2 }}>
         <Paper variant="outlined" sx={{ p: 4, maxWidth: 520 }}>
           <Typography variant="h4" gutterBottom>Retirement planner</Typography>
-          <Typography color="text.secondary" sx={{ mb: 3 }}>When can each of you stop working, and how much can you spend? Everything you enter stays in this browser.</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>When can each of us stop working, and how much can we spend? Everything we enter stays in this browser.</Typography>
           <Stack spacing={1.5}>
-            <Button variant="contained" size="large" onClick={() => start(false)}>Start your household</Button>
+            <Button variant="contained" size="large" onClick={() => start(false)}>Set up our household</Button>
             <Button variant="outlined" size="large" onClick={() => start(true)}>Explore the example household</Button>
           </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>Have a household link from your partner? Open it on this device instead.</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 3 }}>Have a household link? Open it on this device instead.</Typography>
         </Paper>
       </Box>
     );
@@ -89,19 +89,19 @@ function App() {
     page = (
       <>
         {example && (
-          <Alert severity="info" sx={{ borderRadius: 0 }} action={<Button size="small" onClick={() => start(false)}>Start your household</Button>}>
-            You're exploring the example household. It's fictional, and edits aren't saved.
+          <Alert severity="info" sx={{ borderRadius: 0 }} action={<Button size="small" onClick={() => start(false)}>Set up our household</Button>}>
+            This is the example household. It's fictional, and edits aren't saved.
           </Alert>
         )}
         {(old || stale.length > 0) && !(v === 'C' && householdTab) && (
           <Alert severity="warning" sx={{ borderRadius: 0 }} action={<Button size="small" onClick={() => openEntry('balances')}>Update balances</Button>}>
-            {old && `Balances are from ${ymText(profile.balanceDate)}, ${age} months ago. `}
+            {old && `Balances were last updated in ${ymText(profile.balanceDate)}, ${age} months ago. `}
             {staleSummary(profile)}
           </Alert>
         )}
         <VariantA
           profile={profile} now={now}
-          topRight={<>{v !== 'C' && <Button size="small" onClick={() => openEntry('edit')}>Household</Button>}{chip}</>}
+          topRight={<><Divider orientation="vertical" flexItem sx={{ mx: 1, my: 1 }} />{v !== 'C' && <Button size="small" variant="outlined" onClick={() => openEntry('edit')}>Household</Button>}{chip}</>}
           householdTab={v === 'C' ? <ProfileC profile={profile} save={save} now={now} balancesRequest={balancesRequest} /> : undefined}
           householdSelected={v === 'C' && householdTab} onHouseholdTab={setHouseholdTab}
           blocked={needed.length ? `Results need ${needed.map((k) => keyLabel(profile, k)).join(', ')}. Add them under Household.` : undefined}

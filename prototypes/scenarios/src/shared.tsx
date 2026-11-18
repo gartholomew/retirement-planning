@@ -24,12 +24,14 @@ function useChartColors() {
   return { ...(t.palette as unknown as { series: Record<string, string> }).series, spending: t.palette.text.primary, baseline: t.palette.text.secondary };
 }
 const gaps = (paper: string) => ({ '& .MuiBarPlot-root rect, & .MuiAreaPlot-root path': { stroke: paper, strokeWidth: 1 } });
+// A longer legend dash for line series, so it reads at a glance.
+const legendLines = { '& .MuiChartsLabelMark-line': { width: 26, height: 10 } };
 export const SCENARIO_COLORS = ['#4e79a7', '#e15759', '#59a14f', '#b07aa1'];
 
 export function headlineText(h: Headline, step = 1) {
   if (h.kind === 'spending') return `${money(h.value, step)} a year`;
   if (h.kind === 'date') return h.value ? `${P[0].name} ${h.value[0]} · ${P[1].name} ${h.value[1]}` : 'No date before 2065';
-  return h.lasts ? 'Lasts' : `Runs out ${h.runsOutYear}`;
+  return h.lasts ? 'Lasts' : `Runs out: ${h.runsOutYear}`;
 }
 
 export function summary(r: Result, step = 1) {
@@ -43,16 +45,16 @@ export function summary(r: Result, step = 1) {
     s.home === 'payoff' && `paying off the mortgage in ${s.homeYear}`,
     s.equity > 0 && `a ${moneyCompact(s.equity)} equity payout in ${s.equityYear}`,
   ].filter(Boolean).join(', ');
-  if (h.kind === 'spending') return `If ${dates}, you can spend ${money(h.value, step)} a year in today's dollars until ${lastName}'s death in ${r.projection.lastDeath}, with ${extras}.`;
+  if (h.kind === 'spending') return `If ${dates}, we can spend ${money(h.value, step)} a year in today's dollars until ${lastName}'s death in ${r.projection.lastDeath}, with ${extras}.`;
   if (h.kind === 'date') return h.value
     ? `To spend ${money(s.spending, step)} a year, ${P[0].name} can retire in ${h.value[0]} and ${P[1].name} in ${h.value[1]}, with ${extras}.`
     : `Spending ${money(s.spending, step)} a year doesn't last at any retirement date before 2065.`;
   return h.lasts
-    ? `If ${dates} and you spend ${money(s.spending, step)} a year, the money lasts until ${lastName}'s death in ${r.projection.lastDeath}, with ${extras}.`
-    : `If ${dates} and you spend ${money(s.spending, step)} a year, the money runs out in ${h.runsOutYear}, with ${extras}.`;
+    ? `If ${dates} and we spend ${money(s.spending, step)} a year, the money lasts until ${lastName}'s death in ${r.projection.lastDeath}, with ${extras}.`
+    : `If ${dates} and we spend ${money(s.spending, step)} a year, the money runs out in ${h.runsOutYear}, with ${extras}.`;
 }
 
-const yearAxis = (years: number[]) => ({ data: years, scaleType: 'point' as const, valueFormatter: (v: number) => String(v) });
+const yearAxis = (years: number[]) => ({ data: years, scaleType: 'point' as const, valueFormatter: (v: number) => String(v), tickInterval: (v: number) => v % 5 === 0, height: 34 }); // the default axis height is too short for this theme's text, which blanks the labels
 const moneyAxis = { valueFormatter: (v: number | null) => (v == null ? '' : moneyCompact(v)), width: 56 };
 const fmt = (v: number | null) => (v == null ? '' : money(v, 100));
 
@@ -78,13 +80,13 @@ export function BalancesChart({ result, overlays = [], height = 300, onYearClick
       yAxis={[{ ...moneyAxis, width: axisWidth ?? moneyAxis.width }]}
       onAxisClick={onYearClick && ((_, d) => d && onYearClick(d.axisValue as number))}
       series={[
-        { label: 'RRSP / RRIF', data: ys.map((y) => y.rrsp[0] + y.rrsp[1]), stack: 'b', area: true, showMark: false, color: COLORS.rrsp, valueFormatter: fmt },
-        { label: 'TFSA', data: ys.map((y) => y.tfsa[0] + y.tfsa[1]), stack: 'b', area: true, showMark: false, color: COLORS.tfsa, valueFormatter: fmt },
-        { label: 'Non-registered', data: ys.map((y) => y.nonReg), stack: 'b', area: true, showMark: false, color: COLORS.nonReg, valueFormatter: fmt },
+        { label: 'RRSP / RRIF', data: ys.map((y) => y.rrsp[0] + y.rrsp[1]), stack: 'b', area: true, showMark: false, labelMarkType: 'square' as const, color: COLORS.rrsp, valueFormatter: fmt },
+        { label: 'TFSA', data: ys.map((y) => y.tfsa[0] + y.tfsa[1]), stack: 'b', area: true, showMark: false, labelMarkType: 'square' as const, color: COLORS.tfsa, valueFormatter: fmt },
+        { label: 'Non-registered', data: ys.map((y) => y.nonReg), stack: 'b', area: true, showMark: false, labelMarkType: 'square' as const, color: COLORS.nonReg, valueFormatter: fmt },
         { label: 'Mortgage owed', data: ys.map((y) => y.mortgageBalance), showMark: false, color: COLORS.mortgage, valueFormatter: fmt },
         ...overlays.map((o) => ({ label: o.label, data: o.data, showMark: false, color: o.color, valueFormatter: fmt, id: o.label })),
       ]}
-      sx={{ ...gaps(paper), ...Object.fromEntries(overlays.filter((o) => o.dashed).map((o) => [`& path[data-series="${o.label}"]`, { strokeDasharray: '5 4' }])) }}
+      sx={{ ...gaps(paper), ...legendLines, ...Object.fromEntries(overlays.filter((o) => o.dashed).map((o) => [`& path[data-series="${o.label}"]`, { strokeDasharray: '5 4' }])) }}
     />
   );
 }
@@ -111,7 +113,7 @@ export function IncomeChart({ result, height = 300, hideLegend }: { result: Resu
         { type: 'line', label: 'Spending + mortgage', data: ys.map((y) => y.spending + y.mortgagePayment), color: COLORS.spending, valueFormatter: fmt },
       ]}
     >
-      <ChartsWrapper legendPosition={{ vertical: 'top', horizontal: 'center' }}>
+      <ChartsWrapper legendPosition={{ vertical: 'top', horizontal: 'center' }} sx={legendLines}>
         {!hideLegend && <ChartsLegend />}
         <ChartsSurface sx={gaps(paper)}>
           <BarPlot />
