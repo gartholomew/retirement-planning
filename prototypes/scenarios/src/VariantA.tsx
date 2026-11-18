@@ -1,12 +1,16 @@
 // PROTOTYPE, throw away. Variant A, "Workspace": continuous sliders beside live results;
 // one scenario at a time, compared against a pinned baseline (dashed line + deltas).
-import { useDeferredValue, useState } from 'react';
+// Household-profile round: hosts the profile entry variants (a Household button or tab), reads who is retired, and
+// swaps the old equity lever and home select for the equity payout and prepayment forms.
+import { useDeferredValue, useState, type ReactNode } from 'react';
 import {
-  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Divider, Drawer, Fab, FormControl, InputLabel,
+  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Divider, Drawer, Fab,
   MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { household, realReturn, run, savedScenarios, STRESS, type Headline, type Scenario } from './toyEngine';
 import { AuditView, BalancesChart, headlineText, IncomeChart, money, pct, summary } from './shared';
+import { EquityPayoutForm, PrepaymentsForm, type Payout, type Prepayment } from './scenarioLists';
+import type { Profile, YM } from './profileModel';
 
 const STEP = 100; // display rounding in this variant
 const P = household.people;
@@ -38,8 +42,13 @@ function delta(h: Headline, base: Headline | undefined) {
   return null;
 }
 
-export function VariantA() {
+export function VariantA({ profile, now, topRight, householdTab, householdSelected, onHouseholdTab, blocked }: {
+  profile: Profile; now: YM; topRight?: ReactNode; householdTab?: ReactNode; householdSelected?: boolean;
+  onHouseholdTab?: (selected: boolean) => void; blocked?: string;
+}) {
   const [saved, setSaved] = useState(savedScenarios);
+  const [prepayments, setPrepayments] = useState<Prepayment[]>([]);
+  const [payoutWho, setPayoutWho] = useState(0);
   const [s, setS] = useState<Scenario>(savedScenarios[0]);
   const [baselineId, setBaselineId] = useState('');
   const [audit, setAudit] = useState(false);
@@ -61,28 +70,25 @@ export function VariantA() {
       <Typography variant="overline">Solve for</Typography>
       <ToggleButtonGroup size="small" exclusive fullWidth value={s.solveFor} onChange={(_, v) => v && set({ solveFor: v })}>
         <ToggleButton value="spending">Spending</ToggleButton>
-        <ToggleButton value="date">Date</ToggleButton>
+        <ToggleButton value="date" disabled={profile.people.every((x) => x.retired)}>Date</ToggleButton>
         <ToggleButton value="none">Neither</ToggleButton>
       </ToggleButtonGroup>
       <Lever label="Retirement spending" value={r.scenario.spending} text={s.solveFor === 'spending' ? 'solved' : money(s.spending)} min={30_000} max={150_000} step={1_000} disabled={s.solveFor === 'spending'} onChange={(v) => set({ spending: v })} />
       {P.map((p, i) => (
         <Box key={p.name}>
           <Divider sx={{ my: 1 }}><Typography variant="overline">{p.name}</Typography></Divider>
-          <Lever label="Retirement date" value={r.scenario.retire[i]} text={s.solveFor === 'date' ? `solved: ${r.scenario.retire[i]}` : `${s.retire[i]} (age ${s.retire[i] - p.born})`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />
-          <Lever label="Part-time after" value={s.phasedYears[i]} text={s.phasedYears[i] ? `${s.phasedYears[i]} years` : 'none'} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
+          {profile.people[i].retired
+            ? <Typography variant="body2" color="text.secondary">Retired from career job: no retirement date to choose.</Typography>
+            : <Lever label="Retirement date" value={r.scenario.retire[i]} text={s.solveFor === 'date' ? `solved: ${r.scenario.retire[i]}` : `${s.retire[i]} (age ${s.retire[i] - p.born})`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
+          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} text={s.phasedYears[i] ? `${s.phasedYears[i]}${profile.people[i].retired ? ' more' : ''} years` : 'none'} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
           <Lever label="CPP starts at" value={s.cppAge[i]} text={String(s.cppAge[i])} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
           <Lever label="OAS starts at" value={s.oasAge[i]} text={String(s.oasAge[i])} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
         </Box>
       ))}
       <Divider><Typography variant="overline">Household</Typography></Divider>
-      <Lever label="Equity payout" value={s.equity} text={s.equity ? `${money(s.equity)} in ${s.equityYear}` : 'none'} min={0} max={500_000} step={10_000} onChange={(v) => set({ equity: v })} />
-      {s.equity > 0 && <Lever label="Payout year" value={s.equityYear} text={String(s.equityYear)} min={2026} max={2040} onChange={(v) => set({ equityYear: v })} />}
-      <FormControl size="small"><InputLabel>The home</InputLabel>
-        <Select label="The home" value={s.home} onChange={(e) => set({ home: e.target.value as Scenario['home'] })}>
-          <MenuItem value="keep">Keep it</MenuItem><MenuItem value="payoff">Pay off the mortgage</MenuItem><MenuItem value="downsize">Downsize</MenuItem>
-        </Select>
-      </FormControl>
-      {s.home !== 'keep' && <Lever label={s.home === 'payoff' ? 'Pay off in' : 'Downsize in'} value={s.homeYear} text={String(s.homeYear)} min={2027} max={2065} onChange={(v) => set({ homeYear: v })} />}
+      <EquityPayoutForm profile={profile} now={now} value={s.equity ? { who: payoutWho, year: s.equityYear, amount: s.equity } : null}
+        onChange={(v: Payout | null) => { if (v) setPayoutWho(v.who); set({ equity: v?.amount ?? 0, equityYear: v?.year ?? s.equityYear }); }} />
+      <PrepaymentsForm profile={profile} now={now} inflationPct={s.inflationPct} list={prepayments} onChange={setPrepayments} />
       <Accordion disableGutters variant="outlined">
         <AccordionSummary>Assumptions</AccordionSummary>
         <AccordionDetails>
@@ -139,7 +145,9 @@ export function VariantA() {
   return (
     <Box>
       <Stack className="app-band" direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider', px: 1, flexWrap: 'wrap' }}>
-        <Tabs value={savedVersion ? s.id : false} onChange={(_, id) => setS(saved.find((x) => x.id === id)!)} variant="scrollable" sx={{ flex: 1, minWidth: 0 }}>
+        <Tabs value={householdSelected ? 'household' : savedVersion ? s.id : false} variant="scrollable" sx={{ flex: 1, minWidth: 0 }}
+          onChange={(_, id) => { onHouseholdTab?.(id === 'household'); if (id !== 'household') setS(saved.find((x) => x.id === id)!); }}>
+          {householdTab && <Tab value="household" label="Household" />}
           {saved.map((x) => <Tab key={x.id} value={x.id} label={x.id === s.id && modified ? `${x.name} •` : x.name} />)}
         </Tabs>
         {modified && savedVersion && <Button size="small" onClick={() => setSaved(saved.map((x) => (x.id === s.id ? s : x)))}>Save</Button>}
@@ -148,8 +156,11 @@ export function VariantA() {
           const copy = { ...s, id: crypto.randomUUID(), name: `Scenario ${saved.length + 1}` };
           setSaved([...saved, copy]); setS(copy);
         }}>Save as new</Button>
+        {topRight}
       </Stack>
-      {phone ? (
+      {householdSelected ? householdTab : blocked ? (
+        <Box sx={{ p: 4, textAlign: 'center' }}><Typography color="text.secondary">{blocked}</Typography></Box>
+      ) : phone ? (
         <Box sx={{ p: 2, pb: 12 }}>
           {results}
           <Fab variant="extended" color="primary" onClick={() => setDrawer(true)} sx={{ position: 'fixed', right: 16, bottom: 120 }}>Levers</Fab>

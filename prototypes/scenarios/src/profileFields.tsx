@@ -1,0 +1,185 @@
+// PROTOTYPE, throw away. Field pieces the three profile-entry variants share. Each variant lays them out its own way.
+import { useEffect, useState, type ReactNode } from 'react';
+import { Alert, Box, Button, InputAdornment, Link, MenuItem, Stack, TextField, Typography } from '@mui/material';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import dayjs from 'dayjs';
+import {
+  MSCA, mortgageEcho, money, parseRecord, SAMPLE_STATEMENT, toyCpp65, ymText,
+  type Freq, type Mortgage, type Person, type YM,
+} from './profileModel';
+
+// Only dollar amounts get thousands separators, so years read 2023, not 2,023.
+const fmt = (v: number | null, money: boolean) => (v == null ? '' : v.toLocaleString('en-CA', { maximumFractionDigits: 2, useGrouping: money }));
+const parse = (s: string) => {
+  const t = s.replace(/[$,%\s]/g, '');
+  if (!t) return null;
+  return /^\d+(\.\d*)?$/.test(t) ? Number(t) : undefined; // undefined: not a number yet
+};
+
+/** A number typed as text: commas allowed, formatted when the field is left, blank is null. */
+export function NumField({ label, value, onChange, prefix, suffix, error, helperText, bare, width, autoFocus }: {
+  label: string; value: number | null; onChange: (v: number | null) => void; prefix?: string; suffix?: string;
+  error?: string; helperText?: ReactNode; bare?: boolean; width?: number; autoFocus?: boolean;
+}) {
+  const [text, setText] = useState(fmt(value, prefix === '$'));
+  const [focused, setFocused] = useState(false);
+  useEffect(() => { if (!focused) setText(fmt(value, prefix === '$')); }, [value, focused, prefix]);
+  const bad = text.trim() !== '' && parse(text) === undefined;
+  return (
+    <TextField
+      size="small" fullWidth={!width} sx={width ? { width } : undefined} label={bare ? undefined : label} value={text} autoFocus={autoFocus}
+      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+      onChange={(e) => { setText(e.target.value); const v = parse(e.target.value); if (v !== undefined) onChange(v); }}
+      error={bad || !!error} helperText={bad ? `Enter a number${prefix === '$' ? ', like 61,000' : ''}` : (error ?? helperText)}
+      slotProps={{
+        input: {
+          startAdornment: prefix && <InputAdornment position="start">{prefix}</InputAdornment>,
+          endAdornment: suffix && <InputAdornment position="end">{suffix}</InputAdornment>,
+        },
+        htmlInput: { inputMode: 'decimal', 'aria-label': label },
+      }}
+    />
+  );
+}
+
+/** Month and year, through MUI X's picker on Day.js (the stack decision's one wrapper). */
+export function MonthField({ label, value, onChange, minYear, maxYear, error, helperText, openTo = 'year' }: {
+  label: string; value: YM | null; onChange: (v: YM | null) => void; minYear: number; maxYear: number;
+  error?: string; helperText?: ReactNode; openTo?: 'year' | 'month';
+}) {
+  return (
+    <DatePicker
+      views={['year', 'month']} openTo={openTo} label={label} format="MMMM YYYY"
+      value={value ? dayjs(new Date(value.year, value.month - 1)) : null}
+      onChange={(d) => onChange(d && d.isValid() ? { year: d.year(), month: d.month() + 1 } : null)}
+      minDate={dayjs(new Date(minYear, 0))} maxDate={dayjs(new Date(maxYear, 11))}
+      slotProps={{ textField: { size: 'small', fullWidth: true, error: !!error, helperText: error ?? helperText } }}
+    />
+  );
+}
+
+/** The paste box and what was read from it. */
+export function EarningsRecord({ person, now, onChange, minRows = 4 }: { person: Person; now: YM; onChange: (text: string) => void; minRows?: number }) {
+  const r = parseRecord(person.record, now);
+  const cpp = toyCpp65(r, person.born, now);
+  const ys = [...r.years.keys()].sort((a, b) => a - b);
+  return (
+    <Stack spacing={1}>
+      <TextField
+        multiline minRows={minRows} maxRows={10} label="Earnings record" value={person.record} onChange={(e) => onChange(e.target.value)}
+        placeholder="Paste the whole table, headings and all" error={r.flagged.length > 0}
+        slotProps={{ htmlInput: { style: { fontFamily: 'ui-monospace, monospace', fontSize: 12, whiteSpace: 'pre' } } }}
+        helperText={<>Copy the table from the <Link href={MSCA} target="_blank" rel="noreferrer">Statement of Contributions</Link> in My Service Canada Account. Or type one "year amount" line per year.</>}
+      />
+      {!person.record.trim() ? (
+        <Alert severity="info" action={<Button size="small" onClick={() => onChange(SAMPLE_STATEMENT)}>Try a sample</Button>}>
+          No record yet: every past year counts as zero, which understates CPP. The sample is invented and has two faults to show the checks.
+        </Alert>
+      ) : (
+        <Box>
+          <Typography variant="body2">
+            Read {ys.length} year{ys.length === 1 ? '' : 's'}{ys.length ? `, ${ys[0]} to ${ys[ys.length - 1]}` : ''}.
+            {r.gaps.length > 0 && ` Missing ${r.gaps.join(', ')}, counted as zero.`}
+            {r.duplicates.length > 0 && ` ${r.duplicates.join(', ')} appear twice; the last line is used.`}
+            {' '}Later years up to now count at the pay entered.
+          </Typography>
+          {r.flagged.length > 0 && (
+            <Alert severity="warning" sx={{ mt: 1 }}>
+              Not read, so counted as zero. Check these lines against the statement:
+              <Box component="ul" sx={{ m: 0, pl: 2 }}>{r.flagged.map((f) => <li key={f}>{f}</li>)}</Box>
+            </Alert>
+          )}
+          {cpp != null && (
+            <Typography variant="body2" sx={{ mt: 1 }}>
+              <b>CPP at 65 from this record: about {money(Math.round(cpp))} a month</b> (toy figure). It should match the age-65 estimate on the same page.
+            </Typography>
+          )}
+        </Box>
+      )}
+    </Stack>
+  );
+}
+
+const ROOM_HELP = {
+  rrsp: (y: number) => `The RRSP deduction limit for ${y} on your ${y - 1} notice of assessment, less any unused contributions it lists and anything put in since.`,
+  tfsa: (y: number) => `Your TFSA room on January 1, ${y} (CRA My Account), less what you've put in this year. Withdrawals this year come back next January.`,
+};
+
+/** RRSP or TFSA room left at the balance date, helped three ways: help text, a "work it out" helper, or always two fields. */
+export function RoomField({ kind, value, onChange, now, error, how, bare, note }: {
+  kind: 'rrsp' | 'tfsa'; value: number | null; onChange: (v: number | null) => void; now: YM; error?: string;
+  how: 'text' | 'helper' | 'two'; bare?: boolean; note?: string;
+}) {
+  const label = kind === 'rrsp' ? 'RRSP room left' : 'TFSA room left';
+  const [open, setOpen] = useState(how === 'two');
+  const [start, setStart] = useState<number | null>(how === 'two' ? value : null);
+  const [since, setSince] = useState<number | null>(how === 'two' ? 0 : null);
+  const startLabel = kind === 'rrsp' ? `Deduction limit for ${now.year}` : `Room on January 1, ${now.year}`;
+  const sinceLabel = kind === 'rrsp' ? 'Contributed since' : `Put in during ${now.year}`;
+  const worked = start != null ? Math.max(0, start - (since ?? 0)) : null;
+  if (how === 'two') {
+    const set = (a: number | null, b: number | null) => { setStart(a); setSince(b); onChange(a == null ? null : Math.max(0, a - (b ?? 0))); };
+    return (
+      <Box>
+        <Stack direction="row" spacing={1}>
+          <NumField label={startLabel} prefix="$" value={start} onChange={(v) => set(v, since)} error={error} />
+          <NumField label={sinceLabel} prefix="$" value={since} onChange={(v) => set(start, v)} />
+        </Stack>
+        <Typography variant="caption" color="text.secondary">{label}: {value == null ? '—' : money(value)}. {ROOM_HELP[kind](now.year)}</Typography>
+      </Box>
+    );
+  }
+  return (
+    <Box>
+      <NumField label={label} bare={bare} prefix="$" value={value} onChange={onChange} error={error} helperText={note ?? (how === 'text' && !bare ? ROOM_HELP[kind](now.year) : undefined)} />
+      {how === 'helper' && (
+        <Box sx={{ mt: 0.5 }}>
+          <Link component="button" type="button" variant="caption" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Work it out'}</Link>
+          {open && (
+            <Stack spacing={1} sx={{ mt: 1, p: 1.5, border: 1, borderColor: 'divider', borderRadius: 1 }}>
+              <Typography variant="caption" color="text.secondary">{ROOM_HELP[kind](now.year)}</Typography>
+              <Stack direction="row" spacing={1}>
+                <NumField label={startLabel} prefix="$" value={start} onChange={setStart} />
+                <NumField label={sinceLabel} prefix="$" value={since} onChange={setSince} />
+              </Stack>
+              <Button size="small" variant="outlined" disabled={worked == null} onClick={() => { onChange(worked); setOpen(false); }}>
+                Use {worked == null ? '' : money(worked)}
+              </Button>
+            </Stack>
+          )}
+        </Box>
+      )}
+    </Box>
+  );
+}
+
+/** The mortgage's six fields and what they imply. */
+export function MortgageFields({ m, onChange, now, errors }: { m: Mortgage; onChange: (m: Mortgage) => void; now: YM; errors: Record<string, string> }) {
+  const set = (patch: Partial<Mortgage>) => onChange({ ...m, ...patch });
+  const e = mortgageEcho(m, now);
+  return (
+    <Stack spacing={2}>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <NumField label="Balance owed" prefix="$" value={m.balance} onChange={(v) => set({ balance: v })} error={errors['m.balance']} />
+        <NumField label="Interest rate" suffix="%" value={m.rate} onChange={(v) => set({ rate: v })} error={errors['m.rate']} helperText="As on the contract, fixed or variable" />
+      </Stack>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <NumField label="Regular payment" prefix="$" value={m.payment} onChange={(v) => set({ payment: v })} error={errors['m.payment']} helperText="Principal and interest, without property tax" />
+        <TextField select size="small" fullWidth label="Paid" value={m.freq} onChange={(ev) => set({ freq: ev.target.value as Freq })}
+          helperText="Accelerated? Pick bi-weekly or weekly and enter the larger payment.">
+          <MenuItem value="monthly">Monthly</MenuItem><MenuItem value="semi-monthly">Twice a month</MenuItem>
+          <MenuItem value="bi-weekly">Every two weeks</MenuItem><MenuItem value="weekly">Every week</MenuItem>
+        </TextField>
+      </Stack>
+      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+        <MonthField label="Current term ends" value={m.termEnd} onChange={(v) => set({ termEnd: v })} minYear={now.year} maxYear={now.year + 10} openTo="year" error={errors['m.termEnd']} helperText="After it, the renewal rate applies" />
+        <NumField label="Amount first borrowed" prefix="$" value={m.original} onChange={(v) => set({ original: v })} error={errors['m.original']} helperText="Prepayment limits are a share of it" />
+      </Stack>
+      {e?.payoff && (
+        <Typography variant="body2" color="text.secondary">
+          At this payment it's paid off around <b>{ymText(e.payoff)}</b>, if the rate stayed the same. Check that against your lender's statement.
+        </Typography>
+      )}
+    </Stack>
+  );
+}

@@ -310,5 +310,5 @@ const base: Scenario = {
 export const savedScenarios: Scenario[] = [
   base,
   { ...base, id: 'early', name: 'Retire 2038, phased', retire: [2038, 2040], phasedYears: [5, 5], cppAge: [70, 70], oasAge: [70, 70] },
-  { ...base, id: 'downsize', name: 'Downsize at 65', home: 'downsize', homeYear: 2050, equity: 100_000, equityYear: 2029 },
+  { ...base, id: 'payout', name: 'Payout in 2029', equity: 100_000, equityYear: 2029 }, // profile round: downsizing is post-v1
 ];
