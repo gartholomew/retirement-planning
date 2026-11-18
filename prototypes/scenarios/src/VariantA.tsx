@@ -65,14 +65,16 @@ function delta(h: Headline, base: Headline | undefined) {
   return null;
 }
 
-export function VariantA({ profile, now, topRight, householdTab, householdSelected, onHouseholdTab, blocked }: {
+export function VariantA({ profile, now, topRight, householdTab, householdSelected, onHouseholdTab, blocked, initialSaved, onSavedChange }: {
   profile: Profile; now: YM; topRight?: ReactNode; householdTab?: ReactNode; householdSelected?: boolean;
-  onHouseholdTab?: (selected: boolean) => void; blocked?: string;
+  onHouseholdTab?: (selected: boolean) => void; blocked?: string; initialSaved?: Scenario[]; onSavedChange?: (list: Scenario[]) => void;
 }) {
-  const [saved, setSaved] = useState(savedScenarios);
+  const [saved, setSavedState] = useState(initialSaved ?? savedScenarios);
+  // Sharing round: saved scenarios travel in the household link, so main hears of every save.
+  const setSaved = (list: Scenario[]) => { setSavedState(list); onSavedChange?.(list); };
   const [prepayments, setPrepayments] = useState<Prepayment[]>([]);
   const [payoutWho, setPayoutWho] = useState(0);
-  const [s, setS] = useState<Scenario>(savedScenarios[0]);
+  const [s, setS] = useState<Scenario>(saved[0]);
   const [baselineId, setBaselineId] = useState('');
   const [audit, setAudit] = useState(false);
   const [drawer, setDrawer] = useState(false);
