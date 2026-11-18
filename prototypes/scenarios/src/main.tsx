@@ -73,7 +73,7 @@ function App() {
       <Box sx={{ minHeight: '80vh', display: 'grid', placeItems: 'center', p: 2 }}>
         <Paper variant="outlined" sx={{ p: 4, maxWidth: 520 }}>
           <Typography variant="h4" gutterBottom>Retirement planner</Typography>
-          <Typography color="text.secondary" sx={{ mb: 3 }}>When can each of us stop working, and how much can we spend? Everything we enter stays in this browser.</Typography>
+          <Typography color="text.secondary" sx={{ mb: 3 }}>When can each of us stop working, and how much can we spend? Everything entered stays in this browser.</Typography>
           <Stack spacing={1.5}>
             <Button variant="contained" size="large" onClick={() => start(false)}>Set up our household</Button>
             <Button variant="outlined" size="large" onClick={() => start(true)}>Explore the example household</Button>
