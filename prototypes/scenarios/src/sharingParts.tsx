@@ -111,7 +111,7 @@ export function PassphraseSetup({ onKey, submit }: { onKey: (k: Key) => void; su
   return (
     <Stack spacing={2} sx={{ maxWidth: 420 }}>
       <Typography variant="body2" color="text.secondary">
-        Links are locked with a passphrase we choose once. A new device asks for it the first time it opens a link. The planner can't show, recover or change it, so keep it in a password manager.
+        Links are locked with a passphrase. A new device asks for it the first time it opens a link. The planner can't show, recover or change it, so keep it in a password manager.
       </Typography>
       <TextField
         size="small" label="Household passphrase" type={show ? 'text' : 'password'} value={a} onChange={(e) => setA(e.target.value)} autoComplete="new-password"
