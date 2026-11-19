@@ -1,0 +1,7 @@
+# The image installs its own packages and builds its own site; agent worktrees are other checkouts.
+.git
+.claude
+node_modules
+dist
+playwright-report
+test-results
