@@ -6,6 +6,10 @@ A planner a household uses to explore when and how its members stop working, and
 
 ### Plans
 
+**Plan**:
+A household profile and its saved scenarios together: everything one browser keeps for the household.
+_Avoid_: Household (for the two together), file, workspace
+
 **Household profile**:
 The facts about a household that a projection starts from, such as ages, account balances, incomes and debts. Private to the household.
 _Avoid_: Our numbers, inputs, personal data
@@ -42,13 +46,13 @@ _Avoid_: Equity, stock, holdings, lot
 A one-time sale for cash of all the shares one person holds in their employer, for an assumed amount in an assumed year.
 _Avoid_: Exit, liquidity event, windfall
 
-**Household link**:
-A link that carries a household profile and its saved scenarios, locked with the household passphrase. It is how a household moves between devices and partners, and the copy that survives if a browser loses its own.
-_Avoid_: Share link, save file, export, backup
+**Plan link**:
+A link that carries a plan, locked with the plan passphrase. It is how a plan moves between devices and partners, and the copy that survives if a browser loses its own.
+_Avoid_: Household link, share link, save file, export, backup
 
-**Household passphrase**:
-The secret both partners know that opens a household link.
-_Avoid_: Password, encryption key
+**Plan passphrase**:
+The secret both partners know that opens a plan link.
+_Avoid_: Household passphrase, password, encryption key
 
 ### Working and retiring
 
