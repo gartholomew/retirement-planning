@@ -1,6 +1,6 @@
 # Research primers
 
-How a research agent answers one question for this repo with a **primer**: a Markdown file for the owner, on a throwaway branch. The brief supplies the question; everything else is here.
+How a research agent answers a domain question that feeds a decision ticket with a **primer**: a Markdown file for the owner, on a throwaway branch. The brief supplies the question; everything else is here. A one-off question, about tooling for example, gets a plain report instead, with no branch.
 
 ## Writing a brief
 
