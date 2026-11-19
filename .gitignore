@@ -10,3 +10,7 @@ dist/
 
 # Snapshots and logs the Playwright MCP writes into the working directory
 .playwright-mcp/
+
+# Playwright's reports and failure traces
+playwright-report/
+test-results/

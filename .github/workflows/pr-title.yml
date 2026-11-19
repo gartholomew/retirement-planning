@@ -1,0 +1,20 @@
+name: Pull request title
+
+# The title becomes the squash commit's subject, so it passes the commit-msg hook's rule.
+# Its own workflow so that editing the title reruns only this.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  title:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Passed through env, so the title is never spliced into the script.
+      - run: scripts/conventional-commit.sh "$TITLE"
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
