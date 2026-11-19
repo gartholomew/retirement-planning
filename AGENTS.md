@@ -12,7 +12,11 @@ Write commit messages as Conventional Commits: `type(scope): summary`, the summa
 
 ## Coding standards
 
-Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, source citations, comments and dependency versions. Run `npm run check`, every automated gate, before a pull request is ready.
+Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, source citations, comments and dependency versions.
+
+## Pull requests
+
+An issue is done when its pull request is open. Run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
 
 ## Agent skills
 
