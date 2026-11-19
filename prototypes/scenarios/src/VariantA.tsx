@@ -21,7 +21,7 @@ const P = household.people;
 /** A slider with a number field beside it; `text` shows instead of the field while the lever is solved or off. */
 function Lever({ label, source, value, text, min, max, step = 1, onChange, disabled, prefix, unit, width }: {
   label: string; source?: ReactNode; value: number; text?: string; min: number; max: number; step?: number; onChange: (v: number) => void;
-  disabled?: boolean; prefix?: string; unit?: string; width?: number; // sharing round: 44 for two-digit years and ages
+  disabled?: boolean; prefix?: string; unit?: string; width?: number; // sharing round: 44 for two-digit years and ages, 58 for calendar years
 }) {
   return (
     <Box sx={{ opacity: disabled ? 0.5 : 1 }}>
@@ -144,7 +144,7 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
         <Group key={i} title={p.name}>
           {profile.people[i].retired
             ? <Typography variant="body2" color="text.secondary">Retired from career job: no retirement date to choose.</Typography>
-            : <Lever label="Retirement date" value={r.scenario.retire[i]} text={`solved: ${r.scenario.retire[i]}`} unit={`age ${s.retire[i] - p.born}`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
+            : <Lever label="Retirement date" width={58} value={r.scenario.retire[i]} text={`solved: ${r.scenario.retire[i]}`} unit={`age ${s.retire[i] - p.born}`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
           <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} unit={profile.people[i].retired ? 'more years' : 'years'} width={44} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
           <Lever label="CPP starts at" value={s.cppAge[i]} width={44} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
           <Lever label="OAS starts at" value={s.oasAge[i]} width={44} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />

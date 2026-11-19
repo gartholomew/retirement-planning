@@ -32,7 +32,7 @@ export function EquityPayoutForm({ profile, now, value, onChange }: { profile: P
           </ToggleButtonGroup>
         )}
         <Stack direction="row" spacing={1}>
-          <TextField select size="small" label="Year" value={value.year} onChange={(e) => onChange({ ...value, year: Number(e.target.value) })} sx={{ width: 130, flexShrink: 0 }}>
+          <TextField select size="small" label="Year" value={value.year} onChange={(e) => onChange({ ...value, year: Number(e.target.value) })} sx={{ width: 96, flexShrink: 0 }}>
             {years(first, first + 30).map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
           </TextField>
           <NumField label="Cash before tax" prefix="$" value={value.amount} stepper={{ step: 1_000, min: 0, max: Infinity }} onChange={(v) => onChange({ ...value, amount: v ?? 0 })} />
@@ -70,7 +70,7 @@ export function PrepaymentsForm({ profile, now, inflationPct, list, onChange }: 
                 <Button size="small" onClick={() => onChange(list.filter((_, j) => j !== i))}>Remove</Button>
               </Stack>
               <Stack direction="row" spacing={1}>
-                <TextField select size="small" label="Year" value={x.year} onChange={(e) => set(i, { year: Number(e.target.value) })} sx={{ width: 130, flexShrink: 0 }}>
+                <TextField select size="small" label="Year" value={x.year} onChange={(e) => set(i, { year: Number(e.target.value) })} sx={{ width: 96, flexShrink: 0 }}>
                   {[x.year, ...free].sort((a, b) => a - b).map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
                 </TextField>
                 <NumField label={`Paid to the lender in ${x.year}`} prefix="$" value={x.amount} stepper={{ step: 100, min: 100, max: limit }} onChange={(v) => set(i, { amount: v ?? 0 })} error={bad} />
