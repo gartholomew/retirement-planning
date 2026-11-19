@@ -53,5 +53,6 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
   ```
 
   `issueDependenciesSummary.blockedBy` counts open blockers only. Without sub-issues, fall back to the task list and the `Blocked by` lines.
+
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far. Other sessions edit the map too, so rewrite its body from a copy fetched in the same command (`gh issue view <map> --json body --jq .body | <edit> | gh issue edit <map> --body-file -`); lines they added meanwhile then survive.

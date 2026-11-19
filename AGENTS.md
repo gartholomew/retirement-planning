@@ -10,6 +10,10 @@ Everything this project publishes describes a **fictional household**: code, fix
 
 Write commit messages as Conventional Commits: `type(scope): summary`, the summary imperative and starting lowercase, the scope optional and one word (`docs(glossary): add household link`).
 
+## Coding standards
+
+Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, source citations, comments and dependency versions. Run `npm run check`, every automated gate, before a pull request is ready.
+
 ## Agent skills
 
 ### Issue tracker
