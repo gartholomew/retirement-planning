@@ -1,0 +1,27 @@
+# Coding standards
+
+The conventions no tool enforces. Formatting, lint and types are enforced by `npm run check`; this file covers what review has to catch. Decided in [#14](https://github.com/gartholomew/retirement-planning/issues/14).
+
+## Names
+
+Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A word on a glossary entry's _Avoid_ line is never an identifier.
+
+## Sources
+
+Every engine rule and every yearly figure cites its primary source and the tax year it applies to, beside the code: the statute and section, or the CRA, Service Canada or BC page, for example `// ITA s.117.1(3), 2026`.
+
+## Comments
+
+Comments say why: the rule, the constraint, the surprise. Names and code already say what.
+
+An `as` cast or a `@ts-expect-error` carries its reason. For a cast, the reason is the description on its disable comment: `// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- <why the types can't say this>`.
+
+## Dependency versions
+
+Ranges are caret (`^`), except these, which `package.json` can't explain itself:
+
+- **`typescript` and `@typescript/native`**: two npm aliases. `@typescript/native` is TypeScript 7, which runs `tsc -b` and the editor. `typescript` is TypeScript 6 (`~6.0`), there only because typescript-eslint's type-aware rules need its API. Remove the 6 alias, and rename the 7 one to `typescript`, once typescript-eslint supports TypeScript 7.
+- **`@eslint-react/eslint-plugin`**: exact. It renames and removes rules in minor releases, so its upgrade is its own pull request after reading its changelog.
+- **`zod`**: exact, as [#13](https://github.com/gartholomew/retirement-planning/issues/13) decided. It guards the plan's load boundary, so upgrades are deliberate.
+
+Adding, removing or upgrading a dependency is a pull request of its own. A new runtime dependency needs the owner's approval in its issue first.

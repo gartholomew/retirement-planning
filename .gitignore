@@ -3,3 +3,7 @@
 
 # Python bytecode caches, rebuilt on each run
 __pycache__/
+
+# Installed packages and the production build
+node_modules/
+dist/
