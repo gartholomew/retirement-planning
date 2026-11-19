@@ -1,2 +1,5 @@
 # Agent worktrees: each is its own checkout, never part of this one
 .claude/worktrees/
+
+# Python bytecode caches, rebuilt on each run
+__pycache__/
