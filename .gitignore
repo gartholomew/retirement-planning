@@ -7,3 +7,6 @@ __pycache__/
 # Installed packages and the production build
 node_modules/
 dist/
+
+# Snapshots and logs the Playwright MCP writes into the working directory
+.playwright-mcp/
