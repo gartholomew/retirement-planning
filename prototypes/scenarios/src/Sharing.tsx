@@ -23,8 +23,7 @@ export function Sharing({ ctx }: { ctx: Ctx }) {
 
   const topRight = (
     <>
-      <Divider orientation="vertical" flexItem sx={{ mx: 1, my: 1 }} />
-      <Button size="small" variant="outlined" onClick={() => ctx.openEntry('edit')}>Edit household</Button>
+      <Button size="small" variant="outlined" sx={{ ml: 1 }} onClick={() => ctx.openEntry('edit')}>Edit household</Button>
       {!ctx.example && (
         <Chip size="small" sx={{ ml: 1 }} onClick={() => setOpen(true)} label={backupText(ctx.backup, ctx.changes.length, ctx.nowMs)}
           color={prompt ? 'warning' : 'default'} variant={prompt ? 'filled' : 'outlined'} />

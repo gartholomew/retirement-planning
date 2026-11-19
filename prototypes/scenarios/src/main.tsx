@@ -11,7 +11,7 @@ import { VariantA } from './VariantA';
 import { ProfileA } from './ProfileA';
 import { Sharing } from './Sharing';
 import { IDENTITIES, makeTheme, type Mode } from './themes';
-import { household, savedScenarios, type Scenario } from './toyEngine';
+import { freshScenario, household, savedScenarios, type Scenario } from './toyEngine';
 import {
   balanceAgeMonths, blankProfile, check, exampleProfile, keyLabel, OLD_AFTER_MONTHS, staleKeys, staleSummary, stampPositions, who, ymText,
   type Profile, type YM,
@@ -182,7 +182,11 @@ function App() {
     page = (
       <ProfileA
         key={entry} profile={profile} save={save} now={now} mode={entry}
-        onDone={() => { if (entry === 'setup') setHasHousehold(true); setScreen('workspace'); }}
+        onDone={() => {
+          // The first scenario after setup starts from the same settings as "+".
+          if (entry === 'setup') { setHasHousehold(true); setScenarios([freshScenario('Scenario 1')]); setWsKey((n) => n + 1); }
+          setScreen('workspace');
+        }}
       />
     );
   } else {

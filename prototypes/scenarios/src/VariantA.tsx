@@ -2,12 +2,12 @@
 // one scenario at a time, compared against a pinned baseline (dashed line + deltas).
 // Household-profile round: hosts the profile entry variants (a Household button or tab), reads who is retired, and
 // swaps the old equity lever and home select for the equity payout and prepayment forms.
-import { useDeferredValue, useRef, useState, type ReactNode } from 'react';
+import { useDeferredValue, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, Fab, InputBase, Link,
+  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Dialog, DialogActions, DialogTitle, Drawer, Fab, InputBase, Link,
   Menu, MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
-import { household, realReturn, run, savedScenarios, STRESS, type Headline, type Scenario } from './toyEngine';
+import { freshScenario, household, realReturn, run, savedScenarios, STRESS, type Headline, type Scenario } from './toyEngine';
 import { AuditView, BalancesChart, headlineText, IncomeChart, money, pct, summary } from './shared';
 import { EquityPayoutForm, PrepaymentsForm, type Payout, type Prepayment } from './scenarioLists';
 import type { Profile, YM } from './profileModel';
@@ -21,7 +21,7 @@ const P = household.people;
 /** A slider with a number field beside it; `text` shows instead of the field while the lever is solved or off. */
 function Lever({ label, source, value, text, min, max, step = 1, onChange, disabled, prefix, unit, width }: {
   label: string; source?: ReactNode; value: number; text?: string; min: number; max: number; step?: number; onChange: (v: number) => void;
-  disabled?: boolean; prefix?: string; unit?: string; width?: number; // sharing round: 52 for two-digit years and ages
+  disabled?: boolean; prefix?: string; unit?: string; width?: number; // sharing round: 44 for two-digit years and ages
 }) {
   return (
     <Box sx={{ opacity: disabled ? 0.5 : 1 }}>
@@ -110,6 +110,23 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
     if (baselineId === x.id) setBaselineId('');
   };
   const byId = (id: string) => saved.find((x) => x.id === id)!;
+  const addScenario = () => {
+    let n = saved.length + 1;
+    while (saved.some((x) => x.name === `Scenario ${n}`)) n++;
+    const x = freshScenario(`Scenario ${n}`);
+    setSaved([...saved, x]); setS(x); setRenaming(x.id);
+  };
+  // No scrolling inside the levers panel: it rides up with the page until its last lever shows, then stays put.
+  const panel = useRef<HTMLDivElement>(null);
+  const [stickTop, setStickTop] = useState(0);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    const fit = () => setStickTop(Math.min(0, window.innerHeight - el.offsetHeight));
+    const ro = new ResizeObserver(fit);
+    ro.observe(el); addEventListener('resize', fit); fit();
+    return () => { ro.disconnect(); removeEventListener('resize', fit); };
+  }, [phone, leversOpen, blocked, householdSelected]);
 
   const levers = (
     <Stack spacing={1.5} sx={{ p: 2 }}>
@@ -128,9 +145,9 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
           {profile.people[i].retired
             ? <Typography variant="body2" color="text.secondary">Retired from career job: no retirement date to choose.</Typography>
             : <Lever label="Retirement date" value={r.scenario.retire[i]} text={`solved: ${r.scenario.retire[i]}`} unit={`age ${s.retire[i] - p.born}`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
-          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} unit={profile.people[i].retired ? 'more years' : 'years'} width={52} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
-          <Lever label="CPP starts at" value={s.cppAge[i]} width={52} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
-          <Lever label="OAS starts at" value={s.oasAge[i]} width={52} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
+          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} unit={profile.people[i].retired ? 'more years' : 'years'} width={44} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
+          <Lever label="CPP starts at" value={s.cppAge[i]} width={44} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
+          <Lever label="OAS starts at" value={s.oasAge[i]} width={44} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
         </Group>
       ))}
       {(profile.mortgage || profile.people.some((x) => x.shares)) && <Group title="One-time events">
@@ -195,12 +212,12 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
     <Box>
       <Stack className="app-band" direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider', px: 1, flexWrap: 'wrap' }}>
         <Tabs value={householdSelected ? 'household' : s.id} variant="scrollable" sx={{ flex: 1, minWidth: 0 }}
-          onChange={(_, id) => { onHouseholdTab?.(id === 'household'); if (id !== 'household') setS(saved.find((x) => x.id === id)!); }}>
+          onChange={(_, id) => { if (id === 'new') return addScenario(); onHouseholdTab?.(id === 'household'); if (id !== 'household') setS(saved.find((x) => x.id === id)!); }}>
           {householdTab && <Tab value="household" label="Household" />}
           {saved.map((x) => (
             <Tab key={x.id} value={x.id} component="div" disableRipple={renaming === x.id} label={renaming === x.id ? (
               <InputBase
-                autoFocus defaultValue={x.name} onClick={(e) => e.stopPropagation()} onBlur={(e) => rename(x.id, e.target.value)}
+                autoFocus defaultValue={x.name} onFocus={(e) => e.target.select()} onClick={(e) => e.stopPropagation()} onBlur={(e) => rename(x.id, e.target.value)}
                 onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { escaped.current = true; e.currentTarget.blur(); } }}
                 inputProps={{ 'aria-label': 'Scenario name', size: Math.max(8, x.name.length) }} sx={{ font: 'inherit', borderBottom: 1, borderColor: 'primary.main' }}
               />
@@ -212,6 +229,7 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
               </Stack>
             )} />
           ))}
+          <Tab value="new" label="+" aria-label="New scenario" sx={{ minWidth: 48, fontSize: 20 }} />
         </Tabs>
         <Menu anchorEl={menu?.el} open={!!menu} onClose={() => setMenu(null)} disableRestoreFocus>
           <MenuItem onClick={() => { setRenaming(menu!.id); setMenu(null); }}>Rename</MenuItem>
@@ -220,7 +238,6 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
         </Menu>
         <Dialog open={!!deleting} onClose={() => setDeleting(null)} maxWidth="xs">
           <DialogTitle>Delete “{deleting?.name}”?</DialogTitle>
-          <DialogContent><Typography variant="body2">It's deleted from this browser. Links already sent still hold it.</Typography></DialogContent>
           <DialogActions><Button onClick={() => setDeleting(null)}>Cancel</Button><Button color="error" variant="contained" onClick={() => deleteScenario(deleting!)}>Delete</Button></DialogActions>
         </Dialog>
         {topRight}
@@ -235,7 +252,7 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
         </Box>
       ) : (
         <Box sx={{ display: 'grid', gridTemplateColumns: leversOpen ? '340px 1fr' : '48px 1fr', alignItems: 'start' }}>
-          <Box sx={{ position: 'sticky', top: 0, maxHeight: '100vh', overflowY: 'auto', borderRight: 1, borderColor: 'divider' }}>
+          <Box ref={panel} sx={{ position: 'sticky', top: stickTop, pb: 8, borderRight: 1, borderColor: 'divider' }}> {/* pb: room for the prototype's bar */}
             {leversOpen ? levers : <Button onClick={() => setLeversOpen(true)} aria-label="Show levers" sx={{ minWidth: 0, width: '100%', mt: 1 }}>»</Button>}
           </Box>
           <Box sx={{ p: 2, pb: 10, minWidth: 0 }}>{results}</Box>

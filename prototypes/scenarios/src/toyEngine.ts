@@ -307,6 +307,11 @@ const base: Scenario = {
   returnPct: 4.8, inflationPct: 2.1, survivorPct: 70,
 };
 
+/** Sharing round: a fresh scenario, for "+" and the first one after setup: each person retires the year they turn 65. */
+export const freshScenario = (name: string): Scenario => ({
+  ...base, id: crypto.randomUUID(), name, retire: [household.people[0].born + 65, household.people[1].born + 65],
+});
+
 export const savedScenarios: Scenario[] = [
   base,
   { ...base, id: 'early', name: 'Retire 2038, phased', retire: [2038, 2040], phasedYears: [5, 5], cppAge: [70, 70], oasAge: [70, 70] },
