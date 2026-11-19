@@ -2,10 +2,10 @@
 // one scenario at a time, compared against a pinned baseline (dashed line + deltas).
 // Household-profile round: hosts the profile entry variants (a Household button or tab), reads who is retired, and
 // swaps the old equity lever and home select for the equity payout and prepayment forms.
-import { useDeferredValue, useState, type ReactNode } from 'react';
+import { useDeferredValue, useRef, useState, type ReactNode } from 'react';
 import {
-  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Drawer, Fab, Link,
-  MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
+  Accordion, AccordionDetails, AccordionSummary, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, Fab, InputBase, Link,
+  Menu, MenuItem, Paper, Select, Slider, Stack, Tab, Tabs, ToggleButton, ToggleButtonGroup, Typography, useMediaQuery, useTheme,
 } from '@mui/material';
 import { household, realReturn, run, savedScenarios, STRESS, type Headline, type Scenario } from './toyEngine';
 import { AuditView, BalancesChart, headlineText, IncomeChart, money, pct, summary } from './shared';
@@ -19,9 +19,9 @@ const STEP = 100; // display rounding in this variant
 const P = household.people;
 
 /** A slider with a number field beside it; `text` shows instead of the field while the lever is solved or off. */
-function Lever({ label, source, value, text, min, max, step = 1, onChange, disabled, prefix, unit }: {
+function Lever({ label, source, value, text, min, max, step = 1, onChange, disabled, prefix, unit, width }: {
   label: string; source?: ReactNode; value: number; text?: string; min: number; max: number; step?: number; onChange: (v: number) => void;
-  disabled?: boolean; prefix?: string; unit?: string;
+  disabled?: boolean; prefix?: string; unit?: string; width?: number; // sharing round: 52 for two-digit years and ages
 }) {
   return (
     <Box sx={{ opacity: disabled ? 0.5 : 1 }}>
@@ -29,7 +29,7 @@ function Lever({ label, source, value, text, min, max, step = 1, onChange, disab
         <Typography variant="body2">{label}{source && <> {source}</>}</Typography>
         {disabled ? <Typography variant="body2" sx={{ fontWeight: 600 }}>{text}</Typography> : (
           <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', flexShrink: 0 }}>
-            <NumField bare label={label} prefix={prefix} value={value} width={prefix ? 112 : 76} onChange={(v) => v != null && onChange(Math.min(max, Math.max(min, v)))} />
+            <NumField bare label={label} prefix={prefix} value={value} width={width ?? (prefix ? 112 : 76)} onChange={(v) => v != null && onChange(Math.min(max, Math.max(min, v)))} />
             {unit && <Typography variant="caption" color="text.secondary">{unit}</Typography>}
           </Stack>
         )}
@@ -70,7 +70,7 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
   onHouseholdTab?: (selected: boolean) => void; blocked?: string; initialSaved?: Scenario[]; onSavedChange?: (list: Scenario[]) => void;
 }) {
   const [saved, setSavedState] = useState(initialSaved ?? savedScenarios);
-  // Sharing round: saved scenarios travel in the household link, so main hears of every save.
+  // Sharing round: scenarios save as they change, and travel in the plan link, so main hears of every save.
   const setSaved = (list: Scenario[]) => { setSavedState(list); onSavedChange?.(list); };
   const [prepayments, setPrepayments] = useState<Prepayment[]>([]);
   const [payoutWho, setPayoutWho] = useState(0);
@@ -84,18 +84,38 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
   const r = run(useDeferredValue(s));
   const baseScenario = saved.find((x) => x.id === baselineId);
   const base = baseScenario ? run(baseScenario) : null;
-  const set = (patch: Partial<Scenario>) => setS({ ...s, ...patch });
+  const set = (patch: Partial<Scenario>) => { const next = { ...s, ...patch }; setS(next); setSaved(saved.map((x) => (x.id === next.id ? next : x))); };
   const setPair = <K extends 'retire' | 'cppAge' | 'oasAge' | 'phasedYears'>(k: K, i: number, v: number) => {
     const pair = [...s[k]] as [number, number]; pair[i] = v; set({ [k]: pair } as Partial<Scenario>);
   };
-  const savedVersion = saved.find((x) => x.id === s.id);
-  const modified = JSON.stringify(savedVersion) !== JSON.stringify(s);
+  // Each tab's menu: rename in place (Enter or leaving the field saves, Esc cancels, blank keeps the name), duplicate, delete.
+  const [menu, setMenu] = useState<{ el: HTMLElement; id: string } | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Scenario | null>(null);
+  const escaped = useRef(false);
+  const rename = (id: string, name: string) => {
+    setRenaming(null);
+    if (escaped.current || !name.trim()) { escaped.current = false; return; }
+    setSaved(saved.map((x) => (x.id === id ? { ...x, name: name.trim() } : x)));
+    if (s.id === id) setS({ ...s, name: name.trim() });
+  };
+  const duplicate = (x: Scenario) => {
+    const copy = { ...x, id: crypto.randomUUID(), name: `${x.name} (copy)` }, i = saved.indexOf(x);
+    setSaved([...saved.slice(0, i + 1), copy, ...saved.slice(i + 1)]); setS(copy);
+  };
+  const deleteScenario = (x: Scenario) => {
+    const i = saved.indexOf(x), list = saved.filter((y) => y !== x);
+    setSaved(list); setDeleting(null);
+    if (s.id === x.id) setS(list[Math.max(0, i - 1)]);
+    if (baselineId === x.id) setBaselineId('');
+  };
+  const byId = (id: string) => saved.find((x) => x.id === id)!;
 
   const levers = (
     <Stack spacing={1.5} sx={{ p: 2 }}>
       <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="overline">Solve for</Typography>
-        {!phone && <Button size="small" onClick={() => setLeversOpen(false)}>« Hide</Button>}
+        {!phone && <Button size="small" aria-label="Hide levers" onClick={() => setLeversOpen(false)}>«</Button>}
       </Stack>
       <ToggleButtonGroup size="small" exclusive fullWidth value={s.solveFor} onChange={(_, v) => v && set({ solveFor: v })}>
         <ToggleButton value="spending">Spending</ToggleButton>
@@ -108,9 +128,9 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
           {profile.people[i].retired
             ? <Typography variant="body2" color="text.secondary">Retired from career job: no retirement date to choose.</Typography>
             : <Lever label="Retirement date" value={r.scenario.retire[i]} text={`solved: ${r.scenario.retire[i]}`} unit={`age ${s.retire[i] - p.born}`} min={2030} max={2055} disabled={s.solveFor === 'date'} onChange={(v) => setPair('retire', i, v)} />}
-          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} unit={profile.people[i].retired ? 'more years' : 'years'} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
-          <Lever label="CPP starts at" value={s.cppAge[i]} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
-          <Lever label="OAS starts at" value={s.oasAge[i]} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
+          <Lever label={profile.people[i].retired ? 'Part-time for' : 'Part-time after'} value={s.phasedYears[i]} unit={profile.people[i].retired ? 'more years' : 'years'} width={52} min={0} max={10} onChange={(v) => setPair('phasedYears', i, v)} />
+          <Lever label="CPP starts at" value={s.cppAge[i]} width={52} min={60} max={70} onChange={(v) => setPair('cppAge', i, v)} />
+          <Lever label="OAS starts at" value={s.oasAge[i]} width={52} min={65} max={70} onChange={(v) => setPair('oasAge', i, v)} />
         </Group>
       ))}
       {(profile.mortgage || profile.people.some((x) => x.shares)) && <Group title="One-time events">
@@ -174,17 +194,35 @@ export function VariantA({ profile, now, topRight, householdTab, householdSelect
   return (
     <Box>
       <Stack className="app-band" direction="row" sx={{ alignItems: 'center', borderBottom: 1, borderColor: 'divider', px: 1, flexWrap: 'wrap' }}>
-        <Tabs value={householdSelected ? 'household' : savedVersion ? s.id : false} variant="scrollable" sx={{ flex: 1, minWidth: 0 }}
+        <Tabs value={householdSelected ? 'household' : s.id} variant="scrollable" sx={{ flex: 1, minWidth: 0 }}
           onChange={(_, id) => { onHouseholdTab?.(id === 'household'); if (id !== 'household') setS(saved.find((x) => x.id === id)!); }}>
           {householdTab && <Tab value="household" label="Household" />}
-          {saved.map((x) => <Tab key={x.id} value={x.id} label={x.id === s.id && modified ? `${x.name} •` : x.name} />)}
+          {saved.map((x) => (
+            <Tab key={x.id} value={x.id} component="div" disableRipple={renaming === x.id} label={renaming === x.id ? (
+              <InputBase
+                autoFocus defaultValue={x.name} onClick={(e) => e.stopPropagation()} onBlur={(e) => rename(x.id, e.target.value)}
+                onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { escaped.current = true; e.currentTarget.blur(); } }}
+                inputProps={{ 'aria-label': 'Scenario name', size: Math.max(8, x.name.length) }} sx={{ font: 'inherit', borderBottom: 1, borderColor: 'primary.main' }}
+              />
+            ) : (
+              <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }}>
+                <span>{x.name}</span>
+                <Box component="span" role="button" aria-label={`Options for ${x.name}`} sx={{ px: 0.5, borderRadius: 1, '&:hover': { bgcolor: 'action.hover' } }}
+                  onClick={(e) => { e.stopPropagation(); setMenu({ el: e.currentTarget, id: x.id }); }}>▾</Box>
+              </Stack>
+            )} />
+          ))}
         </Tabs>
-        {modified && savedVersion && <Button size="small" onClick={() => setSaved(saved.map((x) => (x.id === s.id ? s : x)))}>Save</Button>}
-        <Button size="small" onClick={() => {
-          // No prompt(): artifact viewers block it.
-          const copy = { ...s, id: crypto.randomUUID(), name: `Scenario ${saved.length + 1}` };
-          setSaved([...saved, copy]); setS(copy);
-        }}>Save as new</Button>
+        <Menu anchorEl={menu?.el} open={!!menu} onClose={() => setMenu(null)} disableRestoreFocus>
+          <MenuItem onClick={() => { setRenaming(menu!.id); setMenu(null); }}>Rename</MenuItem>
+          <MenuItem onClick={() => { duplicate(byId(menu!.id)); setMenu(null); }}>Duplicate</MenuItem>
+          <MenuItem disabled={saved.length < 2} sx={{ color: 'error.main' }} onClick={() => { setDeleting(byId(menu!.id)); setMenu(null); }}>Delete…</MenuItem>
+        </Menu>
+        <Dialog open={!!deleting} onClose={() => setDeleting(null)} maxWidth="xs">
+          <DialogTitle>Delete “{deleting?.name}”?</DialogTitle>
+          <DialogContent><Typography variant="body2">It's deleted from this browser. Links already sent still hold it.</Typography></DialogContent>
+          <DialogActions><Button onClick={() => setDeleting(null)}>Cancel</Button><Button color="error" variant="contained" onClick={() => deleteScenario(deleting!)}>Delete</Button></DialogActions>
+        </Dialog>
         {topRight}
       </Stack>
       {householdSelected ? householdTab : blocked ? (

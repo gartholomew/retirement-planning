@@ -82,5 +82,16 @@ export function ago(ms: number) {
 export const day = (ms: number) => new Date(ms).toLocaleDateString('en-CA', { day: 'numeric', month: 'short', year: 'numeric' });
 export const when = (ms: number) =>
   new Date(ms).toLocaleString('en-CA', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-export const backupText = (b: Backup, now: number) =>
-  b.sharedAt == null ? 'Not shared yet' : `Shared ${ago(now - b.sharedAt)}${b.unsharedSince != null ? ' · changed since' : ''}`;
+export const backupText = (b: Backup, changes: number, now: number) =>
+  b.sharedAt == null ? 'Not shared yet' : `Shared ${ago(now - b.sharedAt)}${changes ? ` · ${changes} change${changes > 1 ? 's' : ''} since` : ''}`;
+
+/** What differs from the last shared plan: the household once, then each scenario added, changed or deleted. */
+export function changedSince(shared: { profile: Profile; scenarios: Scenario[] } | null, profile: Profile, scenarios: Scenario[]) {
+  if (!shared) return [];
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const was = new Map(shared.scenarios.map((x) => [x.id, x]));
+  const out = same(shared.profile, profile) ? [] : ['the household'];
+  for (const x of scenarios) if (!was.has(x.id)) out.push(`${x.name} (new)`); else if (!same(was.get(x.id), x)) out.push(x.name);
+  for (const x of shared.scenarios) if (!scenarios.some((y) => y.id === x.id)) out.push(`${x.name} (deleted)`);
+  return out;
+}

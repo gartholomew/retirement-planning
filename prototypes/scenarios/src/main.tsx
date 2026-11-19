@@ -1,5 +1,5 @@
-// PROTOTYPE, throw away. Sharing round: three ways to share and open a household link, switched with #A to #C
-// (or ?variant=), hosted in the workspace and guided steps decided in "Entering the household profile".
+// PROTOTYPE, throw away. Sharing round: the decided way to share and open a plan link (the three variants it was chosen
+// from are in this branch's history), hosted in the workspace and guided steps decided in "Entering the household profile".
 // Links are really compressed and encrypted, so their length is real. Toy engine and fictional households; nothing is saved.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -9,20 +9,17 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { Switcher } from './shared';
 import { VariantA } from './VariantA';
 import { ProfileA } from './ProfileA';
-import { SharingA } from './SharingA';
-import { SharingB } from './SharingB';
-import { SharingC } from './SharingC';
+import { Sharing } from './Sharing';
 import { IDENTITIES, makeTheme, type Mode } from './themes';
 import { household, savedScenarios, type Scenario } from './toyEngine';
 import {
   balanceAgeMonths, blankProfile, check, exampleProfile, keyLabel, OLD_AFTER_MONTHS, staleKeys, staleSummary, stampPositions, who, ymText,
   type Profile, type YM,
 } from './profileModel';
-import { DAY, deriveKey, isPrompt, makeLink, noBackup, readLink, when, type Backup, type Key, type Opened } from './sharing';
-import { NoHouseholdLink, RemoveDialog, type Ctx, type Incoming } from './sharingParts';
+import { changedSince, DAY, deriveKey, isPrompt, makeLink, noBackup, readLink, when, type Backup, type Key, type Opened } from './sharing';
+import { NoPlanLink, type Ctx, type Incoming } from './sharingParts';
 
-const VARIANTS: [string, string][] = [['A', 'Share dialog'], ['B', 'Household menu'], ['C', 'Backup drawer']];
-const SHARING: Record<string, (p: { ctx: Ctx }) => ReactNode> = { A: SharingA, B: SharingB, C: SharingC };
+const VARIANTS: [string, string][] = [['D', 'Decided design']];
 const START = new Date(2026, 10, 18, 21, 40).getTime(), LOADED = Date.now();
 const ymOf = (ms: number): YM => { const d = new Date(ms); return { year: d.getFullYear(), month: d.getMonth() + 1 }; };
 type Screen = 'start' | 'entry' | 'workspace';
@@ -35,7 +32,7 @@ const demoKey = (k: keyof typeof PASS) => (demoKeys[k] ??= deriveKey(PASS[k], k 
 
 function App() {
   const firstHash = location.hash.slice(1);
-  const [v, setV] = useState(() => (!firstHash.startsWith('h=') && firstHash) || new URLSearchParams(location.search).get('variant') || 'A');
+  const [v, setV] = useState(() => (!firstHash.startsWith('h=') && firstHash) || 'D');
   const [mode, setMode] = useState<Mode>(() => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   const [offset, setOffset] = useState(0); // simulated days passed, in ms
   const now = useMemo(() => ymOf(START + offset), [offset]);
@@ -53,15 +50,18 @@ function App() {
   const [lastLink, setLastLink] = useState<string | null>(null);
   const [incoming, setIncoming] = useState<Incoming | null>(null);
   const [busy, setBusy] = useState(false);
-  const [removing, setRemoving] = useState(false);
-  const [shareRequest, setShareRequest] = useState(0);
-  const [justSetUp, setJustSetUp] = useState(false);
+  const [sharedCopy, setSharedCopy] = useState<{ profile: Profile; scenarios: Scenario[] } | null>(null); // the plan as last shared
   const [pad, setPad] = useState(false);
 
   const issues = check(profile, now);
   const needed = Object.keys(issues.needed);
   const markChanged = () => { if (example) return; const t = clock(); setBackup((b) => ({ ...b, changedAt: t, unsharedSince: b.unsharedSince ?? t })); };
-  const markShared = (link: string) => { setLastLink(link); setBackup((b) => ({ ...b, sharedAt: clock(), unsharedSince: null })); };
+  const markShared = (link: string) => {
+    setLastLink(link); setSharedCopy({ profile, scenarios }); setBackup((b) => ({ ...b, sharedAt: clock(), unsharedSince: null }));
+  };
+  const changes = changedSince(sharedCopy, profile, scenarios);
+  // Undoing every change by hand (a slider dragged back) leaves nothing unshared.
+  useEffect(() => { if (sharedCopy && !changes.length && backup.unsharedSince != null) setBackup((b) => ({ ...b, unsharedSince: null })); }, [changes.length]);
   const save = (next: Profile, stamp: string[]) => {
     const p = stampPositions(next, stamp, now);
     if (JSON.stringify(p) !== JSON.stringify(profile)) markChanged();
@@ -74,6 +74,7 @@ function App() {
   const clearAddress = () => { try { history.replaceState(null, '', `${location.pathname}${location.search}#${v}`); } catch { /* sandboxed frame */ } };
   const adopt = (r: Extract<Opened, { kind: 'ok' }>) => {
     setProfile(r.payload.profile); setScenarios(r.payload.scenarios); setWsKey((n) => n + 1); setDeviceKey(r.key);
+    setSharedCopy({ profile: r.payload.profile, scenarios: r.payload.scenarios });
     setBackup({ sharedAt: r.payload.madeAt, changedAt: r.payload.madeAt, unsharedSince: null });
     setHasHousehold(true); setExample(false); setIncoming(null); setScreen('workspace');
   };
@@ -112,13 +113,13 @@ function App() {
   };
 
   const remove = () => {
-    setRemoving(false); setProfile(blankProfile()); setScenarios(savedScenarios); setWsKey((n) => n + 1); setDeviceKey(null);
-    setBackup(noBackup); setHasHousehold(false); setExample(false); setIncoming(null); setJustSetUp(false); setScreen('start');
+    setProfile(blankProfile()); setScenarios(savedScenarios); setWsKey((n) => n + 1); setDeviceKey(null); setSharedCopy(null);
+    setBackup(noBackup); setHasHousehold(false); setExample(false); setIncoming(null); setScreen('start');
   };
   const openEntry = (m: EntryMode) => { setEntry(m); setScreen('entry'); };
   const change = (k: string) => {
     try { history.replaceState(null, '', `#${k}`); } catch { /* sandboxed frame */ }
-    setV(k); setJustSetUp(false); setShareRequest(0);
+    setV(k);
   };
   const start = (ex: boolean) => {
     setProfile(ex ? exampleProfile() : blankProfile()); setExample(ex);
@@ -149,22 +150,21 @@ function App() {
       {banners}
       <VariantA
         key={wsKey} profile={profile} now={now} topRight={topRight} initialSaved={scenarios} onSavedChange={(l) => { setScenarios(l); markChanged(); }}
-        blocked={needed.length ? `Results need ${needed.map((k) => keyLabel(profile, k)).join(', ')}. Add them under Household.` : undefined}
+        blocked={needed.length ? `Results need ${needed.map((k) => keyLabel(profile, k)).join(', ')}. Add them with Edit household.` : undefined}
       />
     </>
   );
   const ctx: Ctx = {
-    profile, scenarios, backup, nowMs: clock(), now, example, deviceKey, setDeviceKey,
+    profile, scenarios, backup, changes, nowMs: clock(), now, example, deviceKey, setDeviceKey,
     makeLink: () => linkOf(profile, scenarios, deviceKey!), markShared,
     incoming, busy, passphraseForIncoming: (p) => { if (incoming) arrive(incoming.link, p); },
     replace: () => { const r = incoming?.result; if (r?.kind === 'ok') adopt(r); }, keep: () => setIncoming(null),
-    askRemove: () => setRemoving(true), shareRequest, openEntry, balancesChip: chip,
-    justSetUp, doneSetUp: () => setJustSetUp(false), workspace,
+    remove, openEntry, balancesChip: chip, workspace,
   };
 
   let page;
   if (incoming && !hasHousehold) {
-    page = <NoHouseholdLink result={incoming.result} busy={busy} onPassphrase={(p) => arrive(incoming.link, p)} onCancel={() => setIncoming(null)} />;
+    page = <NoPlanLink result={incoming.result} busy={busy} onPassphrase={(p) => arrive(incoming.link, p)} onCancel={() => setIncoming(null)} />;
   } else if (screen === 'start') {
     page = (
       <Box sx={{ minHeight: '80vh', display: 'grid', placeItems: 'center', p: 2 }}>
@@ -182,14 +182,11 @@ function App() {
     page = (
       <ProfileA
         key={entry} profile={profile} save={save} now={now} mode={entry}
-        onDone={() => { if (entry === 'setup') { setHasHousehold(true); setJustSetUp(true); } setScreen('workspace'); }}
-        finishLabel={v === 'B' ? 'Next: lock and back up' : undefined}
-        footer={v === 'A' && entry === 'edit' && !example ? <Button color="error" onClick={() => setRemoving(true)}>Remove this household from this browser</Button> : undefined}
+        onDone={() => { if (entry === 'setup') setHasHousehold(true); setScreen('workspace'); }}
       />
     );
   } else {
-    const Sharing = SHARING[v] ?? SharingA;
-    page = <Sharing key={v} ctx={ctx} />;
+    page = <Sharing ctx={ctx} />;
   }
 
   const t = clock();
@@ -199,20 +196,16 @@ function App() {
       <LocalizationProvider dateAdapter={AdapterDayjs}>
         <CssBaseline />
         <Alert severity="info" sx={{ borderRadius: 0, py: 0 }}>
-          Prototype: ways to share and open a household link. Links are really compressed and encrypted, so their length is real. Every figure is invented, and nothing is saved.
+          Prototype: sharing and opening a plan link. Links are really compressed and encrypted, so their length is real. Every figure is invented, and nothing is saved.
         </Alert>
         {page}
-        <RemoveDialog
-          open={removing} onClose={() => setRemoving(false)} onRemove={remove} backup={backup} scenarioCount={scenarios.length}
-          onShareFirst={() => { setRemoving(false); setScreen('workspace'); setShareRequest((n) => n + 1); }}
-        />
         {showState && (
           <Box component="pre" sx={{ position: 'fixed', top: 40, right: 8, zIndex: 2100, width: 380, maxHeight: '60vh', overflow: 'auto', m: 0, p: 1, fontSize: 11, bgcolor: '#111', color: '#cfe', borderRadius: 1 }}>
             {JSON.stringify({
               today: when(t), hasHousehold, example, deviceKey: deviceKey ? `salt ${deviceKey.salt}` : null,
               sharedAt: backup.sharedAt && when(backup.sharedAt), changedAt: backup.changedAt && when(backup.changedAt),
               unsharedSince: backup.unsharedSince && when(backup.unsharedSince), prompt: hasHousehold && isPrompt(backup, t),
-              lastLinkChars: lastLink?.length ?? null, incoming: incoming?.result.kind ?? null, scenarios: scenarios.map((s) => s.name), needed,
+              changes, lastLinkChars: lastLink?.length ?? null, incoming: incoming?.result.kind ?? null, scenarios: scenarios.map((s) => s.name), needed,
             }, null, 1)}
           </Box>
         )}

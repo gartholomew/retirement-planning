@@ -12,10 +12,7 @@ import {
   toyLeftToSave, who, ymText, type Person, type Profile, type YM,
 } from './profileModel';
 
-export type EntryProps = {
-  profile: Profile; save: (p: Profile, stamp: string[]) => Profile; now: YM; mode: 'setup' | 'edit' | 'balances'; onDone: () => void;
-  footer?: React.ReactNode; finishLabel?: string; // sharing round: the remove action (variant A), setup's last button (variant B)
-};
+export type EntryProps = { profile: Profile; save: (p: Profile, stamp: string[]) => Profile; now: YM; mode: 'setup' | 'edit' | 'balances'; onDone: () => void };
 
 const STEPS = ['The two of us', 'CPP and OAS', 'Savings', 'Mortgage', 'Spending', 'Check'];
 const stepOf = (key: string) => {
@@ -25,7 +22,7 @@ const stepOf = (key: string) => {
   return ['name', 'born', 'pay', 'retired'].includes(f) ? 0 : ['record', 'yearsAbroad'].includes(f) ? 1 : 2;
 };
 
-export function ProfileA({ profile, save, now, mode, onDone, footer, finishLabel }: EntryProps) {
+export function ProfileA({ profile, save, now, mode, onDone }: EntryProps) {
   const [draft, setDraft] = useState(profile);
   const order = mode === 'balances' ? [2, 3] : [0, 1, 2, 3, 4, 5];
   const [at, setAt] = useState(0);
@@ -208,13 +205,12 @@ export function ProfileA({ profile, save, now, mode, onDone, footer, finishLabel
       )}
       <Box sx={{ mt: 2 }}>{body()}</Box>
       {tried && blocking.length > 0 && <Alert severity="error" sx={{ mt: 2 }}>Fix the fields marked in red.</Alert>}
-      <Stack direction="row" spacing={1} sx={{ mt: 3, justifyContent: 'flex-end', flexWrap: 'wrap', rowGap: 1 }}>
-        {footer && <Box sx={{ mr: 'auto' }}>{footer}</Box>}
+      <Stack direction="row" spacing={1} sx={{ mt: 3, justifyContent: 'flex-end' }}>
         {mode !== 'setup' && <Button onClick={onDone}>Cancel</Button>}
         {at > 0 && <Button onClick={() => setAt(at - 1)}>Back</Button>}
         {step === 1 && mode === 'setup' && !draft.people.some((x) => x.record) && <Button onClick={next}>Skip for now</Button>}
         <Button variant="contained" onClick={next}>
-          {at === order.length - 1 ? (mode === 'setup' ? (finishLabel ?? 'Open the workspace') : 'Done') : mode === 'edit' ? 'Save and next' : 'Next'}
+          {at === order.length - 1 ? (mode === 'setup' ? 'Open the workspace' : 'Done') : mode === 'edit' ? 'Save and next' : 'Next'}
         </Button>
       </Stack>
     </Container>
