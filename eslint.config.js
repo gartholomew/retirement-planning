@@ -47,7 +47,7 @@ export default defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/engine/**"],
     extends: [
-      reactHooks.configs.flat.recommended, // React Compiler's own checks
+      reactHooks.configs.flat.recommended,
       eslintReact.configs["strict-type-checked"],
       jsxA11y.configs.recommended,
       reactRefresh.configs.vite(),
@@ -104,7 +104,7 @@ export default defineConfig([
   },
   {
     // A block of its own, so this no-restricted-imports doesn't replace the UI's.
-    files: ["src/engine/**/*.ts"],
+    files: ["src/engine/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",

@@ -12,7 +12,7 @@ Write commit messages as Conventional Commits: `type(scope): summary`, the summa
 
 ## Coding standards
 
-Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, source citations, comments and dependency versions. `npm run check` runs every automated gate.
+Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, source citations, comments and dependency versions. Run `npm run check`, every automated gate, before a pull request is ready.
 
 ## Agent skills
 
