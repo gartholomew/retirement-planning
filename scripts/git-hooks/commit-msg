@@ -7,7 +7,7 @@ sed '/^# -* >8 -*$/,$d' "$1" | python3 scripts/privacy_check.py ||
 # The subject is the first line that isn't a comment or blank, as git will store it.
 subject=$(grep -v -m 1 -e '^#' -e '^[[:space:]]*$' "$1")
 case $subject in
-  # Git writes this subject itself when main is merged into a branch under review.
-  "Merge "*) ;;
+  # Git writes these subjects itself when main is merged into a branch under review.
+  "Merge branch '"* | "Merge remote-tracking branch '"*) ;;
   *) scripts/conventional-commit.sh "$subject" || exit 1 ;;
 esac
