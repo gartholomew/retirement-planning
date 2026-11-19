@@ -29,7 +29,7 @@ function Lever({ label, source, value, text, min, max, step = 1, onChange, disab
         <Typography variant="body2">{label}{source && <> {source}</>}</Typography>
         {disabled ? <Typography variant="body2" sx={{ fontWeight: 600 }}>{text}</Typography> : (
           <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', flexShrink: 0 }}>
-            <NumField bare label={label} prefix={prefix} value={value} width={width ?? (prefix ? 112 : 76)} onChange={(v) => v != null && onChange(Math.min(max, Math.max(min, v)))} />
+            <NumField bare label={label} prefix={prefix} value={value} width={(width ?? (prefix ? 112 : 76)) + 14} stepper={{ step, min, max }} onChange={(v) => v != null && onChange(Math.min(max, Math.max(min, v)))} />
             {unit && <Typography variant="caption" color="text.secondary">{unit}</Typography>}
           </Stack>
         )}

@@ -35,7 +35,7 @@ export function EquityPayoutForm({ profile, now, value, onChange }: { profile: P
           <TextField select size="small" label="Year" value={value.year} onChange={(e) => onChange({ ...value, year: Number(e.target.value) })} sx={{ width: 130, flexShrink: 0 }}>
             {years(first, first + 30).map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
           </TextField>
-          <NumField label="Cash before tax" prefix="$" value={value.amount} onChange={(v) => onChange({ ...value, amount: v ?? 0 })} />
+          <NumField label="Cash before tax" prefix="$" value={value.amount} stepper={{ step: 1_000, min: 0, max: Infinity }} onChange={(v) => onChange({ ...value, amount: v ?? 0 })} />
         </Stack>
         <Typography variant="caption" color="text.secondary">
           {holders.length === 1 && `${who(profile, value.who)}'s shares. `}All of it counts as a capital gain.{' '}
@@ -73,7 +73,7 @@ export function PrepaymentsForm({ profile, now, inflationPct, list, onChange }: 
                 <TextField select size="small" label="Year" value={x.year} onChange={(e) => set(i, { year: Number(e.target.value) })} sx={{ width: 130, flexShrink: 0 }}>
                   {[x.year, ...free].sort((a, b) => a - b).map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
                 </TextField>
-                <NumField label={`Paid to the lender in ${x.year}`} prefix="$" value={x.amount} onChange={(v) => set(i, { amount: v ?? 0 })} error={bad} />
+                <NumField label={`Paid to the lender in ${x.year}`} prefix="$" value={x.amount} stepper={{ step: 100, min: 100, max: limit }} onChange={(v) => set(i, { amount: v ?? 0 })} error={bad} />
               </Stack>
               <Box sx={{ px: 1 }}>
                 <Slider size="small" min={100} max={limit} step={100} value={Math.min(Math.max(x.amount, 100), limit)} onChange={(_, v) => set(i, { amount: v as number })} aria-label={`Prepayment in ${x.year}`} />

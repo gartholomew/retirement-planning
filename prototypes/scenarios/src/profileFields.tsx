@@ -17,24 +17,46 @@ const parse = (s: string) => {
 };
 
 /** A number typed as text: commas allowed, formatted when the field is left, blank is null. */
-export function NumField({ label, value, onChange, prefix, suffix, error, helperText, bare, width, autoFocus }: {
+export function NumField({ label, value, onChange, prefix, suffix, error, helperText, bare, width, autoFocus, stepper }: {
   label: string; value: number | null; onChange: (v: number | null) => void; prefix?: string; suffix?: string;
   error?: string; helperText?: ReactNode; bare?: boolean; width?: number; autoFocus?: boolean;
+  stepper?: { step: number; min: number; max: number }; // sharing round: up and down buttons, for the scenario sidebar
 }) {
   const [text, setText] = useState(fmt(value, prefix === '$'));
   const [focused, setFocused] = useState(false);
   useEffect(() => { if (!focused) setText(fmt(value, prefix === '$')); }, [value, focused, prefix]);
   const bad = text.trim() !== '' && parse(text) === undefined;
+  const bump = (d: number) => {
+    if (!stepper) return;
+    const { step, min, max } = stepper, places = (String(step).split('.')[1] ?? '').length;
+    const q = Math.round(((value ?? min) / step) * 1e6) / 1e6; // steps from here, rounded against float error
+    const v = Math.min(max, Math.max(min, Number(((d > 0 ? Math.floor(q) + 1 : Math.ceil(q) - 1) * step).toFixed(places)))); // to the next whole step
+    setText(fmt(v, prefix === '$')); onChange(v);
+  };
+  const arrows = stepper && (
+    <InputAdornment position="end" sx={{ ml: 0.25, mr: -1 }}>
+      <Stack>
+        {([['▲', 1, 'Increase', value != null && value >= stepper.max], ['▼', -1, 'Decrease', value != null && value <= stepper.min]] as const).map(([glyph, d, verb, off]) => (
+          <Box
+            key={verb} component="button" type="button" tabIndex={-1} aria-label={`${verb} ${label}`} disabled={off}
+            onMouseDown={(e) => e.preventDefault()} onClick={() => bump(d)}
+            sx={{ border: 0, bgcolor: 'transparent', color: 'text.secondary', p: '0 2px', lineHeight: 1.1, fontSize: 9, cursor: 'pointer', '&:hover': { color: 'text.primary' }, '&:disabled': { opacity: 0.3, cursor: 'default' } }}
+          >{glyph}</Box>
+        ))}
+      </Stack>
+    </InputAdornment>
+  );
   return (
     <TextField
       size="small" fullWidth={!width} sx={width ? { width } : undefined} label={bare ? undefined : label} value={text} autoFocus={autoFocus}
       onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       onChange={(e) => { setText(e.target.value); const v = parse(e.target.value); if (v !== undefined) onChange(v); }}
+      onKeyDown={stepper && ((e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); bump(e.key === 'ArrowUp' ? 1 : -1); } })}
       error={bad || !!error} helperText={bad ? `Enter a number${prefix === '$' ? ', like 61,000' : ''}` : (error ?? helperText)}
       slotProps={{
         input: {
           startAdornment: prefix && <InputAdornment position="start">{prefix}</InputAdornment>,
-          endAdornment: suffix && <InputAdornment position="end">{suffix}</InputAdornment>,
+          endAdornment: arrows || (suffix && <InputAdornment position="end">{suffix}</InputAdornment>),
         },
         htmlInput: { inputMode: 'decimal', 'aria-label': label },
       }}
