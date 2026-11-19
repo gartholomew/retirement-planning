@@ -6,7 +6,6 @@ import jsxA11y from "eslint-plugin-jsx-a11y-x";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
-import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default defineConfig([
@@ -38,8 +37,8 @@ export default defineConfig([
     },
   },
   {
-    // Config files outside every TypeScript project.
-    files: ["**/*.js"],
+    // No tsconfig includes this file, so type-aware rules can't run on it.
+    files: ["eslint.config.js"],
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
@@ -53,7 +52,6 @@ export default defineConfig([
       reactRefresh.configs.vite(),
       noUnneededEffect.configs.recommended,
     ],
-    languageOptions: { globals: globals.browser },
     settings: {
       // React Compiler is on, so rules that only matter without it stand down. MUI's polymorphic prop is `component`.
       "react-x": { compilationMode: "infer", polymorphicPropName: "component" },
