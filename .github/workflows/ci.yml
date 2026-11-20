@@ -45,7 +45,7 @@ jobs:
       # Headless runs use only Chromium's headless shell, so the full browser is skipped.
       - name: Install the browsers in the background
         run: |
-          nohup sh -c 'npx playwright install --with-deps --only-shell chromium firefox > "$RUNNER_TEMP/browsers.log" 2>&1
+          nohup sh -c 'npx playwright install --with-deps --only-shell chromium firefox nosuchbrowser > "$RUNNER_TEMP/browsers.log" 2>&1
             echo $? > "$RUNNER_TEMP/browsers.tmp" && mv "$RUNNER_TEMP/browsers.tmp" "$RUNNER_TEMP/browsers.status"' > /dev/null 2>&1 &
       - name: Build the image
         run: npm run image
