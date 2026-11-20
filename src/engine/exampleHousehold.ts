@@ -1,0 +1,122 @@
+import type { HouseholdProfile, Scenario } from "./schema";
+
+// A fictional household, built in so the planner can be explored before anything real is entered. Every figure is
+// invented. Earnings records follow the Statement of Contributions' layout: before 2019 a row holds the base
+// contribution, the total and base earnings; 2019 to 2023 add the first additional portions; 2024 on add the second.
+const statementHeader = [
+  "Year\tYour contributions\tYour pensionable earnings",
+  "\tBase portion\tFirst additional portion\tSecond additional portion\tTotal\tBase portion\tFirst additional portion\tSecond additional portion",
+];
+
+export const exampleHouseholdProfile: HouseholdProfile = {
+  people: [
+    {
+      name: "Alex",
+      born: { year: 1985, month: 3 },
+      retired: false,
+      pay: 72_000,
+      earningsRecord: [
+        ...statementHeader,
+        "2007\t$1,311.75\t$1,311.75\t$30,000.00",
+        "2008\t$1,375.61\t$1,375.61\t$31,290.00",
+        "2009\t$1,442.43\t$1,442.43\t$32,640.00",
+        "2010\t$1,511.73\t$1,511.73\t$34,040.00",
+        "2011\t$1,584.00\t$1,584.00\t$35,500.00",
+        "2012\t$1,659.74\t$1,659.74\t$37,030.00",
+        "2013\t$1,738.44\t$1,738.44\t$38,620.00",
+        "2014\t$1,820.61\t$1,820.61\t$40,280.00",
+        "2015\t$1,906.25\t$1,906.25\t$42,010.00",
+        "2016\t$1,995.84\t$1,995.84\t$43,820.00",
+        "2017\t$2,089.40\t$2,089.40\t$45,710.00",
+        "2018\t$2,186.42\t$2,186.42\t$47,670.00",
+        "2019\t$2,287.89\t$69.33\t$2,357.22\t$49,720.00\t$49,720.00",
+        "2020\t$2,393.82\t$145.08\t$2,538.90\t$51,860.00\t$51,860.00",
+        "2021\t$2,504.21\t$252.95\t$2,757.16\t$54,090.00\t$54,090.00",
+        "2022\t$2,619.05\t$396.83\t$3,015.88\t$56,410.00\t$56,410.00",
+        "2023\t$2,739.33\t$553.40\t$3,292.73\t$58,840.00\t$58,840.00",
+        "2024\t$2,864.57\t$578.70\t$0.00\t$3,443.27\t$61,370.00\t$61,370.00\t$0.00",
+        "2025\t$2,995.25\t$605.10\t$0.00\t$3,600.35\t$64,010.00\t$64,010.00\t$0.00",
+      ].join("\n"),
+      yearsAbroad: 0,
+      rrsp: { balance: 145_000, roomLeft: 21_400 },
+      tfsa: { balance: 68_000, roomLeft: 12_500 },
+      nonRegistered: { balance: 42_000, bookValue: 35_500 },
+      employerShares: { purchaseYear: 2023 },
+    },
+    {
+      name: "Sam",
+      born: { year: 1987, month: 8 },
+      retired: false,
+      pay: 64_000,
+      earningsRecord: [
+        ...statementHeader,
+        "2010\t$1,113.75\t$1,113.75\t$26,000.00",
+        "2011\t$1,178.10\t$1,178.10\t$27,300.00",
+        "2012\t$1,245.92\t$1,245.92\t$28,670.00",
+        "2013\t$1,316.70\t$1,316.70\t$30,100.00",
+        "2014\t$1,390.95\t$1,390.95\t$31,600.00",
+        "2015\t$1,469.16\t$1,469.16\t$33,180.00",
+        "2016\t$1,551.33\t$1,551.33\t$34,840.00",
+        "2017\t$1,637.46\t$1,637.46\t$36,580.00",
+        "2018\t$1,728.05\t$1,728.05\t$38,410.00",
+        "2019\t$1,823.09\t$55.25\t$1,878.34\t$40,330.00\t$40,330.00",
+        "2020\t$1,923.08\t$116.55\t$2,039.63\t$42,350.00\t$42,350.00",
+        "2021\t$2,028.02\t$204.85\t$2,232.87\t$44,470.00\t$44,470.00",
+        "2022\t$2,137.91\t$323.93\t$2,461.84\t$46,690.00\t$46,690.00",
+        "2023\t$2,253.74\t$455.30\t$2,709.04\t$49,030.00\t$49,030.00",
+        "2024\t$2,375.01\t$479.80\t$0.00\t$2,854.81\t$51,480.00\t$51,480.00\t$0.00",
+        "2025\t$2,502.23\t$505.50\t$0.00\t$3,007.73\t$54,050.00\t$54,050.00\t$0.00",
+      ].join("\n"),
+      yearsAbroad: 3,
+      rrsp: { balance: 98_000, roomLeft: 34_800 },
+      tfsa: { balance: 61_000, roomLeft: 23_000 },
+      nonRegistered: { balance: 6_000, bookValue: 6_000 },
+      employerShares: null,
+    },
+  ],
+  workingSpending: 56_000,
+  mortgage: {
+    balance: 385_000,
+    rate: 0.0419,
+    payment: 2_100,
+    paymentsPerYear: 12,
+    termEnd: { year: 2028, month: 6 },
+    amountFirstBorrowed: 480_000,
+  },
+  balanceDate: { year: 2026, month: 9 },
+};
+
+export const exampleScenario: Scenario = {
+  solveFor: "spending",
+  retirementSpending: 60_000,
+  people: [
+    {
+      retirementYear: 2050,
+      partTimeYears: 0,
+      partTimePay: 0,
+      cppStartAge: 65,
+      oasStartAge: 65,
+    },
+    {
+      retirementYear: 2052,
+      partTimeYears: 0,
+      partTimePay: 0,
+      cppStartAge: 65,
+      oasStartAge: 65,
+    },
+  ],
+  assumptions: {
+    investmentReturn: 0.048,
+    inflation: 0.021,
+    wageGrowth: 0.031,
+    survivorSpending: 0.7,
+    interestShare: 0.55,
+    // shortcut: invented death ages; use the planning-age table's defaults once the rules module holds it.
+    deathAges: [95, 97],
+    renewalRate: 0.044,
+    prepaymentPrivilege: 0.15,
+  },
+  equityPayout: null,
+  prepayments: [],
+  oneTimeCosts: [],
+};
