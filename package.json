@@ -9,6 +9,10 @@
   "scripts": {
     "prepare": "git config core.hooksPath scripts/git-hooks",
     "dev": "vite",
+    "image": "docker build --platform linux/amd64 --build-arg REVISION=\"$(git rev-parse HEAD)\" --iidfile .image-id -t retirement-planning .",
+    "serve": "docker run --rm -p 127.0.0.1:8080:80 \"$(cat .image-id)\"",
+    "e2e": "npm run image && npm run e2e:no-build",
+    "e2e:no-build": "playwright test",
     "build": "tsc -b && vite build",
     "check": "prettier --check . && eslint --max-warnings 0 . && tsc -b && vitest run && python3 -m unittest discover -s scripts"
   },
@@ -29,10 +33,12 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@babel/core": "^7.29.13",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint-react/eslint-plugin": "5.30.5",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
     "@rolldown/plugin-babel": "^0.3.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
