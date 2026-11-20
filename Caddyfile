@@ -8,8 +8,9 @@
 	root * /srv
 
 	# Nothing from another origin runs in the page or receives its data. Emotion injects <style> tags,
-	# the one exception. No 'unsafe-eval': Zod runs jitless.
-	header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'"
+	# the one exception. No 'unsafe-eval': Zod runs jitless. No site may frame the page, which would
+	# let it lay its own buttons over the real plan.
+	header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
 
 	# A reload after an update fetches the new index.html, which names the new content-hashed assets.
 	@index path / /index.html

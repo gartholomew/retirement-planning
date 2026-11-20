@@ -9,8 +9,8 @@
   "scripts": {
     "prepare": "git config core.hooksPath scripts/git-hooks",
     "dev": "vite",
-    "image": "docker build --platform linux/amd64 --build-arg REVISION=\"$(git rev-parse HEAD)\" -t retirement-planning .",
-    "serve": "docker run --rm -p 127.0.0.1:8080:80 retirement-planning",
+    "image": "docker build --platform linux/amd64 --build-arg REVISION=\"$(git rev-parse HEAD)\" --iidfile .image-id -t retirement-planning .",
+    "serve": "docker run --rm -p 127.0.0.1:8080:80 \"$(cat .image-id)\"",
     "e2e": "npm run image && npm run e2e:no-build",
     "e2e:no-build": "playwright test",
     "build": "tsc -b && vite build",

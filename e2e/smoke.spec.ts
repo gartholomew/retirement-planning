@@ -14,7 +14,7 @@ test("the server sends the CSP and caching headers", async ({ page }) => {
   const index = await page.goto("/");
   expect(index?.headers()).toMatchObject({
     "content-security-policy":
-      "default-src 'self'; style-src 'self' 'unsafe-inline'",
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
     "cache-control": "no-cache",
   });
   expect((await assetResponse).headers()).toMatchObject({
