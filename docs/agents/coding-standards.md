@@ -23,7 +23,7 @@ An `as` cast or a `@ts-expect-error` carries its reason. For a cast, the reason 
 Ranges are caret (`^`), except these, which `package.json` can't explain itself:
 
 - **`typescript` and `@typescript/native`**: two npm aliases. `@typescript/native` is TypeScript 7, which runs `tsc -b` and the editor. `typescript` is TypeScript 6 (`~6.0`), there only because typescript-eslint's type-aware rules need its API. Remove the 6 alias, and rename the 7 one to `typescript`, once typescript-eslint supports TypeScript 7.
-- **`@eslint-react/eslint-plugin`**: exact. It renames and removes rules in minor releases, so its upgrade is its own pull request after reading its changelog.
+- **`@eslint-react/eslint-plugin`**: exact. It renames and removes rules in minor releases.
 - **`zod`**: exact, as [#13](https://github.com/gartholomew/retirement-planning/issues/13) decided. It guards the plan's load boundary, so upgrades are deliberate.
 
-Adding, removing or upgrading a dependency is a pull request of its own. A new runtime dependency needs the owner's approval in its issue first.
+A new runtime dependency needs the owner's approval in its issue first.
