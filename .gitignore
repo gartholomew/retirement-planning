@@ -10,3 +10,10 @@ dist/
 
 # Snapshots and logs the Playwright MCP writes into the working directory
 .playwright-mcp/
+
+# Playwright's reports and failure traces
+playwright-report/
+test-results/
+
+# The ID of the image this checkout built last, which `npm run serve` runs
+.image-id
