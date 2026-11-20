@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Runs on main never overlap, and a newer run replaces one still queued, so an older run never
+# publishes over a newer one. A new push to a pull request cancels its running checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# Left unset, GitHub runs steps with `bash -e`; set, with `bash -eo pipefail`. Pipefail makes a
+# failed `docker save` fail its step instead of uploading a broken archive.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the image
+        run: npm run image
+      - run: npx playwright install --with-deps chromium firefox
+      - name: Run the e2e tests
+        run: npm run e2e:no-build
+      - name: Upload the failure traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: test-results
+      # The publish job pushes this exact image, never a rebuild.
+      - name: Save the image
+        if: github.event_name == 'push'
+        run: docker save retirement-planning | gzip > image.tar.gz
+      - name: Upload the image for the publish job
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: image.tar.gz
+          retention-days: 1
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [check, image]
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: Push the tested image as sha-<short commit> and latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gunzip -c image.tar.gz | docker load
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for tag in "sha-${GITHUB_SHA::7}" latest; do
+            docker tag retirement-planning "ghcr.io/gartholomew/retirement-planning:$tag"
+            docker push "ghcr.io/gartholomew/retirement-planning:$tag"
+          done
