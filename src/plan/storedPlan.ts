@@ -55,7 +55,7 @@ export const storedPlanSchema = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
     plan: planSchema,
-    // The month each position field was last saved. The balance date is the latest of them.
+    // The month each position field was last saved. Saving one also sets the balance date to that month.
     positionUpdateMonths: z.strictObject({
       people: z.tuple([personUpdateMonthsSchema, personUpdateMonthsSchema]),
       mortgageBalance: yearMonthSchema.nullable(),

@@ -276,6 +276,22 @@ test("prepayments need a mortgage, start after the balance date's year, and come
   expect(prepaying([2027], false)).toBe("refused");
 });
 
+test("prepayments end in the year the mortgage is paid off at its current payment", () => {
+  // FCAC's worked example, whose 300th monthly payment falls in September 2051.
+  const prepayingIn = (year: number) =>
+    openEdited(({ plan }, scenario) => {
+      Object.assign(plan.householdProfile.mortgage ?? {}, {
+        balance: 300_000,
+        rate: 0.025,
+        payment: 1_343.9,
+        paymentsPerYear: 12,
+      });
+      scenario.prepayments = [{ year, amount: 10_000 }];
+    });
+  expect(prepayingIn(2051)).toBe("opened");
+  expect(prepayingIn(2052)).toBe("refused");
+});
+
 test("a one-time cost falls from the first period's year to the year of the last death", () => {
   const costIn = (year: number) =>
     openEdited((_, scenario) => {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { interestPerPayment } from "./mortgage";
+import { interestPerPayment, payoffMonth } from "./mortgage";
 
 // The page's Content-Security-Policy has no unsafe-eval, so Zod mustn't compile its parsers with `new Function`.
 z.config({ jitless: true });
@@ -10,21 +10,21 @@ export const yearMonthSchema = z.strictObject({
 });
 export type YearMonth = z.infer<typeof yearMonthSchema>;
 
-// Dollars. A blank amount is stored as 0, which is what the projection counts it as.
-const amount = z.number().nonnegative();
-const accountSchema = z.strictObject({ balance: amount, roomLeft: amount });
+// A blank is stored as 0, which is what the projection counts it as.
+const dollars = z.number().nonnegative();
+const accountSchema = z.strictObject({ balance: dollars, roomLeft: dollars });
 
 const personSchema = z.strictObject({
   name: z.string().regex(/\S/),
   born: yearMonthSchema,
   retired: z.boolean(),
   // Career pay, or for someone retired their part-time pay.
-  pay: amount,
+  pay: dollars,
   earningsRecord: z.string(),
   yearsAbroad: z.int().nonnegative(),
   rrsp: accountSchema,
   tfsa: accountSchema,
-  nonRegistered: z.strictObject({ balance: amount, bookValue: amount }),
+  nonRegistered: z.strictObject({ balance: dollars, bookValue: dollars }),
   employerShares: z.strictObject({ purchaseYear: z.int() }).nullable(),
 });
 
@@ -35,7 +35,7 @@ const mortgageSchema = z.strictObject({
   payment: z.number().positive(),
   paymentsPerYear: z.literal([12, 24, 26, 52]),
   termEnd: yearMonthSchema,
-  amountFirstBorrowed: amount,
+  amountFirstBorrowed: dollars,
 });
 export type Mortgage = z.infer<typeof mortgageSchema>;
 
@@ -47,7 +47,7 @@ const ageAt = (born: YearMonth, date: YearMonth) =>
 export const householdProfileSchema = z
   .strictObject({
     people: z.tuple([personSchema, personSchema]),
-    workingSpending: amount,
+    workingSpending: dollars,
     mortgage: mortgageSchema.nullable(),
     balanceDate: yearMonthSchema,
   })
@@ -89,7 +89,7 @@ const scenarioPersonSchema = z.strictObject({
   retirementYear: z.int(),
   partTimeYears: z.int().min(0).max(10),
   // Today's dollars. Someone already retired is paid their profile's pay instead.
-  partTimePay: amount,
+  partTimePay: dollars,
   cppStartAge: z.int().min(60).max(70),
   oasStartAge: z.int().min(65).max(70),
 });
@@ -167,7 +167,7 @@ export function scenarioRefusals(
     refuse(["solveFor"], "No retirement date to solve for");
   for (const i of [0, 1] as const) {
     if (deathYears[i] < balanceDate.year)
-      refuse(["assumptions", "deathAges", i], "Already past");
+      refuse(["assumptions", "deathAges", i], "Before the balance date");
     const { retirementYear } = scenario.people[i];
     const outOfRange =
       retirementYear <= balanceDate.year ||
@@ -184,15 +184,22 @@ export function scenarioRefusals(
     if (!people[payout.person].employerShares)
       refuse(["equityPayout", "person"], "Holds no employer shares");
     if (payout.year < firstYear || payout.year > deathYears[payout.person])
-      refuse(["equityPayout", "year"], "Not before now or after their death");
+      refuse(
+        ["equityPayout", "year"],
+        "From the first period's year to the year of their death",
+      );
   }
 
-  // A prepayment after the mortgage ends isn't refused: like one over its limit, only what fits is paid, with a warning.
+  const lastPrepaymentYear =
+    mortgage && payoffMonth(mortgage, balanceDate).year;
   scenario.prepayments.forEach(({ year }, j) => {
-    if (!mortgage) refuse(["prepayments", j], "There's no mortgage");
-    // The first period's 1 January has passed.
-    else if (year <= balanceDate.year)
-      refuse(["prepayments", j, "year"], "From next year");
+    if (!lastPrepaymentYear) refuse(["prepayments", j], "Needs a mortgage");
+    // The first period's 1 January has passed, so prepayments start the year after the balance date.
+    else if (year <= balanceDate.year || year > lastPrepaymentYear)
+      refuse(
+        ["prepayments", j, "year"],
+        "From the year after the balance date until the mortgage ends",
+      );
     if (scenario.prepayments.findIndex((other) => other.year === year) !== j)
       refuse(["prepayments", j, "year"], "One a year");
   });
@@ -201,7 +208,7 @@ export function scenarioRefusals(
     if (year < firstYear || year > lastYear)
       refuse(
         ["oneTimeCosts", j, "year"],
-        "Not before now or after the last death",
+        "From the first period's year to the year of the last death",
       );
   });
   return refusals;
