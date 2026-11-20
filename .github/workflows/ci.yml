@@ -14,7 +14,8 @@ concurrency:
 permissions:
   contents: read
 
-# Named explicitly, GitHub's bash adds pipefail, so a failed `docker save` fails its step.
+# Left unset, GitHub runs steps with `bash -e`; set, with `bash -eo pipefail`. Pipefail makes a
+# failed `docker save` fail its step instead of uploading a broken archive.
 defaults:
   run:
     shell: bash
