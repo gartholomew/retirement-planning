@@ -3,7 +3,7 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 export { expect };
 
-// Every journey fails on a console error or an uncaught exception (#14). Chromium and Firefox both log
+// Every e2e test fails on a console error or an uncaught exception. Chromium and Firefox both log
 // what the CSP blocks as a console error.
 export const test = base.extend({
   page: async ({ page }, use) => {
@@ -17,10 +17,8 @@ export const test = base.extend({
   },
 });
 
-// Run on each main screen. WCAG 2.2 A and AA; axe's best-practice rules aren't the target.
+// Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-    .analyze();
+  const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 }

@@ -9,7 +9,10 @@
   "scripts": {
     "prepare": "git config core.hooksPath scripts/git-hooks",
     "dev": "vite",
-    "e2e": "playwright test",
+    "image": "docker build --platform linux/amd64 --build-arg REVISION=\"$(git rev-parse HEAD)\" -t retirement-planning .",
+    "serve": "docker run --rm -p 127.0.0.1:8080:80 retirement-planning",
+    "e2e": "npm run image && npm run e2e:no-build",
+    "e2e:no-build": "playwright test",
     "build": "tsc -b && vite build",
     "check": "prettier --check . && eslint --max-warnings 0 . && tsc -b && vitest run && python3 -m unittest discover -s scripts"
   },

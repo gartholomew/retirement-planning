@@ -1,10 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// The journeys run against the production image, so they see Caddy's real headers (#14).
+// The e2e tests run against the production image, so they see Caddy's real headers.
 // Chromium and Firefox only: Safari and iPhone browsers are unsupported.
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
+  // In CI, each failure is also annotated on the pull request.
+  reporter: process.env.CI ? [["github"], ["dot"]] : "list",
   use: { baseURL: "http://localhost:8080", trace: "retain-on-failure" },
   projects: [
     { name: "chromium", use: devices["Desktop Chrome"] },
@@ -20,10 +22,10 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Never reuses a server already on the port, which could be another checkout's build.
-    command: "scripts/serve-image.sh",
+    // Runs the image `npm run image` built last. Never reuses a server already on the port,
+    // which could be another checkout's build.
+    command: "npm run serve",
     url: "http://localhost:8080",
-    timeout: 300_000,
     // Playwright otherwise kills the docker CLI outright, which leaves the container holding the port.
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
   },
