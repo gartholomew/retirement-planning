@@ -8,7 +8,7 @@ test("the page loads clean", async ({ page }) => {
 });
 
 test("the server sends the CSP and caching headers", async ({ page }) => {
-  const asset = page.waitForResponse((response) =>
+  const assetResponse = page.waitForResponse((response) =>
     new URL(response.url()).pathname.startsWith("/assets/"),
   );
   const index = await page.goto("/");
@@ -17,7 +17,7 @@ test("the server sends the CSP and caching headers", async ({ page }) => {
       "default-src 'self'; style-src 'self' 'unsafe-inline'",
     "cache-control": "no-cache",
   });
-  expect((await asset).headers()).toMatchObject({
+  expect((await assetResponse).headers()).toMatchObject({
     "cache-control": "public, max-age=31536000, immutable",
   });
 });

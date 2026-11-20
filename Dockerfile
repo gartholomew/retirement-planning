@@ -4,8 +4,8 @@
 FROM node:26-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
-# `prepare` runs git, which this image lacks. No dependency needs an install script on Linux.
-RUN npm ci --ignore-scripts
+# `prepare` points git at the repo's hooks, and this image has no git.
+RUN npm pkg delete scripts.prepare && npm ci
 COPY . .
 RUN npm run build
 

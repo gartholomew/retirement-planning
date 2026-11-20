@@ -24,6 +24,7 @@ export default defineConfig({
     command: "scripts/serve-image.sh",
     url: "http://localhost:8080",
     timeout: 300_000,
+    // Playwright otherwise kills the docker CLI outright, which leaves the container holding the port.
     gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
   },
 });

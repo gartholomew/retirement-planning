@@ -5,14 +5,19 @@ on:
   push:
     branches: [main]
 
-# Runs on main go one at a time, oldest first, so an older run never publishes over a newer one.
-# A new push to a pull request cancels its running checks.
+# Runs on main never overlap, and a newer run replaces one still queued, so an older run never
+# publishes over a newer one. A new push to a pull request cancels its running checks.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+
+# Named explicitly, GitHub's bash adds pipefail, so a failed `docker save` fails its step.
+defaults:
+  run:
+    shell: bash
 
 jobs:
   check:
