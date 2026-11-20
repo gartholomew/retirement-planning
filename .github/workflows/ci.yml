@@ -41,18 +41,23 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Build the image
+        run: npm run image
       - run: npx playwright install --with-deps chromium firefox
-      - name: Build the image and run the journeys against it
-        run: npm run e2e
-      - if: failure()
+      - name: Run the e2e tests
+        run: npm run e2e:no-build
+      - name: Upload the failure traces
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: test-results
       # The publish job pushes this exact image, never a rebuild.
-      - if: github.event_name == 'push'
+      - name: Save the image
+        if: github.event_name == 'push'
         run: docker save retirement-planning | gzip > image.tar.gz
-      - if: github.event_name == 'push'
+      - name: Upload the image for the publish job
+        if: github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
           name: image

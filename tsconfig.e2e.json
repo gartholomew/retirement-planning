@@ -1,5 +1,5 @@
 {
-  // The journeys: Node for Playwright, the DOM for scripts that run in the page.
+  // The e2e tests: Node for Playwright, the DOM for scripts that run in the page.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.e2e.tsbuildinfo",

@@ -177,3 +177,9 @@ _Avoid_: OAS clawback, clawback
 **Pension income splitting**:
 The yearly election by which a couple moves up to half of one partner's eligible pension income onto the other partner's tax return.
 _Avoid_: Pension splitting, income splitting
+
+### Testing
+
+**E2E test**:
+A Playwright test that takes one path through the planner, from opening it to an outcome, such as exploring the example household or opening a plan link. It runs in a real browser against the production image, and fails on any console error or accessibility violation.
+_Avoid_: Journey, browser test, UI test, scenario

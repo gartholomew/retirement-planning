@@ -1,4 +1,4 @@
-# The production image: the built site, served by Caddy (#16). Build it with scripts/serve-image.sh.
+# The production image: the built site, served by Caddy. Build it with `npm run image`.
 
 # The major version .nvmrc names.
 FROM node:26-alpine AS build

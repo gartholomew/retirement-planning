@@ -18,7 +18,7 @@ Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming
 
 An issue is done when its pull request is open. Run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
 
-When a change touches the UI, the headers or the image, also run `npm run e2e` before pushing: the journeys against the production image, which need Docker and, once per machine, `npx playwright install chromium firefox`.
+When a change touches the UI, the headers or the image, also run `npm run e2e` before pushing. It builds the production image and runs the e2e tests against it, and needs Docker and, once per machine, `npx playwright install chromium firefox`.
 
 ## Agent skills
 
