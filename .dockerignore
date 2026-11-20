@@ -1,0 +1,9 @@
+# The image installs its own packages and builds its own site; agent worktrees are other checkouts.
+# .image-id changes with every build, so copying it would rebuild the site every time.
+.git
+.claude
+node_modules
+dist
+playwright-report
+test-results
+.image-id

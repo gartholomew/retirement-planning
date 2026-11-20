@@ -14,6 +14,8 @@ Every engine rule and every yearly figure cites its primary source and the tax y
 
 Comments say why: the rule, the constraint, the surprise. Names and code already say what.
 
+A comment never cites an issue or pull request number, which means nothing to someone reading the file. It states the reason itself, and a reason too long to repeat names its ADR file in `docs/adr/`.
+
 An `as` cast or a `@ts-expect-error` carries its reason. For a cast, the reason is the description on its disable comment: `// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- <why the types can't say this>`.
 
 ## Dependency versions
