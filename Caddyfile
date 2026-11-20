@@ -1,5 +1,4 @@
-# Plain HTTP inside the homelab's container network. The homelab's reverse proxy terminates TLS
-# and enforces access in front of it (#15).
+# Plain HTTP only. TLS and access control are left to whatever sits in front of the container.
 {
 	auto_https off
 	admin off
