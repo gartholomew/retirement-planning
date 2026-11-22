@@ -1,6 +1,16 @@
+import { interestPerPayment } from "@/engine/mortgage";
+import {
+  partners,
+  perPartner,
+  type PerPartner,
+} from "@/engine/schema/partners";
+import {
+  ageAt,
+  monthsSinceYearZero,
+  yearMonthSchema,
+  type YearMonth,
+} from "@/engine/schema/yearMonth";
 import { z } from "@/engine/zod";
-import { perPartner, type PerPartner } from "@/engine/schema/partners";
-import { yearMonthSchema, type YearMonth } from "@/engine/schema/yearMonth";
 
 /**
  * The facts about a household that every projection starts from. Amounts are dollars. A blank amount is stored
@@ -97,9 +107,47 @@ const mortgageSchema = z.strictObject({
   amountFirstBorrowed: dollars,
 });
 
-export const householdProfileSchema = z.strictObject({
-  people: perPartner(personSchema),
-  spendingWhileWorking: dollars,
-  mortgage: mortgageSchema.nullable(),
-  balanceDate: yearMonthSchema,
-});
+export const householdProfileSchema = z
+  .strictObject({
+    people: perPartner(personSchema),
+    spendingWhileWorking: dollars,
+    mortgage: mortgageSchema.nullable(),
+    balanceDate: yearMonthSchema,
+  })
+  .superRefine(({ people, mortgage, balanceDate }, ctx) => {
+    const refuse = (path: PropertyKey[], message: string) => {
+      ctx.addIssue({ code: "custom", path, message });
+    };
+    for (const partner of partners) {
+      const person = people[partner];
+      const yearsSince18 = ageAt(person.born, balanceDate) - 18;
+      if (yearsSince18 < 0)
+        refuse(["people", partner, "born"], "Must be 18 or older");
+      else if (person.yearsAbroad > yearsSince18)
+        refuse(
+          ["people", partner, "yearsAbroad"],
+          `At most ${String(yearsSince18)}`,
+        );
+      if ((person.employerShares?.purchaseYear ?? 0) > balanceDate.year)
+        refuse(
+          ["people", partner, "employerShares", "purchaseYear"],
+          "Can't be in the future",
+        );
+    }
+    if (!mortgage) return;
+    if (mortgage.regularPayment <= interestPerPayment(mortgage))
+      refuse(
+        ["mortgage", "regularPayment"],
+        "Doesn't cover a payment's interest",
+      );
+    const termMonths =
+      monthsSinceYearZero(mortgage.termEnd) - monthsSinceYearZero(balanceDate);
+    if (termMonths < 0) refuse(["mortgage", "termEnd"], "This term has ended");
+    if (termMonths > 120)
+      refuse(["mortgage", "termEnd"], "A term is at most 10 years");
+    if (mortgage.amountFirstBorrowed < mortgage.balance)
+      refuse(
+        ["mortgage", "amountFirstBorrowed"],
+        "Can't be less than the balance owed",
+      );
+  });
