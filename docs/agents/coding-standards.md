@@ -6,6 +6,14 @@ The conventions no tool enforces. Formatting, lint and types are enforced by `np
 
 Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A word on a glossary entry's _Avoid_ line is never an identifier.
 
+## Modules and imports
+
+A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/schema`. Inside a module, its files and tests import its internals freely. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
+
+Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative path.
+
+Lint enforces both rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it.
+
 ## Sources
 
 Every engine rule and every yearly figure cites its primary source and the tax year it applies to, beside the code: the statute and section, or the CRA, Service Canada or BC page, for example `// ITA s.117.1(3), 2026`.
