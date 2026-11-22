@@ -20,3 +20,31 @@ export function openStoredPlan(data: unknown): OpenOutcome {
     ? { kind: "opened", storedPlan: result.data }
     : { kind: "refused" };
 }
+
+const STORAGE_KEY = "plan";
+
+/** Opens the plan this browser keeps, or null when it keeps none. A refused copy is left as it was. */
+export function loadPlan(
+  storage: Pick<Storage, "getItem">,
+): OpenOutcome | null {
+  const text = storage.getItem(STORAGE_KEY);
+  if (text === null) return null;
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { kind: "refused" };
+  }
+  return openStoredPlan(data);
+}
+
+/** Throws rather than write a plan the next load would refuse. */
+export function savePlan(
+  storage: Pick<Storage, "setItem">,
+  storedPlan: StoredPlan,
+) {
+  storage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(storedPlanSchema.parse(storedPlan)),
+  );
+}
