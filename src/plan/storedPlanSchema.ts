@@ -75,26 +75,36 @@ const roomUpdateMonths = z.strictObject({
   roomLeft: yearMonthSchema,
 });
 
-export const storedPlanSchema = z.strictObject({
-  schemaVersion: z.literal(SCHEMA_VERSION),
-  plan: planSchema,
-  positionUpdateMonths: z.strictObject({
-    people: perPartner(
-      z.strictObject({
-        rrsp: roomUpdateMonths,
-        tfsa: roomUpdateMonths,
-        nonRegistered: z.strictObject({
-          balance: yearMonthSchema,
-          bookValue: yearMonthSchema,
+export const storedPlanSchema = z
+  .strictObject({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    plan: planSchema,
+    positionUpdateMonths: z.strictObject({
+      people: perPartner(
+        z.strictObject({
+          rrsp: roomUpdateMonths,
+          tfsa: roomUpdateMonths,
+          nonRegistered: z.strictObject({
+            balance: yearMonthSchema,
+            bookValue: yearMonthSchema,
+          }),
         }),
-      }),
-    ),
-    mortgageBalance: yearMonthSchema.nullable(),
-  }),
-  lastShare: z
-    .strictObject({ at: z.int().nonnegative(), plan: planSchema })
-    .nullable(),
-  passphraseKey: z
-    .strictObject({ key: z.base64url(), salt: z.base64url() })
-    .nullable(),
-});
+      ),
+      mortgageBalance: yearMonthSchema.nullable(),
+    }),
+    lastShare: z
+      .strictObject({ at: z.int().nonnegative(), plan: planSchema })
+      .nullable(),
+    passphraseKey: z
+      .strictObject({ key: z.base64url(), salt: z.base64url() })
+      .nullable(),
+  })
+  .refine(
+    ({ plan, positionUpdateMonths }) =>
+      (plan.householdProfile.mortgage === null) ===
+      (positionUpdateMonths.mortgageBalance === null),
+    {
+      path: ["positionUpdateMonths", "mortgageBalance"],
+      message: "Only with a mortgage",
+    },
+  );
