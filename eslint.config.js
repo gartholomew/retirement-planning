@@ -6,7 +6,36 @@ import jsxA11y from "eslint-plugin-jsx-a11y-x";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
+import boundaries from "eslint-plugin-boundaries";
+import { globSync } from "node:fs";
+import { dirname } from "node:path";
 import tseslint from "typescript-eslint";
+
+// ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports repeats this.
+const relativeImport = {
+  regex: "^\\.\\.?/",
+  message:
+    "Import from @/ (or @e2e/ in the e2e tests), never by a relative path.",
+};
+
+// A module is a directory with an index.ts. src is the root module, so App.tsx and main.tsx are checked too.
+// Sorted, so every module comes after the modules around it.
+const modules = [
+  "src",
+  ...globSync("src/**/index.ts", { cwd: import.meta.dirname }).map(dirname),
+].sort();
+// The plugin finds a module's parents by matching the path between it and the next one up, so each module is
+// declared by its path inside the nearest module around it, anchored there by basePattern.
+const moduleElements = modules.map((path) => {
+  const around = modules.findLast((other) => path.startsWith(`${other}/`));
+  return around
+    ? {
+        type: "module",
+        pattern: path.slice(around.length + 1),
+        basePattern: around,
+      }
+    : { type: "module", pattern: path };
+});
 
 export default defineConfig([
   // Agent worktrees are other checkouts nested inside the main one.
@@ -34,12 +63,53 @@ export default defineConfig([
         { assertionStyle: "never" },
       ],
       "@eslint-community/eslint-comments/require-description": "error",
+      "no-restricted-imports": ["error", { patterns: [relativeImport] }],
     },
   },
   {
     // No tsconfig includes this file, so type-aware rules can't run on it.
     files: ["eslint.config.js"],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // A module's files are its own. From outside, only its index.ts may be imported, and a module nested in
+    // another is reached only from inside that one.
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { boundaries },
+    settings: {
+      "boundaries/root-path": import.meta.dirname,
+      "boundaries/elements": moduleElements,
+      "import/resolver": {
+        typescript: { project: "tsconfig.base.json" },
+      },
+    },
+    rules: {
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          message:
+            "Import a module through its index.ts, and a nested module only from inside the one around it.",
+          policies: [
+            // A module's index.ts, from inside the module around it.
+            {
+              allow: {
+                to: { fileInternalPath: "index.ts" },
+                dependency: {
+                  relationship: { to: ["child", "sibling", "uncle"] },
+                },
+              },
+            },
+            // Any file of a module around the importing file.
+            {
+              allow: {
+                dependency: { relationship: { to: ["parent", "ancestor"] } },
+              },
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     // The UI. React rules stay off the engine so it stays fast and UI-free.
@@ -90,6 +160,7 @@ export default defineConfig([
             },
           ],
           patterns: [
+            relativeImport,
             {
               regex: "^@mui/[^/]+$",
               message:
@@ -108,6 +179,7 @@ export default defineConfig([
         "error",
         {
           patterns: [
+            relativeImport,
             {
               group: [
                 "react",

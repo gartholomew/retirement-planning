@@ -1,4 +1,4 @@
-import { expect, expectAccessible, test } from "./fixtures";
+import { expect, expectAccessible, test } from "@e2e/fixtures";
 
 test("the page loads clean", async ({ page }) => {
   await page.goto("/");
