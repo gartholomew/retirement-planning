@@ -11,11 +11,21 @@ import { globSync } from "node:fs";
 import { dirname } from "node:path";
 import tseslint from "typescript-eslint";
 
-// ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports repeats this.
+// ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports repeats these.
 const relativeImport = {
   regex: "^\\.\\.?/",
   message:
     "Import from @/ (or @e2e/ in the e2e tests), never by a relative path.",
+};
+const zodImport = {
+  name: "zod",
+  message:
+    "Import z from @/engine (@/engine/zod inside the engine), where it's configured for the page's CSP.",
+};
+const uiLibraries = {
+  group: ["react", "react-dom", "@mui/*", "@base-ui/*", "@emotion/*", "dayjs"],
+  message:
+    "The engine is plain TypeScript; the UI imports it, never the reverse.",
 };
 
 // A module is a directory with an index.ts. src is the root module, so App.tsx and main.tsx are checked too.
@@ -63,7 +73,18 @@ export default defineConfig([
         { assertionStyle: "never" },
       ],
       "@eslint-community/eslint-comments/require-description": "error",
-      "no-restricted-imports": ["error", { patterns: [relativeImport] }],
+      "no-restricted-imports": [
+        "error",
+        { paths: [zodImport], patterns: [relativeImport] },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.object.name='z'][callee.property.name='config']",
+          message: "Zod is configured once, in src/engine/zod.ts.",
+        },
+      ],
     },
   },
   {
@@ -158,6 +179,7 @@ export default defineConfig([
               message:
                 'React Compiler memoises. If it mishandles a component, opt out with "use no memo".',
             },
+            zodImport,
           ],
           patterns: [
             relativeImport,
@@ -177,24 +199,19 @@ export default defineConfig([
     rules: {
       "no-restricted-imports": [
         "error",
-        {
-          patterns: [
-            relativeImport,
-            {
-              group: [
-                "react",
-                "react-dom",
-                "@mui/*",
-                "@base-ui/*",
-                "@emotion/*",
-                "dayjs",
-              ],
-              message:
-                "The engine is plain TypeScript; the UI imports it, never the reverse.",
-            },
-          ],
-        },
+        { paths: [zodImport], patterns: [relativeImport, uiLibraries] },
       ],
+    },
+  },
+  {
+    // The one file that imports Zod itself and configures it.
+    files: ["src/engine/zod.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [relativeImport, uiLibraries] },
+      ],
+      "no-restricted-syntax": "off",
     },
   },
 ]);
