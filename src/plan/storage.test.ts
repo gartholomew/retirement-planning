@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Mortgage } from "@/engine";
+import { partners, type Mortgage, type Partner, type Scenario } from "@/engine";
 import { examplePlan } from "@/plan/examplePlan";
 import { SCHEMA_VERSION } from "@/plan/migrations";
 import { loadPlan, openStoredPlan, savePlan } from "@/plan/storage";
@@ -186,4 +186,127 @@ test("the mortgage balance has an update month exactly when there's a mortgage",
   expect(months(false, false)).toBe("opened");
   expect(months(false, true)).toBe("refused");
   expect(months(true, false)).toBe("refused");
+});
+
+test("with both retired there's no retirement date to solve for", () => {
+  const solving = (solveFor: Scenario["solveFor"], bothRetired: boolean) =>
+    openEdited(({ plan }, scenario) => {
+      for (const partner of partners) {
+        const retired = partner === "first" || bothRetired;
+        plan.householdProfile.people[partner].retired = retired;
+        if (retired) scenario.people[partner].retirementYear = null;
+      }
+      scenario.solveFor = solveFor;
+    });
+  expect(solving("date", false)).toBe("opened");
+  expect(solving("spending", true)).toBe("opened");
+  expect(solving("date", true)).toBe("refused");
+});
+
+test("a working person retires from the year after the balance date to the year they turn 70", () => {
+  const retiringIn = (year: number | null) =>
+    openEdited((_, scenario) => {
+      scenario.people.first.retirementYear = year;
+    });
+  expect(retiringIn(2027)).toBe("opened");
+  expect(retiringIn(2026)).toBe("refused");
+  expect(retiringIn(2055)).toBe("opened");
+  expect(retiringIn(2056)).toBe("refused");
+  expect(retiringIn(null)).toBe("refused");
+});
+
+test("someone already retired has no retirement year", () => {
+  const retiredWith = (year: number | null) =>
+    openEdited(({ plan }, scenario) => {
+      plan.householdProfile.people.first.retired = true;
+      scenario.people.first.retirementYear = year;
+    });
+  expect(retiredWith(null)).toBe("opened");
+  expect(retiredWith(2030)).toBe("refused");
+});
+
+test("nobody's death year is before the balance date's", () => {
+  const dyingAt = (age: number) =>
+    openEdited((_, scenario) => {
+      scenario.assumptions.deathAges.first = age;
+    });
+  expect(dyingAt(41)).toBe("opened");
+  expect(dyingAt(40)).toBe("refused");
+});
+
+test("an equity payout is a holder's, from the first period's year to their death year", () => {
+  const payout = (holder: Partner, year: number) =>
+    openEdited((_, scenario) => {
+      scenario.equityPayout = { holder, year, amount: 200_000 };
+    });
+  expect(payout("first", 2026)).toBe("opened");
+  expect(payout("first", 2025)).toBe("refused");
+  expect(payout("first", 2080)).toBe("opened");
+  expect(payout("first", 2081)).toBe("refused");
+  expect(payout("second", 2030)).toBe("refused");
+});
+
+test("with a December balance date, one-time items start the next year", () => {
+  const inDecember = (year: number) =>
+    openEdited(({ plan }, scenario) => {
+      plan.householdProfile.balanceDate = { year: 2026, month: 12 };
+      scenario.equityPayout = { holder: "first", year, amount: 200_000 };
+      scenario.oneTimeCosts = [{ year, label: "Car", amount: 30_000 }];
+    });
+  expect(inDecember(2027)).toBe("opened");
+  expect(inDecember(2026)).toBe("refused");
+});
+
+test("prepayments need a mortgage, start after the balance date's year, and come one a year", () => {
+  const prepaying = (years: number[], hasMortgage = true) =>
+    openEdited((storedPlan, scenario) => {
+      if (!hasMortgage) {
+        storedPlan.plan.householdProfile.mortgage = null;
+        storedPlan.positionUpdateMonths.mortgageBalance = null;
+      }
+      scenario.mortgagePrepayments = years.map((year) => ({
+        year,
+        amount: 10_000,
+      }));
+    });
+  expect(prepaying([2027, 2028])).toBe("opened");
+  expect(prepaying([2026])).toBe("refused");
+  expect(prepaying([2028, 2028])).toBe("refused");
+  expect(prepaying([2027], false)).toBe("refused");
+});
+
+test("prepayments end in the year the mortgage is paid off at its current payment", () => {
+  // FCAC's worked example, whose 300th monthly payment falls in September 2051.
+  const prepayingIn = (year: number) =>
+    openEdited(({ plan }, scenario) => {
+      Object.assign(plan.householdProfile.mortgage ?? {}, {
+        balance: 300_000,
+        rate: 0.025,
+        regularPayment: 1_343.9,
+        paymentsPerYear: 12,
+      });
+      scenario.mortgagePrepayments = [{ year, amount: 10_000 }];
+    });
+  expect(prepayingIn(2051)).toBe("opened");
+  expect(prepayingIn(2052)).toBe("refused");
+});
+
+test("a one-time cost falls from the first period's year to the year of the last death", () => {
+  const costIn = (year: number) =>
+    openEdited((_, scenario) => {
+      scenario.oneTimeCosts = [{ year, label: "Roof", amount: 25_000 }];
+    });
+  expect(costIn(2026)).toBe("opened");
+  expect(costIn(2025)).toBe("refused");
+  expect(costIn(2084)).toBe("opened");
+  expect(costIn(2085)).toBe("refused");
+});
+
+test("each scenario keeps its own id", () => {
+  const withCopy = (id: string) =>
+    openEdited(({ plan }, scenario) => {
+      plan.scenarios.push({ ...scenario, id });
+    });
+  expect(withCopy("other")).toBe("opened");
+  expect(withCopy("example")).toBe("refused");
 });
