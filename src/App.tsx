@@ -1,4 +1,4 @@
-import { add } from "./engine/add";
+import { add } from "@/engine";
 
 export function App() {
   return (

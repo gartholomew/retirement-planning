@@ -6,7 +6,37 @@ import jsxA11y from "eslint-plugin-jsx-a11y-x";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
+import boundaries from "eslint-plugin-boundaries";
+import { globSync } from "node:fs";
+import { dirname } from "node:path";
 import tseslint from "typescript-eslint";
+
+// ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports repeats this.
+const relativeImport = {
+  regex: "^\\.\\.?/",
+  message:
+    "Import from @/ (or @e2e/ in the e2e tests), never by a relative path.",
+};
+
+// A module is a directory with an index.ts. src is the root module, so App.tsx and main.tsx are checked too.
+const modules = [
+  "src",
+  ...globSync("src/**/index.ts", { cwd: import.meta.dirname }).map(dirname),
+];
+// The plugin finds an element's parents by matching each one's path relative to the next one up, so each
+// module is declared by its path inside its nearest enclosing module, anchored there by basePattern.
+const moduleElements = modules.map((path) => {
+  const enclosing = modules
+    .filter((other) => path.startsWith(`${other}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  return enclosing
+    ? {
+        type: "module",
+        pattern: path.slice(enclosing.length + 1),
+        basePattern: enclosing,
+      }
+    : { type: "module", pattern: path };
+});
 
 export default defineConfig([
   // Agent worktrees are other checkouts nested inside the main one.
@@ -34,12 +64,57 @@ export default defineConfig([
         { assertionStyle: "never" },
       ],
       "@eslint-community/eslint-comments/require-description": "error",
+      "no-restricted-imports": ["error", { patterns: [relativeImport] }],
     },
   },
   {
     // No tsconfig includes this file, so type-aware rules can't run on it.
     files: ["eslint.config.js"],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // A module's files are its own. From outside, only its index.ts may be imported, and a module nested in
+    // another is reached only from inside that one.
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { boundaries },
+    settings: {
+      "boundaries/root-path": import.meta.dirname,
+      "boundaries/elements": moduleElements,
+      "import/resolver": {
+        typescript: { project: "tsconfig.base.json" },
+      },
+    },
+    rules: {
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          message:
+            "Import a module through its index.ts, and a nested module only from inside the one around it.",
+          policies: [
+            // Any module's index.ts…
+            { allow: { to: { fileInternalPath: "index.ts" } } },
+            // …except a nested module's, which is private to the module around it…
+            { disallow: { to: { element: { parent: { type: "*" } } } } },
+            // …so its parent, siblings and their descendants may use it.
+            {
+              allow: {
+                to: { fileInternalPath: "index.ts" },
+                dependency: {
+                  relationship: { to: ["child", "sibling", "uncle"] },
+                },
+              },
+            },
+            // Anything in a module around the importing file is its own.
+            {
+              allow: {
+                dependency: { relationship: { to: ["parent", "ancestor"] } },
+              },
+            },
+          ],
+        },
+      ],
+    },
   },
   {
     // The UI. React rules stay off the engine so it stays fast and UI-free.
@@ -90,6 +165,7 @@ export default defineConfig([
             },
           ],
           patterns: [
+            relativeImport,
             {
               regex: "^@mui/[^/]+$",
               message:
@@ -108,6 +184,7 @@ export default defineConfig([
         "error",
         {
           patterns: [
+            relativeImport,
             {
               group: [
                 "react",

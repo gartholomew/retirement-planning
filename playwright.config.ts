@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 // Chromium and Firefox only: Safari and iPhone browsers are unsupported.
 export default defineConfig({
   testDir: "e2e",
+  // Its `paths` resolve the `@e2e/` imports; the solution tsconfig.json has none.
+  tsconfig: "./tsconfig.e2e.json",
   forbidOnly: !!process.env.CI,
   // In CI, each failure is also annotated on the pull request.
   reporter: process.env.CI ? [["github"], ["dot"]] : "list",
