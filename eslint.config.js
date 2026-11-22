@@ -19,21 +19,20 @@ const relativeImport = {
 };
 
 // A module is a directory with an index.ts. src is the root module, so App.tsx and main.tsx are checked too.
+// Sorted, so every module comes after the modules around it.
 const modules = [
   "src",
   ...globSync("src/**/index.ts", { cwd: import.meta.dirname }).map(dirname),
-];
-// The plugin finds an element's parents by matching each one's path relative to the next one up, so each
-// module is declared by its path inside its nearest enclosing module, anchored there by basePattern.
+].sort();
+// The plugin finds a module's parents by matching the path between it and the next one up, so each module is
+// declared by its path inside the nearest module around it, anchored there by basePattern.
 const moduleElements = modules.map((path) => {
-  const enclosing = modules
-    .filter((other) => path.startsWith(`${other}/`))
-    .sort((a, b) => b.length - a.length)[0];
-  return enclosing
+  const around = modules.findLast((other) => path.startsWith(`${other}/`));
+  return around
     ? {
         type: "module",
-        pattern: path.slice(enclosing.length + 1),
-        basePattern: enclosing,
+        pattern: path.slice(around.length + 1),
+        basePattern: around,
       }
     : { type: "module", pattern: path };
 });
@@ -92,11 +91,7 @@ export default defineConfig([
           message:
             "Import a module through its index.ts, and a nested module only from inside the one around it.",
           policies: [
-            // Any module's index.ts…
-            { allow: { to: { fileInternalPath: "index.ts" } } },
-            // …except a nested module's, which is private to the module around it…
-            { disallow: { to: { element: { parent: { type: "*" } } } } },
-            // …so its parent, siblings and their descendants may use it.
+            // A module's index.ts, from inside the module around it.
             {
               allow: {
                 to: { fileInternalPath: "index.ts" },
@@ -105,7 +100,7 @@ export default defineConfig([
                 },
               },
             },
-            // Anything in a module around the importing file is its own.
+            // Any file of a module around the importing file.
             {
               allow: {
                 dependency: { relationship: { to: ["parent", "ancestor"] } },
