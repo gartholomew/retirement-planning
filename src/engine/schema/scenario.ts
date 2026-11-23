@@ -78,32 +78,33 @@ export interface OneTimeCost {
   amount: number;
 }
 
-// Each lever and assumption is held to the range its slider offers.
+// Only what each value's type requires. Every limit is in the scenario limits, outside the stored shape, so a slider's
+// range can change without a schema version.
 const personLeversSchema = z.strictObject({
   plannedRetirementYear: z.int().nullable(),
-  partTimeYears: z.int().min(0).max(10),
+  partTimeYears: z.int().nonnegative(),
   partTimePay: z.number().nonnegative(),
-  cppStartAge: z.int().min(60).max(70),
-  oasStartAge: z.int().min(65).max(70),
+  cppStartAge: z.int().nonnegative(),
+  oasStartAge: z.int().nonnegative(),
 });
 
+// A return, inflation or wage growth can be negative.
 const assumptionsSchema = z.strictObject({
-  investmentReturn: z.number().min(0.01).max(0.15),
-  inflation: z.number().min(0).max(0.06),
-  wageGrowth: z.number().min(0).max(0.06),
-  survivorSpending: z.number().min(0.5).max(1),
-  nonRegisteredInterestShare: z.number().min(0).max(1),
-  // No .min() or .max() here, because the minimum depends on the household.
-  deathAges: perPartner(z.int()),
-  mortgageRenewalRate: z.number().min(0.01).max(0.1),
-  mortgagePrepaymentPrivilege: z.number().min(0).max(0.25),
+  investmentReturn: z.number(),
+  inflation: z.number(),
+  wageGrowth: z.number(),
+  survivorSpending: z.number().nonnegative(),
+  nonRegisteredInterestShare: z.number().nonnegative(),
+  deathAges: perPartner(z.int().nonnegative()),
+  mortgageRenewalRate: z.number().nonnegative(),
+  mortgagePrepaymentPrivilege: z.number().nonnegative(),
 });
 
 export const scenarioSchema = z.strictObject({
   headline: z
     .enum(["sustainableSpending", "earliestRetirementDate"])
     .nullable(),
-  retirementSpending: z.number().min(30_000).max(150_000),
+  retirementSpending: z.number().nonnegative(),
   people: perPartner(personLeversSchema),
   assumptions: assumptionsSchema,
   equityPayout: z
@@ -114,7 +115,7 @@ export const scenarioSchema = z.strictObject({
     })
     .nullable(),
   mortgagePrepayments: z.array(
-    z.strictObject({ year: z.int(), amount: z.number().min(100) }),
+    z.strictObject({ year: z.int(), amount: z.number().positive() }),
   ),
   oneTimeCosts: z.array(
     z.strictObject({

@@ -23,5 +23,6 @@ export {
   type PersonLevers,
   type Scenario,
 } from "@/engine/schema/scenario";
+export { scenarioLimits, type Range } from "@/engine/schema/scenarioLimits";
 export { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
 export { yearMonthSchema, type YearMonth } from "@/engine/schema/yearMonth";
