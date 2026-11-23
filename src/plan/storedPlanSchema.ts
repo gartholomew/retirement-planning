@@ -1,6 +1,7 @@
 import {
   householdProfileSchema,
   perPartner,
+  scenarioRefusals,
   scenarioSchema,
   yearMonthSchema,
   z,
@@ -65,10 +66,30 @@ const savedScenarioSchema = scenarioSchema.extend({
   name: z.string().regex(/\S/),
 });
 
-const planSchema = z.strictObject({
-  householdProfile: householdProfileSchema,
-  scenarios: z.array(savedScenarioSchema).min(1),
-});
+const planSchema = z
+  .strictObject({
+    householdProfile: householdProfileSchema,
+    scenarios: z.array(savedScenarioSchema).min(1),
+  })
+  .superRefine(({ householdProfile, scenarios }, ctx) => {
+    scenarios.forEach((scenario, i) => {
+      if (scenarios.findIndex(({ id }) => id === scenario.id) !== i)
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenarios", i, "id"],
+          message: "Already used",
+        });
+      for (const { path, message } of scenarioRefusals(
+        householdProfile,
+        scenario,
+      ))
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenarios", i, ...path],
+          message,
+        });
+    });
+  });
 
 const roomUpdateMonths = z.strictObject({
   balance: yearMonthSchema,

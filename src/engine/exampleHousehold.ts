@@ -87,18 +87,18 @@ export const exampleHouseholdProfile: HouseholdProfile = {
 };
 
 export const exampleScenario: Scenario = {
-  solveFor: "spending",
+  headline: "sustainableSpending",
   retirementSpending: 60_000,
   people: {
     first: {
-      retirementYear: 2050,
+      plannedRetirementYear: 2050,
       partTimeYears: 0,
       partTimePay: 0,
       cppStartAge: 65,
       oasStartAge: 65,
     },
     second: {
-      retirementYear: 2052,
+      plannedRetirementYear: 2052,
       partTimeYears: 0,
       partTimePay: 0,
       cppStartAge: 65,
