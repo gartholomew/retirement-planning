@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
   exampleScenarioWith,
-  fcacMortgage,
+  fcacExampleMortgage,
 } from "@/engine/exampleHousehold.helpers.test";
 import type { HouseholdProfile } from "@/engine/schema/householdProfile";
 import type { Partner } from "@/engine/schema/partners";
@@ -27,8 +27,8 @@ describe("the headline", () => {
         exampleScenarioWith({
           headline,
           people: {
-            first: { retirementYear: null },
-            second: { retirementYear: null },
+            first: { plannedRetirementYear: null },
+            second: { plannedRetirementYear: null },
           },
         }),
       );
@@ -48,8 +48,8 @@ describe("the headline", () => {
     const datingSecond = exampleScenarioWith({
       headline: "earliestRetirementDate",
       people: {
-        first: { retirementYear: null },
-        second: { retirementYear: 2052 },
+        first: { plannedRetirementYear: null },
+        second: { plannedRetirementYear: 2052 },
       },
     });
     expect(refusedFields(secondWorking, datingSecond)).toEqual([]);
@@ -62,15 +62,15 @@ describe("a retirement year", () => {
       balanceDate,
       people: { first: { retired: false, born: { year: 1985, month: 3 } } },
     });
-    const retiringIn = (retirementYear: number | null) =>
+    const retiringIn = (plannedRetirementYear: number | null) =>
       scenarioRefusals(
         profile,
-        exampleScenarioWith({ people: { first: { retirementYear } } }),
+        exampleScenarioWith({ people: { first: { plannedRetirementYear } } }),
       ).map(({ path, message }) => `${path.join(".")}: ${message}`);
     expect(retiringIn(2027)).toEqual([]);
     // Turns 70: born 1985.
     expect(retiringIn(2055)).toEqual([]);
-    const refused = ["people.first.retirementYear: From 2027 to 2055"];
+    const refused = ["people.first.plannedRetirementYear: From 2027 to 2055"];
     expect(retiringIn(2026)).toEqual(refused);
     expect(retiringIn(2056)).toEqual(refused);
     expect(retiringIn(null)).toEqual(refused);
@@ -80,13 +80,13 @@ describe("a retirement year", () => {
     const profile = exampleProfileWith({
       people: { first: { retired: true } },
     });
-    const retiredWith = (retirementYear: number | null) =>
+    const retiredWith = (plannedRetirementYear: number | null) =>
       refusedFields(
         profile,
-        exampleScenarioWith({ people: { first: { retirementYear } } }),
+        exampleScenarioWith({ people: { first: { plannedRetirementYear } } }),
       );
     expect(retiredWith(null)).toEqual([]);
-    expect(retiredWith(2030)).toEqual(["people.first.retirementYear"]);
+    expect(retiredWith(2030)).toEqual(["people.first.plannedRetirementYear"]);
   });
 });
 
@@ -154,7 +154,10 @@ describe("mortgage prepayments", () => {
     exampleScenarioWith({
       mortgagePrepayments: years.map((year) => ({ year, amount: 10_000 })),
     });
-  const profile = exampleProfileWith({ balanceDate, mortgage: fcacMortgage });
+  const profile = exampleProfileWith({
+    balanceDate,
+    mortgage: fcacExampleMortgage,
+  });
 
   test("need a mortgage", () => {
     expect(

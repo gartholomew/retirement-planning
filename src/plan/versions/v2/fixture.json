@@ -79,14 +79,14 @@
         "retirementSpending": 60000,
         "people": {
           "first": {
-            "retirementYear": 2039,
+            "plannedRetirementYear": 2039,
             "partTimeYears": 2,
             "partTimePay": 30000,
             "cppStartAge": 65,
             "oasStartAge": 67
           },
           "second": {
-            "retirementYear": null,
+            "plannedRetirementYear": null,
             "partTimeYears": 3,
             "partTimePay": 0,
             "cppStartAge": 70,
@@ -132,14 +132,14 @@
         "retirementSpending": 70000,
         "people": {
           "first": {
-            "retirementYear": 2044,
+            "plannedRetirementYear": 2044,
             "partTimeYears": 0,
             "partTimePay": 0,
             "cppStartAge": 65,
             "oasStartAge": 65
           },
           "second": {
-            "retirementYear": null,
+            "plannedRetirementYear": null,
             "partTimeYears": 5,
             "partTimePay": 0,
             "cppStartAge": 65,
@@ -318,14 +318,14 @@
           "retirementSpending": 70000,
           "people": {
             "first": {
-              "retirementYear": 2044,
+              "plannedRetirementYear": 2044,
               "partTimeYears": 0,
               "partTimePay": 0,
               "cppStartAge": 65,
               "oasStartAge": 65
             },
             "second": {
-              "retirementYear": null,
+              "plannedRetirementYear": null,
               "partTimeYears": 5,
               "partTimePay": 0,
               "cppStartAge": 65,

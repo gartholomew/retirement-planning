@@ -23,16 +23,18 @@ function scenarioSchemaFor(
   deathAges: PerPartner<number>,
 ) {
   const validRanges = validScenarioRanges(profile, deathAges);
-  const { retirementYear, deathAge } = validRanges;
+  const { plannedRetirementYear, deathAge } = validRanges;
   const { assumptions, oneTimeCosts } = scenarioSchema.shape;
-  const nobodyWorking = partners.every((partner) => !retirementYear[partner]);
+  const nobodyWorking = partners.every(
+    (partner) => !plannedRetirementYear[partner],
+  );
   // Loose, since scenarioSchema has already refused unknown fields and a saved scenario adds its id and name.
   return scenarioSchema
     .extend({
       ...(nobodyWorking && { headline: headlineWithNobodyWorking }),
       people: z.strictObject({
-        first: leversRetiringIn(retirementYear.first),
-        second: leversRetiringIn(retirementYear.second),
+        first: leversRetiringIn(plannedRetirementYear.first),
+        second: leversRetiringIn(plannedRetirementYear.second),
       }),
       assumptions: assumptions.extend({
         deathAges: z.strictObject({
@@ -66,7 +68,7 @@ const headlineWithNobodyWorking = z
 /** One person's levers, for someone working, who retires in this range, or someone retired: null. */
 const leversRetiringIn = (range: Range | null) =>
   scenarioSchema.shape.people.valueType.extend({
-    retirementYear: range
+    plannedRetirementYear: range
       ? intIn(range)
       : z.null("None for someone already retired"),
   });

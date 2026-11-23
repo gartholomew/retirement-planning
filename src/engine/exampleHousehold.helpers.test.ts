@@ -17,7 +17,7 @@ export const exampleScenarioWith = (changes: DeepPartial<Scenario>) =>
 
 // FCAC, "Interest on mortgages", figure 1: $300,000 over 25 years at 2.50% is $1,343.90 a month.
 // https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html
-export const fcacMortgage: Mortgage = {
+export const fcacExampleMortgage: Mortgage = {
   balance: 300_000,
   rate: 0.025,
   regularPayment: 1_343.9,

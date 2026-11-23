@@ -47,7 +47,10 @@ const savedScenario = (id: string, firstRetires: number): SavedScenario => ({
   name: id,
   people: {
     ...exampleScenario.people,
-    first: { ...exampleScenario.people.first, retirementYear: firstRetires },
+    first: {
+      ...exampleScenario.people.first,
+      plannedRetirementYear: firstRetires,
+    },
   },
 });
 
@@ -63,7 +66,7 @@ test("a scenario that doesn't fit its household is refused at its place in the p
     savedScenario("b", 2026),
   );
   expect(refusedFields(plan)).toEqual([
-    "plan.scenarios.1.people.first.retirementYear",
+    "plan.scenarios.1.people.first.plannedRetirementYear",
   ]);
 });
 

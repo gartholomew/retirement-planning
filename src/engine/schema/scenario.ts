@@ -26,7 +26,7 @@ export interface Scenario {
 /** One person's levers. */
 export interface PersonLevers {
   /** The year of the retirement date, the first without career pay. null for someone already retired. */
-  retirementYear: number | null;
+  plannedRetirementYear: number | null;
   /** Years of part-time work after the retirement date, or for someone already retired, after the balance date. */
   partTimeYears: number;
   /**
@@ -80,7 +80,7 @@ export interface OneTimeCost {
 
 // Each lever and assumption is held to the range its slider offers.
 const personLeversSchema = z.strictObject({
-  retirementYear: z.int().nullable(),
+  plannedRetirementYear: z.int().nullable(),
   partTimeYears: z.int().min(0).max(10),
   partTimePay: z.number().nonnegative(),
   cppStartAge: z.int().min(60).max(70),
@@ -93,7 +93,7 @@ const assumptionsSchema = z.strictObject({
   wageGrowth: z.number().min(0).max(0.06),
   survivorSpending: z.number().min(0.5).max(1),
   nonRegisteredInterestShare: z.number().min(0).max(1),
-  // Their range depends on the household, so validScenarioRanges holds it.
+  // No .min() or .max() here, because the minimum depends on the household.
   deathAges: perPartner(z.int()),
   mortgageRenewalRate: z.number().min(0.01).max(0.1),
   mortgagePrepaymentPrivilege: z.number().min(0).max(0.25),

@@ -295,7 +295,7 @@
                 "additionalProperties": {
                   "type": "object",
                   "properties": {
-                    "retirementYear": {
+                    "plannedRetirementYear": {
                       "anyOf": [
                         {
                           "type": "integer",
@@ -328,7 +328,7 @@
                     }
                   },
                   "required": [
-                    "retirementYear",
+                    "plannedRetirementYear",
                     "partTimeYears",
                     "partTimePay",
                     "cppStartAge",
@@ -1034,7 +1034,7 @@
                         "additionalProperties": {
                           "type": "object",
                           "properties": {
-                            "retirementYear": {
+                            "plannedRetirementYear": {
                               "anyOf": [
                                 {
                                   "type": "integer",
@@ -1067,7 +1067,7 @@
                             }
                           },
                           "required": [
-                            "retirementYear",
+                            "plannedRetirementYear",
                             "partTimeYears",
                             "partTimePay",
                             "cppStartAge",

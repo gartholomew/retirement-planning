@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
-  fcacMortgage,
+  fcacExampleMortgage,
 } from "@/engine/exampleHousehold.helpers.test";
 import {
   householdProfileSchema,
@@ -72,7 +72,9 @@ describe("the mortgage", () => {
   test("has a regular payment that covers a payment's interest", () => {
     const paying = (regularPayment: number) =>
       refusedFields(
-        exampleProfileWith({ mortgage: { ...fcacMortgage, regularPayment } }),
+        exampleProfileWith({
+          mortgage: { ...fcacExampleMortgage, regularPayment },
+        }),
       );
     expect(paying(1_343.9)).toEqual([]);
     // Less than a month's simple interest, $625.

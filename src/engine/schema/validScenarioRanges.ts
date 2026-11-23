@@ -6,7 +6,6 @@ import {
   type PerPartner,
 } from "@/engine/schema/partners";
 
-/** From `min` to `max`, both included. */
 export interface Range {
   min: number;
   max: number;
@@ -15,7 +14,7 @@ export interface Range {
 /** The years and ages a scenario's levers can take, given the household's profile and its death ages. */
 export interface ValidScenarioRanges {
   /** null for someone already retired, who has no retirement year. */
-  retirementYear: PerPartner<Range | null>;
+  plannedRetirementYear: PerPartner<Range | null>;
   deathAge: PerPartner<Range>;
   /** Keyed by the payout's holder. */
   equityPayoutYear: PerPartner<Range>;
@@ -40,7 +39,7 @@ export function validScenarioRanges(
   const firstPeriodYear =
     balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
   return {
-    retirementYear: eachPartner((partner) =>
+    plannedRetirementYear: eachPartner((partner) =>
       people[partner].retired
         ? null
         : { min: balanceDate.year + 1, max: people[partner].born.year + 70 },

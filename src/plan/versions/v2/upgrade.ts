@@ -1,16 +1,26 @@
-import { z } from "@/engine";
+import { perPartner, z } from "@/engine";
 import type { Upgrade } from "@/plan/migrations";
 
-// Version 1 called the headline `solveFor`, and held "spending", "date" or "none".
+// Version 1 called the headline `solveFor`, holding "spending", "date" or "none", and each person's planned
+// retirement year `retirementYear`.
 const headlineOfSolveFor = {
   spending: "sustainableSpending",
   date: "earliestRetirementDate",
   none: null,
 } as const;
+const v1Levers = z
+  .looseObject({ retirementYear: z.unknown() })
+  .transform(({ retirementYear, ...levers }) => ({
+    ...levers,
+    plannedRetirementYear: retirementYear,
+  }));
 const v1Plan = z.looseObject({
   scenarios: z.array(
     z
-      .looseObject({ solveFor: z.enum(["spending", "date", "none"]) })
+      .looseObject({
+        solveFor: z.enum(["spending", "date", "none"]),
+        people: perPartner(v1Levers),
+      })
       .transform(({ solveFor, ...scenario }) => ({
         ...scenario,
         headline: headlineOfSolveFor[solveFor],
