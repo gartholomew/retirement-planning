@@ -1,14 +1,22 @@
-/** The stored plan's current version. A changed shape needs a new version, an upgrade from the last one and a fixture. */
-export const SCHEMA_VERSION = 1;
+/**
+ * The stored plan's current version. A changed shape needs a new version: a folder in versions/ with the snapshot, a
+ * fixture and the upgrade from the version before.
+ */
+export const SCHEMA_VERSION = 2;
 
-interface Upgrade {
-  /** Takes a stored plan at this version and returns it at the next. */
+export interface Upgrade {
+  /** The version it takes a stored plan from, to the next. */
   from: number;
-  upgrade: (storedPlan: unknown) => unknown;
+  apply: (storedPlan: unknown) => unknown;
 }
 
-/** One upgrade from each earlier version. */
-export const upgrades: readonly Upgrade[] = [];
+/** Every version's upgrade from the one before, found by its place in versions/. */
+export const upgrades = Object.values(
+  import.meta.glob<Upgrade>("/src/plan/versions/*/upgrade.ts", {
+    eager: true,
+    import: "upgrade",
+  }),
+);
 
 /** Upgrades a stored plan from `fromVersion` to the current version, one version at a time. */
 export function upgrade(storedPlan: unknown, fromVersion: number): unknown {
@@ -16,7 +24,7 @@ export function upgrade(storedPlan: unknown, fromVersion: number): unknown {
   for (let version = fromVersion; version < SCHEMA_VERSION; version++) {
     const next = upgrades.find(({ from }) => from === version);
     if (!next) throw new Error(`No upgrade from version ${String(version)}`);
-    upgraded = next.upgrade(upgraded);
+    upgraded = next.apply(upgraded);
   }
   return upgraded;
 }

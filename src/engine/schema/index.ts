@@ -17,9 +17,11 @@ export {
   scenarioSchema,
   type Assumptions,
   type EquityPayout,
+  type Headline,
   type MortgagePrepayment,
   type OneTimeCost,
   type PersonLevers,
   type Scenario,
 } from "@/engine/schema/scenario";
+export { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
 export { yearMonthSchema, type YearMonth } from "@/engine/schema/yearMonth";
