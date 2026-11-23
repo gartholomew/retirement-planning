@@ -14,6 +14,10 @@ Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative pat
 
 Lint enforces both rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it.
 
+## Order within a file
+
+Read top-down, a file goes from most visible to least: what it exports first, then what it keeps private. The one exception is a value built from private values as the file loads, such as a schema assembled from private parts or a config from shared constants. JavaScript can't use a `const` before its line runs, so that value comes after its parts. A private value used only inside functions doesn't count, so it goes at the bottom.
+
 ## Tests
 
 A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on.

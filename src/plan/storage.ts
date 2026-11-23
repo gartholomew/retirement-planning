@@ -21,8 +21,6 @@ export function openStoredPlan(data: unknown): OpenOutcome {
     : { kind: "refused" };
 }
 
-const STORAGE_KEY = "plan";
-
 /** Opens the plan this browser keeps, or null when it keeps none. A refused copy is left as it was. */
 export function loadPlan(
   storage: Pick<Storage, "getItem">,
@@ -48,3 +46,5 @@ export function savePlan(
     JSON.stringify(storedPlanSchema.parse(storedPlan)),
   );
 }
+
+const STORAGE_KEY = "plan";
