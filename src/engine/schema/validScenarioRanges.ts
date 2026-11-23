@@ -23,11 +23,6 @@ export interface ValidScenarioRanges {
   oneTimeCostYear: Range;
 }
 
-const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
-  first: value("first"),
-  second: value("second"),
-});
-
 export function validScenarioRanges(
   { people, mortgage, balanceDate }: HouseholdProfile,
   deathAges: PerPartner<number>,
@@ -63,3 +58,8 @@ export function validScenarioRanges(
     },
   };
 }
+
+const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
+  first: value("first"),
+  second: value("second"),
+});
