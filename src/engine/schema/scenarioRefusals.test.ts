@@ -56,7 +56,7 @@ describe("the headline", () => {
   });
 });
 
-describe("a retirement year", () => {
+describe("a planned retirement year", () => {
   test("for someone working, is from the year after the balance date to the year they turn 70", () => {
     const profile = exampleProfileWith({
       balanceDate,

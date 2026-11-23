@@ -13,7 +13,7 @@ export interface Range {
 
 /** The years and ages a scenario's levers can take, given the household's profile and its death ages. */
 export interface ValidScenarioRanges {
-  /** null for someone already retired, who has no retirement year. */
+  /** null for someone already retired, whose retirement year is past. */
   plannedRetirementYear: PerPartner<Range | null>;
   deathAge: PerPartner<Range>;
   /** Keyed by the payout's holder. */
