@@ -53,10 +53,14 @@ jobs:
       - name: Build the image
         run: npm run image
       - name: Wait for the browsers
-        timeout-minutes: 5
         run: |
-          until [ -f "$RUNNER_TEMP/browsers.status" ]; do sleep 1; done
+          # Gives up after 5 minutes, still printing the log, so a stalled install shows where it stopped.
+          for _ in $(seq 300); do
+            [ -f "$RUNNER_TEMP/browsers.status" ] && break
+            sleep 1
+          done
           cat "$RUNNER_TEMP/browsers.log"
+          [ -f "$RUNNER_TEMP/browsers.status" ] || { echo "The browser install took over 5 minutes." >&2; exit 1; }
           exit "$(cat "$RUNNER_TEMP/browsers.status")"
       - name: Run the e2e tests
         run: npm run e2e:no-build
