@@ -6,6 +6,8 @@ The conventions no tool enforces. Formatting, lint and types are enforced by `np
 
 Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A word on a glossary entry's _Avoid_ line is never an identifier.
 
+Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
+
 ## Modules and imports
 
 A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/schema`. Inside a module, its files and tests import its internals freely. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
@@ -22,15 +24,25 @@ Read top-down, a file goes from most visible to least: what it exports first, th
 
 A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on.
 
+A test calls the code through the interface the rest of the app uses. A test that needs its own helper to reach the code is at the wrong seam.
+
+A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`.
+
 Test code ends in `.test.ts`, and a file of test helpers ends in `.helpers.test.ts`, which Vitest doesn't run. Editors then show helpers as test code, and `tsc -b` fails if code outside tests imports any of it: `tsconfig.test.json` checks the tests, and the composite engine and app projects leave them out.
 
 ## Sources
 
-Every engine rule and every yearly figure cites its primary source and the tax year it applies to, beside the code: the statute and section, or the CRA, Service Canada or BC page, for example `// ITA s.117.1(3), 2026`.
+Every engine rule, every yearly figure and every reference value a test checks against (a worked example, an official table) cites its primary source beside the code, with a link to the official page: the statute and section on Justice Laws or BC Laws, or the CRA, Service Canada, FCAC or BC page. A rule or figure also gives the tax year it applies to:
+
+```ts
+// ITA s.117.1(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+```
 
 ## Comments
 
 Comments say why: the rule, the constraint, the surprise. Names and code already say what.
+
+Comments use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it.
 
 A comment never cites an issue or pull request number, which means nothing to someone reading the file. It states the reason itself, and a reason too long to repeat names its ADR file in `docs/adr/`.
 

@@ -1,9 +1,11 @@
 #!/bin/sh
 # A committed schema version's snapshot, fixture and upgrade never change: plans already stored depend on them.
-# Fails when a file under src/plan/versions, tests aside, differs from the merge base with main other than by being
-# added.
-base=$(git merge-base HEAD origin/main) || {
-  echo "Frozen versions check: can't find the merge base with origin/main." >&2
+# Fails when a file under src/plan/versions, tests aside, differs from the merge base with the pull request's base
+# branch (main outside a pull request) other than by being added. In a stack, a layer's base is the layer below, so
+# an edit to a version a lower layer adds fails here at once, not after that layer merges.
+target=origin/${GITHUB_BASE_REF:-main}
+base=$(git merge-base HEAD "$target") || {
+  echo "Frozen versions check: can't find the merge base with $target." >&2
   exit 1
 }
 changed=$(git diff --name-only --diff-filter=DMRT "$base" -- src/plan/versions ':(exclude)src/plan/versions/*/*.test.ts')

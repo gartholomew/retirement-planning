@@ -12,15 +12,13 @@ Write commit messages as Conventional Commits: `type(scope): summary`, the summa
 
 ## Coding standards
 
-Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, source citations, comments and dependency versions.
+Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, order within a file, tests, source citations, comments and dependency versions.
 
 ## Pull requests
 
 Claim an issue before writing code for it. If `gh issue view <n> --json assignees` lists anyone, the issue is taken: stop and ask the owner. Otherwise make `gh issue edit <n> --add-assignee @me` the session's first write. Every session acts as the owner's GitHub account, so an assignee that is that account still means taken.
 
 An issue is done when its pull request is open. Run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
-
-When a change touches the UI, the headers or the image, also run `npm run e2e` before pushing. It builds the production image and runs the e2e tests against it, and needs Docker and, once per machine, `npx playwright install chromium firefox`.
 
 ## Agent skills
 
