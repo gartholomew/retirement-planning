@@ -18,6 +18,10 @@ _Avoid_: Our numbers, inputs, personal data
 The month the household profile's balances and room were last entered, taken as at its end.
 _Avoid_: As-of date, snapshot date, stamp
 
+**Update month**:
+The month a person's balances, or the mortgage balance, were last entered. The latest one is the balance date.
+_Avoid_: As-of date, stamp
+
 **Assumption**:
 A belief about the world that the household does not control, such as investment returns, inflation, or how long each person lives.
 _Avoid_: Parameter, setting
@@ -29,6 +33,10 @@ _Avoid_: Dial, knob, option
 **Scenario**:
 A named set of lever and assumption settings applied to a household profile.
 _Avoid_: Path, run, what-if
+
+**Scenario limits**:
+The lowest and highest value each lever, assumption and one-time event in a scenario can take for a household, or none when it doesn't apply.
+_Avoid_: Valid ranges, bounds, constraints
 
 **Baseline**:
 The saved scenario another scenario is compared with, solved the same way.
