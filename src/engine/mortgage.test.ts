@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
+import { fcacMortgage } from "@/engine/exampleHousehold.helpers.test";
 import { payoffMonth } from "@/engine/mortgage";
-import { fcacMortgage } from "@/engine/testHouseholds";
 
 test("FCAC's worked example is paid off by its 300th monthly payment", () => {
   // 300 months on from September 2026.

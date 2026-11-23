@@ -93,7 +93,7 @@ const assumptionsSchema = z.strictObject({
   wageGrowth: z.number().min(0).max(0.06),
   survivorSpending: z.number().min(0.5).max(1),
   nonRegisteredInterestShare: z.number().min(0).max(1),
-  // Their range depends on the household, so scenarioRanges holds it.
+  // Their range depends on the household, so validScenarioRanges holds it.
   deathAges: perPartner(z.int()),
   mortgageRenewalRate: z.number().min(0.01).max(0.1),
   mortgagePrepaymentPrivilege: z.number().min(0).max(0.25),

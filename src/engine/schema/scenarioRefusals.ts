@@ -1,70 +1,116 @@
 import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import { partners } from "@/engine/schema/partners";
-import type { Scenario } from "@/engine/schema/scenario";
-import { scenarioRanges, type Range } from "@/engine/schema/scenarioRanges";
-
-interface Refusal {
-  path: PropertyKey[];
-  message: string;
-}
+import { partners, type PerPartner } from "@/engine/schema/partners";
+import { scenarioSchema, type Scenario } from "@/engine/schema/scenario";
+import {
+  validScenarioRanges,
+  type Range,
+  type ValidScenarioRanges,
+} from "@/engine/schema/validScenarioRanges";
+import { z } from "@/engine/zod";
 
 /** What a scenario can't hold given its household profile. The engine never sees a scenario with any. */
 export function scenarioRefusals(
   profile: HouseholdProfile,
   scenario: Scenario,
-): Refusal[] {
-  const { people, assumptions, equityPayout, mortgagePrepayments } = scenario;
-  const ranges = scenarioRanges(profile, assumptions.deathAges);
-  const refusals: Refusal[] = [];
-  const refuse = (path: PropertyKey[], message: string) => {
-    refusals.push({ path, message });
-  };
-  const refuseOutside = (
-    path: PropertyKey[],
-    { min, max }: Range,
-    value: number | null,
-  ) => {
-    if (value === null || value < min || value > max)
-      refuse(path, `From ${String(min)} to ${String(max)}`);
-  };
-
-  if (
-    scenario.headline === "earliestRetirementDate" &&
-    partners.every((partner) => !ranges.retirementYear[partner])
-  )
-    refuse(["headline"], "No retirement date to solve for");
-  for (const partner of partners) {
-    refuseOutside(
-      ["assumptions", "deathAges", partner],
-      ranges.deathAge[partner],
-      assumptions.deathAges[partner],
-    );
-    const path = ["people", partner, "retirementYear"];
-    const { retirementYear } = people[partner];
-    const range = ranges.retirementYear[partner];
-    if (range) refuseOutside(path, range, retirementYear);
-    else if (retirementYear !== null)
-      refuse(path, "None for someone already retired");
-  }
-  if (equityPayout) {
-    const { holder, year } = equityPayout;
-    if (!profile.people[holder].employerShares)
-      refuse(["equityPayout", "holder"], "Holds no employer shares");
-    refuseOutside(
-      ["equityPayout", "year"],
-      ranges.equityPayoutYear[holder],
-      year,
-    );
-  }
-  mortgagePrepayments.forEach(({ year }, i) => {
-    const path = ["mortgagePrepayments", i, "year"];
-    if (ranges.prepaymentYear) refuseOutside(path, ranges.prepaymentYear, year);
-    else refuse(["mortgagePrepayments", i], "Needs a mortgage");
-    if (mortgagePrepayments.findIndex((other) => other.year === year) !== i)
-      refuse(path, "One a year");
-  });
-  scenario.oneTimeCosts.forEach(({ year }, i) => {
-    refuseOutside(["oneTimeCosts", i, "year"], ranges.oneTimeCostYear, year);
-  });
-  return refusals;
+): z.core.$ZodIssue[] {
+  const schema = scenarioSchemaFor(profile, scenario.assumptions.deathAges);
+  return schema.safeParse(scenario).error?.issues ?? [];
 }
+
+/** The scenario schema, with each lever held to what this household and these death ages allow. */
+function scenarioSchemaFor(
+  profile: HouseholdProfile,
+  deathAges: PerPartner<number>,
+) {
+  const validRanges = validScenarioRanges(profile, deathAges);
+  const { retirementYear, deathAge } = validRanges;
+  const { assumptions, oneTimeCosts } = scenarioSchema.shape;
+  const nobodyWorking = partners.every((partner) => !retirementYear[partner]);
+  // Loose, since scenarioSchema has already refused unknown fields and a saved scenario adds its id and name.
+  return scenarioSchema
+    .extend({
+      ...(nobodyWorking && { headline: headlineWithNobodyWorking }),
+      people: z.strictObject({
+        first: leversRetiringIn(retirementYear.first),
+        second: leversRetiringIn(retirementYear.second),
+      }),
+      assumptions: assumptions.extend({
+        deathAges: z.strictObject({
+          first: intIn(deathAge.first),
+          second: intIn(deathAge.second),
+        }),
+      }),
+      equityPayout: equityPayoutFor(profile, validRanges),
+      mortgagePrepayments: prepaymentsIn(validRanges.prepaymentYear),
+      oneTimeCosts: z.array(
+        oneTimeCosts.element.extend({
+          year: intIn(validRanges.oneTimeCostYear),
+        }),
+      ),
+    })
+    .loose();
+}
+
+const fromTo = ({ min, max }: Range) => `From ${String(min)} to ${String(max)}`;
+
+const intIn = (range: Range) =>
+  z
+    .int(fromTo(range))
+    .min(range.min, fromTo(range))
+    .max(range.max, fromTo(range));
+
+const headlineWithNobodyWorking = z
+  .literal("sustainableSpending", "No retirement date to solve for")
+  .nullable();
+
+/** One person's levers, for someone working, who retires in this range, or someone retired: null. */
+const leversRetiringIn = (range: Range | null) =>
+  scenarioSchema.shape.people.valueType.extend({
+    retirementYear: range
+      ? intIn(range)
+      : z.null("None for someone already retired"),
+  });
+
+const equityPayoutFor = (
+  { people }: HouseholdProfile,
+  { equityPayoutYear }: ValidScenarioRanges,
+) =>
+  scenarioSchema.shape.equityPayout
+    .unwrap()
+    .extend({
+      holder: z
+        .enum(partners)
+        .refine(
+          (holder) => people[holder].employerShares !== null,
+          "Holds no employer shares",
+        ),
+    })
+    .superRefine(({ holder, year }, ctx) => {
+      // The latest year depends on whose payout it is.
+      const range = equityPayoutYear[holder];
+      if (year < range.min || year > range.max)
+        ctx.addIssue({
+          code: "custom",
+          path: ["year"],
+          message: fromTo(range),
+        });
+    })
+    .nullable();
+
+/** Prepayments, one a year in this range, or none without a mortgage: null. */
+const prepaymentsIn = (range: Range | null) => {
+  const { mortgagePrepayments } = scenarioSchema.shape;
+  if (!range) return mortgagePrepayments.max(0, "Needs a mortgage");
+  return z
+    .array(mortgagePrepayments.element.extend({ year: intIn(range) }))
+    .superRefine((prepayments, ctx) => {
+      prepayments.forEach(({ year }, i) => {
+        if (prepayments.findIndex((other) => other.year === year) !== i)
+          ctx.addIssue({
+            code: "custom",
+            path: [i, "year"],
+            message: "One a year",
+          });
+      });
+    });
+};

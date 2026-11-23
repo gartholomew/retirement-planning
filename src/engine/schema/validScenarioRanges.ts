@@ -13,7 +13,7 @@ export interface Range {
 }
 
 /** The years and ages a scenario's levers can take, given the household's profile and its death ages. */
-export interface ScenarioRanges {
+export interface ValidScenarioRanges {
   /** null for someone already retired, who has no retirement year. */
   retirementYear: PerPartner<Range | null>;
   deathAge: PerPartner<Range>;
@@ -29,10 +29,10 @@ const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
   second: value("second"),
 });
 
-export function scenarioRanges(
+export function validScenarioRanges(
   { people, mortgage, balanceDate }: HouseholdProfile,
   deathAges: PerPartner<number>,
-): ScenarioRanges {
+): ValidScenarioRanges {
   // Each person dies on 31 December of the year they reach their death age.
   const deathYear = (partner: Partner) =>
     people[partner].born.year + deathAges[partner];

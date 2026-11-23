@@ -14,6 +14,12 @@ Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative pat
 
 Lint enforces both rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it.
 
+## Tests
+
+A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on.
+
+Test code ends in `.test.ts`, and a file of test helpers ends in `.helpers.test.ts`, which Vitest doesn't run. Editors then show helpers as test code, and `tsc -b` fails if code outside tests imports any of it: `tsconfig.test.json` checks the tests, and the composite engine and app projects leave them out.
+
 ## Sources
 
 Every engine rule and every yearly figure cites its primary source and the tax year it applies to, beside the code: the statute and section, or the CRA, Service Canada or BC page, for example `// ITA s.117.1(3), 2026`.
