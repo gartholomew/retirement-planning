@@ -1,8 +1,44 @@
 import type { HouseholdProfile, Scenario } from "@/engine/schema";
 
 // A fictional household, built in so the planner can be explored before anything real is entered. Every figure is
-// invented. Earnings records follow the Statement of Contributions' layout: before 2019 a row holds the base
-// contribution, the total and base earnings; 2019 to 2023 add the first additional portions; 2024 on add the second.
+// invented.
+export const exampleScenario: Scenario = {
+  headline: "sustainableSpending",
+  retirementSpending: 60_000,
+  people: {
+    first: {
+      plannedRetirementYear: 2050,
+      partTimeYears: 0,
+      partTimePay: 0,
+      cppStartAge: 65,
+      oasStartAge: 65,
+    },
+    second: {
+      plannedRetirementYear: 2052,
+      partTimeYears: 0,
+      partTimePay: 0,
+      cppStartAge: 65,
+      oasStartAge: 65,
+    },
+  },
+  assumptions: {
+    investmentReturn: 0.048,
+    inflation: 0.021,
+    wageGrowth: 0.031,
+    survivorSpending: 0.7,
+    nonRegisteredInterestShare: 0.55,
+    // shortcut: invented death ages; use the planning-age table's defaults once the rules module holds it.
+    deathAges: { first: 95, second: 97 },
+    mortgageRenewalRate: 0.044,
+    mortgagePrepaymentPrivilege: 0.15,
+  },
+  equityPayout: null,
+  mortgagePrepayments: [],
+  oneTimeCosts: [],
+};
+
+// Earnings records follow the Statement of Contributions' layout: before 2019 a row holds the base contribution, the
+// total and base earnings; 2019 to 2023 add the first additional portions; 2024 on add the second.
 const statementHeader = [
   "Year\tYour contributions\tYour pensionable earnings",
   "\tBase portion\tFirst additional portion\tSecond additional portion\tTotal\tBase portion\tFirst additional portion\tSecond additional portion",
@@ -84,39 +120,4 @@ export const exampleHouseholdProfile: HouseholdProfile = {
     amountFirstBorrowed: 480_000,
   },
   balanceDate: { year: 2026, month: 9 },
-};
-
-export const exampleScenario: Scenario = {
-  headline: "sustainableSpending",
-  retirementSpending: 60_000,
-  people: {
-    first: {
-      plannedRetirementYear: 2050,
-      partTimeYears: 0,
-      partTimePay: 0,
-      cppStartAge: 65,
-      oasStartAge: 65,
-    },
-    second: {
-      plannedRetirementYear: 2052,
-      partTimeYears: 0,
-      partTimePay: 0,
-      cppStartAge: 65,
-      oasStartAge: 65,
-    },
-  },
-  assumptions: {
-    investmentReturn: 0.048,
-    inflation: 0.021,
-    wageGrowth: 0.031,
-    survivorSpending: 0.7,
-    nonRegisteredInterestShare: 0.55,
-    // shortcut: invented death ages; use the planning-age table's defaults once the rules module holds it.
-    deathAges: { first: 95, second: 97 },
-    mortgageRenewalRate: 0.044,
-    mortgagePrepaymentPrivilege: 0.15,
-  },
-  equityPayout: null,
-  mortgagePrepayments: [],
-  oneTimeCosts: [],
 };
