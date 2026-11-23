@@ -1,4 +1,5 @@
 export { add } from "@/engine/add";
+export { newScenario } from "@/engine/newScenario";
 export {
   exampleHouseholdProfile,
   exampleScenario,

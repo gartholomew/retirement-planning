@@ -13,8 +13,83 @@ import { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
 const refusedFields = (profile: HouseholdProfile, scenario: Scenario) =>
   scenarioRefusals(profile, scenario).map(({ path }) => path.join("."));
 
+// Each refusal as "dotted path: message".
+const refusals = (profile: HouseholdProfile, scenario: Scenario) =>
+  scenarioRefusals(profile, scenario).map(
+    ({ path, message }) => `${path.join(".")}: ${message}`,
+  );
+
+type FixedRange = [
+  field: string,
+  min: number,
+  max: number,
+  holding: (value: number) => Scenario,
+];
+
 const balanceDate = { year: 2026, month: 9 };
 const decemberBalanceDate = { year: 2026, month: 12 };
+
+describe("a fixed range", () => {
+  // Each slider's range, and the scenario holding a value there.
+  const fixedRanges: FixedRange[] = [
+    [
+      "retirementSpending",
+      30_000,
+      150_000,
+      (retirementSpending) => exampleScenarioWith({ retirementSpending }),
+    ],
+    [
+      "people.first.partTimeYears",
+      0,
+      10,
+      (partTimeYears) =>
+        exampleScenarioWith({ people: { first: { partTimeYears } } }),
+    ],
+    [
+      "people.second.cppStartAge",
+      60,
+      70,
+      (cppStartAge) =>
+        exampleScenarioWith({ people: { second: { cppStartAge } } }),
+    ],
+    [
+      "people.first.oasStartAge",
+      65,
+      70,
+      (oasStartAge) =>
+        exampleScenarioWith({ people: { first: { oasStartAge } } }),
+    ],
+    ...(
+      [
+        ["investmentReturn", 0.01, 0.15],
+        ["inflation", 0, 0.06],
+        ["wageGrowth", 0, 0.06],
+        ["survivorSpending", 0.5, 1],
+        ["nonRegisteredInterestShare", 0, 1],
+        ["mortgageRenewalRate", 0.01, 0.1],
+        ["mortgagePrepaymentPrivilege", 0, 0.25],
+      ] as const
+    ).map(([assumption, min, max]): FixedRange => [
+      `assumptions.${assumption}`,
+      min,
+      max,
+      (value) => exampleScenarioWith({ assumptions: { [assumption]: value } }),
+    ]),
+  ];
+
+  test.each(fixedRanges)(
+    "holds %s from %d to %d",
+    (field, min, max, holding) => {
+      const refused = (value: number) =>
+        refusals(exampleProfileWith({}), holding(value));
+      expect(refused(min)).toEqual([]);
+      expect(refused(max)).toEqual([]);
+      const range = [`${field}: From ${String(min)} to ${String(max)}`];
+      expect(refused(min - 0.001)).toEqual(range);
+      expect(refused(max + 0.001)).toEqual(range);
+    },
+  );
+});
 
 describe("the headline", () => {
   test("isn't the earliest retirement date when both are retired", () => {
@@ -109,6 +184,69 @@ describe("a death age", () => {
   });
 });
 
+describe("a death age's lowest value", () => {
+  test("rises so the person lives to the year of their own payout", () => {
+    const profile = exampleProfileWith({
+      balanceDate,
+      people: {
+        first: {
+          born: { year: 1985, month: 3 },
+          employerShares: { purchaseYear: 2023 },
+        },
+        second: { born: { year: 1987, month: 8 } },
+      },
+    });
+    const dyingAt = (first: number, second: number) =>
+      refusals(
+        profile,
+        exampleScenarioWith({
+          assumptions: { deathAges: { first, second } },
+          equityPayout: { holder: "first", year: 2080, amount: 200_000 },
+          oneTimeCosts: [],
+        }),
+      );
+    // The first, born 1985, is 95 in 2080. The second, born 1987, reaches 39 in 2026.
+    expect(dyingAt(95, 39)).toEqual([]);
+    // Lowering it past the payout is refused, and the payout stays where it is.
+    expect(dyingAt(94, 39)).toEqual([
+      "assumptions.deathAges.first: From 95 to 120",
+      "equityPayout.year: From 2026 to 2079",
+    ]);
+  });
+
+  test("rises to the last one-time cost's year when the other partner dies before it", () => {
+    const profile = exampleProfileWith({
+      balanceDate,
+      people: {
+        first: { born: { year: 1985, month: 3 } },
+        second: { born: { year: 1987, month: 8 } },
+      },
+    });
+    const dyingAt = (first: number, second: number) =>
+      refusals(
+        profile,
+        exampleScenarioWith({
+          assumptions: { deathAges: { first, second } },
+          equityPayout: null,
+          oneTimeCosts: [
+            { year: 2083, label: "Roof", amount: 25_000 },
+            { year: 2070, label: "Car", amount: 30_000 },
+          ],
+        }),
+      );
+    // The first, born 1985, dies in 2080 at 95, before the last cost, in 2083. The second, born 1987, is 96 then.
+    expect(dyingAt(95, 96)).toEqual([]);
+    // Now both die before it, so either could live to it: the first, at 98.
+    expect(dyingAt(95, 95)).toEqual([
+      "assumptions.deathAges.first: From 98 to 120",
+      "assumptions.deathAges.second: From 96 to 120",
+      "oneTimeCosts.0.year: From 2026 to 2082",
+    ]);
+    // The second outlives the last cost, so the first's stays the age reached in 2026.
+    expect(dyingAt(41, 97)).toEqual([]);
+  });
+});
+
 describe("an equity payout", () => {
   const paying = (holder: Partner, year: number) =>
     exampleScenarioWith({
@@ -133,7 +271,10 @@ describe("an equity payout", () => {
     expect(payout("first", 2025)).toEqual(["equityPayout.year"]);
     // Dies at 95: born 1985.
     expect(payout("first", 2080)).toEqual([]);
-    expect(payout("first", 2081)).toEqual(["equityPayout.year"]);
+    expect(payout("first", 2081)).toEqual([
+      "assumptions.deathAges.first",
+      "equityPayout.year",
+    ]);
     expect(payout("second", 2030)).toEqual(["equityPayout.holder"]);
   });
 
@@ -179,6 +320,19 @@ describe("mortgage prepayments", () => {
     ]);
   });
 
+  test("are at least $100 each", () => {
+    // The smallest prepayment the planner offers.
+    const paying = (amount: number) =>
+      refusals(
+        profile,
+        exampleScenarioWith({ mortgagePrepayments: [{ year: 2027, amount }] }),
+      );
+    expect(paying(100)).toEqual([]);
+    expect(paying(99.99)).toEqual([
+      "mortgagePrepayments.0.amount: At least 100",
+    ]);
+  });
+
   test("end in the year the mortgage is paid off at its current payment", () => {
     // FCAC's example's 300th monthly payment, counting from September 2026, falls in September 2051.
     expect(refusedFields(profile, prepayingIn(2051))).toEqual([]);
@@ -210,6 +364,8 @@ describe("a one-time cost", () => {
     // The second dies last, at 97: born 1987.
     expect(refusedFields(profile, costIn(2084))).toEqual([]);
     expect(refusedFields(profile, costIn(2085))).toEqual([
+      "assumptions.deathAges.first",
+      "assumptions.deathAges.second",
       "oneTimeCosts.0.year",
     ]);
   });

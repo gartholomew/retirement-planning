@@ -1,0 +1,106 @@
+import { payoffMonth } from "@/engine/mortgage";
+import type { HouseholdProfile } from "@/engine/schema/householdProfile";
+import {
+  partners,
+  type Partner,
+  type PerPartner,
+} from "@/engine/schema/partners";
+import type { Assumptions, Scenario } from "@/engine/schema/scenario";
+
+export interface Range {
+  min: number;
+  max: number;
+}
+
+/** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
+interface ScenarioLimits {
+  retirementSpending: Range;
+  people: PerPartner<{
+    /** null for someone already retired, whose retirement date is past. */
+    plannedRetirementYear: Range | null;
+    partTimeYears: Range;
+    cppStartAge: Range;
+    oasStartAge: Range;
+  }>;
+  assumptions: Record<Exclude<keyof Assumptions, "deathAges">, Range> & {
+    deathAges: PerPartner<Range>;
+  };
+  /** Keyed by the payout's holder. null for someone with no employer shares. */
+  equityPayoutYear: PerPartner<Range | null>;
+  /** null without a mortgage. */
+  mortgagePrepaymentYear: Range | null;
+  oneTimeCostYear: Range;
+}
+
+/** The scenario limits for this household, given the rest of the scenario: its death ages and one-time events. */
+export function scenarioLimits(
+  { people, mortgage, balanceDate }: HouseholdProfile,
+  { assumptions, equityPayout, oneTimeCosts }: Scenario,
+): ScenarioLimits {
+  // Each person dies on 31 December of the year they reach their death age.
+  const deathYear = (partner: Partner) =>
+    people[partner].born.year + assumptions.deathAges[partner];
+  // One-time items land in the first period, which is empty when the balance date is in December.
+  const firstPeriodYear =
+    balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
+  const lastCostYear = Math.max(...oneTimeCosts.map(({ year }) => year));
+  // Each person lives at least to the balance date's year, their own payout's and, if the other dies before it, the
+  // last one-time cost's. Lowering a death age past an event is refused, never a move of the event.
+  const lastYearAlive = (partner: Partner) =>
+    Math.max(
+      balanceDate.year,
+      equityPayout?.holder === partner ? equityPayout.year : -Infinity,
+      deathYear(otherPartner(partner)) < lastCostYear
+        ? lastCostYear
+        : -Infinity,
+    );
+  // The fixed ranges are the ones the sliders offer.
+  return {
+    retirementSpending: { min: 30_000, max: 150_000 },
+    people: eachPartner((partner) => ({
+      plannedRetirementYear: people[partner].retired
+        ? null
+        : { min: balanceDate.year + 1, max: people[partner].born.year + 70 },
+      partTimeYears: { min: 0, max: 10 },
+      cppStartAge: { min: 60, max: 70 },
+      oasStartAge: { min: 65, max: 70 },
+    })),
+    assumptions: {
+      investmentReturn: { min: 0.01, max: 0.15 },
+      inflation: { min: 0, max: 0.06 },
+      wageGrowth: { min: 0, max: 0.06 },
+      survivorSpending: { min: 0.5, max: 1 },
+      nonRegisteredInterestShare: { min: 0, max: 1 },
+      deathAges: eachPartner((partner) => ({
+        min: lastYearAlive(partner) - people[partner].born.year,
+        max: 120,
+      })),
+      mortgageRenewalRate: { min: 0.01, max: 0.1 },
+      mortgagePrepaymentPrivilege: { min: 0, max: 0.25 },
+    },
+    equityPayoutYear: eachPartner(
+      (partner) =>
+        people[partner].employerShares && {
+          min: firstPeriodYear,
+          max: deathYear(partner),
+        },
+    ),
+    // The first period's 1 January has passed, so prepayments start the year after the balance date.
+    mortgagePrepaymentYear: mortgage && {
+      min: balanceDate.year + 1,
+      max: payoffMonth(mortgage, balanceDate).year,
+    },
+    oneTimeCostYear: {
+      min: firstPeriodYear,
+      max: Math.max(...partners.map(deathYear)),
+    },
+  };
+}
+
+const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
+  first: value("first"),
+  second: value("second"),
+});
+
+const otherPartner = (partner: Partner): Partner =>
+  partner === "first" ? "second" : "first";
