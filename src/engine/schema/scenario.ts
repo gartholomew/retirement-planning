@@ -6,11 +6,14 @@ import {
   type PerPartner,
 } from "@/engine/schema/partners";
 
+/** The answer a scenario is solved for. */
+export type Headline = "sustainableSpending" | "earliestRetirementDate";
+
 /** The levers and assumptions a scenario applies to a household profile. The stored plan keeps its name. */
 export interface Scenario {
-  /** Sustainable spending, the earliest retirement date, or nothing: a plain projection. */
-  solveFor: "spending" | "date" | "none";
-  /** Retirement spending a year, in today's dollars. When solving for spending, the answer replaces it. */
+  /** null for a plain projection, which has no headline. */
+  headline: Headline | null;
+  /** Retirement spending a year, in today's dollars. When the headline is sustainable spending, it replaces this. */
   retirementSpending: number;
   people: PerPartner<PersonLevers>;
   assumptions: Assumptions;
@@ -90,13 +93,16 @@ const assumptionsSchema = z.strictObject({
   wageGrowth: z.number().min(0).max(0.06),
   survivorSpending: z.number().min(0.5).max(1),
   nonRegisteredInterestShare: z.number().min(0).max(1),
-  deathAges: perPartner(z.int().max(120)),
+  // Their range depends on the household, so scenarioRanges holds it.
+  deathAges: perPartner(z.int()),
   mortgageRenewalRate: z.number().min(0.01).max(0.1),
   mortgagePrepaymentPrivilege: z.number().min(0).max(0.25),
 });
 
 export const scenarioSchema = z.strictObject({
-  solveFor: z.enum(["spending", "date", "none"]),
+  headline: z
+    .enum(["sustainableSpending", "earliestRetirementDate"])
+    .nullable(),
   retirementSpending: z.number().min(30_000).max(150_000),
   people: perPartner(personLeversSchema),
   assumptions: assumptionsSchema,

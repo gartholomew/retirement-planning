@@ -13,8 +13,8 @@ export function interestPerPayment({
 }
 
 /**
- * The month of the last payment, counting from the end of `from`'s month. Renewals keep this month, since each
- * one resets the payment so the mortgage ends when the current payment would have ended it.
+ * The month of the last payment at the current regular payment, counting from the end of `from`'s month. Each
+ * renewal recomputes the payment to keep this month, whatever the renewal rate.
  */
 export function payoffMonth(
   mortgage: Terms & Pick<Mortgage, "regularPayment">,

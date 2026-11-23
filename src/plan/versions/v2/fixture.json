@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 2,
+  "plan": {
+    "householdProfile": {
+      "people": {
+        "first": {
+          "name": "Robin",
+          "born": {
+            "year": 1979,
+            "month": 5
+          },
+          "retired": false,
+          "pay": 88000,
+          "cppEarningsTable": "2022 58000\n2023 61000\n2024 64000\n2025 66000",
+          "yearsAbroad": 0,
+          "rrsp": {
+            "balance": 210000,
+            "roomLeft": 18500
+          },
+          "tfsa": {
+            "balance": 74000,
+            "roomLeft": 9000
+          },
+          "nonRegistered": {
+            "balance": 35000,
+            "bookValue": 28000
+          },
+          "employerShares": {
+            "purchaseYear": 2022
+          }
+        },
+        "second": {
+          "name": "Jordan",
+          "born": {
+            "year": 1981,
+            "month": 11
+          },
+          "retired": true,
+          "pay": 18000,
+          "cppEarningsTable": "",
+          "yearsAbroad": 4,
+          "rrsp": {
+            "balance": 120000,
+            "roomLeft": 0
+          },
+          "tfsa": {
+            "balance": 52000,
+            "roomLeft": 21000
+          },
+          "nonRegistered": {
+            "balance": 0,
+            "bookValue": 0
+          },
+          "employerShares": null
+        }
+      },
+      "spendingWhileWorking": 64000,
+      "mortgage": {
+        "balance": 260000,
+        "rate": 0.0465,
+        "regularPayment": 1650,
+        "paymentsPerYear": 12,
+        "termEnd": {
+          "year": 2029,
+          "month": 3
+        },
+        "amountFirstBorrowed": 400000
+      },
+      "balanceDate": {
+        "year": 2026,
+        "month": 10
+      }
+    },
+    "scenarios": [
+      {
+        "id": "a1",
+        "name": "Retire at 60",
+        "headline": "sustainableSpending",
+        "retirementSpending": 60000,
+        "people": {
+          "first": {
+            "retirementYear": 2039,
+            "partTimeYears": 2,
+            "partTimePay": 30000,
+            "cppStartAge": 65,
+            "oasStartAge": 67
+          },
+          "second": {
+            "retirementYear": null,
+            "partTimeYears": 3,
+            "partTimePay": 0,
+            "cppStartAge": 70,
+            "oasStartAge": 70
+          }
+        },
+        "assumptions": {
+          "investmentReturn": 0.048,
+          "inflation": 0.021,
+          "wageGrowth": 0.031,
+          "survivorSpending": 0.7,
+          "nonRegisteredInterestShare": 0.55,
+          "deathAges": {
+            "first": 94,
+            "second": 96
+          },
+          "mortgageRenewalRate": 0.044,
+          "mortgagePrepaymentPrivilege": 0.15
+        },
+        "equityPayout": {
+          "holder": "first",
+          "year": 2030,
+          "amount": 150000
+        },
+        "mortgagePrepayments": [
+          {
+            "year": 2027,
+            "amount": 10000
+          }
+        ],
+        "oneTimeCosts": [
+          {
+            "year": 2031,
+            "label": "New roof",
+            "amount": 25000
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "name": "Spend 70k",
+        "headline": null,
+        "retirementSpending": 70000,
+        "people": {
+          "first": {
+            "retirementYear": 2044,
+            "partTimeYears": 0,
+            "partTimePay": 0,
+            "cppStartAge": 65,
+            "oasStartAge": 65
+          },
+          "second": {
+            "retirementYear": null,
+            "partTimeYears": 5,
+            "partTimePay": 0,
+            "cppStartAge": 65,
+            "oasStartAge": 65
+          }
+        },
+        "assumptions": {
+          "investmentReturn": 0.052,
+          "inflation": 0.025,
+          "wageGrowth": 0.031,
+          "survivorSpending": 0.8,
+          "nonRegisteredInterestShare": 0.33,
+          "deathAges": {
+            "first": 92,
+            "second": 95
+          },
+          "mortgageRenewalRate": 0.05,
+          "mortgagePrepaymentPrivilege": 0.2
+        },
+        "equityPayout": null,
+        "mortgagePrepayments": [],
+        "oneTimeCosts": []
+      }
+    ]
+  },
+  "positionUpdateMonths": {
+    "people": {
+      "first": {
+        "rrsp": {
+          "balance": {
+            "year": 2026,
+            "month": 10
+          },
+          "roomLeft": {
+            "year": 2026,
+            "month": 10
+          }
+        },
+        "tfsa": {
+          "balance": {
+            "year": 2026,
+            "month": 10
+          },
+          "roomLeft": {
+            "year": 2026,
+            "month": 10
+          }
+        },
+        "nonRegistered": {
+          "balance": {
+            "year": 2026,
+            "month": 10
+          },
+          "bookValue": {
+            "year": 2026,
+            "month": 10
+          }
+        }
+      },
+      "second": {
+        "rrsp": {
+          "balance": {
+            "year": 2026,
+            "month": 7
+          },
+          "roomLeft": {
+            "year": 2026,
+            "month": 7
+          }
+        },
+        "tfsa": {
+          "balance": {
+            "year": 2026,
+            "month": 7
+          },
+          "roomLeft": {
+            "year": 2026,
+            "month": 7
+          }
+        },
+        "nonRegistered": {
+          "balance": {
+            "year": 2026,
+            "month": 7
+          },
+          "bookValue": {
+            "year": 2026,
+            "month": 7
+          }
+        }
+      }
+    },
+    "mortgageBalance": {
+      "year": 2026,
+      "month": 10
+    }
+  },
+  "lastShare": {
+    "at": 1792000000000,
+    "plan": {
+      "householdProfile": {
+        "people": {
+          "first": {
+            "name": "Robin",
+            "born": {
+              "year": 1979,
+              "month": 5
+            },
+            "retired": false,
+            "pay": 88000,
+            "cppEarningsTable": "2022 58000\n2023 61000\n2024 64000\n2025 66000",
+            "yearsAbroad": 0,
+            "rrsp": {
+              "balance": 205000,
+              "roomLeft": 18500
+            },
+            "tfsa": {
+              "balance": 74000,
+              "roomLeft": 9000
+            },
+            "nonRegistered": {
+              "balance": 35000,
+              "bookValue": 28000
+            },
+            "employerShares": {
+              "purchaseYear": 2022
+            }
+          },
+          "second": {
+            "name": "Jordan",
+            "born": {
+              "year": 1981,
+              "month": 11
+            },
+            "retired": true,
+            "pay": 18000,
+            "cppEarningsTable": "",
+            "yearsAbroad": 4,
+            "rrsp": {
+              "balance": 120000,
+              "roomLeft": 0
+            },
+            "tfsa": {
+              "balance": 52000,
+              "roomLeft": 21000
+            },
+            "nonRegistered": {
+              "balance": 0,
+              "bookValue": 0
+            },
+            "employerShares": null
+          }
+        },
+        "spendingWhileWorking": 64000,
+        "mortgage": {
+          "balance": 262000,
+          "rate": 0.0465,
+          "regularPayment": 1650,
+          "paymentsPerYear": 12,
+          "termEnd": {
+            "year": 2029,
+            "month": 3
+          },
+          "amountFirstBorrowed": 400000
+        },
+        "balanceDate": {
+          "year": 2026,
+          "month": 9
+        }
+      },
+      "scenarios": [
+        {
+          "id": "b2",
+          "name": "Spend 70k",
+          "headline": null,
+          "retirementSpending": 70000,
+          "people": {
+            "first": {
+              "retirementYear": 2044,
+              "partTimeYears": 0,
+              "partTimePay": 0,
+              "cppStartAge": 65,
+              "oasStartAge": 65
+            },
+            "second": {
+              "retirementYear": null,
+              "partTimeYears": 5,
+              "partTimePay": 0,
+              "cppStartAge": 65,
+              "oasStartAge": 65
+            }
+          },
+          "assumptions": {
+            "investmentReturn": 0.052,
+            "inflation": 0.025,
+            "wageGrowth": 0.031,
+            "survivorSpending": 0.8,
+            "nonRegisteredInterestShare": 0.33,
+            "deathAges": {
+              "first": 92,
+              "second": 95
+            },
+            "mortgageRenewalRate": 0.05,
+            "mortgagePrepaymentPrivilege": 0.2
+          },
+          "equityPayout": null,
+          "mortgagePrepayments": [],
+          "oneTimeCosts": []
+        }
+      ]
+    }
+  },
+  "passphraseKey": {
+    "key": "Gqkb4nT5NTXOxIo9lKDwbZIeJJWzL-uiofddHGSusLQ",
+    "salt": "67c5pM108YkTecYMtMsSQg"
+  }
+}

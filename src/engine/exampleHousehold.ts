@@ -87,7 +87,7 @@ export const exampleHouseholdProfile: HouseholdProfile = {
 };
 
 export const exampleScenario: Scenario = {
-  solveFor: "spending",
+  headline: "sustainableSpending",
   retirementSpending: 60_000,
   people: {
     first: {

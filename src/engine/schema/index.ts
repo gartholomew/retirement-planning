@@ -17,6 +17,7 @@ export {
   scenarioSchema,
   type Assumptions,
   type EquityPayout,
+  type Headline,
   type MortgagePrepayment,
   type OneTimeCost,
   type PersonLevers,
