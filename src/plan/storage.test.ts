@@ -9,14 +9,18 @@ const fixtures = import.meta.glob<unknown>(
   { eager: true, import: "default" },
 );
 
-test("every committed fixture opens through the upgrades", () => {
+test("the current schema version has a committed fixture", () => {
   expect(Object.keys(fixtures)).toContain(
     `/src/plan/versions/v${String(SCHEMA_VERSION)}/fixture.json`,
   );
-  for (const fixture of Object.values(fixtures)) {
-    expect(openStoredPlan(fixture).kind).toBe("opened");
-  }
 });
+
+test.each(Object.entries(fixtures))(
+  "the committed fixture %s opens through the upgrades",
+  (_path, fixture) => {
+    expect(openStoredPlan(fixture).kind).toBe("opened");
+  },
+);
 
 test("a copy from a newer version of the planner is refused as newer, not as damaged", () => {
   expect(openStoredPlan({ schemaVersion: SCHEMA_VERSION + 1 }).kind).toBe(
@@ -24,10 +28,14 @@ test("a copy from a newer version of the planner is refused as newer, not as dam
   );
 });
 
-test("a copy without a readable schema version is refused", () => {
-  for (const data of [null, "plan", {}, { schemaVersion: 0 }, []]) {
-    expect(openStoredPlan(data).kind).toBe("refused");
-  }
+test.each([
+  ["null", null],
+  ["a string", "plan"],
+  ["an empty object", {}],
+  ["version 0", { schemaVersion: 0 }],
+  ["an array", []],
+])("a copy without a readable schema version is refused: %s", (_copy, data) => {
+  expect(openStoredPlan(data).kind).toBe("refused");
 });
 
 test("the example household opens, with something in every part of the profile", () => {
@@ -69,14 +77,13 @@ test("with nothing stored there's no plan to open", () => {
   expect(loadPlan(storageHolding(null))).toBeNull();
 });
 
-test("a stored copy that can't be read or fails validation is refused and left untouched", () => {
-  const unreadable = '{"schemaVersion": 1, "plan": ';
-  const invalid = JSON.stringify({ ...examplePlan, passphraseKey: "" });
-  for (const text of [unreadable, invalid]) {
-    const storage = storageHolding(text);
-    expect(loadPlan(storage)?.kind).toBe("refused");
-    expect(storage.text).toBe(text);
-  }
+test.each([
+  ["can't be read", '{"schemaVersion": 1, "plan": '],
+  ["fails validation", JSON.stringify({ ...examplePlan, passphraseKey: "" })],
+])("a stored copy that %s is refused and left untouched", (_reason, text) => {
+  const storage = storageHolding(text);
+  expect(loadPlan(storage)?.kind).toBe("refused");
+  expect(storage.text).toBe(text);
 });
 
 test("a plan that fails validation is never saved, so storage keeps one the next load opens", () => {
