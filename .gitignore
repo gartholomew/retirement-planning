@@ -1,6 +1,9 @@
 # Agent worktrees: each is its own checkout, never part of this one
 .claude/worktrees/
 
+# Each owner's own Claude Code settings, such as permission rules
+.claude/settings.local.json
+
 # Python bytecode caches, rebuilt on each run
 __pycache__/
 
