@@ -10,14 +10,6 @@ export interface Upgrade {
   apply: (storedPlan: unknown) => unknown;
 }
 
-/** Every version's upgrade from the one before, found by its place in versions/. */
-export const upgrades = Object.values(
-  import.meta.glob<Upgrade>("/src/plan/versions/*/upgrade.ts", {
-    eager: true,
-    import: "upgrade",
-  }),
-);
-
 /** Upgrades a stored plan from `fromVersion` to the current version, one version at a time. */
 export function upgrade(storedPlan: unknown, fromVersion: number): unknown {
   let upgraded = storedPlan;
@@ -28,3 +20,11 @@ export function upgrade(storedPlan: unknown, fromVersion: number): unknown {
   }
   return upgraded;
 }
+
+/** Every version's upgrade from the one before, found by its place in versions/. */
+const upgrades = Object.values(
+  import.meta.glob<Upgrade>("/src/plan/versions/*/upgrade.ts", {
+    eager: true,
+    import: "upgrade",
+  }),
+);

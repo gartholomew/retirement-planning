@@ -27,18 +27,15 @@ export const fcacExampleMortgage: Mortgage = {
 };
 
 /** `T` with every field optional, all the way down. An array is given whole. */
-type DeepPartial<T> = T extends readonly unknown[]
+export type DeepPartial<T> = T extends readonly unknown[]
   ? T
   : T extends object
     ? { [K in keyof T]?: DeepPartial<T[K]> }
     : T;
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-// Plain objects merge field by field. Anything else in `changes`, an array or null included, replaces.
-function withChanges<T>(base: T, changes: NoInfer<DeepPartial<T>>): T;
-function withChanges(base: unknown, changes: unknown): unknown {
+/** Plain objects merge field by field. Anything else in `changes`, an array or null included, replaces. */
+export function withChanges<T>(base: T, changes: NoInfer<DeepPartial<T>>): T;
+export function withChanges(base: unknown, changes: unknown): unknown {
   if (!isPlainObject(base) || !isPlainObject(changes))
     return changes === undefined ? base : changes;
   return Object.fromEntries(
@@ -48,3 +45,6 @@ function withChanges(base: unknown, changes: unknown): unknown {
     ]),
   );
 }
+
+const isPlainObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
