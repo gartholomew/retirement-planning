@@ -15,7 +15,7 @@ export interface Range {
 /** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
 export interface ScenarioLimits {
   retirementSpending: Range;
-  people: PerPartner<LeverLimits>;
+  people: PerPartner<PersonLeverLimits>;
   assumptions: Record<
     Exclude<
       keyof Assumptions,
@@ -36,8 +36,8 @@ export interface ScenarioLimits {
   oneTimeCostYear: Range;
 }
 
-/** One person's levers' limits. */
-export interface LeverLimits {
+/** The limits of one person's levers, `PersonLevers`. */
+export interface PersonLeverLimits {
   /** null for someone already retired, whose retirement date is past. */
   plannedRetirementYear: Range | null;
   partTimeYears: Range;
@@ -63,7 +63,9 @@ export function scenarioLimits(
     balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
   return {
     retirementSpending: fixedRanges.retirementSpending,
-    people: eachPartner((partner) => leverLimits(people[partner], balanceDate)),
+    people: eachPartner((partner) =>
+      personLeverLimits(people[partner], balanceDate),
+    ),
     assumptions: {
       ...fixedRanges.assumptions,
       deathAges: eachPartner((partner) => {
@@ -98,10 +100,10 @@ export function scenarioLimits(
   };
 }
 
-function leverLimits(
+function personLeverLimits(
   { retired, born, pay }: Person,
   balanceDate: YearMonth,
-): LeverLimits {
+): PersonLeverLimits {
   // Someone already retired has no retirement date, and is paid their household profile's part-time pay.
   if (retired)
     return {
@@ -112,12 +114,11 @@ function leverLimits(
   return {
     ...fixedRanges.levers,
     plannedRetirementYear: { min: balanceDate.year + 1, max: born.year + 70 },
-    // At most their career pay, on the slider's $1,000 steps: part-time work never pays more than full-time.
-    partTimePay: { min: 0, max: Math.floor(pay / 1_000) * 1_000 },
+    // Part-time work never pays more than full-time.
+    partTimePay: { min: 0, max: pay },
   };
 }
 
-/** The last year someone must be alive. Lowering a death age past an event is refused, never a move of the event. */
 function lastYearAlive(
   partner: Partner,
   balanceDate: YearMonth,
@@ -125,10 +126,10 @@ function lastYearAlive(
   deathYears: PerPartner<number>,
 ): number {
   let year = balanceDate.year;
-  // They live to their own payout.
+  // Their payout needs them alive.
   if (equityPayout?.holder === partner)
     year = Math.max(year, equityPayout.year);
-  // They live to each one-time cost the other partner dies before, and so to the last.
+  // So does a one-time cost after the other partner's death.
   for (const cost of oneTimeCosts)
     if (deathYears[otherPartner(partner)] < cost.year)
       year = Math.max(year, cost.year);

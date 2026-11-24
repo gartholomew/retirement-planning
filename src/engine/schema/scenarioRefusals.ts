@@ -9,7 +9,7 @@ import type {
 } from "@/engine/schema/scenario";
 import {
   scenarioLimits,
-  type LeverLimits,
+  type PersonLeverLimits,
   type Range,
   type ScenarioLimits,
 } from "@/engine/schema/scenarioLimits";
@@ -37,7 +37,7 @@ export function scenarioRefusals(
       ["retirementSpending"],
     ),
     ...partners.flatMap((partner) =>
-      leverRefusals(scenario.people[partner], limits.people[partner], [
+      personLeverRefusals(scenario.people[partner], limits.people[partner], [
         "people",
         partner,
       ]),
@@ -62,9 +62,9 @@ function headlineRefusals(
     : [];
 }
 
-function leverRefusals(
+function personLeverRefusals(
   levers: PersonLevers,
-  { plannedRetirementYear, ...ranges }: LeverLimits,
+  { plannedRetirementYear, ...ranges }: PersonLeverLimits,
   path: Path,
 ): Refusal[] {
   return [
