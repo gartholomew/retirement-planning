@@ -5,7 +5,7 @@ import {
   validScenarioRanges,
   type Range,
   type ValidScenarioRanges,
-} from "@/engine/schema/validScenarioRanges";
+} from "@/engine/schema/scenarioLimits";
 import { z } from "@/engine/zod";
 
 /** What a scenario can't hold given its household profile. The engine never sees a scenario with any. */
