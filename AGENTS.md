@@ -20,6 +20,8 @@ Claim an issue before writing code for it. If `gh issue view <n> --json assignee
 
 An issue is done when its pull request is open. Run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
 
+Answer a review in one round: act on or reply to every comment, then run the `code-review` skill's Standards axis on the new commits before pushing them.
+
 ## Agent skills
 
 ### Issue tracker
