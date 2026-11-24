@@ -85,33 +85,38 @@ describe("a new scenario", () => {
     expect(spending(200_000)).toBe(150_000);
   });
 
-  test("passes the scenario refusals for every test household", () => {
-    const testHouseholds = {
-      example: exampleProfileWith({}),
-      "a large age gap": exampleProfileWith({
-        people: {
-          first: { born: { year: 1960, month: 5 }, retired: false },
-          second: { born: { year: 1990, month: 1 } },
-        },
-      }),
-      "an already-retired partner": exampleProfileWith({
-        people: { first: { retired: true } },
-      }),
-      "both retired": exampleProfileWith({
-        people: { first: { retired: true }, second: { retired: true } },
-      }),
-      "no mortgage": exampleProfileWith({ mortgage: null }),
-      "no employer shares": exampleProfileWith({
-        people: { first: { employerShares: null } },
-      }),
-      "a December balance date": exampleProfileWith({
-        balanceDate: { year: 2026, month: 12 },
-      }),
-    };
-    for (const [household, profile] of Object.entries(testHouseholds))
-      expect(
-        scenarioRefusals(profile, newScenario(profile)),
-        household,
-      ).toEqual([]);
-  });
+  const testHouseholds = {
+    "the example household": exampleProfileWith({}),
+    "a large age gap": exampleProfileWith({
+      people: {
+        first: { born: { year: 1960, month: 5 }, retired: false },
+        second: { born: { year: 1990, month: 1 } },
+      },
+    }),
+    // Reaches 69 in the balance date's year, the oldest someone still working can be.
+    "a partner working at 69": exampleProfileWith({
+      balanceDate,
+      people: { first: { born: { year: 1957, month: 12 }, retired: false } },
+    }),
+    "an already-retired partner": exampleProfileWith({
+      people: { first: { retired: true } },
+    }),
+    "both retired": exampleProfileWith({
+      people: { first: { retired: true }, second: { retired: true } },
+    }),
+    "no mortgage": exampleProfileWith({ mortgage: null }),
+    "no employer shares": exampleProfileWith({
+      people: { first: { employerShares: null } },
+    }),
+    "a December balance date": exampleProfileWith({
+      balanceDate: { year: 2026, month: 12 },
+    }),
+  };
+
+  test.each(Object.entries(testHouseholds))(
+    "passes the scenario refusals with %s",
+    (_household, profile) => {
+      expect(scenarioRefusals(profile, newScenario(profile))).toEqual([]);
+    },
+  );
 });
