@@ -128,6 +128,13 @@ export default defineConfig([
                 dependency: { relationship: { to: ["parent", "ancestor"] } },
               },
             },
+            // Any test helpers, from any test. tsc -b keeps them out of app code.
+            {
+              allow: {
+                from: { fileInternalPath: "**/*.test.ts" },
+                to: { fileInternalPath: "**/*.helpers.test.ts" },
+              },
+            },
           ],
         },
       ],

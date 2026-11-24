@@ -10,7 +10,7 @@ Types and helpers, test code's included, are named with a glossary term or a sta
 
 ## Modules and imports
 
-A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/schema`. Inside a module, its files and tests import its internals freely. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
+A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/schema`. Inside a module, its files and tests import its internals freely. Any test may also import any module's test helpers directly. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
 
 Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative path.
 
