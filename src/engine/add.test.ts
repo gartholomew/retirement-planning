@@ -1,6 +1,8 @@
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { add } from "@/engine/add";
 
-test("adds two numbers", () => {
-  expect(add(2, 3)).toBe(5);
+describe("add", () => {
+  test("returns the sum of two numbers", () => {
+    expect(add(2, 3)).toBe(5);
+  });
 });

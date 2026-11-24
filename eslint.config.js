@@ -212,10 +212,14 @@ export default defineConfig([
     },
   },
   {
-    // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test.
+    // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test, and every test
+    // sits in a describe block named for what it tests.
     files: ["src/**/*.test.ts"],
     plugins: { vitest },
-    rules: { "vitest/prefer-each": "error" },
+    rules: {
+      "vitest/prefer-each": "error",
+      "vitest/require-top-level-describe": "error",
+    },
   },
   {
     // The one file that imports Zod itself and configures it.

@@ -32,7 +32,7 @@ A test calls the code through the interface the rest of the app uses, and assert
 
 A test helper's name says what it gives back: `refusalsDyingAt` returns refusals, and `scenarioPayingOut` builds a scenario.
 
-A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`.
+A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. Lint enforces the grouping, and review checks the names.
 
 Test code ends in `.test.ts`, and a file of test helpers ends in `.helpers.test.ts`, which Vitest doesn't run. Editors then show helpers as test code, and `tsc -b` fails if code outside tests imports any of it: `tsconfig.test.json` checks the tests, and the composite engine and app projects leave them out.
 
