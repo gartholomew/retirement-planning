@@ -15,75 +15,97 @@ const second = savedScenarioWith({ id: "b", name: "Scenario 2" });
 const third = savedScenarioWith({ id: "c", name: "Part-time" });
 const plan = examplePlanWith({ plan: { scenarios: [first, second, third] } });
 
-test("a changed scenario is saved in its place, leaving the rest of the plan alone", () => {
-  const changed = { ...second, retirementSpending: 72_000 };
-  expect(
-    planReducer(plan, { type: "scenarioChanged", scenario: changed }),
-  ).toEqual(examplePlanWith({ plan: { scenarios: [first, changed, third] } }));
+describe("a changed scenario", () => {
+  test("is saved in its place, leaving the rest of the plan alone", () => {
+    const changed = { ...second, retirementSpending: 72_000 };
+    expect(
+      planReducer(plan, { type: "scenarioChanged", scenario: changed }),
+    ).toEqual(
+      examplePlanWith({ plan: { scenarios: [first, changed, third] } }),
+    );
+  });
 });
 
-test('a new scenario goes last, named "Scenario N" for the first N from the count up that isn\'t taken', () => {
-  const added = planReducer(plan, {
-    type: "scenarioAdded",
-    id: "d",
-    scenario: exampleScenario,
+describe("a new scenario", () => {
+  test('goes last, named "Scenario N" when it\'s the Nth', () => {
+    const added = planReducer(plan, {
+      type: "scenarioAdded",
+      id: "d",
+      scenario: exampleScenario,
+    });
+    expect(added.plan.scenarios.at(-1)).toEqual({
+      ...exampleScenario,
+      id: "d",
+      name: "Scenario 4",
+    });
   });
-  expect(added.plan.scenarios.at(-1)).toEqual({
-    ...exampleScenario,
-    id: "d",
-    name: "Scenario 4",
+
+  test("whose name is taken counts up to the first name that isn't", () => {
+    const taken = examplePlanWith({
+      plan: {
+        scenarios: [
+          first,
+          second,
+          savedScenarioWith({ id: "c", name: "Scenario 4" }),
+        ],
+      },
+    });
+    expect(
+      names(
+        planReducer(taken, {
+          type: "scenarioAdded",
+          id: "d",
+          scenario: exampleScenario,
+        }),
+      ),
+    ).toEqual(["Retire at 65", "Scenario 2", "Scenario 4", "Scenario 5"]);
   });
-  const taken = examplePlanWith({
-    plan: {
-      scenarios: [
-        first,
-        second,
-        savedScenarioWith({ id: "c", name: "Scenario 4" }),
-      ],
-    },
-  });
-  expect(
-    names(
-      planReducer(taken, {
-        type: "scenarioAdded",
-        id: "d",
-        scenario: exampleScenario,
-      }),
-    ),
-  ).toEqual(["Retire at 65", "Scenario 2", "Scenario 4", "Scenario 5"]);
 });
 
-test("a rename is trimmed, and a blank name keeps the old one", () => {
+describe("a rename", () => {
   const rename = (name: string) =>
     names(planReducer(plan, { type: "scenarioRenamed", id: "b", name }));
-  expect(rename("  Retire early ")).toEqual([
-    "Retire at 65",
-    "Retire early",
-    "Part-time",
-  ]);
-  expect(rename("   ")).toEqual(names(plan));
-});
 
-test("a duplicate goes right after its original as its copy", () => {
-  const duplicated = planReducer(plan, {
-    type: "scenarioDuplicated",
-    id: "b",
-    copyId: "d",
+  test("is trimmed", () => {
+    expect(rename("  Retire early ")).toEqual([
+      "Retire at 65",
+      "Retire early",
+      "Part-time",
+    ]);
   });
-  const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
-  expect(duplicated).toEqual(
-    examplePlanWith({ plan: { scenarios: [first, second, copy, third] } }),
-  );
+
+  test("to a blank name keeps the old one", () => {
+    expect(rename("   ")).toEqual(names(plan));
+  });
 });
 
-test("a deleted scenario goes, unless it's the only one", () => {
-  expect(planReducer(plan, { type: "scenarioDeleted", id: "b" })).toEqual(
-    examplePlanWith({ plan: { scenarios: [first, third] } }),
-  );
-  const onlyOne = examplePlanWith({ plan: { scenarios: [first] } });
-  expect(planReducer(onlyOne, { type: "scenarioDeleted", id: "a" })).toBe(
-    onlyOne,
-  );
+describe("a duplicate", () => {
+  test("goes right after its original as its copy", () => {
+    const duplicated = planReducer(plan, {
+      type: "scenarioDuplicated",
+      id: "b",
+      copyId: "d",
+    });
+    const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
+    expect(duplicated).toEqual(
+      examplePlanWith({ plan: { scenarios: [first, second, copy, third] } }),
+    );
+  });
+});
+
+describe("deleting a scenario", () => {
+  test("removes it from the plan", () => {
+    expect(planReducer(plan, { type: "scenarioDeleted", id: "b" })).toEqual(
+      examplePlanWith({ plan: { scenarios: [first, third] } }),
+    );
+  });
+
+  test("leaves the only scenario in place", () => {
+    const onlyOne = examplePlanWith({ plan: { scenarios: [first] } });
+    expect(planReducer(onlyOne, { type: "scenarioDeleted", id: "a" })).toBe(
+      onlyOne,
+    );
+  });
 });
 
 describe("a scenario action the stored plan would refuse", () => {
