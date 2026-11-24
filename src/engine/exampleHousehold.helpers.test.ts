@@ -2,10 +2,15 @@ import {
   exampleHouseholdProfile,
   exampleScenario,
 } from "@/engine/exampleHousehold";
-import type { HouseholdProfile, Mortgage, Scenario } from "@/engine/schema";
+import {
+  householdProfileSchema,
+  type HouseholdProfile,
+  type Mortgage,
+  type Scenario,
+} from "@/engine/schema";
 
-// Test helpers. A test sets every fact its expectations depend on, and the example household fills in the rest. Its
-// own test keeps it valid.
+// Test helpers. A test sets every fact its expectations depend on, and the example household fills in the rest. The
+// example household's own test keeps it valid.
 
 /** The example household's profile with these changes. */
 export const exampleProfileWith = (changes: DeepPartial<HouseholdProfile>) =>
@@ -25,6 +30,12 @@ export const fcacExampleMortgage: Mortgage = {
   termEnd: { year: 2028, month: 6 },
   amountFirstBorrowed: 300_000,
 };
+
+// A household with FCAC's example mortgage passes validation, so a change that breaks the mortgage fails at import.
+householdProfileSchema.parse({
+  ...exampleHouseholdProfile,
+  mortgage: fcacExampleMortgage,
+});
 
 /** `T` with every field optional, all the way down. An array is given whole. */
 export type DeepPartial<T> = T extends readonly unknown[]

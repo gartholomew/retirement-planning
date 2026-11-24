@@ -30,6 +30,10 @@ A test sets every fact its expected values depend on, says in a short comment wh
 
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
 
+A value a screen reads, such as a scenario limit, is tested where the interface returns it, not read back out of a refusal.
+
+Test data stays in the file that uses it until a second file needs it. Shared test data that must be valid is built through the check the app uses, such as `householdProfileSchema.parse`, and never gets a test of its own.
+
 A test helper's name says what it gives back: `refusalsDyingAt` returns refusals, and `scenarioPayingOut` builds a scenario.
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. Lint enforces the grouping, and review checks the names.
