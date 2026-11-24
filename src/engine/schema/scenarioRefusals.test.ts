@@ -91,6 +91,34 @@ describe("a fixed range", () => {
   );
 });
 
+describe("part-time pay", () => {
+  test("is from $0 to the person's career pay, rounded down to the nearest $1,000", () => {
+    const profile = exampleProfileWith({
+      people: { first: { retired: false, pay: 72_500 } },
+    });
+    const paid = (partTimePay: number) =>
+      refusals(
+        profile,
+        exampleScenarioWith({ people: { first: { partTimePay } } }),
+      );
+    expect(paid(0)).toEqual([]);
+    expect(paid(72_000)).toEqual([]);
+    expect(paid(72_001)).toEqual(["people.first.partTimePay: From 0 to 72000"]);
+  });
+
+  test("has no range for someone already retired, who is paid their household profile's part-time pay", () => {
+    const profile = exampleProfileWith({
+      people: { first: { retired: true, pay: 20_000 } },
+    });
+    const scenario = exampleScenarioWith({
+      people: {
+        first: { plannedRetirementYear: null, partTimePay: 50_000 },
+      },
+    });
+    expect(refusals(profile, scenario)).toEqual([]);
+  });
+});
+
 describe("the renewal rate and prepayment privilege", () => {
   test("have no range without a mortgage", () => {
     const outsideTheirRanges = exampleScenarioWith({
