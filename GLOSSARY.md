@@ -47,8 +47,12 @@ The saved scenario another scenario is compared with, solved the same way.
 _Avoid_: Reference scenario, benchmark
 
 **Projection**:
-The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from the balance date until the last death.
+The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from the opening year until the last death.
 _Avoid_: Simulation, forecast, model run
+
+**Opening year**:
+A projection's first year, from the end of the balance date's month to the next 31 December: 1 to 12 months.
+_Avoid_: First period, first year, partial year, stub year
 
 **Employer shares**:
 The shares a person holds in a company they work or worked for.

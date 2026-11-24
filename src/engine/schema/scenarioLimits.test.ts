@@ -211,21 +211,21 @@ describe("an equity payout's year", () => {
     assumptions: { deathAges: { first: 95 } },
   });
 
-  test("is from the first period's year to the year of the holder's death", () => {
+  test("is from the opening year to the year of the holder's death", () => {
     const profile = exampleProfileWith({ balanceDate, people });
-    // The balance date is in 2026. Born 1985, they die at 95 in 2080.
+    // A September 2026 balance date's opening year is 2026. Born 1985, they die at 95 in 2080.
     expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
       min: 2026,
       max: 2080,
     });
   });
 
-  test("starts the next year when the balance date is in December, whose period is empty", () => {
+  test("starts in the opening year, which is the next year when the balance date is in December", () => {
     const profile = exampleProfileWith({
       balanceDate: decemberBalanceDate,
       people,
     });
-    // December 2026's period is empty, so the first period is in 2027. Born 1985, they die at 95 in 2080.
+    // A December 2026 balance date's opening year is 2027. Born 1985, they die at 95 in 2080.
     expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
       min: 2027,
       max: 2080,
@@ -272,21 +272,21 @@ describe("a one-time cost's year", () => {
     assumptions: { deathAges: { first: 95, second: 97 } },
   });
 
-  test("is from the first period's year to the year of the last death", () => {
+  test("is from the opening year to the year of the last death", () => {
     const profile = exampleProfileWith({ balanceDate, people });
-    // The balance date is in 2026. The second, born 1987, dies last, at 97 in 2084.
+    // A September 2026 balance date's opening year is 2026. The second, born 1987, dies last, at 97 in 2084.
     expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({
       min: 2026,
       max: 2084,
     });
   });
 
-  test("starts the next year when the balance date is in December, whose period is empty", () => {
+  test("starts in the opening year, which is the next year when the balance date is in December", () => {
     const profile = exampleProfileWith({
       balanceDate: decemberBalanceDate,
       people,
     });
-    // December 2026's period is empty, so the first period is in 2027. The second, born 1987, dies last, at 97 in 2084.
+    // A December 2026 balance date's opening year is 2027. The second, born 1987, dies last, at 97 in 2084.
     expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({
       min: 2027,
       max: 2084,

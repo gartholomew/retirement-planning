@@ -1,6 +1,6 @@
 # Projections start from the balance date
 
-A household's balances, room and mortgage balance are true only on the day they are entered. So the app stamps the household profile with the month they were last saved (the balance date), and the engine starts every projection at the end of that month, never from the clock. The first period runs to 31 December: its regular flows are worked out at yearly rates and scaled to its months, its tax is the tax on a year of that regular income scaled the same way, and one-time items land in it whole, with their tax on top. Results then change only when the household or the yearly figures change, a plan link reproduces exactly, and accuracy doesn't depend on the month the planner is used.
+A household's balances, room and mortgage balance are true only on the day they are entered. So the app stamps the household profile with the month they were last saved (the balance date), and the engine starts every projection at the end of that month, never from the clock. The opening year runs from there to the next 31 December, 1 to 12 months: its regular flows are worked out at yearly rates and scaled to its months, its tax is the tax on a year of that regular income scaled the same way, and one-time items land in it whole, with their tax on top. Results then change only when the household or the yearly figures change, a plan link reproduces exactly, and accuracy doesn't depend on the month the planner is used.
 
 ## Considered options
 
@@ -10,8 +10,8 @@ A household's balances, room and mortgage balance are true only on the day they 
 
 ## Consequences
 
-- Every engine module handles a first period shorter than a year.
-- The first period's tax has no outside reference, since tax calculators cover whole years. It rests on review.
+- Every engine module handles an opening year of fewer than 12 months.
+- A short opening year's tax has no outside reference, since tax calculators cover whole years. It rests on review.
 - Flagging stale balances is the UI's job.
 
 Decided in [Engine shape and yearly rule data](https://github.com/gartholomew/retirement-planning/issues/46).

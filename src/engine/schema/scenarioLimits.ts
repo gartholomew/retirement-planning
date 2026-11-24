@@ -57,8 +57,8 @@ export function scenarioLimits(
     (partner) =>
       people[partner].born.year + scenario.assumptions.deathAges[partner],
   );
-  // One-time events start in the first period's year. When the balance date is in December, that period is empty.
-  const firstPeriodYear =
+  // One-time events start in the opening year, which is the next year when the balance date is in December.
+  const openingYear =
     balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
   return {
     retirementSpending: fixedRanges.retirementSpending,
@@ -83,17 +83,17 @@ export function scenarioLimits(
     equityPayoutYear: eachPartner(
       (partner) =>
         people[partner].employerShares && {
-          min: firstPeriodYear,
+          min: openingYear,
           max: deathYears[partner],
         },
     ),
-    // The first period's 1 January has passed, so prepayments start the year after the balance date.
+    // Prepayments are paid on 1 January, so the first is in the year after the balance date's.
     mortgagePrepaymentYear: mortgage && {
       min: balanceDate.year + 1,
       max: payoffMonth(mortgage, balanceDate).year,
     },
     oneTimeCostYear: {
-      min: firstPeriodYear,
+      min: openingYear,
       max: Math.max(deathYears.first, deathYears.second),
     },
   };
