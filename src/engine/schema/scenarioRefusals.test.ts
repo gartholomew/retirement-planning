@@ -83,7 +83,7 @@ describe("an assumption's fixed range", () => {
 });
 
 describe("part-time pay", () => {
-  test("is from $0 to the person's career pay, rounded down to the nearest $1,000", () => {
+  test("is from $0 to the person's career pay", () => {
     const profile = exampleProfileWith({
       people: { first: { retired: false, pay: 72_500 } },
     });
@@ -93,9 +93,9 @@ describe("part-time pay", () => {
         exampleScenarioWith({ people: { first: { partTimePay } } }),
       );
     expect(refusalsPayingPartTime(0)).toEqual([]);
-    expect(refusalsPayingPartTime(72_000)).toEqual([]);
-    expect(refusalsPayingPartTime(72_001)).toEqual([
-      { path: ["people", "first", "partTimePay"], message: "From 0 to 72000" },
+    expect(refusalsPayingPartTime(72_500)).toEqual([]);
+    expect(refusalsPayingPartTime(72_501)).toEqual([
+      { path: ["people", "first", "partTimePay"], message: "From 0 to 72500" },
     ]);
   });
 

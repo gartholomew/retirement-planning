@@ -7,7 +7,7 @@ test("version 2's fixture upgrades to exactly version 3's", () => {
   expect(upgrade.apply(v2Fixture)).toEqual(v3Fixture);
 });
 
-test("lowers a working person's part-time pay above their career pay to it, rounded down to $1,000", () => {
+test("lowers a working person's part-time pay above their career pay to it", () => {
   const { plan } = v2Fixture;
   const { first, second } = plan.householdProfile.people;
   const overpaid = {
@@ -30,7 +30,7 @@ test("lowers a working person's part-time pay above their career pay to it, roun
   const lowered = {
     scenarios: plan.scenarios.map(() => ({
       people: {
-        first: { partTimePay: 72_000 },
+        first: { partTimePay: 72_500 },
         second: { partTimePay: 50_000 },
       },
     })),

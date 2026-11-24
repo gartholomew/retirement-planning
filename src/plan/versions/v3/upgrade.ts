@@ -34,12 +34,7 @@ const v2Plan = z
         const { retired, pay } = plan.householdProfile.people[partner];
         // Someone retired is paid their household profile's part-time pay, so theirs has no limit.
         if (retired) return levers;
-        // Version 3's highest: their career pay, rounded down to the slider's $1,000 steps.
-        const highest = Math.floor(pay / 1_000) * 1_000;
-        return {
-          ...levers,
-          partTimePay: Math.min(levers.partTimePay, highest),
-        };
+        return { ...levers, partTimePay: Math.min(levers.partTimePay, pay) };
       };
       return {
         ...scenario,
