@@ -3,11 +3,7 @@ import type {
   HouseholdProfile,
   Person,
 } from "@/engine/schema/householdProfile";
-import {
-  partners,
-  type Partner,
-  type PerPartner,
-} from "@/engine/schema/partners";
+import type { Partner, PerPartner } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import type { YearMonth } from "@/engine/schema/yearMonth";
 
@@ -19,15 +15,7 @@ export interface Range {
 /** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
 export interface ScenarioLimits {
   retirementSpending: Range;
-  people: PerPartner<{
-    /** null for someone already retired, whose retirement date is past. */
-    plannedRetirementYear: Range | null;
-    partTimeYears: Range;
-    /** null for someone already retired, who is paid their household profile's part-time pay. */
-    partTimePay: Range | null;
-    cppStartAge: Range;
-    oasStartAge: Range;
-  }>;
+  people: PerPartner<LeverLimits>;
   assumptions: Record<
     Exclude<
       keyof Assumptions,
@@ -48,12 +36,28 @@ export interface ScenarioLimits {
   oneTimeCostYear: Range;
 }
 
+/** One person's levers' limits. */
+export interface LeverLimits {
+  /** null for someone already retired, whose retirement date is past. */
+  plannedRetirementYear: Range | null;
+  partTimeYears: Range;
+  /** null for someone already retired, who is paid their household profile's part-time pay. */
+  partTimePay: Range | null;
+  cppStartAge: Range;
+  oasStartAge: Range;
+}
+
 /** The scenario limits for this household, given the rest of the scenario: its death ages and one-time events. */
 export function scenarioLimits(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): ScenarioLimits {
   const { people, mortgage, balanceDate } = profile;
+  // Each person dies on 31 December of the year they reach their death age.
+  const deathYears = eachPartner(
+    (partner) =>
+      people[partner].born.year + scenario.assumptions.deathAges[partner],
+  );
   // One-time items land in the first period, which is empty when the balance date is in December.
   const firstPeriodYear =
     balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
@@ -62,11 +66,15 @@ export function scenarioLimits(
     people: eachPartner((partner) => leverLimits(people[partner], balanceDate)),
     assumptions: {
       ...fixedRanges.assumptions,
-      deathAges: eachPartner((partner) => ({
-        min:
-          lastYearAlive(partner, profile, scenario) - people[partner].born.year,
-        max: 120,
-      })),
+      deathAges: eachPartner((partner) => {
+        const lastYear = lastYearAlive(
+          partner,
+          balanceDate,
+          scenario,
+          deathYears,
+        );
+        return { min: lastYear - people[partner].born.year, max: 120 };
+      }),
       mortgageRenewalRate: mortgage && fixedRanges.mortgageRenewalRate,
       mortgagePrepaymentPrivilege:
         mortgage && fixedRanges.mortgagePrepaymentPrivilege,
@@ -75,7 +83,7 @@ export function scenarioLimits(
       (partner) =>
         people[partner].employerShares && {
           min: firstPeriodYear,
-          max: deathYear(partner, profile, scenario),
+          max: deathYears[partner],
         },
     ),
     // The first period's 1 January has passed, so prepayments start the year after the balance date.
@@ -85,9 +93,7 @@ export function scenarioLimits(
     },
     oneTimeCostYear: {
       min: firstPeriodYear,
-      max: Math.max(
-        ...partners.map((partner) => deathYear(partner, profile, scenario)),
-      ),
+      max: Math.max(deathYears.first, deathYears.second),
     },
   };
 }
@@ -95,43 +101,39 @@ export function scenarioLimits(
 function leverLimits(
   { retired, born, pay }: Person,
   balanceDate: YearMonth,
-): ScenarioLimits["people"][Partner] {
+): LeverLimits {
+  // Someone already retired has no retirement date, and is paid their household profile's part-time pay.
+  if (retired)
+    return {
+      ...fixedRanges.levers,
+      plannedRetirementYear: null,
+      partTimePay: null,
+    };
   return {
     ...fixedRanges.levers,
-    plannedRetirementYear: retired
-      ? null
-      : { min: balanceDate.year + 1, max: born.year + 70 },
+    plannedRetirementYear: { min: balanceDate.year + 1, max: born.year + 70 },
     // At most their career pay, on the slider's $1,000 steps: part-time work never pays more than full-time.
-    partTimePay: retired
-      ? null
-      : { min: 0, max: Math.floor(pay / 1_000) * 1_000 },
+    partTimePay: { min: 0, max: Math.floor(pay / 1_000) * 1_000 },
   };
 }
 
 /** The last year someone must be alive. Lowering a death age past an event is refused, never a move of the event. */
 function lastYearAlive(
   partner: Partner,
-  profile: HouseholdProfile,
-  scenario: Scenario,
+  balanceDate: YearMonth,
+  { equityPayout, oneTimeCosts }: Scenario,
+  deathYears: PerPartner<number>,
 ): number {
-  const { equityPayout, oneTimeCosts } = scenario;
-  let year = profile.balanceDate.year;
+  let year = balanceDate.year;
   // They live to their own payout.
   if (equityPayout?.holder === partner)
     year = Math.max(year, equityPayout.year);
   // If the other partner dies before the last one-time cost, they live to it.
   const lastCostYear = Math.max(...oneTimeCosts.map((cost) => cost.year));
-  if (deathYear(otherPartner(partner), profile, scenario) < lastCostYear)
+  if (deathYears[otherPartner(partner)] < lastCostYear)
     year = Math.max(year, lastCostYear);
   return year;
 }
-
-/** Each person dies on 31 December of the year they reach their death age. */
-const deathYear = (
-  partner: Partner,
-  { people }: HouseholdProfile,
-  { assumptions }: Scenario,
-) => people[partner].born.year + assumptions.deathAges[partner];
 
 const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
   first: value("first"),

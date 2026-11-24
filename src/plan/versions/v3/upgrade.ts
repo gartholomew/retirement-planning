@@ -29,22 +29,24 @@ const v2Plan = z
   .transform((plan) => ({
     ...plan,
     scenarios: plan.scenarios.map((scenario) => {
-      // Someone retired is paid their household profile's part-time pay, so theirs has no limit.
-      const levers = (partner: Partner) => {
+      const leversWithinCareerPay = (partner: Partner) => {
+        const levers = scenario.people[partner];
         const { retired, pay } = plan.householdProfile.people[partner];
-        const { partTimePay } = scenario.people[partner];
+        // Someone retired is paid their household profile's part-time pay, so theirs has no limit.
+        if (retired) return levers;
         // Version 3's highest: their career pay, rounded down to the slider's $1,000 steps.
         const highest = Math.floor(pay / 1_000) * 1_000;
-        return retired
-          ? scenario.people[partner]
-          : {
-              ...scenario.people[partner],
-              partTimePay: Math.min(partTimePay, highest),
-            };
+        return {
+          ...levers,
+          partTimePay: Math.min(levers.partTimePay, highest),
+        };
       };
       return {
         ...scenario,
-        people: { first: levers("first"), second: levers("second") },
+        people: {
+          first: leversWithinCareerPay("first"),
+          second: leversWithinCareerPay("second"),
+        },
       };
     }),
   }));

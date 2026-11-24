@@ -377,13 +377,13 @@ describe("an equity payout", () => {
         },
       },
     });
-    expect(scenarioRefusals(profile, scenarioPayingOut("first", 2027))).toEqual(
-      [],
-    );
+    const refusalsPayingOutIn = (year: number) =>
+      scenarioRefusals(profile, scenarioPayingOut("first", year));
+    expect(refusalsPayingOutIn(2027)).toEqual([]);
     // Dies at 95: born 1985.
-    expect(scenarioRefusals(profile, scenarioPayingOut("first", 2026))).toEqual(
-      [{ path: ["equityPayout", "year"], message: "From 2027 to 2080" }],
-    );
+    expect(refusalsPayingOutIn(2026)).toEqual([
+      { path: ["equityPayout", "year"], message: "From 2027 to 2080" },
+    ]);
   });
 });
 
@@ -396,6 +396,8 @@ describe("mortgage prepayments", () => {
     balanceDate,
     mortgage: fcacExampleMortgage,
   });
+  const refusalsPrepayingIn = (...years: number[]) =>
+    scenarioRefusals(profile, scenarioPrepayingIn(...years));
 
   test("need a mortgage", () => {
     expect(
@@ -407,8 +409,8 @@ describe("mortgage prepayments", () => {
   });
 
   test("start the year after the balance date's", () => {
-    expect(scenarioRefusals(profile, scenarioPrepayingIn(2027))).toEqual([]);
-    expect(scenarioRefusals(profile, scenarioPrepayingIn(2026))).toEqual([
+    expect(refusalsPrepayingIn(2027)).toEqual([]);
+    expect(refusalsPrepayingIn(2026)).toEqual([
       {
         path: ["mortgagePrepayments", 0, "year"],
         message: "From 2027 to 2051",
@@ -417,10 +419,8 @@ describe("mortgage prepayments", () => {
   });
 
   test("come one a year", () => {
-    expect(scenarioRefusals(profile, scenarioPrepayingIn(2027, 2028))).toEqual(
-      [],
-    );
-    expect(scenarioRefusals(profile, scenarioPrepayingIn(2028, 2028))).toEqual([
+    expect(refusalsPrepayingIn(2027, 2028)).toEqual([]);
+    expect(refusalsPrepayingIn(2028, 2028)).toEqual([
       { path: ["mortgagePrepayments", 1, "year"], message: "One a year" },
     ]);
   });
@@ -440,8 +440,8 @@ describe("mortgage prepayments", () => {
 
   test("end in the year the mortgage is paid off at its current payment", () => {
     // FCAC's example's 300th monthly payment, counting from September 2026, falls in September 2051.
-    expect(scenarioRefusals(profile, scenarioPrepayingIn(2051))).toEqual([]);
-    expect(scenarioRefusals(profile, scenarioPrepayingIn(2052))).toEqual([
+    expect(refusalsPrepayingIn(2051)).toEqual([]);
+    expect(refusalsPrepayingIn(2052)).toEqual([
       {
         path: ["mortgagePrepayments", 0, "year"],
         message: "From 2027 to 2051",
