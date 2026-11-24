@@ -7,6 +7,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
 import boundaries from "eslint-plugin-boundaries";
+import vitest from "@vitest/eslint-plugin";
 import { globSync } from "node:fs";
 import { dirname } from "node:path";
 import tseslint from "typescript-eslint";
@@ -202,6 +203,12 @@ export default defineConfig([
         { paths: [zodImport], patterns: [relativeImport, uiLibraries] },
       ],
     },
+  },
+  {
+    // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test.
+    files: ["src/**/*.test.ts"],
+    plugins: { vitest },
+    rules: { "vitest/prefer-each": "error" },
   },
   {
     // The one file that imports Zod itself and configures it.
