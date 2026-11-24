@@ -43,18 +43,7 @@ export function scenarioRefusals(
       ]),
     ),
     ...assumptionRefusals(scenario.assumptions, limits.assumptions),
-    ...equityPayoutRefusals(scenario.equityPayout, limits.equityPayoutYear),
-    ...prepaymentRefusals(
-      scenario.mortgagePrepayments,
-      limits.mortgagePrepaymentYear,
-    ),
-    ...scenario.oneTimeCosts.flatMap(({ year }, i) =>
-      refusalsIfOutside(limits.oneTimeCostYear, year, [
-        "oneTimeCosts",
-        i,
-        "year",
-      ]),
-    ),
+    ...oneTimeEventRefusals(scenario, limits),
   ];
 }
 
@@ -111,6 +100,23 @@ function assumptionRefusals(
         "assumptions",
         "deathAges",
         partner,
+      ]),
+    ),
+  ];
+}
+
+function oneTimeEventRefusals(
+  { equityPayout, mortgagePrepayments, oneTimeCosts }: Scenario,
+  limits: ScenarioLimits,
+): Refusal[] {
+  return [
+    ...equityPayoutRefusals(equityPayout, limits.equityPayoutYear),
+    ...prepaymentRefusals(mortgagePrepayments, limits.mortgagePrepaymentYear),
+    ...oneTimeCosts.flatMap(({ year }, i) =>
+      refusalsIfOutside(limits.oneTimeCostYear, year, [
+        "oneTimeCosts",
+        i,
+        "year",
       ]),
     ),
   ];
