@@ -16,15 +16,21 @@ Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative pat
 
 Lint enforces both rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it.
 
+The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps.
+
 ## Order within a file
 
 Read top-down, a file goes from most visible to least: what it exports first, then what it keeps private. The one exception is a value built from private values as the file loads, such as a schema assembled from private parts or a config from shared constants. JavaScript can't use a `const` before its line runs, so that value comes after its parts. A private value used only inside functions doesn't count, so it goes at the bottom.
+
+A function reads top-down too. A long body becomes a short list of named parts, like a table of contents, with each part a function below it. A value worked out in steps gives each step its own named line.
 
 ## Tests
 
 A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on.
 
-A test calls the code through the interface the rest of the app uses. A test that needs its own helper to reach the code is at the wrong seam.
+A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
+
+A test helper's name says what it gives back: `refusalsDyingAt` returns refusals, and `scenarioPayingOut` builds a scenario.
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`.
 
@@ -42,7 +48,7 @@ Every engine rule, every yearly figure and every reference value a test checks a
 
 Comments say why: the rule, the constraint, the surprise. Names and code already say what.
 
-Comments use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it.
+Comments use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it. Each sentence makes one claim and reads without the line above it. A doc comment adds what its name can't say.
 
 A comment never cites an issue or pull request number, which means nothing to someone reading the file. It states the reason itself, and a reason too long to repeat names its ADR file in `docs/adr/`.
 
