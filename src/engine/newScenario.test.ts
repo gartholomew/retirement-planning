@@ -21,24 +21,14 @@ describe("a new scenario", () => {
       cppStartAge: 65,
       oasStartAge: 65,
     };
-    expect(newScenario(profile)).toEqual({
+    // The assumptions' figures are the yearly figures' to test, with their source.
+    expect(newScenario(profile)).toMatchObject({
       headline: "sustainableSpending",
       // The household's spending while working, which, like retirement spending, leaves out the mortgage.
       retirementSpending: 56_000,
       people: {
         first: { plannedRetirementYear: 2050, ...levers },
         second: { plannedRetirementYear: 2052, ...levers },
-      },
-      // The default assumptions, and the placeholder death age.
-      assumptions: {
-        investmentReturn: 0.048,
-        inflation: 0.021,
-        wageGrowth: 0.031,
-        survivorSpending: 0.7,
-        nonRegisteredInterestShare: 0.55,
-        deathAges: { first: 95, second: 95 },
-        mortgageRenewalRate: 0.044,
-        mortgagePrepaymentPrivilege: 0.15,
       },
       equityPayout: null,
       mortgagePrepayments: [],
