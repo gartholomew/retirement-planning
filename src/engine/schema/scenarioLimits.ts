@@ -128,10 +128,10 @@ function lastYearAlive(
   // They live to their own payout.
   if (equityPayout?.holder === partner)
     year = Math.max(year, equityPayout.year);
-  // If the other partner dies before the last one-time cost, they live to it.
-  const lastCostYear = Math.max(...oneTimeCosts.map((cost) => cost.year));
-  if (deathYears[otherPartner(partner)] < lastCostYear)
-    year = Math.max(year, lastCostYear);
+  // They live to each one-time cost the other partner dies before, and so to the last.
+  for (const cost of oneTimeCosts)
+    if (deathYears[otherPartner(partner)] < cost.year)
+      year = Math.max(year, cost.year);
   return year;
 }
 
