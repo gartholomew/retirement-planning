@@ -1,13 +1,55 @@
-import { z } from "@/engine";
+import { perPartner, z, type Partner } from "@/engine";
 import type { Upgrade } from "@/plan/migrations";
 
-// Version 3 moved each lever's, assumption's and one-time event's limits out of the stored shape. Every plan version 2
-// opens still fits them, so only the number changes.
+// Version 3 moved each lever's, assumption's and one-time event's limits out of the stored shape, and limited a
+// working person's part-time pay to their career pay. Every plan version 2 opens fits version 3's limits but that one,
+// which this lowers to fit.
 export const upgrade: Upgrade = {
   from: 2,
   apply: (storedPlan) => {
-    const v2 = z.looseObject({}).safeParse(storedPlan);
+    const v2 = v2StoredPlan.safeParse(storedPlan);
     // A plan this can't read is left for the current schema to refuse.
     return v2.success ? { ...v2.data, schemaVersion: 3 } : storedPlan;
   },
 };
+
+const v2Plan = z
+  .looseObject({
+    householdProfile: z.looseObject({
+      people: perPartner(
+        z.looseObject({ retired: z.boolean(), pay: z.number() }),
+      ),
+    }),
+    scenarios: z.array(
+      z.looseObject({
+        people: perPartner(z.looseObject({ partTimePay: z.number() })),
+      }),
+    ),
+  })
+  .transform((plan) => ({
+    ...plan,
+    scenarios: plan.scenarios.map((scenario) => {
+      // Someone retired is paid their household profile's part-time pay, so theirs has no limit.
+      const levers = (partner: Partner) => {
+        const { retired, pay } = plan.householdProfile.people[partner];
+        const { partTimePay } = scenario.people[partner];
+        // Version 3's highest: their career pay, rounded down to the slider's $1,000 steps.
+        const highest = Math.floor(pay / 1_000) * 1_000;
+        return retired
+          ? scenario.people[partner]
+          : {
+              ...scenario.people[partner],
+              partTimePay: Math.min(partTimePay, highest),
+            };
+      };
+      return {
+        ...scenario,
+        people: { first: levers("first"), second: levers("second") },
+      };
+    }),
+  }));
+
+const v2StoredPlan = z.looseObject({
+  plan: v2Plan,
+  lastShare: z.looseObject({ plan: v2Plan }).nullable(),
+});
