@@ -38,6 +38,10 @@ _Avoid_: Path, run, what-if
 The lowest and highest value each lever, assumption and one-time event in a scenario can take for a household, or none when it doesn't apply.
 _Avoid_: Valid ranges, bounds, constraints
 
+**Refusal**:
+A value the planner won't accept, with where it is and why, such as a retirement date after the year a person turns 70. A plan with one is never saved or projected.
+_Avoid_: Validation error, error, invalid value
+
 **Baseline**:
 The saved scenario another scenario is compared with, solved the same way.
 _Avoid_: Reference scenario, benchmark
