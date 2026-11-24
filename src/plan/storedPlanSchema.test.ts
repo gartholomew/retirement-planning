@@ -52,7 +52,7 @@ describe("a saved scenario", () => {
     ]);
   });
 
-  test("keeps its own id", () => {
+  test("is refused when an earlier scenario has its id", () => {
     const issuesWithIds = (...ids: string[]) =>
       storedPlanSchema.safeParse(
         examplePlanWith({
@@ -67,7 +67,7 @@ describe("a saved scenario", () => {
 });
 
 describe("the mortgage balance's update month", () => {
-  test("is there exactly when there's a mortgage", () => {
+  test("is set exactly when there's a mortgage", () => {
     const updated = { year: 2026, month: 9 };
     const issuesWithMonth = (
       hasMortgage: boolean,

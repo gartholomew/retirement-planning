@@ -8,8 +8,6 @@ import {
 import { planReducer, type PlanAction } from "@/plan/planReducer";
 import type { StoredPlan } from "@/plan/storedPlanSchema";
 
-const names = ({ plan }: StoredPlan) => plan.scenarios.map(({ name }) => name);
-
 const first = savedScenarioWith({ id: "a", name: "Retire at 65" });
 const second = savedScenarioWith({ id: "b", name: "Scenario 2" });
 const third = savedScenarioWith({ id: "c", name: "Part-time" });
@@ -27,20 +25,21 @@ describe("a changed scenario", () => {
 });
 
 describe("a new scenario", () => {
+  const adding: PlanAction = {
+    type: "scenarioAdded",
+    id: "d",
+    scenario: exampleScenario,
+  };
+
   test('goes last, named "Scenario N" when it\'s the Nth', () => {
-    const added = planReducer(plan, {
-      type: "scenarioAdded",
-      id: "d",
-      scenario: exampleScenario,
-    });
-    expect(added.plan.scenarios.at(-1)).toEqual({
+    expect(planReducer(plan, adding).plan.scenarios.at(-1)).toEqual({
       ...exampleScenario,
       id: "d",
       name: "Scenario 4",
     });
   });
 
-  test("whose name is taken counts up to the first name that isn't", () => {
+  test("counts up past a taken name to the first free one", () => {
     const taken = examplePlanWith({
       plan: {
         scenarios: [
@@ -50,24 +49,21 @@ describe("a new scenario", () => {
         ],
       },
     });
-    expect(
-      names(
-        planReducer(taken, {
-          type: "scenarioAdded",
-          id: "d",
-          scenario: exampleScenario,
-        }),
-      ),
-    ).toEqual(["Retire at 65", "Scenario 2", "Scenario 4", "Scenario 5"]);
+    expect(names(planReducer(taken, adding))).toEqual([
+      "Retire at 65",
+      "Scenario 2",
+      "Scenario 4",
+      "Scenario 5",
+    ]);
   });
 });
 
 describe("a rename", () => {
-  const rename = (name: string) =>
+  const namesAfterRenaming = (name: string) =>
     names(planReducer(plan, { type: "scenarioRenamed", id: "b", name }));
 
   test("is trimmed", () => {
-    expect(rename("  Retire early ")).toEqual([
+    expect(namesAfterRenaming("  Retire early ")).toEqual([
       "Retire at 65",
       "Retire early",
       "Part-time",
@@ -75,7 +71,7 @@ describe("a rename", () => {
   });
 
   test("to a blank name keeps the old one", () => {
-    expect(rename("   ")).toEqual(names(plan));
+    expect(namesAfterRenaming("   ")).toEqual(names(plan));
   });
 });
 
@@ -156,3 +152,5 @@ describe("a scenario action the stored plan would refuse", () => {
     },
   );
 });
+
+const names = ({ plan }: StoredPlan) => plan.scenarios.map(({ name }) => name);
