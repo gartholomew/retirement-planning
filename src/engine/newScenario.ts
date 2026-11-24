@@ -47,9 +47,12 @@ export function newScenario(profile: HouseholdProfile): Scenario {
     limits.retirementSpending,
   );
   for (const partner of partners) {
-    const retirementYear = limits.people[partner].plannedRetirementYear;
-    scenario.people[partner].plannedRetirementYear =
-      retirementYear && clamp(people[partner].born.year + 65, retirementYear);
+    const yearTurning65 = people[partner].born.year + 65;
+    // Someone already retired has no range: their retirement date is past.
+    const range = limits.people[partner].plannedRetirementYear;
+    scenario.people[partner].plannedRetirementYear = range
+      ? clamp(yearTurning65, range)
+      : null;
     scenario.assumptions.deathAges[partner] = clamp(
       DEATH_AGE,
       limits.assumptions.deathAges[partner],
