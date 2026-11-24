@@ -22,8 +22,18 @@ interface ScenarioLimits {
     cppStartAge: Range;
     oasStartAge: Range;
   }>;
-  assumptions: Record<Exclude<keyof Assumptions, "deathAges">, Range> & {
+  assumptions: Record<
+    Exclude<
+      keyof Assumptions,
+      "deathAges" | "mortgageRenewalRate" | "mortgagePrepaymentPrivilege"
+    >,
+    Range
+  > & {
     deathAges: PerPartner<Range>;
+    /** null without a mortgage. */
+    mortgageRenewalRate: Range | null;
+    /** null without a mortgage. */
+    mortgagePrepaymentPrivilege: Range | null;
   };
   /** Keyed by the payout's holder. null for someone with no employer shares. */
   equityPayoutYear: PerPartner<Range | null>;
@@ -75,8 +85,8 @@ export function scenarioLimits(
         min: lastYearAlive(partner) - people[partner].born.year,
         max: 120,
       })),
-      mortgageRenewalRate: { min: 0.01, max: 0.1 },
-      mortgagePrepaymentPrivilege: { min: 0, max: 0.25 },
+      mortgageRenewalRate: mortgage && { min: 0.01, max: 0.1 },
+      mortgagePrepaymentPrivilege: mortgage && { min: 0, max: 0.25 },
     },
     equityPayoutYear: eachPartner(
       (partner) =>
