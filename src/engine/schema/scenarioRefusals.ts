@@ -45,8 +45,7 @@ export function scenarioRefusals(
   const { deathAges, ...assumptionRanges } = limits.assumptions;
   for (const partner of partners) {
     const levers = scenario.people[partner];
-    const { plannedRetirementYear, ...fixedLeverRanges } =
-      limits.people[partner];
+    const { plannedRetirementYear, ...leverRanges } = limits.people[partner];
     if (plannedRetirementYear)
       holdWithin(
         plannedRetirementYear,
@@ -62,14 +61,10 @@ export function scenarioRefusals(
         partner,
         "plannedRetirementYear",
       );
-    for (const lever of keysOf(fixedLeverRanges))
-      holdWithin(
-        fixedLeverRanges[lever],
-        levers[lever],
-        "people",
-        partner,
-        lever,
-      );
+    for (const lever of keysOf(leverRanges)) {
+      const range = leverRanges[lever];
+      if (range) holdWithin(range, levers[lever], "people", partner, lever);
+    }
     holdWithin(
       deathAges[partner],
       scenario.assumptions.deathAges[partner],

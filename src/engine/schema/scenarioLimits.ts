@@ -19,6 +19,8 @@ interface ScenarioLimits {
     /** null for someone already retired, whose retirement date is past. */
     plannedRetirementYear: Range | null;
     partTimeYears: Range;
+    /** null for someone already retired, who is paid their household profile's part-time pay. */
+    partTimePay: Range | null;
     cppStartAge: Range;
     oasStartAge: Range;
   }>;
@@ -72,6 +74,10 @@ export function scenarioLimits(
         ? null
         : { min: balanceDate.year + 1, max: people[partner].born.year + 70 },
       partTimeYears: { min: 0, max: 10 },
+      // At most their career pay, on the slider's $1,000 steps: part-time work never pays more than full-time.
+      partTimePay: people[partner].retired
+        ? null
+        : { min: 0, max: Math.floor(people[partner].pay / 1_000) * 1_000 },
       cppStartAge: { min: 60, max: 70 },
       oasStartAge: { min: 65, max: 70 },
     })),
