@@ -17,13 +17,11 @@ const refusedFields = (profile: HouseholdProfile) =>
 const balanceDate = { year: 2026, month: 9 };
 
 describe("numbers", () => {
-  test("keep out NaN and Infinity", () => {
-    for (const balance of [Number.NaN, Infinity, -Infinity]) {
-      const profile = exampleProfileWith({
-        people: { first: { rrsp: { balance } } },
-      });
-      expect(refusedFields(profile)).toEqual(["people.first.rrsp.balance"]);
-    }
+  test.each([Number.NaN, Infinity, -Infinity])("keep out %s", (balance) => {
+    const profile = exampleProfileWith({
+      people: { first: { rrsp: { balance } } },
+    });
+    expect(refusedFields(profile)).toEqual(["people.first.rrsp.balance"]);
   });
 });
 
