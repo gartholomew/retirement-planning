@@ -40,8 +40,7 @@ export function newScenario(profile: HouseholdProfile): Scenario {
     mortgagePrepayments: [],
     oneTimeCosts: [],
   };
-  // Only these values can fall outside their range. Every other default fits whatever the household: part-time pay
-  // of $0 included.
+  // Only these defaults can fall outside a household's limits.
   const limits = scenarioLimits(profile, scenario);
   scenario.retirementSpending = clamp(
     spendingWhileWorking,
