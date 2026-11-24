@@ -14,8 +14,8 @@ import {
 const balanceDate = { year: 2026, month: 9 };
 const decemberBalanceDate = { year: 2026, month: 12 };
 
-describe("a fixed range", () => {
-  // Each slider's range, the same for every household. The renewal rate and prepayment privilege have one with a mortgage.
+describe("a fixed limit", () => {
+  // Each of these limits is the same for every household. The renewal rate's and prepayment privilege's need a mortgage.
   test.each<{
     name: string;
     limit: (limits: ScenarioLimits) => Range | null;
@@ -147,7 +147,7 @@ describe("a death age", () => {
       equityPayout: null,
       oneTimeCosts: [],
     });
-    // Born 1985, they reach 41 in 2026.
+    // Born 1985, they reach 41 in 2026. 120 is the oldest death age the planner offers.
     expect(
       scenarioLimits(profile, scenario).assumptions.deathAges.first,
     ).toEqual({ min: 41, max: 120 });
@@ -172,7 +172,7 @@ describe("a death age's lowest value", () => {
       ],
     });
 
-  test("rises to the year of the holder's own payout", () => {
+  test("rises to the age reached in the year of the holder's own payout", () => {
     const scenario = exampleScenarioWith({
       equityPayout: { holder: "first", year: 2080, amount: 200_000 },
       oneTimeCosts: [],
@@ -183,7 +183,7 @@ describe("a death age's lowest value", () => {
     ).toEqual({ min: 95, max: 120 });
   });
 
-  test("rises to the last one-time cost's year when the other partner dies before it", () => {
+  test("rises to the age reached in the last one-time cost's year when the other partner dies before it", () => {
     // The second, born 1987, dies at 95 in 2082, before the last cost, in 2083. The first, born 1985, is 98 then.
     expect(
       scenarioLimits(profile, scenarioWithSecondDyingAt(95)).assumptions
@@ -225,6 +225,7 @@ describe("an equity payout's year", () => {
       balanceDate: decemberBalanceDate,
       people,
     });
+    // December 2026's period is empty, so the first period is in 2027. Born 1985, they die at 95 in 2080.
     expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
       min: 2027,
       max: 2080,
@@ -254,7 +255,8 @@ describe("a prepayment's year", () => {
       balanceDate,
       mortgage: fcacExampleMortgage,
     });
-    // FCAC's example's 300th monthly payment, counting from September 2026, falls in September 2051.
+    // The balance date is in 2026. FCAC's example's 300th monthly payment, counting from September 2026, falls in
+    // September 2051.
     expect(
       scenarioLimits(profile, exampleScenario).mortgagePrepaymentYear,
     ).toEqual({ min: 2027, max: 2051 });
@@ -284,6 +286,7 @@ describe("a one-time cost's year", () => {
       balanceDate: decemberBalanceDate,
       people,
     });
+    // December 2026's period is empty, so the first period is in 2027. The second, born 1987, dies last, at 97 in 2084.
     expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({
       min: 2027,
       max: 2084,

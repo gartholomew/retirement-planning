@@ -12,12 +12,13 @@ const balanceDate = { year: 2026, month: 9 };
 describe("a value outside its limit", () => {
   test("for retirement spending is refused with its range", () => {
     const scenario = exampleScenarioWith({ retirementSpending: 150_001 });
+    // Retirement spending's limit is the same for every household.
     expect(scenarioRefusals(exampleProfileWith({}), scenario)).toEqual([
       { path: ["retirementSpending"], message: "From 30000 to 150000" },
     ]);
   });
 
-  test("for a working person's retirement year, none included, is refused with its range", () => {
+  test("for a working person's missing retirement year is refused with its range", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: { first: { retired: false, born: { year: 1985, month: 3 } } },
@@ -34,17 +35,19 @@ describe("a value outside its limit", () => {
     ]);
   });
 
-  test("for another lever is refused with its range", () => {
+  test("for the CPP start age is refused with its range", () => {
     const scenario = exampleScenarioWith({
       people: { first: { cppStartAge: 71 } },
     });
+    // The CPP start age's limit is the same for every household.
     expect(scenarioRefusals(exampleProfileWith({}), scenario)).toEqual([
       { path: ["people", "first", "cppStartAge"], message: "From 60 to 70" },
     ]);
   });
 
-  test("for an assumption is refused with its range", () => {
+  test("for inflation is refused with its range", () => {
     const scenario = exampleScenarioWith({ assumptions: { inflation: 0.07 } });
+    // Inflation's limit is the same for every household.
     expect(scenarioRefusals(exampleProfileWith({}), scenario)).toEqual([
       { path: ["assumptions", "inflation"], message: "From 0 to 0.06" },
     ]);
@@ -60,7 +63,7 @@ describe("a value outside its limit", () => {
       equityPayout: null,
       oneTimeCosts: [],
     });
-    // Born 1985, they reach 41 in 2026.
+    // Born 1985, they reach 41 in 2026. 120 is the oldest death age the planner offers.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
         path: ["assumptions", "deathAges", "first"],
@@ -128,7 +131,7 @@ describe("a value outside its limit", () => {
 });
 
 describe("limits acting together", () => {
-  test("refuse a death age lowered past the holder's payout, and the payout's year, which stays where it is", () => {
+  test("refuse a death age lowered past the holder's payout, and the payout's year, without moving the payout", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
@@ -143,7 +146,7 @@ describe("limits acting together", () => {
       equityPayout: { holder: "first", year: 2080, amount: 200_000 },
       oneTimeCosts: [],
     });
-    // Born 1985, they're 95 in the payout's year, 2080, and die at 94 in 2079.
+    // Born 1985, they're 95 in the payout's year, 2080. At 94, they die in 2079.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
         path: ["assumptions", "deathAges", "first"],
@@ -169,8 +172,8 @@ describe("limits acting together", () => {
         { year: 2070, label: "Car", amount: 30_000 },
       ],
     });
-    // The first, born 1985, dies in 2080, and the second, born 1987, in 2082: both before the last cost, in 2083.
-    // Raising the first to 98, or the second to 96, would fix that.
+    // The first, born 1985, dies at 95 in 2080. The second, born 1987, dies at 95 in 2082. The last cost is in 2083.
+    // A death age of 98 for the first, or 96 for the second, keeps someone alive in 2083.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
         path: ["assumptions", "deathAges", "first"],
@@ -228,7 +231,7 @@ describe("the headline", () => {
 });
 
 describe("a planned retirement year", () => {
-  test("for someone already retired, is none", () => {
+  test("is refused for someone already retired", () => {
     const profile = exampleProfileWith({
       people: { first: { retired: true } },
     });
