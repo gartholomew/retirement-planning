@@ -91,6 +91,26 @@ describe("a fixed range", () => {
   );
 });
 
+describe("the renewal rate and prepayment privilege", () => {
+  test("have no range without a mortgage", () => {
+    const outsideTheirRanges = exampleScenarioWith({
+      assumptions: { mortgageRenewalRate: 0.5, mortgagePrepaymentPrivilege: 1 },
+    });
+    expect(
+      refusedFields(exampleProfileWith({ mortgage: null }), outsideTheirRanges),
+    ).toEqual([]);
+    expect(
+      refusedFields(
+        exampleProfileWith({ mortgage: fcacExampleMortgage }),
+        outsideTheirRanges,
+      ),
+    ).toEqual([
+      "assumptions.mortgageRenewalRate",
+      "assumptions.mortgagePrepaymentPrivilege",
+    ]);
+  });
+});
+
 describe("the headline", () => {
   test("isn't the earliest retirement date when both are retired", () => {
     const bothRetired = exampleProfileWith({

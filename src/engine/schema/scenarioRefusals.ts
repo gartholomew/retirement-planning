@@ -42,7 +42,7 @@ export function scenarioRefusals(
     scenario.retirementSpending,
     "retirementSpending",
   );
-  const { deathAges, ...fixedAssumptionRanges } = limits.assumptions;
+  const { deathAges, ...assumptionRanges } = limits.assumptions;
   for (const partner of partners) {
     const levers = scenario.people[partner];
     const { plannedRetirementYear, ...fixedLeverRanges } =
@@ -78,13 +78,16 @@ export function scenarioRefusals(
       partner,
     );
   }
-  for (const assumption of keysOf(fixedAssumptionRanges))
-    holdWithin(
-      fixedAssumptionRanges[assumption],
-      scenario.assumptions[assumption],
-      "assumptions",
-      assumption,
-    );
+  for (const assumption of keysOf(assumptionRanges)) {
+    const range = assumptionRanges[assumption];
+    if (range)
+      holdWithin(
+        range,
+        scenario.assumptions[assumption],
+        "assumptions",
+        assumption,
+      );
+  }
 
   const { equityPayout, mortgagePrepayments } = scenario;
   if (equityPayout) {
