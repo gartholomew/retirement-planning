@@ -128,6 +128,12 @@ export const householdProfileSchema = z
           ["people", partner, "yearsAbroad"],
           `At most ${String(yearsSince18)}`,
         );
+      // A retirement date is from the year after the balance date's to the year they turn 70.
+      if (!person.retired && balanceDate.year - person.born.year >= 70)
+        refuse(
+          ["people", partner, "retired"],
+          "Must be retired by the year they turn 70",
+        );
       if ((person.employerShares?.purchaseYear ?? 0) > balanceDate.year)
         refuse(
           ["people", partner, "employerShares", "purchaseYear"],

@@ -53,6 +53,21 @@ describe("each person", () => {
     expect(abroad(22)).toEqual(["people.second.yearsAbroad"]);
   });
 
+  test("still working, reaches at most 69 in the balance date's year", () => {
+    const bornIn = (year: number, retired: boolean) =>
+      refusedFields(
+        exampleProfileWith({
+          balanceDate,
+          people: { first: { born: { year, month: 12 }, retired } },
+        }),
+      );
+    // Reaches 69 in 2026, so can still retire in 2027, the year they turn 70.
+    expect(bornIn(1957, false)).toEqual([]);
+    // Reaches 70 in 2026, so every retirement date from 2027 on is too late.
+    expect(bornIn(1956, false)).toEqual(["people.first.retired"]);
+    expect(bornIn(1956, true)).toEqual([]);
+  });
+
   test("last bought employer shares no later than the balance date's year", () => {
     const boughtIn = (purchaseYear: number) =>
       refusedFields(
