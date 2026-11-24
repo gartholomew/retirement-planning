@@ -311,7 +311,7 @@ describe("a death age's lowest value", () => {
       );
     // The first, born 1985, dies in 2080 at 95, before the last cost, in 2083. The second, born 1987, is 96 then.
     expect(refusalsDyingAt(95, 96)).toEqual([]);
-    // Now both die before it, so either could live to it: the first, at 98.
+    // Now both die before the last cost. Raising the first to 98, or the second to 96, would fix that.
     expect(refusalsDyingAt(95, 95)).toEqual([
       {
         path: ["assumptions", "deathAges", "first"],
@@ -323,7 +323,7 @@ describe("a death age's lowest value", () => {
       },
       { path: ["oneTimeCosts", 0, "year"], message: "From 2026 to 2082" },
     ]);
-    // The second outlives the last cost, so the first's stays the age reached in 2026.
+    // The second outlives the last cost, so the first's lowest stays 41, the age reached in 2026.
     expect(refusalsDyingAt(41, 97)).toEqual([]);
   });
 });
@@ -470,7 +470,7 @@ describe("a one-time cost", () => {
     ]);
     // The second dies last, at 97: born 1987.
     expect(scenarioRefusals(profile, scenarioWithCostIn(2084))).toEqual([]);
-    // Both die before it, so each death age rises to reach it.
+    // Both die before the cost, so both death ages are refused, and so is the cost's year.
     expect(scenarioRefusals(profile, scenarioWithCostIn(2085))).toEqual([
       {
         path: ["assumptions", "deathAges", "first"],

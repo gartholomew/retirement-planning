@@ -14,16 +14,13 @@ import {
   type ScenarioLimits,
 } from "@/engine/schema/scenarioLimits";
 
-/** A value a scenario can't hold, at its place in the scenario, and why. */
+/** A value the scenario can't hold: where it is, and why. */
 interface Refusal {
   path: Path;
   message: string;
 }
 
-/**
- * What a scenario can't hold given its household profile: the scenario limits, and the rules that aren't limits. The
- * engine never sees a scenario with any.
- */
+/** Every value that breaks a scenario limit or another rule. The engine only runs a scenario with none. */
 export function scenarioRefusals(
   profile: HouseholdProfile,
   scenario: Scenario,
@@ -49,7 +46,7 @@ export function scenarioRefusals(
 
 type Path = (string | number)[];
 
-/** Solving for the earliest retirement date needs someone still working, whose retirement date it finds. */
+/** Solving for the earliest retirement date needs someone still working. */
 function headlineRefusals(
   { headline }: Scenario,
   { people }: ScenarioLimits,
@@ -77,7 +74,7 @@ function personLeverRefusals(
   ];
 }
 
-/** Someone working retires within their range. Someone already retired, who has none, has no retirement date. */
+/** A working person's retirement date is within their range. Someone already retired has neither. */
 function retirementYearRefusals(
   year: number | null,
   range: Range | null,
@@ -122,7 +119,7 @@ function oneTimeEventRefusals(
   ];
 }
 
-/** Only someone holding employer shares has a payout, within their range of years. */
+/** The payout's holder holds employer shares, and its year is within their range. */
 function equityPayoutRefusals(
   payout: EquityPayout | null,
   rangeByHolder: PerPartner<Range | null>,
@@ -136,7 +133,7 @@ function equityPayoutRefusals(
   return refusalsIfOutside(range, payout.year, ["equityPayout", "year"]);
 }
 
-/** Prepayments need a mortgage, and come one a year within its range of years, each at least the minimum. */
+/** Prepayments need a mortgage. Each is within its range of years, at most one a year, and at least the minimum. */
 function prepaymentRefusals(
   prepayments: MortgagePrepayment[],
   range: Range | null,
@@ -149,8 +146,7 @@ function prepaymentRefusals(
     const refusals = refusalsIfOutside(range, year, [...path, "year"]);
     if (prepayments.findIndex((other) => other.year === year) !== i)
       refusals.push({ path: [...path, "year"], message: "One a year" });
-    // An amount isn't one of the scenario limits: its highest is what the prepayment privilege allows that year,
-    // which the projection cuts a larger amount to.
+    // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.
     if (amount < MINIMUM_PREPAYMENT)
       refusals.push({
         path: [...path, "amount"],
@@ -172,7 +168,7 @@ function rangeRefusals<Key extends string>(
   });
 }
 
-/** One refusal for a value outside its range, which null always is, and none otherwise. */
+/** A refusal for a value that's null or outside its range. */
 function refusalsIfOutside(
   { min, max }: Range,
   value: number | null,

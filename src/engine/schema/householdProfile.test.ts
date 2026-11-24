@@ -61,7 +61,7 @@ describe("each person", () => {
           people: { first: { born: { year, month: 12 }, retired } },
         }),
       );
-    // Reaches 69 in 2026, so can retire in 2027, the year they turn 70: a retirement date's latest.
+    // Reaches 69 in 2026, so can still retire in 2027, the year they turn 70.
     expect(bornIn(1957, false)).toEqual([]);
     // Reaches 70 in 2026, so every retirement date from 2027 on is too late.
     expect(bornIn(1956, false)).toEqual(["people.first.retired"]);

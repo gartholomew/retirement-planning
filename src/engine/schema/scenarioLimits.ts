@@ -36,7 +36,6 @@ export interface ScenarioLimits {
   oneTimeCostYear: Range;
 }
 
-/** The limits of one person's levers, `PersonLevers`. */
 export interface PersonLeverLimits {
   /** null for someone already retired, whose retirement date is past. */
   plannedRetirementYear: Range | null;
@@ -47,7 +46,7 @@ export interface PersonLeverLimits {
   oasStartAge: Range;
 }
 
-/** The scenario limits for this household, given the rest of the scenario: its death ages and one-time events. */
+/** Some limits depend on the scenario itself: its death ages and one-time events. */
 export function scenarioLimits(
   profile: HouseholdProfile,
   scenario: Scenario,
@@ -58,7 +57,7 @@ export function scenarioLimits(
     (partner) =>
       people[partner].born.year + scenario.assumptions.deathAges[partner],
   );
-  // One-time items land in the first period, which is empty when the balance date is in December.
+  // One-time events start in the first period's year. When the balance date is in December, that period is empty.
   const firstPeriodYear =
     balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
   return {
@@ -114,7 +113,7 @@ function personLeverLimits(
   return {
     ...fixedRanges.levers,
     plannedRetirementYear: { min: balanceDate.year + 1, max: born.year + 70 },
-    // Part-time work never pays more than full-time.
+    // Part-time pay is never more than career pay.
     partTimePay: { min: 0, max: pay },
   };
 }
@@ -129,7 +128,7 @@ function lastYearAlive(
   // Their payout needs them alive.
   if (equityPayout?.holder === partner)
     year = Math.max(year, equityPayout.year);
-  // So does a one-time cost after the other partner's death.
+  // A one-time cost after the other partner's death needs them alive too.
   for (const cost of oneTimeCosts)
     if (deathYears[otherPartner(partner)] < cost.year)
       year = Math.max(year, cost.year);
@@ -144,7 +143,7 @@ const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
 const otherPartner = (partner: Partner): Partner =>
   partner === "first" ? "second" : "first";
 
-// The ranges the sliders offer, whatever the household.
+// The same for every household.
 const fixedRanges = {
   retirementSpending: { min: 30_000, max: 150_000 },
   levers: {

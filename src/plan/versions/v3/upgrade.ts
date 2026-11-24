@@ -1,9 +1,8 @@
 import { perPartner, z, type Partner } from "@/engine";
 import type { Upgrade } from "@/plan/migrations";
 
-// Version 3 moved each lever's, assumption's and one-time event's limits out of the stored shape, and limited a
-// working person's part-time pay to their career pay. Every plan version 2 opens fits version 3's limits but that one,
-// which this lowers to fit.
+// Version 3 moved the scenario limits out of the stored shape, and capped a working person's part-time pay at their
+// career pay. Version 2 plans meet every other version 3 limit, so this only lowers part-time pay above career pay.
 export const upgrade: Upgrade = {
   from: 2,
   apply: (storedPlan) => {
