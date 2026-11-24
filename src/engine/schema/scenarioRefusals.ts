@@ -1,9 +1,5 @@
 import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import {
-  partners,
-  type Partner,
-  type PerPartner,
-} from "@/engine/schema/partners";
+import { partners, type PerPartner } from "@/engine/schema/partners";
 import type {
   Assumptions,
   EquityPayout,
@@ -13,6 +9,7 @@ import type {
 } from "@/engine/schema/scenario";
 import {
   scenarioLimits,
+  type LeverLimits,
   type Range,
   type ScenarioLimits,
 } from "@/engine/schema/scenarioLimits";
@@ -34,7 +31,7 @@ export function scenarioRefusals(
   const limits = scenarioLimits(profile, scenario);
   return [
     ...headlineRefusals(scenario, limits),
-    ...refusalIfOutside(
+    ...refusalsIfOutside(
       limits.retirementSpending,
       scenario.retirementSpending,
       ["retirementSpending"],
@@ -52,7 +49,7 @@ export function scenarioRefusals(
       limits.mortgagePrepaymentYear,
     ),
     ...scenario.oneTimeCosts.flatMap(({ year }, i) =>
-      refusalIfOutside(limits.oneTimeCostYear, year, [
+      refusalsIfOutside(limits.oneTimeCostYear, year, [
         "oneTimeCosts",
         i,
         "year",
@@ -63,7 +60,7 @@ export function scenarioRefusals(
 
 type Path = (string | number)[];
 
-/** The date solver needs someone working, whose retirement date it can find. */
+/** Solving for the earliest retirement date needs someone still working, whose retirement date it finds. */
 function headlineRefusals(
   { headline }: Scenario,
   { people }: ScenarioLimits,
@@ -78,7 +75,7 @@ function headlineRefusals(
 
 function leverRefusals(
   levers: PersonLevers,
-  { plannedRetirementYear, ...ranges }: ScenarioLimits["people"][Partner],
+  { plannedRetirementYear, ...ranges }: LeverLimits,
   path: Path,
 ): Refusal[] {
   return [
@@ -91,13 +88,13 @@ function leverRefusals(
   ];
 }
 
-/** Someone working retires within their years. Someone already retired, who has none, has no retirement date. */
+/** Someone working retires within their range. Someone already retired, who has none, has no retirement date. */
 function retirementYearRefusals(
   year: number | null,
-  years: Range | null,
+  range: Range | null,
   path: Path,
 ): Refusal[] {
-  if (years) return refusalIfOutside(years, year, path);
+  if (range) return refusalsIfOutside(range, year, path);
   return year === null
     ? []
     : [{ path, message: "None for someone already retired" }];
@@ -110,7 +107,7 @@ function assumptionRefusals(
   return [
     ...rangeRefusals(assumptions, ranges, ["assumptions"]),
     ...partners.flatMap((partner) =>
-      refusalIfOutside(deathAges[partner], assumptions.deathAges[partner], [
+      refusalsIfOutside(deathAges[partner], assumptions.deathAges[partner], [
         "assumptions",
         "deathAges",
         partner,
@@ -119,31 +116,31 @@ function assumptionRefusals(
   ];
 }
 
-/** Only someone holding employer shares has a payout, within its holder's years. */
+/** Only someone holding employer shares has a payout, within their range of years. */
 function equityPayoutRefusals(
   payout: EquityPayout | null,
-  years: PerPartner<Range | null>,
+  rangeByHolder: PerPartner<Range | null>,
 ): Refusal[] {
   if (!payout) return [];
-  const range = years[payout.holder];
+  const range = rangeByHolder[payout.holder];
   if (!range)
     return [
       { path: ["equityPayout", "holder"], message: "Holds no employer shares" },
     ];
-  return refusalIfOutside(range, payout.year, ["equityPayout", "year"]);
+  return refusalsIfOutside(range, payout.year, ["equityPayout", "year"]);
 }
 
-/** Prepayments need a mortgage, and come one a year within its years, each at least the minimum. */
+/** Prepayments need a mortgage, and come one a year within its range of years, each at least the minimum. */
 function prepaymentRefusals(
   prepayments: MortgagePrepayment[],
-  years: Range | null,
+  range: Range | null,
 ): Refusal[] {
   if (!prepayments.length) return [];
-  if (!years)
+  if (!range)
     return [{ path: ["mortgagePrepayments"], message: "Needs a mortgage" }];
   return prepayments.flatMap(({ year, amount }, i) => {
     const path = ["mortgagePrepayments", i];
-    const refusals = refusalIfOutside(years, year, [...path, "year"]);
+    const refusals = refusalsIfOutside(range, year, [...path, "year"]);
     if (prepayments.findIndex((other) => other.year === year) !== i)
       refusals.push({ path: [...path, "year"], message: "One a year" });
     // An amount isn't one of the scenario limits: its highest is what the prepayment privilege allows that year,
@@ -165,12 +162,12 @@ function rangeRefusals<Key extends string>(
 ): Refusal[] {
   return keysOf(ranges).flatMap((key) => {
     const range = ranges[key];
-    return range ? refusalIfOutside(range, values[key], [...path, key]) : [];
+    return range ? refusalsIfOutside(range, values[key], [...path, key]) : [];
   });
 }
 
-/** A refusal for a value outside its range, which null always is. */
-function refusalIfOutside(
+/** One refusal for a value outside its range, which null always is, and none otherwise. */
+function refusalsIfOutside(
   { min, max }: Range,
   value: number | null,
   path: Path,

@@ -21,7 +21,7 @@ describe("a new scenario", () => {
       cppStartAge: 65,
       oasStartAge: 65,
     };
-    // The assumptions' figures are the yearly figures' to test, with their source.
+    // The default assumptions' figures are left out: they'll be tested beside their PAG 2026 source.
     expect(newScenario(profile)).toMatchObject({
       headline: "sustainableSpending",
       // The household's spending while working, which, like retirement spending, leaves out the mortgage.
