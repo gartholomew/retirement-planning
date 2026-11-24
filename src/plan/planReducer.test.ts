@@ -1,30 +1,25 @@
-import { expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { exampleScenario } from "@/engine";
-import { examplePlan } from "@/plan/examplePlan";
-import { planReducer } from "@/plan/planReducer";
-import type { SavedScenario, StoredPlan } from "@/plan/storedPlanSchema";
+import { exampleScenarioWith } from "@/engine/exampleHousehold.helpers.test";
+import {
+  examplePlanWith,
+  savedScenarioWith,
+} from "@/plan/examplePlan.helpers.test";
+import { planReducer, type PlanAction } from "@/plan/planReducer";
+import type { StoredPlan } from "@/plan/storedPlanSchema";
 
-const scenario = (id: string, name: string): SavedScenario => ({
-  ...exampleScenario,
-  id,
-  name,
-});
-const withScenarios = (...scenarios: SavedScenario[]): StoredPlan => ({
-  ...examplePlan,
-  plan: { ...examplePlan.plan, scenarios },
-});
 const names = ({ plan }: StoredPlan) => plan.scenarios.map(({ name }) => name);
 
-const first = scenario("a", "Retire at 65");
-const second = scenario("b", "Scenario 2");
-const third = scenario("c", "Part-time");
-const plan = withScenarios(first, second, third);
+const first = savedScenarioWith({ id: "a", name: "Retire at 65" });
+const second = savedScenarioWith({ id: "b", name: "Scenario 2" });
+const third = savedScenarioWith({ id: "c", name: "Part-time" });
+const plan = examplePlanWith({ plan: { scenarios: [first, second, third] } });
 
 test("a changed scenario is saved in its place, leaving the rest of the plan alone", () => {
   const changed = { ...second, retirementSpending: 72_000 };
   expect(
     planReducer(plan, { type: "scenarioChanged", scenario: changed }),
-  ).toEqual(withScenarios(first, changed, third));
+  ).toEqual(examplePlanWith({ plan: { scenarios: [first, changed, third] } }));
 });
 
 test('a new scenario goes last, named "Scenario N" for the first N from the count up that isn\'t taken', () => {
@@ -33,8 +28,20 @@ test('a new scenario goes last, named "Scenario N" for the first N from the coun
     id: "d",
     scenario: exampleScenario,
   });
-  expect(added.plan.scenarios.at(-1)).toEqual(scenario("d", "Scenario 4"));
-  const taken = withScenarios(first, second, scenario("c", "Scenario 4"));
+  expect(added.plan.scenarios.at(-1)).toEqual({
+    ...exampleScenario,
+    id: "d",
+    name: "Scenario 4",
+  });
+  const taken = examplePlanWith({
+    plan: {
+      scenarios: [
+        first,
+        second,
+        savedScenarioWith({ id: "c", name: "Scenario 4" }),
+      ],
+    },
+  });
   expect(
     names(
       planReducer(taken, {
@@ -63,17 +70,67 @@ test("a duplicate goes right after its original as its copy", () => {
     id: "b",
     copyId: "d",
   });
+  const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
   expect(duplicated).toEqual(
-    withScenarios(first, second, scenario("d", "Scenario 2 (copy)"), third),
+    examplePlanWith({ plan: { scenarios: [first, second, copy, third] } }),
   );
 });
 
 test("a deleted scenario goes, unless it's the only one", () => {
   expect(planReducer(plan, { type: "scenarioDeleted", id: "b" })).toEqual(
-    withScenarios(first, third),
+    examplePlanWith({ plan: { scenarios: [first, third] } }),
   );
-  const onlyOne = withScenarios(first);
+  const onlyOne = examplePlanWith({ plan: { scenarios: [first] } });
   expect(planReducer(onlyOne, { type: "scenarioDeleted", id: "a" })).toBe(
     onlyOne,
+  );
+});
+
+describe("a scenario action the stored plan would refuse", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The scenario limits cap retirement spending at $150,000. The plan's first scenario already has id "a".
+  test.each<[string, PlanAction, (string | number)[]]>([
+    [
+      "a changed scenario's spending",
+      {
+        type: "scenarioChanged",
+        scenario: { ...second, retirementSpending: 150_001 },
+      },
+      ["plan", "scenarios", 1, "retirementSpending"],
+    ],
+    [
+      "a new scenario's spending",
+      {
+        type: "scenarioAdded",
+        id: "d",
+        scenario: exampleScenarioWith({ retirementSpending: 150_001 }),
+      },
+      ["plan", "scenarios", 3, "retirementSpending"],
+    ],
+    [
+      "a new scenario's id",
+      { type: "scenarioAdded", id: "a", scenario: exampleScenario },
+      ["plan", "scenarios", 3, "id"],
+    ],
+    [
+      "a copy's id",
+      { type: "scenarioDuplicated", id: "b", copyId: "a" },
+      ["plan", "scenarios", 2, "id"],
+    ],
+  ])(
+    "leaves the plan as it was, and logs the refusal of %s",
+    (_, action, refusedPath) => {
+      const consoleError = vi
+        .spyOn(console, "error")
+        .mockImplementation(() => undefined);
+      expect(planReducer(plan, action)).toBe(plan);
+      expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+        `planReducer ignored a ${action.type} the stored plan refuses:`,
+        [expect.objectContaining({ path: refusedPath })],
+      );
+    },
   );
 });

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { examplePlan } from "@/plan/examplePlan";
+import { examplePlanWith } from "@/plan/examplePlan.helpers.test";
 import { SCHEMA_VERSION } from "@/plan/migrations";
 import { loadPlan, openStoredPlan, savePlan } from "@/plan/storage";
 
@@ -88,8 +89,9 @@ test.each([
 
 test("a plan that fails validation is never saved, so storage keeps one the next load opens", () => {
   const storage = storageHolding(JSON.stringify(examplePlan));
-  const broken = structuredClone(examplePlan);
-  broken.plan.householdProfile.spendingWhileWorking = Number.NaN;
+  const broken = examplePlanWith({
+    plan: { householdProfile: { spendingWhileWorking: Number.NaN } },
+  });
   expect(() => {
     savePlan(storage, broken);
   }).toThrow();

@@ -1,18 +1,12 @@
 import { expect, expectTypeOf, test } from "vitest";
+import { z, type YearMonth } from "@/engine";
+import { fcacExampleMortgage } from "@/engine/exampleHousehold.helpers.test";
 import {
-  exampleHouseholdProfile,
-  exampleScenario,
-  z,
-  type HouseholdProfile,
-  type YearMonth,
-} from "@/engine";
-import { examplePlan } from "@/plan/examplePlan";
+  examplePlanWith,
+  savedScenarioWith,
+} from "@/plan/examplePlan.helpers.test";
 import { SCHEMA_VERSION } from "@/plan/migrations";
-import {
-  storedPlanSchema,
-  type SavedScenario,
-  type StoredPlan,
-} from "@/plan/storedPlanSchema";
+import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
 
 // Checked by tsc: the documented interfaces and the schema can't drift apart.
 test("the stored plan parses to exactly its documented type", () => {
@@ -26,87 +20,62 @@ test("the stored plan's shape matches this version's snapshot", async () => {
   ).toMatchFileSnapshot(`./versions/v${String(SCHEMA_VERSION)}/schema.json`);
 });
 
-// The fields a stored plan is refused on, as dotted paths.
-const refusedFields = (storedPlan: StoredPlan) =>
-  storedPlanSchema
-    .safeParse(storedPlan)
-    .error?.issues.map(({ path }) => path.join(".")) ?? [];
-
-// The example plan with this household profile and these scenarios.
-const planWith = (
-  householdProfile: HouseholdProfile,
-  ...scenarios: SavedScenario[]
-): StoredPlan => ({
-  ...examplePlan,
-  plan: { householdProfile, scenarios },
-});
-
-const savedScenario = (id: string, firstRetires: number): SavedScenario => ({
-  ...exampleScenario,
-  id,
-  name: id,
-  people: {
-    ...exampleScenario.people,
-    first: {
-      ...exampleScenario.people.first,
-      plannedRetirementYear: firstRetires,
-    },
-  },
-});
-
 test("a scenario that doesn't fit its household is refused at its place in the plan", () => {
-  const profile = {
-    ...exampleHouseholdProfile,
-    balanceDate: { year: 2026, month: 9 },
-  };
+  const scenarioRetiringIn = (id: string, plannedRetirementYear: number) =>
+    savedScenarioWith({ id, people: { first: { plannedRetirementYear } } });
   // 2026 is the balance date's year, which has begun.
-  const plan = planWith(
-    profile,
-    savedScenario("a", 2027),
-    savedScenario("b", 2026),
-  );
-  expect(refusedFields(plan)).toEqual([
-    "plan.scenarios.1.people.first.plannedRetirementYear",
+  const plan = examplePlanWith({
+    plan: {
+      householdProfile: { balanceDate: { year: 2026, month: 9 } },
+      scenarios: [scenarioRetiringIn("a", 2027), scenarioRetiringIn("b", 2026)],
+    },
+  });
+  expect(storedPlanSchema.safeParse(plan).error?.issues).toMatchObject([
+    {
+      path: [
+        "plan",
+        "scenarios",
+        1,
+        "people",
+        "first",
+        "plannedRetirementYear",
+      ],
+    },
   ]);
 });
 
 test("each scenario keeps its own id", () => {
-  const withIds = (...ids: string[]) =>
-    refusedFields(
-      planWith(
-        exampleHouseholdProfile,
-        ...ids.map((id) => savedScenario(id, 2050)),
-      ),
-    );
-  expect(withIds("a", "b")).toEqual([]);
-  expect(withIds("a", "a")).toEqual(["plan.scenarios.1.id"]);
+  const issuesWithIds = (...ids: string[]) =>
+    storedPlanSchema.safeParse(
+      examplePlanWith({
+        plan: { scenarios: ids.map((id) => savedScenarioWith({ id })) },
+      }),
+    ).error?.issues;
+  expect(issuesWithIds("a", "b")).toBeUndefined();
+  expect(issuesWithIds("a", "a")).toMatchObject([
+    { path: ["plan", "scenarios", 1, "id"] },
+  ]);
 });
 
 test("the mortgage balance has an update month exactly when there's a mortgage", () => {
-  const { mortgage } = exampleHouseholdProfile;
   const updated = { year: 2026, month: 9 };
-  const months = (
+  const issuesWithMonth = (
     hasMortgage: boolean,
     mortgageBalance: YearMonth | null,
-  ): string[] =>
-    refusedFields({
-      ...examplePlan,
-      plan: {
-        ...examplePlan.plan,
-        householdProfile: {
-          ...exampleHouseholdProfile,
-          mortgage: hasMortgage ? mortgage : null,
+  ) =>
+    storedPlanSchema.safeParse(
+      examplePlanWith({
+        plan: {
+          householdProfile: {
+            mortgage: hasMortgage ? fcacExampleMortgage : null,
+          },
         },
-      },
-      positionUpdateMonths: {
-        ...examplePlan.positionUpdateMonths,
-        mortgageBalance,
-      },
-    });
-  expect(months(true, updated)).toEqual([]);
-  expect(months(false, null)).toEqual([]);
-  expect(months(false, updated)).toEqual([
-    "positionUpdateMonths.mortgageBalance",
-  ]);
-  expect(months(true, null)).toEqual(["positionUpdateMonths.mortgageBalance"]);
+        positionUpdateMonths: { mortgageBalance },
+      }),
+    ).error?.issues;
+  const refused = [{ path: ["positionUpdateMonths", "mortgageBalance"] }];
+  expect(issuesWithMonth(true, updated)).toBeUndefined();
+  expect(issuesWithMonth(false, null)).toBeUndefined();
+  expect(issuesWithMonth(false, updated)).toMatchObject(refused);
+  expect(issuesWithMonth(true, null)).toMatchObject(refused);
 });

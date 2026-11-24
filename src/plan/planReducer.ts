@@ -1,7 +1,11 @@
 import type { Scenario } from "@/engine";
-import type { SavedScenario, StoredPlan } from "@/plan/storedPlanSchema";
+import {
+  storedPlanSchema,
+  type SavedScenario,
+  type StoredPlan,
+} from "@/plan/storedPlanSchema";
 
-// New ids come in the action, so the reducer stays pure.
+// New ids come in the action, so the same action on the same plan always gives the same result.
 export type PlanAction =
   | { type: "scenarioChanged"; scenario: SavedScenario }
   | { type: "scenarioAdded"; id: string; scenario: Scenario }
@@ -9,8 +13,20 @@ export type PlanAction =
   | { type: "scenarioDuplicated"; id: string; copyId: string }
   | { type: "scenarioDeleted"; id: string };
 
-/** The reducer behind the UI's one `useReducer`, which holds the plan as it's stored. */
+/** The reducer behind the UI's one `useReducer`, which holds the plan as it's stored. It ignores an action that would leave the plan refused, so the next load always opens it. */
 export function planReducer(state: StoredPlan, action: PlanAction): StoredPlan {
+  const next = nextState(state, action);
+  const result = storedPlanSchema.safeParse(next);
+  if (result.success) return next;
+  // A caller checks a change before dispatching it. A refused action means a caller skipped that check.
+  console.error(
+    `planReducer ignored a ${action.type} the stored plan refuses:`,
+    result.error.issues,
+  );
+  return state;
+}
+
+function nextState(state: StoredPlan, action: PlanAction): StoredPlan {
   const { scenarios } = state.plan;
   const withScenarios = (next: SavedScenario[]): StoredPlan => ({
     ...state,
