@@ -3,11 +3,57 @@ import {
   exampleProfileWith,
   exampleScenarioWith,
   fcacExampleMortgage,
+  type DeepPartial,
 } from "@/engine/exampleHousehold.helpers.test";
-import type { Headline } from "@/engine/schema/scenario";
+import type { Headline, Scenario } from "@/engine/schema/scenario";
 import { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
 
 const balanceDate = { year: 2026, month: 9 };
+
+describe("a value the scenario schema refuses", () => {
+  // The scenario schema wants each number finite, each year whole and each one-time cost more than $0.
+  // The balance date is in 2026, so a one-time cost in 2025 also breaks its limit.
+  test.each<{
+    name: string;
+    changes: DeepPartial<Scenario>;
+    path: (string | number)[];
+    message: string;
+  }>([
+    {
+      name: "NaN for retirement spending",
+      changes: { retirementSpending: Number.NaN },
+      path: ["retirementSpending"],
+      message: "Invalid input: expected number, received NaN",
+    },
+    {
+      name: "Infinity for a one-time cost's amount",
+      changes: {
+        oneTimeCosts: [{ year: 2030, label: "Roof", amount: Infinity }],
+      },
+      path: ["oneTimeCosts", 0, "amount"],
+      message: "Invalid input: expected number, received Infinity",
+    },
+    {
+      name: "a one-time cost's year that isn't whole",
+      changes: {
+        oneTimeCosts: [{ year: 2025.5, label: "Roof", amount: 25_000 }],
+      },
+      path: ["oneTimeCosts", 0, "year"],
+      message: "Invalid input: expected int, received number",
+    },
+    {
+      name: "a one-time cost of $0",
+      changes: { oneTimeCosts: [{ year: 2030, label: "Roof", amount: 0 }] },
+      path: ["oneTimeCosts", 0, "amount"],
+      message: "Too small: expected number to be >0",
+    },
+  ])("such as $name gives only Zod's refusal", ({ changes, path, message }) => {
+    const profile = exampleProfileWith({ balanceDate });
+    expect(scenarioRefusals(profile, exampleScenarioWith(changes))).toEqual([
+      { path, message },
+    ]);
+  });
+});
 
 describe("a value outside its limit", () => {
   test("for retirement spending is refused with its range", () => {
