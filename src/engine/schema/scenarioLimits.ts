@@ -3,9 +3,13 @@ import type {
   HouseholdProfile,
   Person,
 } from "@/engine/schema/householdProfile";
-import type { Partner, PerPartner } from "@/engine/schema/partners";
+import {
+  eachPartner,
+  type Partner,
+  type PerPartner,
+} from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
-import type { YearMonth } from "@/engine/schema/yearMonth";
+import { openingYearOf, type YearMonth } from "@/engine/schema/yearMonth";
 
 export interface Range {
   min: number;
@@ -57,9 +61,8 @@ export function scenarioLimits(
     (partner) =>
       people[partner].born.year + scenario.assumptions.deathAges[partner],
   );
-  // One-time events start in the opening year, which is the next year when the balance date is in December.
-  const openingYear =
-    balanceDate.month === 12 ? balanceDate.year + 1 : balanceDate.year;
+  // One-time events start in the opening year.
+  const openingYear = openingYearOf(balanceDate);
   return {
     retirementSpending: fixedRanges.retirementSpending,
     people: eachPartner((partner) =>
@@ -134,11 +137,6 @@ function lastYearAlive(
       year = Math.max(year, cost.year);
   return year;
 }
-
-const eachPartner = <T>(value: (partner: Partner) => T): PerPartner<T> => ({
-  first: value("first"),
-  second: value("second"),
-});
 
 const otherPartner = (partner: Partner): Partner =>
   partner === "first" ? "second" : "first";
