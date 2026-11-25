@@ -130,6 +130,14 @@ _Avoid_: FIRE date, FI date, freedom date
 The answer a scenario is solved for: its sustainable spending or its earliest retirement date.
 _Avoid_: Result, answer, FI number
 
+**Lowest point**:
+The smallest the household's investments get, in today's dollars, between the first retirement date and the last death. It is $0 when the money runs out.
+_Avoid_: Low point, trough, minimum balance
+
+**What's left**:
+The household's investments at the last death, in today's dollars, before estate costs and before the tax owed on RRSPs and RRIFs at that death.
+_Avoid_: Estate, legacy, ending balance, terminal value
+
 **Spending rule**:
 How retirement spending responds to investment results, for example a cut after a market fall.
 _Avoid_: Withdrawal strategy, guardrails, flexible spending
