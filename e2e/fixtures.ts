@@ -19,6 +19,25 @@ export const test = base.extend({
 
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
+  // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check. A
+  // looping animation never ends, so it doesn't hold the check up.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) => animation.effect?.getTiming().iterations === Infinity,
+      ),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
+  // Each rule broken, and for each element where it is and what to fix. axe's full report runs to
+  // about 80 lines an element.
+  expect(
+    violations.map(({ id, nodes }) => ({
+      id,
+      nodes: nodes.map(({ target, failureSummary }) => ({
+        target,
+        failureSummary,
+      })),
+    })),
+  ).toEqual([]);
 }
