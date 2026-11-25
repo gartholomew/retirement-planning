@@ -1,11 +1,12 @@
 import type { HouseholdProfile } from "@/engine/schema/householdProfile";
 import { partners, type PerPartner } from "@/engine/schema/partners";
-import type {
-  Assumptions,
-  EquityPayout,
-  MortgagePrepayment,
-  PersonLevers,
-  Scenario,
+import {
+  scenarioSchema,
+  type Assumptions,
+  type EquityPayout,
+  type MortgagePrepayment,
+  type PersonLevers,
+  type Scenario,
 } from "@/engine/schema/scenario";
 import {
   scenarioLimits,
@@ -13,6 +14,7 @@ import {
   type Range,
   type ScenarioLimits,
 } from "@/engine/schema/scenarioLimits";
+import { z } from "@/engine/zod";
 
 /** A value the scenario can't hold: where it is, and why. */
 interface Refusal {
@@ -20,11 +22,15 @@ interface Refusal {
   message: string;
 }
 
-/** Every value that breaks a scenario limit or another rule. The engine only runs a scenario with none. */
+/** Every value the scenario schema, a scenario limit or another rule refuses. The engine only runs a scenario with none. */
 export function scenarioRefusals(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): Refusal[] {
+  // The limits are worked out from the scenario, so they're checked only once it passes the scenario schema.
+  const result = looseScenarioSchema.safeParse(scenario);
+  if (!result.success)
+    return result.error.issues.map(({ path, message }) => ({ path, message }));
   const limits = scenarioLimits(profile, scenario);
   return [
     ...headlineRefusals(scenario, limits),
@@ -44,7 +50,7 @@ export function scenarioRefusals(
   ];
 }
 
-type Path = (string | number)[];
+type Path = PropertyKey[];
 
 /** Solving for the earliest retirement date needs someone still working. */
 function headlineRefusals(
@@ -180,6 +186,9 @@ function refusalsIfOutside(
 }
 
 const MINIMUM_PREPAYMENT = 100;
+
+// Lets other top-level keys through, since the stored plan checks a saved scenario's id and name.
+const looseScenarioSchema = z.looseObject(scenarioSchema.shape);
 
 const keysOf = <T extends object>(object: T) =>
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys types its keys as strings, but they're the object's own.
