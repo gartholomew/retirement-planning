@@ -1,5 +1,10 @@
 export { newScenario } from "@/engine/newScenario";
 export {
+  runScenario,
+  type Projection,
+  type ProjectionYear,
+} from "@/engine/runScenario";
+export {
   exampleHouseholdProfile,
   exampleScenario,
 } from "@/engine/exampleHousehold";
