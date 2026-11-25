@@ -16,8 +16,8 @@ const headingFont = { fontFamily: '"Source Serif 4 Variable", Georgia, serif' };
 
 /** The planner's look in light and dark. */
 export const theme = createTheme({
-  // The dark colours go under a prefers-color-scheme media query, so CSS follows the system from the first paint.
-  cssVariables: true,
+  // A class on <html> picks the scheme, so a choice in the colour scheme menu can override the system's.
+  cssVariables: { colorSchemeSelector: "class" },
   colorSchemes: {
     light: {
       palette: {

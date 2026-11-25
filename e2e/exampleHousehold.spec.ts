@@ -18,11 +18,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("button", { name: "Set up the household" }),
       ).toBeDisabled();
-      // The theme's page colour for the system's colour scheme.
-      await expect(page.locator("body")).toHaveCSS(
-        "background-color",
-        { light: "rgb(238, 241, 245)", dark: "rgb(15, 19, 25)" }[colorScheme],
-      );
       expect(await loadedFontFamilies(page)).toEqual([
         "Source Sans 3 Variable",
         "Source Serif 4 Variable",
