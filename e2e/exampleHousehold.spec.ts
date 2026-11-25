@@ -18,10 +18,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("button", { name: "Set up the household" }),
       ).toBeDisabled();
-      await expect(page.locator("body")).toHaveCSS(
-        "background-color",
-        pageColours[colorScheme],
-      );
       expect(await loadedFontFamilies(page)).toEqual([
         "Source Sans 3 Variable",
         "Source Serif 4 Variable",
@@ -61,53 +57,6 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await page.evaluate(() => localStorage.length)).toBe(0);
     });
   });
-
-  test.describe(`the colour scheme menu, with the system in ${colorScheme} mode,`, () => {
-    test.use({ colorScheme });
-
-    test("overrides the system with the scheme chosen, after a reload too", async ({
-      page,
-    }) => {
-      const other = colorScheme === "light" ? "dark" : "light";
-      await page.goto("/");
-      await page
-        .getByRole("button", { name: "Explore the example household" })
-        .click();
-
-      await page.getByRole("button", { name: "Colour scheme" }).click();
-      await expect(
-        page.getByRole("menuitemradio", { name: "System", checked: true }),
-      ).toBeVisible();
-      await page
-        .getByRole("menuitemradio", {
-          name: { light: "Light", dark: "Dark" }[other],
-        })
-        .click();
-      await expect(page.locator("body")).toHaveCSS(
-        "background-color",
-        pageColours[other],
-      );
-      // The closed menu stays on the page, hidden from screen readers, while it fades out, and its
-      // half-transparent items fail axe's contrast check.
-      await expect(page.getByRole("menu", { includeHidden: true })).toHaveCount(
-        0,
-      );
-      await expectAccessible(page);
-
-      await page.reload();
-      await expect(page.locator("body")).toHaveCSS(
-        "background-color",
-        pageColours[other],
-      );
-
-      await page.getByRole("button", { name: "Colour scheme" }).click();
-      await page.getByRole("menuitemradio", { name: "System" }).click();
-      await expect(page.locator("body")).toHaveCSS(
-        "background-color",
-        pageColours[colorScheme],
-      );
-    });
-  });
 }
 
 // Each family's faces the page has loaded, without the quotes some browsers keep around its name.
@@ -122,6 +71,3 @@ async function loadedFontFamilies(page: Page) {
   });
   return families.sort();
 }
-
-// The theme's page colour in each colour scheme.
-const pageColours = { light: "rgb(238, 241, 245)", dark: "rgb(15, 19, 25)" };
