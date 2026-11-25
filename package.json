@@ -14,7 +14,7 @@
     "e2e": "npm run image && npm run e2e:no-build",
     "e2e:no-build": "playwright test",
     "build": "tsc -b && vite build",
-    "check": "prettier --check . && eslint --max-warnings 0 . && tsc -b && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
+    "check": "prettier --check . && eslint --max-warnings 0 . && npm run build && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
