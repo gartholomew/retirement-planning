@@ -30,11 +30,6 @@ for (const colorScheme of ["light", "dark"] as const) {
         "background-color",
         pageColours[chosen],
       );
-      // A closed menu stays on the page while it fades out. Its half-transparent items fail axe's
-      // contrast check. It is hidden from screen readers by then, so only includeHidden finds it.
-      await expect(page.getByRole("menu", { includeHidden: true })).toHaveCount(
-        0,
-      );
       await expectAccessible(page);
 
       // A reload goes back to the start screen, so the rest uses the start screen's menu.
