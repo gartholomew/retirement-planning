@@ -34,7 +34,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         .click();
       await expect(
         page.getByText(
-          "This is the example household. It's fictional, and edits aren't saved.",
+          "This is the fictional example household. Edits aren't saved.",
         ),
       ).toBeVisible();
       await expect(

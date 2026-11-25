@@ -19,7 +19,7 @@ export function Workspace({
   const [leversOpen, setLeversOpen] = useState(false);
   const levers = <Box sx={{ p: 2 }} />;
   return (
-    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
       <Box component="header" sx={{ borderBottom: 1, borderColor: "divider" }}>
         {/* Each page needs a level-one heading. The workspace has no title on screen. */}
         <Typography component="h1" sx={visuallyHidden}>
@@ -27,8 +27,7 @@ export function Workspace({
         </Typography>
         {isExample && (
           <Alert severity="info" square>
-            This is the example household. It&apos;s fictional, and edits
-            aren&apos;t saved.
+            This is the fictional example household. Edits aren't saved.
           </Alert>
         )}
         <Tabs value={0} aria-label="Scenarios">

@@ -3,7 +3,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 /** What the planner shows before a plan is open. */
-export function StartScreen({ onExplore }: { onExplore: () => void }) {
+export function StartScreen({
+  onExploreExample,
+}: {
+  onExploreExample: () => void;
+}) {
   return (
     <Stack
       component="main"
@@ -19,7 +23,7 @@ export function StartScreen({ onExplore }: { onExplore: () => void }) {
         <Button variant="contained" disabled>
           Set up the household
         </Button>
-        <Button variant="outlined" onClick={onExplore}>
+        <Button variant="outlined" onClick={onExploreExample}>
           Explore the example household
         </Button>
       </Stack>
