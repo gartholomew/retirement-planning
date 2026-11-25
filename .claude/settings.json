@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR\"/scripts/install-worktree-dependencies.sh",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$root/scripts/install-worktree-dependencies.sh\" ] && sh \"$root/scripts/install-worktree-dependencies.sh\" || true",
             "timeout": 300
           }
         ]
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR\"/scripts/install-worktree-dependencies.sh",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$root/scripts/install-worktree-dependencies.sh\" ] && sh \"$root/scripts/install-worktree-dependencies.sh\" || true",
             "timeout": 300
           }
         ]

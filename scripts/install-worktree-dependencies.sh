@@ -1,6 +1,8 @@
 #!/bin/sh
 # Claude Code hook, run on SessionStart and after EnterWorktree: installs node_modules in a checkout that has none.
 # Claude Code creates worktrees with git hooks turned off, so scripts/git-hooks/post-checkout never runs for them.
+# The hook runs this copy from the checkout it lands in: $CLAUDE_PROJECT_DIR is where the session started, which may
+# be a main checkout too old to have it.
 # Reads the hook's JSON payload on stdin. npm's output stays out of the session; a failure becomes one line of context.
 payload=$(cat)
 event=$(printf '%s' "$payload" | jq -r '.hook_event_name')
