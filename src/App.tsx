@@ -1,10 +1,17 @@
-import { add } from "@/engine";
+import { useState } from "react";
+import { examplePlan } from "@/plan";
+import { StartScreen } from "@/StartScreen";
+import { Workspace } from "@/Workspace";
 
 export function App() {
-  return (
-    <main>
-      <h1>Retirement planner</h1>
-      <p>{add(2, 3)}</p>
-    </main>
+  const [exploringExample, setExploringExample] = useState(false);
+  return exploringExample ? (
+    <Workspace storedPlan={examplePlan} isExample />
+  ) : (
+    <StartScreen
+      onExplore={() => {
+        setExploringExample(true);
+      }}
+    />
   );
 }

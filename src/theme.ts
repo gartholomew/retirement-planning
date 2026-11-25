@@ -1,0 +1,58 @@
+// Bundled by Vite from Fontsource, so the page makes no request to a third party.
+import "@fontsource-variable/source-sans-3/wght.css";
+import "@fontsource-variable/source-serif-4/wght.css";
+import { createTheme } from "@mui/material/styles";
+
+declare module "@mui/material/styles" {
+  interface Palette {
+    headline: Palette["primary"];
+  }
+  interface PaletteOptions {
+    headline?: PaletteOptions["primary"];
+  }
+}
+
+const headingFont = { fontFamily: '"Source Serif 4 Variable", Georgia, serif' };
+
+/** The planner's look in light and dark. With both schemes and CSS variables, the page follows the system's colour scheme. */
+export const theme = createTheme({
+  cssVariables: true,
+  colorSchemes: {
+    light: {
+      palette: {
+        primary: { main: "#1f4b8f" },
+        background: { default: "#eef1f5", paper: "#fbfcfd" },
+        text: { primary: "#141a24", secondary: "#4f5868" },
+        divider: "#d9dee7",
+        headline: { main: "#1f4b8f", contrastText: "#ffffff" },
+      },
+    },
+    dark: {
+      palette: {
+        primary: { main: "#9dbcf0" },
+        background: { default: "#0f1319", paper: "#171c24" },
+        text: { primary: "#e6eaf0", secondary: "#aab3c2" },
+        divider: "#2a313d",
+        headline: { main: "#28467a", contrastText: "#ffffff" },
+      },
+    },
+  },
+  shape: { borderRadius: 8 },
+  typography: {
+    fontFamily: '"Source Sans 3 Variable", system-ui, sans-serif',
+    fontSize: 15,
+    // Figures are tabular in every variant, so they line up in body text, inputs and buttons alike.
+    allVariants: { fontVariantNumeric: "tabular-nums" },
+    h1: headingFont,
+    h2: headingFont,
+    h3: headingFont,
+    h4: headingFont,
+    h5: headingFont,
+    h6: headingFont,
+  },
+  components: {
+    MuiCard: { defaultProps: { variant: "outlined" } },
+    // MUI lightens dark-mode paper by its elevation. The planner's paper keeps its own colour.
+    MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+  },
+});
