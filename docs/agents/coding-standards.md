@@ -38,6 +38,8 @@ A test helper's name says what it gives back: `refusalsDyingAt` returns refusals
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. Lint enforces the grouping, and review checks the names.
 
+An e2e spec is named for the feature it tests, such as `e2e/colorScheme.spec.ts`. A new test goes in the spec for the feature it tests, or starts that feature's spec.
+
 Test code ends in `.test.ts`, and a file of test helpers ends in `.helpers.test.ts`, which Vitest doesn't run. Editors then show helpers as test code, and `tsc -b` fails if code outside tests imports any of it: `tsconfig.test.json` checks the tests, and the composite engine and app projects leave them out.
 
 ## Sources
