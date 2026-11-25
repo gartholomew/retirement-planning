@@ -12,7 +12,8 @@ import { globSync } from "node:fs";
 import { dirname } from "node:path";
 import tseslint from "typescript-eslint";
 
-// ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports repeats these.
+// ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports or
+// no-restricted-syntax repeats these.
 const relativeImport = {
   regex: "^\\.\\.?/",
   message:
@@ -27,6 +28,11 @@ const uiLibraries = {
   group: ["react", "react-dom", "@mui/*", "@base-ui/*", "@emotion/*", "dayjs"],
   message:
     "The engine is plain TypeScript; the UI imports it, never the reverse.",
+};
+const zodConfigCall = {
+  selector:
+    "CallExpression[callee.object.name='z'][callee.property.name='config']",
+  message: "Zod is configured once, in src/engine/zod.ts.",
 };
 
 // A module is a directory with an index.ts. src is the root module, so main.tsx is checked too.
@@ -78,14 +84,7 @@ export default defineConfig([
         "error",
         { paths: [zodImport], patterns: [relativeImport] },
       ],
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            "CallExpression[callee.object.name='z'][callee.property.name='config']",
-          message: "Zod is configured once, in src/engine/zod.ts.",
-        },
-      ],
+      "no-restricted-syntax": ["error", zodConfigCall],
     },
   },
   {
@@ -177,6 +176,17 @@ export default defineConfig([
       "@eslint-react/unsupported-syntax": "off",
       // Catches state and prop mutation that react-hooks misses.
       "@eslint-react/immutability": "error",
+      "no-restricted-syntax": [
+        "error",
+        zodConfigCall,
+        // Entities for quotes are a habit from eslint-plugin-react's no-unescaped-entities, which this repo doesn't use.
+        {
+          selector:
+            ":matches(JSXText, JSXAttribute > Literal)[raw=/&(apos|quot);/]",
+          message:
+            "Write ' and \" as themselves: JSX needs no entity for them.",
+        },
+      ],
       "no-restricted-imports": [
         "error",
         {
