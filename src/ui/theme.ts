@@ -14,8 +14,9 @@ declare module "@mui/material/styles" {
 
 const headingFont = { fontFamily: '"Source Serif 4 Variable", Georgia, serif' };
 
-/** The planner's look in light and dark. With both schemes and CSS variables, the page follows the system's colour scheme. */
+/** The planner's look in light and dark. */
 export const theme = createTheme({
+  // The dark colours go under a prefers-color-scheme media query, so CSS follows the system from the first paint.
   cssVariables: true,
   colorSchemes: {
     light: {
