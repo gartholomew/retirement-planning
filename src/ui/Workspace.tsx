@@ -7,34 +7,72 @@ import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import type { StoredPlan } from "@/plan";
+import type { Variant } from "@/ui/ColourSchemePrototype";
+import {
+  SchemeCycleFab,
+  SchemeMenuButton,
+  SchemeToggle,
+} from "@/ui/ColourSchemePrototype";
 
 /** The scenario tabs over the levers panel and the results. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
   storedPlan,
   isExample,
+  variant,
 }: {
   storedPlan: StoredPlan;
   isExample: boolean;
+  variant: Variant;
 }) {
   const [leversOpen, setLeversOpen] = useState(false);
   const levers = <Box sx={{ p: 2 }} />;
   return (
     <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
       <Box component="header" sx={{ borderBottom: 1, borderColor: "divider" }}>
-        {/* Each page needs a level-one heading. The workspace has no title on screen. */}
-        <Typography component="h1" sx={visuallyHidden}>
-          Retirement planner
-        </Typography>
+        {/* PROTOTYPE B: a title row above everything, the toggle at its end. */}
+        {variant === "B" ? (
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              px: 2,
+              py: 1,
+            }}
+          >
+            <Typography component="h1" variant="h6" sx={{ flex: 1 }}>
+              Retirement planner
+            </Typography>
+            <SchemeToggle labelsFrom="sm" />
+          </Box>
+        ) : (
+          // Each page needs a level-one heading. The workspace has no title on screen.
+          <Typography component="h1" sx={visuallyHidden}>
+            Retirement planner
+          </Typography>
+        )}
         {isExample && (
           <Alert severity="info" square>
             This is the fictional example household. Edits aren't saved.
           </Alert>
         )}
-        <Tabs value={0} aria-label="Scenarios">
-          {storedPlan.plan.scenarios.map(({ id, name }) => (
-            <Tab key={id} label={name} />
-          ))}
-        </Tabs>
+        {/* PROTOTYPE A: the menu button pinned at the end of the tab bar, the tabs scrolling. */}
+        <Box sx={{ display: "flex", alignItems: "center" }}>
+          <Tabs
+            value={0}
+            aria-label="Scenarios"
+            variant="scrollable"
+            scrollButtons="auto"
+            sx={{ flex: 1, minWidth: 0 }}
+          >
+            {[...storedPlan.plan.scenarios, ...prototypeScenarios].map(
+              ({ id, name }) => (
+                <Tab key={id} label={name} />
+              ),
+            )}
+          </Tabs>
+          {variant === "A" && <SchemeMenuButton />}
+        </Box>
       </Box>
       <Box
         sx={{
@@ -47,12 +85,28 @@ export function Workspace({
           component="aside"
           aria-label="Levers"
           sx={{
-            display: { xs: "none", md: "block" },
+            display: { xs: "none", md: "flex" },
+            flexDirection: "column",
             borderRight: 1,
             borderColor: "divider",
           }}
         >
-          {levers}
+          <Box sx={{ flex: 1 }}>{levers}</Box>
+          {/* PROTOTYPE C: the toggle at the foot of the levers, held in view as the page scrolls. */}
+          {variant === "C" && (
+            <Box
+              sx={{
+                position: "sticky",
+                bottom: 0,
+                p: 2,
+                borderTop: 1,
+                borderColor: "divider",
+                bgcolor: "background.paper",
+              }}
+            >
+              <SchemeToggle fullWidth />
+            </Box>
+          )}
         </Box>
         <Box component="main" sx={{ p: 2, minWidth: 0 }}>
           <Fab
@@ -70,6 +124,7 @@ export function Workspace({
           >
             Levers
           </Fab>
+          {variant === "C" && <SchemeCycleFab />}
         </Box>
       </Box>
       <Drawer
@@ -92,6 +147,13 @@ export function Workspace({
     </Box>
   );
 }
+
+// PROTOTYPE: more tabs, to see whether the switch crowds the tab bar.
+const prototypeScenarios = [
+  { id: "p1", name: "Retire at 60" },
+  { id: "p2", name: "Part-time from 58" },
+  { id: "p3", name: "Sell the house at 70" },
+];
 
 // MUI's own visuallyHidden, from @mui/utils, which the app doesn't depend on directly.
 const visuallyHidden = {
