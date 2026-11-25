@@ -9,8 +9,10 @@ import { Workspace } from "@/ui/Workspace";
 export function App() {
   const [exploringExample, setExploringExample] = useState(false);
   return (
-    // Without storage, the colour scheme always follows the system. Nothing but the plan goes in local storage.
-    <ThemeProvider theme={theme} storageManager={null}>
+    // The chosen colour scheme goes in local storage under its own key, beside the plan. With noSsr,
+    // MUI sets the scheme in the first render, so the first paint has it. Without, MUI waits a render
+    // for hydration, which this page never does, and the light scheme shows for a frame or two.
+    <ThemeProvider theme={theme} modeStorageKey="colorScheme" noSsr>
       <CssBaseline />
       {exploringExample ? (
         <Workspace storedPlan={examplePlan} isExample />
