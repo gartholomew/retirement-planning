@@ -1,5 +1,6 @@
 #!/bin/sh
 # A new worktree starts without node_modules, so install them once. Git runs this after `git worktree add` too.
+# Claude Code's worktrees skip git hooks, so scripts/install-worktree-dependencies.sh covers them instead.
 # CI checks out before `npm ci` sets core.hooksPath, so this never runs there.
 [ -d node_modules ] || npm ci ||
   echo "post-checkout: npm ci failed; run it before npm run check." >&2
