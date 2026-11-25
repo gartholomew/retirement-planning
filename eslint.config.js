@@ -29,7 +29,7 @@ const uiLibraries = {
     "The engine is plain TypeScript; the UI imports it, never the reverse.",
 };
 
-// A module is a directory with an index.ts. src is the root module, so App.tsx and main.tsx are checked too.
+// A module is a directory with an index.ts. src is the root module, so main.tsx is checked too.
 // Sorted, so every module comes after the modules around it.
 const modules = [
   "src",
