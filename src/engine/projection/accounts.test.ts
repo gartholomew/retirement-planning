@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
   exampleScenarioWith,
+  noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
@@ -118,10 +119,3 @@ describe("an account", () => {
     expect(nonRegistered?.end).toBeCloseTo(1_050);
   });
 });
-
-// Every account empty, for a test that sets the balances it depends on.
-const noInvestments = {
-  rrsp: { balance: 0 },
-  tfsa: { balance: 0 },
-  nonRegistered: { balance: 0 },
-};

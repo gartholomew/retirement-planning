@@ -21,13 +21,14 @@ export function contributionsFor(
 
 /**
  * Each partner's withdrawals to cover a shortfall, in the drawdown order, each kind of account drawn from both
- * partners in proportion to their balances. A withdrawal can take what an account holds by mid-year.
+ * partners in proportion to their balances. It also returns how much of the shortfall the investments can't pay.
+ * A withdrawal can take what an account holds by mid-year.
  */
 export function withdrawalsFor(
   shortfall: number,
   balances: PerPartner<PerAccount<number>>,
   growthToMidYear: number,
-): PerPartner<PerAccount<number>> {
+): { withdrawals: PerPartner<PerAccount<number>>; shortfallLeft: number } {
   const withdrawals = eachPartner(() => eachAccount(() => 0));
   let leftToWithdraw = shortfall;
   for (const accountKind of drawdownOrder) {
@@ -44,7 +45,7 @@ export function withdrawalsFor(
         householdBalance;
     leftToWithdraw -= householdWithdrawal;
   }
-  return withdrawals;
+  return { withdrawals, shortfallLeft: leftToWithdraw };
 }
 
 // shortcut: no RRIF minimums and no tax on withdrawals; replace with the drawdown strategy once both are modelled.
