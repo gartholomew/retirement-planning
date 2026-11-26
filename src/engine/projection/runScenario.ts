@@ -6,16 +6,11 @@ import {
   type Scenario,
 } from "@/engine/schema";
 import {
-  accountYear,
-  eachAccount,
-  endBalances,
+  investmentsYear,
+  openingInvestments,
   type AccountYear,
-  type PerAccount,
-} from "@/engine/projection/investments/accounts";
-import {
-  contributionsFor,
-  withdrawalsFor,
-} from "@/engine/projection/investments/investments";
+  type Investments,
+} from "@/engine/projection/investments";
 import { lowestPoint, whatsLeft } from "@/engine/projection/outcomes";
 import {
   careerPay,
@@ -81,41 +76,39 @@ export function runScenario(
   );
   const years: YearRow[] = [];
   let yearMoneyRunsOut: number | null = null;
-  let balances = eachPartner((partner) =>
-    eachAccount((kind) => people[partner][kind].balance),
-  );
+  let investments = openingInvestments(profile);
   for (const thisYear of projectionYears(
     balanceDate,
     scenario.assumptions,
     lastDeathYear,
   )) {
-    const { row, shortfallLeft } = yearRow(
+    const { row, shortfallLeft, endInvestments } = yearRow(
       profile,
       scenario,
       retirementDates,
       thisYear,
-      balances,
+      investments,
     );
     years.push(row);
     if (shortfallLeft > 0) yearMoneyRunsOut ??= thisYear.year;
-    balances = endBalances(row.people);
+    investments = endInvestments;
   }
   return {
     years,
     yearMoneyRunsOut,
     lowestPoint: lowestPoint(years, firstRetirementDate(retirementDates)),
-    whatsLeft: whatsLeft(balances, years),
+    whatsLeft: whatsLeft(investments, years),
   };
 }
 
-/** A projection year's row, and how much of its shortfall the investments can't pay. */
+/** A projection year's row, how much of its shortfall the investments can't pay, and what they hold at its end. */
 function yearRow(
   profile: HouseholdProfile,
   scenario: Scenario,
   retirementDates: PerPartner<number>,
   thisYear: ProjectionYear,
-  balances: PerPartner<PerAccount<number>>,
-): { row: YearRow; shortfallLeft: number } {
+  investments: Investments,
+): { row: YearRow; shortfallLeft: number; endInvestments: Investments } {
   const pay = eachPartner((partner) =>
     careerPay(profile.people[partner], retirementDates[partner], thisYear),
   );
@@ -125,28 +118,21 @@ function yearRow(
     retirementDates,
     thisYear,
   );
-  const surplus = pay.first + pay.second - spending;
-  const contributions = contributionsFor(surplus, pay);
-  const { withdrawals, shortfallLeft } = withdrawalsFor(
-    Math.max(-surplus, 0),
-    balances,
-    thisYear.growth.toMidYear,
+  const netCash = pay.first + pay.second - spending;
+  const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
+    investments,
+    netCash,
+    pay,
+    thisYear,
   );
   const row = {
     year: thisYear.year,
     priceIndex: thisYear.priceIndex,
     people: eachPartner((partner) => ({
       pay: pay[partner],
-      ...eachAccount((kind) =>
-        accountYear(
-          balances[partner][kind],
-          contributions[partner][kind],
-          withdrawals[partner][kind],
-          thisYear.growth,
-        ),
-      ),
+      ...accountYears[partner],
     })),
     spending,
   };
-  return { row, shortfallLeft };
+  return { row, shortfallLeft, endInvestments };
 }
