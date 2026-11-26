@@ -11,11 +11,11 @@ import {
   endBalances,
   type AccountYear,
   type PerAccount,
-} from "@/engine/projection/accounts";
+} from "@/engine/projection/investments/accounts";
 import {
   contributionsFor,
   withdrawalsFor,
-} from "@/engine/projection/investments";
+} from "@/engine/projection/investments/investments";
 import { lowestPoint, whatsLeft } from "@/engine/projection/outcomes";
 import {
   careerPay,

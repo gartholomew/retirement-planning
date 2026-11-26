@@ -3,7 +3,7 @@ import {
   eachAccount,
   type AccountKind,
   type PerAccount,
-} from "@/engine/projection/accounts";
+} from "@/engine/projection/investments/accounts";
 
 /** Each person's contributions from a year's surplus. */
 export function contributionsFor(

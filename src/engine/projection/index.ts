@@ -1,4 +1,4 @@
-export type { AccountYear } from "@/engine/projection/accounts";
+export type { AccountYear } from "@/engine/projection/investments/accounts";
 export {
   runScenario,
   type PersonYear,
