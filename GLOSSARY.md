@@ -84,6 +84,18 @@ _Avoid_: Stop date, exit date
 A span of part-time paid work that starts at a person's retirement date and lasts a set number of years.
 _Avoid_: Semi-retirement, bridge job, part-time retirement
 
+**Net cash**:
+A year's income minus its spending. Above $0 it is a surplus, and below $0 a shortfall.
+_Avoid_: Cash flow, net income, balance
+
+**Surplus**:
+The part of a year's income left after spending.
+_Avoid_: Savings, excess
+
+**Shortfall**:
+The part of a year's spending that its income doesn't cover.
+_Avoid_: Deficit, gap
+
 **Drawdown strategy**:
 The rule for which accounts fund a year's shortfall, and in what order.
 _Avoid_: Income strategy, withdrawal order, decumulation plan
@@ -161,6 +173,10 @@ The interest rate assumed for every mortgage term after the current one.
 _Avoid_: Future mortgage rate, renewal assumption
 
 ### Markets and uncertainty
+
+**Investments**:
+Every account of both partners: their RRSPs or RRIFs, TFSAs and non-registered accounts.
+_Avoid_: Portfolio, savings, assets, nest egg
 
 **Today's dollars**:
 An amount expressed in this year's purchasing power, with assumed inflation taken out of later years' amounts.
