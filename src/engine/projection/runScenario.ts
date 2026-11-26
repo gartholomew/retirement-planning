@@ -6,10 +6,10 @@ import {
   type Scenario,
 } from "@/engine/schema";
 import {
-  accountFlows,
+  accountYear,
   eachAccount,
   endBalances,
-  type AccountFlows,
+  type AccountYear,
   type PerAccount,
 } from "@/engine/projection/accounts";
 import { contributionsFor } from "@/engine/projection/investments";
@@ -38,9 +38,9 @@ export interface YearRow {
 export interface PersonYear {
   /** Career pay. */
   pay: number;
-  rrsp: AccountFlows;
-  tfsa: AccountFlows;
-  nonRegistered: AccountFlows;
+  rrsp: AccountYear;
+  tfsa: AccountYear;
+  nonRegistered: AccountYear;
 }
 
 /** Projects a scenario from the end of the balance date's month to the last death. */
@@ -99,7 +99,7 @@ function yearRow(
     people: eachPartner((partner) => ({
       pay: pay[partner],
       ...eachAccount((kind) =>
-        accountFlows(
+        accountYear(
           balances[partner][kind],
           contributions[partner][kind],
           thisYear.growth,

@@ -3,32 +3,27 @@ import type { Growth } from "@/engine/projection/projectionYear";
 
 export type PerAccount<T> = Record<AccountKind, T>;
 
-/** An account's year: start + contributions + return = end. */
-export interface AccountFlows {
+/** In dollars: start + contributions + return = end. */
+export interface AccountYear {
   start: number;
   contributions: number;
   return: number;
   end: number;
 }
 
-/** An account's year. Contributions land halfway through it. */
-export function accountFlows(
+/** Contributions land halfway through the year, the average for contributions spread evenly through it. */
+export function accountYear(
   start: number,
   contributions: number,
   growth: Growth,
-): AccountFlows {
-  const investmentReturn =
-    start * (growth.year - 1) + contributions * (growth.toMidYear - 1);
-  return {
-    start,
-    contributions,
-    return: investmentReturn,
-    end: start + contributions + investmentReturn,
-  };
+): AccountYear {
+  // Pay saved at month ends earns half a month's return less than at mid-year, so this return runs a little high.
+  const end = start * growth.year + contributions * growth.toMidYear;
+  return { start, contributions, return: end - start - contributions, end };
 }
 
 /** What each person's accounts hold at the end of a year. */
-export const endBalances = (people: PerPartner<PerAccount<AccountFlows>>) =>
+export const endBalances = (people: PerPartner<PerAccount<AccountYear>>) =>
   eachPartner((partner) => eachAccount((kind) => people[partner][kind].end));
 
 export const eachAccount = <T>(
