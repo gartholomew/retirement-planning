@@ -1,7 +1,6 @@
 export type { AccountYear } from "@/engine/projection/investments";
-export {
-  runScenario,
-  type PersonYear,
-  type Projection,
-  type YearRow,
-} from "@/engine/projection/runScenario";
+export type {
+  HouseholdYear,
+  PersonYear,
+} from "@/engine/projection/householdYear";
+export { runScenario, type Projection } from "@/engine/projection/runScenario";

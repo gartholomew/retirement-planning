@@ -71,7 +71,7 @@ export const investmentsTotal = (investments: Investments) =>
 export const rrspTotal = (investments: Investments) =>
   total(partners.map((partner) => investments[partner].rrsp));
 
-/** What every account of both partners holds at the end of a year's row. */
+/** What every account of both partners holds at the end of a household year. */
 export const endInvestmentsTotal = (
   people: PerPartner<PerAccount<AccountYear>>,
 ) => investmentsTotal(endInvestments(people));

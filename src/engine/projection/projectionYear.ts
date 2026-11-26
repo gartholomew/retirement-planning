@@ -10,6 +10,10 @@ import {
   type YearMonth,
 } from "@/engine/schema";
 
+/**
+ * What a projection year is like before any money moves: who is in their career job, and how prices, wages and
+ * investments grow.
+ */
 export interface ProjectionYear {
   year: number;
   /** Whether the year is before each person's retirement date. */

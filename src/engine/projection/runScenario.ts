@@ -1,26 +1,19 @@
+import type { HouseholdProfile, Scenario } from "@/engine/schema";
+import { openingInvestments } from "@/engine/projection/investments";
 import {
-  eachPartner,
-  type HouseholdProfile,
-  type PerPartner,
-  type Scenario,
-} from "@/engine/schema";
+  lowestPoint,
+  whatsLeft,
+  yearMoneyRunsOut,
+} from "@/engine/projection/outcomes";
+import { projectionYears } from "@/engine/projection/projectionYear";
 import {
-  investmentsYear,
-  openingInvestments,
-  type AccountYear,
-  type Investments,
-} from "@/engine/projection/investments";
-import { lowestPoint, whatsLeft } from "@/engine/projection/outcomes";
-import { careerPay } from "@/engine/projection/person";
-import {
-  projectionYears,
-  type ProjectionYear,
-} from "@/engine/projection/projectionYear";
-import { householdSpending } from "@/engine/projection/spending";
+  projectYear,
+  type HouseholdYear,
+} from "@/engine/projection/householdYear";
 
 /** A scenario projected year by year, and what it comes to. */
 export interface Projection {
-  years: YearRow[];
+  years: HouseholdYear[];
   /**
    * The first year with a shortfall bigger than the investments hold. null when the money lasts: the investments
    * never reach $0 before the last death.
@@ -35,26 +28,6 @@ export interface Projection {
   whatsLeft: { amount: number; rrsp: number };
 }
 
-/** A projection year's amounts, in future dollars. */
-export interface YearRow {
-  year: number;
-  /** Whether the year is the first retirement date's year or later. */
-  retirementStarted: boolean;
-  /** This year's prices as a multiple of the balance date's year's. Dividing an amount by it gives today's dollars. */
-  priceIndex: number;
-  people: PerPartner<PersonYear>;
-  /** The household's living spending: spending while working, or retirement spending. */
-  spending: number;
-}
-
-export interface PersonYear {
-  /** Career pay. */
-  pay: number;
-  rrsp: AccountYear;
-  tfsa: AccountYear;
-  nonRegistered: AccountYear;
-}
-
 /** Projects a scenario from the end of the balance date's month to the last death. */
 // shortcut: a plain projection whatever the headline, with no tax; solve for the headline and add tax once the solvers
 // and the tax rules exist.
@@ -62,53 +35,22 @@ export function runScenario(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): Projection {
-  const years: YearRow[] = [];
-  let yearMoneyRunsOut: number | null = null;
+  const years: HouseholdYear[] = [];
   let investments = openingInvestments(profile);
   for (const thisYear of projectionYears(profile, scenario)) {
-    const { row, shortfallLeft, endInvestments } = yearRow(
+    const { householdYear, endInvestments } = projectYear(
       profile,
       scenario,
       thisYear,
       investments,
     );
-    years.push(row);
-    if (shortfallLeft > 0) yearMoneyRunsOut ??= thisYear.year;
+    years.push(householdYear);
     investments = endInvestments;
   }
   return {
     years,
-    yearMoneyRunsOut,
+    yearMoneyRunsOut: yearMoneyRunsOut(years),
     lowestPoint: lowestPoint(years),
     whatsLeft: whatsLeft(investments, years),
   };
-}
-
-/** A projection year's row, how much of its shortfall the investments can't pay, and what they hold at its end. */
-function yearRow(
-  profile: HouseholdProfile,
-  scenario: Scenario,
-  thisYear: ProjectionYear,
-  investments: Investments,
-): { row: YearRow; shortfallLeft: number; endInvestments: Investments } {
-  const pay = eachPartner((partner) => careerPay(profile, partner, thisYear));
-  const spending = householdSpending(profile, scenario, thisYear);
-  const netCash = pay.first + pay.second - spending;
-  const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
-    investments,
-    netCash,
-    pay,
-    thisYear,
-  );
-  const row = {
-    year: thisYear.year,
-    retirementStarted: thisYear.retirementStarted,
-    priceIndex: thisYear.priceIndex,
-    people: eachPartner((partner) => ({
-      pay: pay[partner],
-      ...accountYears[partner],
-    })),
-    spending,
-  };
-  return { row, shortfallLeft, endInvestments };
 }

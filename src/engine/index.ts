@@ -2,9 +2,9 @@ export { newScenario } from "@/engine/newScenario";
 export {
   runScenario,
   type AccountYear,
+  type HouseholdYear,
   type PersonYear,
   type Projection,
-  type YearRow,
 } from "@/engine/projection";
 export {
   exampleHouseholdProfile,
