@@ -4,25 +4,27 @@ import {
   rrspTotal,
   type Investments,
 } from "@/engine/projection/investments";
-import type { YearRow } from "@/engine/projection/yearRow";
+import type { HouseholdYear } from "@/engine/projection/householdYear";
 
-/** The year of the first row with a shortfall the investments couldn't pay. */
-export const yearMoneyRunsOut = (years: YearRow[]) =>
-  years.find((row) => row.shortfallLeft > 0)?.year ?? null;
+/** The first year with a shortfall the investments couldn't pay. */
+export const yearMoneyRunsOut = (years: HouseholdYear[]) =>
+  years.find(({ shortfallLeft }) => shortfallLeft > 0)?.year ?? null;
 
-export function lowestPoint(years: YearRow[]) {
+export function lowestPoint(years: HouseholdYear[]) {
   let lowest: { amount: number; year: number } | null = null;
-  for (const row of years) {
-    const { year, priceIndex, retirementStarted } = row;
+  for (const { year, priceIndex, retirementStarted, people } of years) {
     if (!retirementStarted) continue;
-    const amount = endInvestmentsTotal(row.people) / priceIndex;
+    const amount = endInvestmentsTotal(people) / priceIndex;
     if (!lowest || amount < lowest.amount) lowest = { amount, year };
   }
   return lowest;
 }
 
 /** What's left, from the investments at the last death. */
-export function whatsLeft(finalInvestments: Investments, years: YearRow[]) {
+export function whatsLeft(
+  finalInvestments: Investments,
+  years: HouseholdYear[],
+) {
   // With no projection year, the last death is at the end of the balance date's year, whose prices are today's.
   const lastPriceIndex = years.at(-1)?.priceIndex ?? 1;
   return {

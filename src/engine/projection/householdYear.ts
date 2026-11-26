@@ -13,13 +13,11 @@ import { careerPay } from "@/engine/projection/person";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 import { householdSpending } from "@/engine/projection/spending";
 
-/** A projection year's amounts, in future dollars. */
-export interface YearRow {
-  year: number;
-  /** Whether the year is the first retirement date's year or later. */
-  retirementStarted: boolean;
-  /** This year's prices as a multiple of the balance date's year's. Dividing an amount by it gives today's dollars. */
-  priceIndex: number;
+/** The household's pay, spending and accounts in a projection year, in future dollars. */
+export interface HouseholdYear extends Pick<
+  ProjectionYear,
+  "year" | "retirementStarted" | "priceIndex"
+> {
   people: PerPartner<PersonYear>;
   /** The household's living spending: spending while working, or retirement spending. */
   spending: number;
@@ -27,6 +25,7 @@ export interface YearRow {
   shortfallLeft: number;
 }
 
+/** A person's pay and accounts in a projection year. */
 export interface PersonYear {
   /** Career pay. */
   pay: number;
@@ -35,13 +34,16 @@ export interface PersonYear {
   nonRegistered: AccountYear;
 }
 
-/** A projection year's row, and what the investments hold at its end. */
-export function yearRow(
+/**
+ * Projects the household's money through a projection year: the household year, and the investments at the year's
+ * end.
+ */
+export function projectYear(
   profile: HouseholdProfile,
   scenario: Scenario,
   thisYear: ProjectionYear,
   investments: Investments,
-): { row: YearRow; endInvestments: Investments } {
+): { householdYear: HouseholdYear; endInvestments: Investments } {
   const pay = eachPartner((partner) => careerPay(profile, partner, thisYear));
   const spending = householdSpending(profile, scenario, thisYear);
   const netCash = pay.first + pay.second - spending;
@@ -51,7 +53,7 @@ export function yearRow(
     pay,
     thisYear,
   );
-  const row = {
+  const householdYear = {
     year: thisYear.year,
     retirementStarted: thisYear.retirementStarted,
     priceIndex: thisYear.priceIndex,
@@ -62,5 +64,5 @@ export function yearRow(
     spending,
     shortfallLeft,
   };
-  return { row, endInvestments };
+  return { householdYear, endInvestments };
 }

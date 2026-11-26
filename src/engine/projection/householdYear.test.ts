@@ -6,7 +6,7 @@ import {
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
-describe("a year's row", () => {
+describe("a household year", () => {
   test("carries the part of the year's shortfall the investments couldn't pay", () => {
     const profile = exampleProfileWith({
       balanceDate: { year: 2026, month: 12 },

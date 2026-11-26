@@ -6,11 +6,14 @@ import {
   yearMoneyRunsOut,
 } from "@/engine/projection/outcomes";
 import { projectionYears } from "@/engine/projection/projectionYear";
-import { yearRow, type YearRow } from "@/engine/projection/yearRow";
+import {
+  projectYear,
+  type HouseholdYear,
+} from "@/engine/projection/householdYear";
 
 /** A scenario projected year by year, and what it comes to. */
 export interface Projection {
-  years: YearRow[];
+  years: HouseholdYear[];
   /**
    * The first year with a shortfall bigger than the investments hold. null when the money lasts: the investments
    * never reach $0 before the last death.
@@ -32,16 +35,16 @@ export function runScenario(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): Projection {
-  const years: YearRow[] = [];
+  const years: HouseholdYear[] = [];
   let investments = openingInvestments(profile);
   for (const thisYear of projectionYears(profile, scenario)) {
-    const { row, endInvestments } = yearRow(
+    const { householdYear, endInvestments } = projectYear(
       profile,
       scenario,
       thisYear,
       investments,
     );
-    years.push(row);
+    years.push(householdYear);
     investments = endInvestments;
   }
   return {
