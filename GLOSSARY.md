@@ -80,6 +80,10 @@ _Avoid_: Household passphrase, password, encryption key
 The date a person leaves their career job. Any part-time work after it is phased retirement.
 _Avoid_: Stop date, exit date
 
+**Retirement**:
+The household's years from the first retirement date to the last death.
+_Avoid_: Retirement phase, decumulation
+
 **Phased retirement**:
 A span of part-time paid work that starts at a person's retirement date and lasts a set number of years.
 _Avoid_: Semi-retirement, bridge job, part-time retirement

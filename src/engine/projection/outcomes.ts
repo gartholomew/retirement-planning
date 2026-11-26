@@ -6,14 +6,11 @@ import {
 } from "@/engine/projection/investments";
 import type { Projection, YearRow } from "@/engine/projection/runScenario";
 
-export function lowestPoint(
-  years: YearRow[],
-  firstRetirementDate: number,
-): Projection["lowestPoint"] {
+export function lowestPoint(years: YearRow[]): Projection["lowestPoint"] {
   let lowest: Projection["lowestPoint"] = null;
   for (const row of years) {
-    const { year, priceIndex } = row;
-    if (year < firstRetirementDate) continue;
+    const { year, priceIndex, retirementStarted } = row;
+    if (!retirementStarted) continue;
     const amount = endInvestmentsTotal(row.people) / priceIndex;
     if (!lowest || amount < lowest.amount) lowest = { amount, year };
   }
