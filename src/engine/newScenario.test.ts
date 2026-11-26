@@ -1,5 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { exampleProfileWith } from "@/engine/exampleHousehold.helpers.test";
+import {
+  exampleProfileWith,
+  testHouseholds,
+} from "@/engine/exampleHousehold.helpers.test";
 import { newScenario } from "@/engine/newScenario";
 import { scenarioRefusals } from "@/engine/schema";
 
@@ -74,34 +77,6 @@ describe("a new scenario", () => {
     expect(spending(20_000)).toBe(30_000);
     expect(spending(200_000)).toBe(150_000);
   });
-
-  const testHouseholds = {
-    "the example household": exampleProfileWith({}),
-    "a large age gap": exampleProfileWith({
-      people: {
-        first: { born: { year: 1960, month: 5 }, retired: false },
-        second: { born: { year: 1990, month: 1 } },
-      },
-    }),
-    // Reaches 69 in the balance date's year, the oldest someone still working can be.
-    "a partner working at 69": exampleProfileWith({
-      balanceDate,
-      people: { first: { born: { year: 1957, month: 12 }, retired: false } },
-    }),
-    "an already-retired partner": exampleProfileWith({
-      people: { first: { retired: true } },
-    }),
-    "both retired": exampleProfileWith({
-      people: { first: { retired: true }, second: { retired: true } },
-    }),
-    "no mortgage": exampleProfileWith({ mortgage: null }),
-    "no employer shares": exampleProfileWith({
-      people: { first: { employerShares: null } },
-    }),
-    "a December balance date": exampleProfileWith({
-      balanceDate: { year: 2026, month: 12 },
-    }),
-  };
 
   test.each(Object.entries(testHouseholds))(
     "passes the scenario refusals with %s",

@@ -45,6 +45,37 @@ householdProfileSchema.parse({
   mortgage: fcacExampleMortgage,
 });
 
+/**
+ * Fictional households at the edges the engine handles. Each passes validation, so an invalid one fails at import.
+ */
+export const testHouseholds = {
+  "the example household": validProfileWith({}),
+  "a large age gap": validProfileWith({
+    people: {
+      first: { born: { year: 1960, month: 5 }, retired: false },
+      second: { born: { year: 1990, month: 1 } },
+    },
+  }),
+  // Reaches 69 in the balance date's year, the oldest someone still working can be.
+  "a partner working at 69": validProfileWith({
+    balanceDate: { year: 2026, month: 9 },
+    people: { first: { born: { year: 1957, month: 12 }, retired: false } },
+  }),
+  "an already-retired partner": validProfileWith({
+    people: { first: { retired: true } },
+  }),
+  "both retired": validProfileWith({
+    people: { first: { retired: true }, second: { retired: true } },
+  }),
+  "no mortgage": validProfileWith({ mortgage: null }),
+  "no employer shares": validProfileWith({
+    people: { first: { employerShares: null } },
+  }),
+  "a December balance date": validProfileWith({
+    balanceDate: { year: 2026, month: 12 },
+  }),
+};
+
 /** `T` with every field optional, all the way down. An array is given whole. */
 export type DeepPartial<T> = T extends readonly unknown[]
   ? T
@@ -65,5 +96,12 @@ export function withChanges(base: unknown, changes: unknown): unknown {
   );
 }
 
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+/** The example household's profile with these changes, which must pass validation. */
+function validProfileWith(changes: DeepPartial<HouseholdProfile>) {
+  return householdProfileSchema.parse(exampleProfileWith(changes));
+}
+
+// A function declaration, so the test households can use it as the file loads.
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
