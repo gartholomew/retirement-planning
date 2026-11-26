@@ -5,10 +5,10 @@ import type { ProjectionYear } from "@/engine/projection/projectionYear";
 export function householdSpending(
   { spendingWhileWorking }: HouseholdProfile,
   { retirementSpending }: Scenario,
-  thisYear: ProjectionYear,
+  projectionYear: ProjectionYear,
 ): number {
-  const spendingInTodaysDollars = thisYear.retirementStarted
+  const spendingInTodaysDollars = projectionYear.retirementStarted
     ? retirementSpending
     : spendingWhileWorking;
-  return thisYear.amount(spendingInTodaysDollars, "prices");
+  return projectionYear.amount(spendingInTodaysDollars, "prices");
 }

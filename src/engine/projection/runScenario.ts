@@ -37,11 +37,11 @@ export function runScenario(
 ): Projection {
   const years: HouseholdYear[] = [];
   let investments = openingInvestments(profile);
-  for (const thisYear of projectionYears(profile, scenario)) {
+  for (const projectionYear of projectionYears(profile, scenario)) {
     const { householdYear, endInvestments } = projectYear(
       profile,
       scenario,
-      thisYear,
+      projectionYear,
       investments,
     );
     years.push(householdYear);

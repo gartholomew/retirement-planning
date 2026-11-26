@@ -41,22 +41,24 @@ export interface PersonYear {
 export function projectYear(
   profile: HouseholdProfile,
   scenario: Scenario,
-  thisYear: ProjectionYear,
+  projectionYear: ProjectionYear,
   investments: Investments,
 ): { householdYear: HouseholdYear; endInvestments: Investments } {
-  const pay = eachPartner((partner) => careerPay(profile, partner, thisYear));
-  const spending = householdSpending(profile, scenario, thisYear);
+  const pay = eachPartner((partner) =>
+    careerPay(profile, partner, projectionYear),
+  );
+  const spending = householdSpending(profile, scenario, projectionYear);
   const netCash = pay.first + pay.second - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,
     netCash,
     pay,
-    thisYear,
+    projectionYear,
   );
   const householdYear = {
-    year: thisYear.year,
-    retirementStarted: thisYear.retirementStarted,
-    priceIndex: thisYear.priceIndex,
+    year: projectionYear.year,
+    retirementStarted: projectionYear.retirementStarted,
+    priceIndex: projectionYear.priceIndex,
     people: eachPartner((partner) => ({
       pay: pay[partner],
       ...accountYears[partner],
