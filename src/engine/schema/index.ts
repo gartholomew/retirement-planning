@@ -8,6 +8,7 @@ export {
   type RegisteredAccount,
 } from "@/engine/schema/householdProfile";
 export {
+  eachPartner,
   partners,
   perPartner,
   type Partner,
@@ -25,4 +26,8 @@ export {
 } from "@/engine/schema/scenario";
 export { scenarioLimits, type Range } from "@/engine/schema/scenarioLimits";
 export { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
-export { yearMonthSchema, type YearMonth } from "@/engine/schema/yearMonth";
+export {
+  openingYearOf,
+  yearMonthSchema,
+  type YearMonth,
+} from "@/engine/schema/dates";

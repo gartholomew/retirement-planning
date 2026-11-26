@@ -14,6 +14,13 @@ export const yearMonthSchema = z.strictObject({
 export const monthsSinceYearZero = ({ year, month }: YearMonth) =>
   year * 12 + month - 1;
 
+/**
+ * The year of a projection's opening year, which runs from the end of the balance date's month to 31 December. A
+ * December balance date would leave it empty, so the opening year is then the next whole year.
+ */
+export const openingYearOf = ({ year, month }: YearMonth) =>
+  month === 12 ? year + 1 : year;
+
 /** Age in whole years at the end of `date`'s month. */
 export const ageAt = (born: YearMonth, date: YearMonth) =>
   Math.floor((monthsSinceYearZero(date) - monthsSinceYearZero(born)) / 12);
