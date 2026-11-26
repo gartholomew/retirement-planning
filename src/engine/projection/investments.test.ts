@@ -36,3 +36,45 @@ describe("a surplus", () => {
     });
   });
 });
+
+describe("a shortfall", () => {
+  test("draws non-registered, then RRSP, then TFSA, each from both partners in proportion to their balances", () => {
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2026, month: 12 },
+      people: {
+        first: {
+          retired: true,
+          nonRegistered: { balance: 30_000 },
+          rrsp: { balance: 10_000 },
+          tfsa: { balance: 50_000 },
+        },
+        second: {
+          retired: true,
+          nonRegistered: { balance: 10_000 },
+          rrsp: { balance: 30_000 },
+          tfsa: { balance: 50_000 },
+        },
+      },
+    });
+    const scenario = exampleScenarioWith({
+      retirementSpending: 60_000,
+      people: {
+        first: { plannedRetirementYear: null },
+        second: { plannedRetirementYear: null },
+      },
+      assumptions: { investmentReturn: 0, inflation: 0 },
+    });
+    const [y2027] = runScenario(profile, scenario).years;
+    // All $40,000 of non-registered, then $20,000 of the $40,000 in RRSPs, split 10:30.
+    expect(y2027?.people.first).toMatchObject({
+      nonRegistered: { withdrawals: 30_000, end: 0 },
+      rrsp: { withdrawals: 5_000, end: 5_000 },
+      tfsa: { withdrawals: 0 },
+    });
+    expect(y2027?.people.second).toMatchObject({
+      nonRegistered: { withdrawals: 10_000, end: 0 },
+      rrsp: { withdrawals: 15_000, end: 15_000 },
+      tfsa: { withdrawals: 0 },
+    });
+  });
+});

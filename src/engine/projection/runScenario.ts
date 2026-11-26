@@ -12,7 +12,10 @@ import {
   type AccountYear,
   type PerAccount,
 } from "@/engine/projection/accounts";
-import { contributionsFor } from "@/engine/projection/investments";
+import {
+  contributionsFor,
+  withdrawalsFor,
+} from "@/engine/projection/investments";
 import { careerPay, retirementDatesOf } from "@/engine/projection/person";
 import {
   projectionYears,
@@ -93,6 +96,11 @@ function yearRow(
   );
   const surplus = pay.first + pay.second - spending;
   const contributions = contributionsFor(surplus, pay);
+  const withdrawals = withdrawalsFor(
+    Math.max(-surplus, 0),
+    balances,
+    thisYear.growth.toMidYear,
+  );
   return {
     year: thisYear.year,
     priceIndex: thisYear.priceIndex,
@@ -102,6 +110,7 @@ function yearRow(
         accountYear(
           balances[partner][kind],
           contributions[partner][kind],
+          withdrawals[partner][kind],
           thisYear.growth,
         ),
       ),

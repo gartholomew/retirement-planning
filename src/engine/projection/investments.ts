@@ -1,5 +1,9 @@
-import { eachPartner, type PerPartner } from "@/engine/schema";
-import { eachAccount, type PerAccount } from "@/engine/projection/accounts";
+import { eachPartner, partners, type PerPartner } from "@/engine/schema";
+import {
+  eachAccount,
+  type AccountKind,
+  type PerAccount,
+} from "@/engine/projection/accounts";
 
 /** Each person's contributions from a year's surplus. */
 export function contributionsFor(
@@ -14,4 +18,28 @@ export function contributionsFor(
   }));
 }
 
+/**
+ * Each partner's withdrawals to cover a shortfall, in the drawdown order, each kind of account drawn from both
+ * partners in proportion to their balances. A withdrawal can take what an account holds by mid-year.
+ */
+export function withdrawalsFor(
+  shortfall: number,
+  balances: PerPartner<PerAccount<number>>,
+  growthToMidYear: number,
+): PerPartner<PerAccount<number>> {
+  const withdrawals = eachPartner(() => ({ ...noFlows }));
+  let uncovered = shortfall;
+  for (const kind of drawdownOrder) {
+    const held = balances.first[kind] + balances.second[kind];
+    const drawn = Math.min(uncovered, held * growthToMidYear);
+    if (drawn === 0) continue;
+    for (const partner of partners)
+      withdrawals[partner][kind] = (drawn * balances[partner][kind]) / held;
+    uncovered -= drawn;
+  }
+  return withdrawals;
+}
+
 const noFlows = eachAccount(() => 0);
+// shortcut: no RRIF minimums and no tax on withdrawals; replace with the drawdown strategy once both are modelled.
+const drawdownOrder: AccountKind[] = ["nonRegistered", "rrsp", "tfsa"];

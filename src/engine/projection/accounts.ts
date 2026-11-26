@@ -1,25 +1,35 @@
 import { eachPartner, type PerPartner } from "@/engine/schema";
 import type { Growth } from "@/engine/projection/projectionYear";
 
+export type AccountKind = "rrsp" | "tfsa" | "nonRegistered";
 export type PerAccount<T> = Record<AccountKind, T>;
 
-/** In dollars: start + contributions + return = end. */
+/** In dollars: start + contributions + return − withdrawals = end. */
 export interface AccountYear {
   start: number;
   contributions: number;
   return: number;
+  withdrawals: number;
   end: number;
 }
 
-/** Contributions land halfway through the year, the average for contributions spread evenly through it. */
+/** Contributions and withdrawals land halfway through the year, the average for amounts spread evenly through it. */
 export function accountYear(
   start: number,
   contributions: number,
+  withdrawals: number,
   growth: Growth,
 ): AccountYear {
-  // Pay saved at month ends earns half a month's return less than at mid-year, so this return runs a little high.
-  const end = start * growth.year + contributions * growth.toMidYear;
-  return { start, contributions, return: end - start - contributions, end };
+  // Pay is saved at month ends and spending withdrawn at month starts, so this mid-year return runs a little high.
+  const end =
+    start * growth.year + (contributions - withdrawals) * growth.toMidYear;
+  return {
+    start,
+    contributions,
+    return: end - start - contributions + withdrawals,
+    withdrawals,
+    end,
+  };
 }
 
 /** What each person's accounts hold at the end of a year. */
@@ -33,5 +43,3 @@ export const eachAccount = <T>(
   tfsa: value("tfsa"),
   nonRegistered: value("nonRegistered"),
 });
-
-type AccountKind = "rrsp" | "tfsa" | "nonRegistered";

@@ -88,4 +88,40 @@ describe("an account", () => {
     // 5% of $100,000 over the six months, and 1.1025^0.25 − 1 = √1.05 − 1 ≈ 2.4695% of $20,000 over three.
     expect(nonRegistered?.return).toBeCloseTo(5_493.9, 1);
   });
+
+  test("forgoes half the year's return on the year's withdrawals, which can take what it holds by mid-year", () => {
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2026, month: 12 },
+      people: {
+        first: {
+          retired: true,
+          ...noInvestments,
+          nonRegistered: { balance: 100_000 },
+        },
+        second: { retired: true, ...noInvestments },
+      },
+    });
+    const scenario = exampleScenarioWith({
+      retirementSpending: 104_000,
+      people: {
+        first: { plannedRetirementYear: null },
+        second: { plannedRetirementYear: null },
+      },
+      assumptions: { investmentReturn: 0.1025, inflation: 0 },
+    });
+    const [y2027] = runScenario(profile, scenario).years;
+    const nonRegistered = y2027?.people.first.nonRegistered;
+    // $104,000 is within the $105,000 the account holds mid-year.
+    expect(nonRegistered?.withdrawals).toBe(104_000);
+    // 10.25% of $100,000, less half a year's 5% of $104,000.
+    expect(nonRegistered?.return).toBeCloseTo(5_050);
+    expect(nonRegistered?.end).toBeCloseTo(1_050);
+  });
 });
+
+// Every account empty, for a test that sets the balances it depends on.
+const noInvestments = {
+  rrsp: { balance: 0 },
+  tfsa: { balance: 0 },
+  nonRegistered: { balance: 0 },
+};
