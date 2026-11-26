@@ -5,6 +5,14 @@ import {
   type PerPartner,
   type Scenario,
 } from "@/engine/schema";
+import {
+  accountYear,
+  eachAccount,
+  endBalances,
+  type AccountYear,
+  type PerAccount,
+} from "@/engine/projection/accounts";
+import { contributionsFor } from "@/engine/projection/investments";
 import { careerPay, retirementDatesOf } from "@/engine/projection/person";
 import {
   projectionYears,
@@ -30,6 +38,9 @@ export interface YearRow {
 export interface PersonYear {
   /** Career pay. */
   pay: number;
+  rrsp: AccountYear;
+  tfsa: AccountYear;
+  nonRegistered: AccountYear;
 }
 
 /** Projects a scenario from the end of the balance date's month to the last death. */
@@ -48,11 +59,19 @@ export function runScenario(
         people[partner].born.year + scenario.assumptions.deathAges[partner],
     ),
   );
-  const years = projectionYears(
+  const years: YearRow[] = [];
+  let balances = eachPartner((partner) =>
+    eachAccount((kind) => people[partner][kind].balance),
+  );
+  for (const thisYear of projectionYears(
     balanceDate,
     scenario.assumptions,
     lastDeathYear,
-  ).map((thisYear) => yearRow(profile, scenario, retirementDates, thisYear));
+  )) {
+    const row = yearRow(profile, scenario, retirementDates, thisYear, balances);
+    years.push(row);
+    balances = endBalances(row.people);
+  }
   return { years };
 }
 
@@ -61,14 +80,32 @@ function yearRow(
   scenario: Scenario,
   retirementDates: PerPartner<number>,
   thisYear: ProjectionYear,
+  balances: PerPartner<PerAccount<number>>,
 ): YearRow {
   const pay = eachPartner((partner) =>
     careerPay(profile.people[partner], retirementDates[partner], thisYear),
   );
+  const spending = householdSpending(
+    profile,
+    scenario,
+    retirementDates,
+    thisYear,
+  );
+  const surplus = pay.first + pay.second - spending;
+  const contributions = contributionsFor(surplus, pay);
   return {
     year: thisYear.year,
     priceIndex: thisYear.priceIndex,
-    people: eachPartner((partner) => ({ pay: pay[partner] })),
-    spending: householdSpending(profile, scenario, retirementDates, thisYear),
+    people: eachPartner((partner) => ({
+      pay: pay[partner],
+      ...eachAccount((kind) =>
+        accountYear(
+          balances[partner][kind],
+          contributions[partner][kind],
+          thisYear.growth,
+        ),
+      ),
+    })),
+    spending,
   };
 }

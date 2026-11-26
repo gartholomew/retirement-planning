@@ -1,6 +1,7 @@
 export { newScenario } from "@/engine/newScenario";
 export {
   runScenario,
+  type AccountYear,
   type PersonYear,
   type Projection,
   type YearRow,
