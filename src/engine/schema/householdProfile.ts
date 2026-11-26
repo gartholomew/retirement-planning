@@ -9,7 +9,7 @@ import {
   monthsSinceYearZero,
   yearMonthSchema,
   type YearMonth,
-} from "@/engine/schema/yearMonth";
+} from "@/engine/schema/dates";
 import { z } from "@/engine/zod";
 
 /**

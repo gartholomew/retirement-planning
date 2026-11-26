@@ -9,7 +9,7 @@ import {
   type PerPartner,
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
-import { openingYearOf, type YearMonth } from "@/engine/schema/yearMonth";
+import { openingYearOf, type YearMonth } from "@/engine/schema/dates";
 
 export interface Range {
   min: number;

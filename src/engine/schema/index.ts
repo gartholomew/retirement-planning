@@ -30,4 +30,4 @@ export {
   openingYearOf,
   yearMonthSchema,
   type YearMonth,
-} from "@/engine/schema/yearMonth";
+} from "@/engine/schema/dates";
