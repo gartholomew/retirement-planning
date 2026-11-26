@@ -16,7 +16,12 @@ import {
   contributionsFor,
   withdrawalsFor,
 } from "@/engine/projection/investments";
-import { careerPay, retirementDatesOf } from "@/engine/projection/person";
+import { lowestPoint, whatsLeft } from "@/engine/projection/outcomes";
+import {
+  careerPay,
+  firstRetirementDate,
+  retirementDatesOf,
+} from "@/engine/projection/person";
 import {
   projectionYears,
   type ProjectionYear,
@@ -31,6 +36,13 @@ export interface Projection {
    * never reach $0 before the last death.
    */
   yearMoneyRunsOut: number | null;
+  /**
+   * The smallest the investments are, in today's dollars, at the end of a year from the first retirement date's to
+   * the last death's. null when there's no such year, as when the last death comes before the first retirement date.
+   */
+  lowestPoint: { amount: number; year: number } | null;
+  /** The investments at the last death, in today's dollars, and the part of them in RRSPs and RRIFs. */
+  whatsLeft: { amount: number; rrsp: number };
 }
 
 /** A projection year's amounts, in future dollars. */
@@ -88,7 +100,12 @@ export function runScenario(
     if (shortfallLeft > 0) yearMoneyRunsOut ??= thisYear.year;
     balances = endBalances(row.people);
   }
-  return { years, yearMoneyRunsOut };
+  return {
+    years,
+    yearMoneyRunsOut,
+    lowestPoint: lowestPoint(years, firstRetirementDate(retirementDates)),
+    whatsLeft: whatsLeft(balances, years),
+  };
 }
 
 /** A projection year's row, and how much of its shortfall the investments can't pay. */
