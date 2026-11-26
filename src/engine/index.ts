@@ -3,8 +3,8 @@ export {
   runScenario,
   type PersonYear,
   type Projection,
-  type ProjectionYear,
-} from "@/engine/runScenario";
+  type YearRow,
+} from "@/engine/projection";
 export {
   exampleHouseholdProfile,
   exampleScenario,
