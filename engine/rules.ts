@@ -7,4 +7,4 @@ export const rule5 = 5 * 1_000; // the rule for case 5
 export const rule6 = 6 * 1_000; // the rule for case 6
 export const rule7 = 7 * 1_000; // the rule for case 7
 export const rule8 = 8 * 1_000; // the rule for case 8
-export const rule9 = 9 * 1_000; // the rule for case 9
+export const other9 = 9 + 7; // a different rule, case 9
