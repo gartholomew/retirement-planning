@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothWorking,
   exampleProfileWith,
   testHouseholds,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -10,12 +11,12 @@ const balanceDate = { year: 2026, month: 9 };
 
 describe("a new scenario", () => {
   test("solves for spending, retires each working person in the year they turn 65, and starts CPP and OAS at 65", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       balanceDate,
       spendingWhileWorking: 56_000,
       people: {
-        first: { retired: false, born: { year: 1985, month: 3 } },
-        second: { retired: false, born: { year: 1987, month: 8 } },
+        first: { born: { year: 1985, month: 3 } },
+        second: { born: { year: 1987, month: 8 } },
       },
     });
     const levers = {
@@ -47,11 +48,11 @@ describe("a new scenario", () => {
   });
 
   test("retires someone working who turns 65 this year or earlier in the first year allowed", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       balanceDate,
       people: {
-        first: { retired: false, born: { year: 1961, month: 3 } },
-        second: { retired: false, born: { year: 1958, month: 8 } },
+        first: { born: { year: 1961, month: 3 } },
+        second: { born: { year: 1958, month: 8 } },
       },
     });
     const { people } = newScenario(profile);

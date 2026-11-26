@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothRetired,
   exampleProfileWith,
   newScenarioWith,
   fcacExampleMortgage,
@@ -15,19 +16,19 @@ describe("a value the scenario schema refuses", () => {
   // The balance date is in 2026, so a one-time cost in 2025 also breaks its limit.
   test.each<{
     name: string;
-    changes: DeepPartial<Scenario>;
+    facts: DeepPartial<Scenario>;
     path: (string | number)[];
     message: string;
   }>([
     {
       name: "NaN for retirement spending",
-      changes: { retirementSpending: Number.NaN },
+      facts: { retirementSpending: Number.NaN },
       path: ["retirementSpending"],
       message: "Invalid input: expected number, received NaN",
     },
     {
       name: "Infinity for a one-time cost's amount",
-      changes: {
+      facts: {
         oneTimeCosts: [{ year: 2030, label: "Roof", amount: Infinity }],
       },
       path: ["oneTimeCosts", 0, "amount"],
@@ -35,7 +36,7 @@ describe("a value the scenario schema refuses", () => {
     },
     {
       name: "a one-time cost's year that isn't whole",
-      changes: {
+      facts: {
         oneTimeCosts: [{ year: 2025.5, label: "Roof", amount: 25_000 }],
       },
       path: ["oneTimeCosts", 0, "year"],
@@ -43,21 +44,21 @@ describe("a value the scenario schema refuses", () => {
     },
     {
       name: "a one-time cost of $0",
-      changes: { oneTimeCosts: [{ year: 2030, label: "Roof", amount: 0 }] },
+      facts: { oneTimeCosts: [{ year: 2030, label: "Roof", amount: 0 }] },
       path: ["oneTimeCosts", 0, "amount"],
       message: "Too small: expected number to be >0",
     },
-  ])("such as $name gives only Zod's refusal", ({ changes, path, message }) => {
+  ])("such as $name gives only Zod's refusal", ({ facts, path, message }) => {
     const profile = exampleProfileWith({ balanceDate });
-    expect(
-      scenarioRefusals(profile, newScenarioWith(profile, changes)),
-    ).toEqual([{ path, message }]);
+    expect(scenarioRefusals(profile, newScenarioWith(profile, facts))).toEqual([
+      { path, message },
+    ]);
   });
 });
 
 describe("a value outside its limit", () => {
   test("for retirement spending is refused with its range", () => {
-    const profile = exampleProfileWith({});
+    const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, { retirementSpending: 150_001 });
     // Retirement spending's limit is the same for every household.
     expect(scenarioRefusals(profile, scenario)).toEqual([
@@ -83,7 +84,7 @@ describe("a value outside its limit", () => {
   });
 
   test("for the CPP start age is refused with its range", () => {
-    const profile = exampleProfileWith({});
+    const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, {
       people: { first: { cppStartAge: 71 } },
     });
@@ -94,7 +95,7 @@ describe("a value outside its limit", () => {
   });
 
   test("for inflation is refused with its range", () => {
-    const profile = exampleProfileWith({});
+    const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, {
       assumptions: { inflation: 0.07 },
     });
@@ -241,11 +242,9 @@ describe("limits acting together", () => {
 
 describe("the headline", () => {
   test("isn't the earliest retirement date when both are retired", () => {
-    const bothRetired = exampleProfileWith({
-      people: { first: { retired: true }, second: { retired: true } },
-    });
+    const profile = exampleProfileWith(bothRetired);
     const refusalsSolvingFor = (headline: Headline | null) =>
-      scenarioRefusals(bothRetired, newScenarioWith(bothRetired, { headline }));
+      scenarioRefusals(profile, newScenarioWith(profile, { headline }));
     expect(refusalsSolvingFor("sustainableSpending")).toEqual([]);
     expect(refusalsSolvingFor(null)).toEqual([]);
     expect(refusalsSolvingFor("earliestRetirementDate")).toEqual([

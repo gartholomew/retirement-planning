@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothRetired,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -8,19 +9,15 @@ import { runScenario } from "@/engine/projection/runScenario";
 
 describe("a household year", () => {
   test("carries the part of the year's shortfall the investments couldn't pay", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 100_000 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
         },
       },
     });
