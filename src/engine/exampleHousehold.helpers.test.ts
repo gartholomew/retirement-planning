@@ -68,7 +68,8 @@ householdProfileSchema.parse({
 });
 
 /**
- * Fictional households at the edges the engine handles. Each passes validation, so an invalid one fails at import.
+ * Fictional households at the edges the engine handles, for the tests of what holds in every household. Each
+ * passes validation, so an invalid one fails at import.
  */
 export const testHouseholds = {
   "the example household": validProfileWith(),
