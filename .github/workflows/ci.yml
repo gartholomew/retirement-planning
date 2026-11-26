@@ -26,8 +26,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # The frozen versions check compares against the merge base with main.
+          # The frozen versions and moved files checks compare against the merge base with the base branch.
           fetch-depth: 0
+      # Only a pull request has a base branch to compare its moves with.
+      - if: github.event_name == 'pull_request'
+        run: sh scripts/check-moved-files.sh
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
