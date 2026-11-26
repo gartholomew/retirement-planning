@@ -1,5 +1,4 @@
 import { eachPartner, type PerPartner } from "@/engine/schema";
-import type { Growth } from "@/engine/projection/projectionYear";
 
 export type AccountKind = "rrsp" | "tfsa" | "nonRegistered";
 export type PerAccount<T> = Record<AccountKind, T>;
@@ -18,11 +17,12 @@ export function accountYear(
   start: number,
   contributions: number,
   withdrawals: number,
-  growth: Growth,
+  halfYearGrowth: number,
 ): AccountYear {
   // Pay is saved at month ends and spending withdrawn at month starts, so this mid-year return runs a little high.
   const end =
-    start * growth.year + (contributions - withdrawals) * growth.toMidYear;
+    (balanceAtMidYear(start, halfYearGrowth) + contributions - withdrawals) *
+    halfYearGrowth;
   return {
     start,
     contributions,
@@ -32,8 +32,12 @@ export function accountYear(
   };
 }
 
+/** What an account holds halfway through the year, before that year's contributions and withdrawals land. */
+export const balanceAtMidYear = (start: number, halfYearGrowth: number) =>
+  start * halfYearGrowth;
+
 /** What each person's accounts hold at the end of a year. */
-export const endBalances = (people: PerPartner<PerAccount<AccountYear>>) =>
+export const endInvestments = (people: PerPartner<PerAccount<AccountYear>>) =>
   eachPartner((partner) => eachAccount((kind) => people[partner][kind].end));
 
 export const eachAccount = <T>(
