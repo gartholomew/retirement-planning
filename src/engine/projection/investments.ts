@@ -1,5 +1,9 @@
-import { eachPartner, type PerPartner } from "@/engine/schema";
-import { eachAccount, type PerAccount } from "@/engine/projection/accounts";
+import { eachPartner, partners, type PerPartner } from "@/engine/schema";
+import {
+  eachAccount,
+  type AccountKind,
+  type PerAccount,
+} from "@/engine/projection/accounts";
 
 /** Each person's contributions from a year's surplus. */
 export function contributionsFor(
@@ -9,9 +13,39 @@ export function contributionsFor(
   const totalPay = pay.first + pay.second;
   // shortcut: a surplus goes to non-registered, split by pay; replace with the saving order once room is tracked.
   return eachPartner((partner) => ({
-    ...noFlows,
+    rrsp: 0,
+    tfsa: 0,
     nonRegistered: surplus > 0 ? (surplus * pay[partner]) / totalPay : 0,
   }));
 }
 
-const noFlows = eachAccount(() => 0);
+/**
+ * Each partner's withdrawals to cover a shortfall, in the drawdown order, each kind of account drawn from both
+ * partners in proportion to their balances. A withdrawal can take what an account holds by mid-year.
+ */
+export function withdrawalsFor(
+  shortfall: number,
+  balances: PerPartner<PerAccount<number>>,
+  growthToMidYear: number,
+): PerPartner<PerAccount<number>> {
+  const withdrawals = eachPartner(() => eachAccount(() => 0));
+  let leftToWithdraw = shortfall;
+  for (const accountKind of drawdownOrder) {
+    const householdBalance =
+      balances.first[accountKind] + balances.second[accountKind];
+    const householdWithdrawal = Math.min(
+      leftToWithdraw,
+      householdBalance * growthToMidYear,
+    );
+    if (householdWithdrawal === 0) continue;
+    for (const partner of partners)
+      withdrawals[partner][accountKind] =
+        (householdWithdrawal * balances[partner][accountKind]) /
+        householdBalance;
+    leftToWithdraw -= householdWithdrawal;
+  }
+  return withdrawals;
+}
+
+// shortcut: no RRIF minimums and no tax on withdrawals; replace with the drawdown strategy once both are modelled.
+const drawdownOrder: AccountKind[] = ["nonRegistered", "rrsp", "tfsa"];
