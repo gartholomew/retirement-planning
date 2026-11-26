@@ -20,6 +20,8 @@ Claim an issue before writing code for it. If `gh issue view <n> --json assignee
 
 An issue is done when its pull request is open. Rebase onto `origin/main` and run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
 
+Past about 400 lines, count the ideas before opening the pull request: a rule with its tests is one idea, and so is a rename across many files. A change with more than one goes up as a `gh stack`, one idea per layer, each layer passing `npm run check`.
+
 Answer a review in one round: act on or reply to every comment, then run the `code-review` skill's Standards axis on the new commits before pushing them.
 
 ## Agent skills
