@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { exampleScenario } from "@/engine";
-import { exampleScenarioWith } from "@/engine/exampleHousehold.helpers.test";
 import {
   examplePlanWith,
   savedScenarioWith,
@@ -124,7 +123,7 @@ describe("a scenario action the stored plan would refuse", () => {
       {
         type: "scenarioAdded",
         id: "d",
-        scenario: exampleScenarioWith({ retirementSpending: 150_001 }),
+        scenario: { ...exampleScenario, retirementSpending: 150_001 },
       },
       ["plan", "scenarios", 3, "retirementSpending"],
     ],

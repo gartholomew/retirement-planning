@@ -28,7 +28,7 @@ A function reads top-down too. A long body becomes a short list of named parts, 
 
 ## Tests
 
-A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on.
+A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on. A test names every fact its expected values depend on, by value or by a name that says the fact, such as `noInvestments`, and never inherits one silently from the example household.
 
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
 
