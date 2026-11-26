@@ -1,3 +1,0 @@
-#!/bin/sh
-# Run the local gates before anything leaves this machine; CI runs them again.
-npm run check

@@ -1,2 +1,0 @@
-# Schema snapshots: Vitest writes them and compares them byte for byte
-src/plan/versions/*/schema.json
