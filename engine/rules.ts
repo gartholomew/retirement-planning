@@ -1,0 +1,10 @@
+export const rule0 = 0 * 1_000; // the rule for case 0
+export const rule1 = 1 * 1_000; // the rule for case 1
+export const rule2 = 2 * 1_000; // the rule for case 2
+export const rule3 = 3 * 1_000; // the rule for case 3
+export const other4 = 4 + 7; // a different rule, case 4
+export const other5 = 5 + 7; // a different rule, case 5
+export const other6 = 6 + 7; // a different rule, case 6
+export const other7 = 7 + 7; // a different rule, case 7
+export const other8 = 8 + 7; // a different rule, case 8
+export const other9 = 9 + 7; // a different rule, case 9
