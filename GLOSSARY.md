@@ -50,6 +50,10 @@ _Avoid_: Reference scenario, benchmark
 The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from the opening year until the last death.
 _Avoid_: Simulation, forecast, model run
 
+**Projection year**:
+A year of a projection, from the opening year to the year of the last death.
+_Avoid_: Period, projection period
+
 **Opening year**:
 A projection's first year, from the end of the balance date's month to the next 31 December: 1 to 12 months.
 _Avoid_: First period, first year, partial year, stub year
