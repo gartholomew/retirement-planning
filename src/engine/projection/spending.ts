@@ -7,7 +7,7 @@ export function householdSpending(
   { retirementSpending }: Scenario,
   thisYear: ProjectionYear,
 ): number {
-  const spendingInTodaysDollars = thisYear.fromFirstRetirementDate
+  const spendingInTodaysDollars = thisYear.retirementStarted
     ? retirementSpending
     : spendingWhileWorking;
   return thisYear.amount(spendingInTodaysDollars, "prices");

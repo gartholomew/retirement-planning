@@ -7,6 +7,6 @@ export function careerPay(
   partner: Partner,
   thisYear: ProjectionYear,
 ): number {
-  if (!thisYear.working[partner]) return 0;
+  if (!thisYear.inCareerJob[partner]) return 0;
   return thisYear.amount(people[partner].pay, "wages");
 }

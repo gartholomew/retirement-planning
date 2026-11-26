@@ -12,10 +12,10 @@ import {
 
 export interface ProjectionYear {
   year: number;
-  /** Whether each person is working: the year is before their retirement date. */
-  working: PerPartner<boolean>;
+  /** Whether the year is before each person's retirement date. */
+  inCareerJob: PerPartner<boolean>;
   /** Whether the year is the first retirement date's year or later. */
-  fromFirstRetirementDate: boolean;
+  retirementStarted: boolean;
   /** This year's prices as a multiple of the balance date's year's. Dividing an amount by it gives today's dollars. */
   priceIndex: number;
   /** A yearly amount as it was in the balance date's year, risen with prices or wages, for this year's months. */
@@ -40,8 +40,8 @@ export function projectionYears(
   for (let year = openingYearOf(balanceDate); year <= lastDeathYear; year++)
     years.push({
       year,
-      working: eachPartner((partner) => year < retirementDates[partner]),
-      fromFirstRetirementDate: year >= firstRetirementDate,
+      inCareerJob: eachPartner((partner) => year < retirementDates[partner]),
+      retirementStarted: year >= firstRetirementDate,
       ...growthIn(balanceDate, scenario.assumptions, year),
     });
   return years;

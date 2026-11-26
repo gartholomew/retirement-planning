@@ -39,7 +39,7 @@ export interface Projection {
 export interface YearRow {
   year: number;
   /** Whether the year is the first retirement date's year or later. */
-  fromFirstRetirementDate: boolean;
+  retirementStarted: boolean;
   /** This year's prices as a multiple of the balance date's year's. Dividing an amount by it gives today's dollars. */
   priceIndex: number;
   people: PerPartner<PersonYear>;
@@ -102,7 +102,7 @@ function yearRow(
   );
   const row = {
     year: thisYear.year,
-    fromFirstRetirementDate: thisYear.fromFirstRetirementDate,
+    retirementStarted: thisYear.retirementStarted,
     priceIndex: thisYear.priceIndex,
     people: eachPartner((partner) => ({
       pay: pay[partner],
