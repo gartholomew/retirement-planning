@@ -26,6 +26,11 @@ import { householdSpending } from "@/engine/projection/spending";
 /** A scenario projected year by year, and what it comes to. */
 export interface Projection {
   years: YearRow[];
+  /**
+   * The first year with a shortfall bigger than the investments hold. null when the money lasts: the investments
+   * never reach $0 before the last death.
+   */
+  yearMoneyRunsOut: number | null;
 }
 
 /** A projection year's amounts, in future dollars. */
@@ -63,6 +68,7 @@ export function runScenario(
     ),
   );
   const years: YearRow[] = [];
+  let yearMoneyRunsOut: number | null = null;
   let balances = eachPartner((partner) =>
     eachAccount((kind) => people[partner][kind].balance),
   );
@@ -71,20 +77,28 @@ export function runScenario(
     scenario.assumptions,
     lastDeathYear,
   )) {
-    const row = yearRow(profile, scenario, retirementDates, thisYear, balances);
+    const { row, shortfallLeft } = yearRow(
+      profile,
+      scenario,
+      retirementDates,
+      thisYear,
+      balances,
+    );
     years.push(row);
+    if (shortfallLeft > 0) yearMoneyRunsOut ??= thisYear.year;
     balances = endBalances(row.people);
   }
-  return { years };
+  return { years, yearMoneyRunsOut };
 }
 
+/** A projection year's row, and how much of its shortfall the investments can't pay. */
 function yearRow(
   profile: HouseholdProfile,
   scenario: Scenario,
   retirementDates: PerPartner<number>,
   thisYear: ProjectionYear,
   balances: PerPartner<PerAccount<number>>,
-): YearRow {
+): { row: YearRow; shortfallLeft: number } {
   const pay = eachPartner((partner) =>
     careerPay(profile.people[partner], retirementDates[partner], thisYear),
   );
@@ -96,12 +110,12 @@ function yearRow(
   );
   const surplus = pay.first + pay.second - spending;
   const contributions = contributionsFor(surplus, pay);
-  const withdrawals = withdrawalsFor(
+  const { withdrawals, shortfallLeft } = withdrawalsFor(
     Math.max(-surplus, 0),
     balances,
     thisYear.growth.toMidYear,
   );
-  return {
+  const row = {
     year: thisYear.year,
     priceIndex: thisYear.priceIndex,
     people: eachPartner((partner) => ({
@@ -117,4 +131,5 @@ function yearRow(
     })),
     spending,
   };
+  return { row, shortfallLeft };
 }

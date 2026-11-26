@@ -6,6 +6,7 @@ import {
   householdProfileSchema,
   type HouseholdProfile,
   type Mortgage,
+  type Person,
   type Scenario,
 } from "@/engine/schema";
 
@@ -19,6 +20,13 @@ export const exampleProfileWith = (changes: DeepPartial<HouseholdProfile>) =>
 /** The example household's scenario with these changes. */
 export const exampleScenarioWith = (changes: DeepPartial<Scenario>) =>
   withChanges(exampleScenario, changes);
+
+/** Every account empty, for a test that sets the balances it depends on. */
+export const noInvestments = {
+  rrsp: { balance: 0 },
+  tfsa: { balance: 0 },
+  nonRegistered: { balance: 0 },
+} satisfies DeepPartial<Person>;
 
 // FCAC, "Interest on mortgages", figure 1: $300,000 over 25 years at 2.50% is $1,343.90 a month.
 // https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html
