@@ -8,6 +8,8 @@ Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceD
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
+A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Review searches the whole change for the old word.
+
 ## Modules and imports
 
 A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/schema`. Inside a module, its files and tests import its internals freely. Any test may also import any module's test helpers directly. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
@@ -36,7 +38,7 @@ Test data stays in the file that uses it until a second file needs it. Shared te
 
 A test helper's name says what it gives back: `refusalsDyingAt` returns refusals, and `scenarioPayingOut` builds a scenario.
 
-A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. Lint enforces the grouping, and review checks the names.
+A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. Lint enforces the grouping, and review checks the names.
 
 An e2e spec is named for the feature it tests, such as `e2e/colorScheme.spec.ts`. A new test goes in the spec for the feature it tests, or starts that feature's spec.
 
