@@ -89,7 +89,7 @@ describe("an account", () => {
     expect(nonRegistered?.return).toBeCloseTo(5_493.9, 1);
   });
 
-  test("forgoes half the year's return on the year's withdrawals, which can take what it holds by mid-year", () => {
+  test("loses half the year's return on the year's withdrawals, which come out mid-year", () => {
     const profile = exampleProfileWith({
       balanceDate: { year: 2026, month: 12 },
       people: {

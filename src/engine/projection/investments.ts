@@ -13,7 +13,8 @@ export function contributionsFor(
   const totalPay = pay.first + pay.second;
   // shortcut: a surplus goes to non-registered, split by pay; replace with the saving order once room is tracked.
   return eachPartner((partner) => ({
-    ...noFlows,
+    rrsp: 0,
+    tfsa: 0,
     nonRegistered: surplus > 0 ? (surplus * pay[partner]) / totalPay : 0,
   }));
 }
@@ -27,19 +28,24 @@ export function withdrawalsFor(
   balances: PerPartner<PerAccount<number>>,
   growthToMidYear: number,
 ): PerPartner<PerAccount<number>> {
-  const withdrawals = eachPartner(() => ({ ...noFlows }));
-  let uncovered = shortfall;
-  for (const kind of drawdownOrder) {
-    const held = balances.first[kind] + balances.second[kind];
-    const drawn = Math.min(uncovered, held * growthToMidYear);
-    if (drawn === 0) continue;
+  const withdrawals = eachPartner(() => eachAccount(() => 0));
+  let leftToWithdraw = shortfall;
+  for (const accountKind of drawdownOrder) {
+    const householdBalance =
+      balances.first[accountKind] + balances.second[accountKind];
+    const householdWithdrawal = Math.min(
+      leftToWithdraw,
+      householdBalance * growthToMidYear,
+    );
+    if (householdWithdrawal === 0) continue;
     for (const partner of partners)
-      withdrawals[partner][kind] = (drawn * balances[partner][kind]) / held;
-    uncovered -= drawn;
+      withdrawals[partner][accountKind] =
+        (householdWithdrawal * balances[partner][accountKind]) /
+        householdBalance;
+    leftToWithdraw -= householdWithdrawal;
   }
   return withdrawals;
 }
 
-const noFlows = eachAccount(() => 0);
 // shortcut: no RRIF minimums and no tax on withdrawals; replace with the drawdown strategy once both are modelled.
 const drawdownOrder: AccountKind[] = ["nonRegistered", "rrsp", "tfsa"];
