@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
   exampleScenarioWith,
+  noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
@@ -76,5 +77,56 @@ describe("a shortfall", () => {
       rrsp: { withdrawals: 15_000, end: 15_000 },
       tfsa: { withdrawals: 0 },
     });
+  });
+
+  test("that empties an account leaves it at exactly $0 from then on", () => {
+    // Uneven balances, so splitting a withdrawal between the partners rounds.
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2026, month: 12 },
+      people: {
+        first: {
+          retired: true,
+          born: { year: 1985, month: 3 },
+          ...noInvestments,
+          nonRegistered: { balance: 70_001 },
+          tfsa: { balance: 13_337 },
+        },
+        second: {
+          retired: true,
+          born: { year: 1987, month: 8 },
+          ...noInvestments,
+          nonRegistered: { balance: 29_999 },
+          tfsa: { balance: 7_123 },
+        },
+      },
+    });
+    const scenario = exampleScenarioWith({
+      retirementSpending: 60_000,
+      people: {
+        first: { plannedRetirementYear: null },
+        second: { plannedRetirementYear: null },
+      },
+      // Both die at the end of 2029.
+      assumptions: {
+        investmentReturn: 0.03,
+        inflation: 0.04,
+        deathAges: { first: 44, second: 42 },
+      },
+    });
+    const [, y2028, y2029] = runScenario(profile, scenario).years;
+    // 2027's $62,400 of spending leaves about $60,700, and half a year's return on that is less than 2028's $64,896.
+    const emptied = { nonRegistered: { end: 0 }, tfsa: { end: 0 } };
+    expect(y2028?.people.first).toMatchObject(emptied);
+    expect(y2028?.people.second).toMatchObject(emptied);
+    const empty = {
+      start: 0,
+      contributions: 0,
+      return: 0,
+      withdrawals: 0,
+      end: 0,
+    };
+    const stillEmpty = { nonRegistered: empty, tfsa: empty };
+    expect(y2029?.people.first).toMatchObject(stillEmpty);
+    expect(y2029?.people.second).toMatchObject(stillEmpty);
   });
 });
