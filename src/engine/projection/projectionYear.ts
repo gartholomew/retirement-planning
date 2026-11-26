@@ -10,6 +10,13 @@ export interface ProjectionYear {
   priceIndex: number;
   /** A yearly amount as it was in the balance date's year, risen with prices or wages, for this year's months. */
   amount(yearly: number, risesWith: "prices" | "wages"): number;
+  growth: Growth;
+}
+
+/** What a dollar invested at the start of a projection year grows to by its end, and by halfway through it. */
+export interface Growth {
+  year: number;
+  toMidYear: number;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -26,7 +33,7 @@ export function projectionYears(
 
 function projectionYear(
   balanceDate: YearMonth,
-  { inflation, wageGrowth }: Assumptions,
+  { inflation, wageGrowth, investmentReturn }: Assumptions,
   year: number,
 ): ProjectionYear {
   // The opening year runs from the end of the balance date's month to 31 December.
@@ -40,5 +47,10 @@ function projectionYear(
     year,
     priceIndex: risen.prices,
     amount: (yearly, risesWith) => (yearly * risen[risesWith] * months) / 12,
+    // The investment return compounds over the year's months.
+    growth: {
+      year: (1 + investmentReturn) ** (months / 12),
+      toMidYear: (1 + investmentReturn) ** (months / 24),
+    },
   };
 }
