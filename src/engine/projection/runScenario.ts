@@ -1,6 +1,5 @@
 import {
   eachPartner,
-  partners,
   type HouseholdProfile,
   type PerPartner,
   type Scenario,
@@ -12,11 +11,7 @@ import {
   type Investments,
 } from "@/engine/projection/investments";
 import { lowestPoint, whatsLeft } from "@/engine/projection/outcomes";
-import {
-  careerPay,
-  firstRetirementDate,
-  retirementDatesOf,
-} from "@/engine/projection/person";
+import { careerPay } from "@/engine/projection/person";
 import {
   projectionYears,
   type ProjectionYear,
@@ -43,6 +38,8 @@ export interface Projection {
 /** A projection year's amounts, in future dollars. */
 export interface YearRow {
   year: number;
+  /** Whether the year is the first retirement date's year or later. */
+  fromFirstRetirementDate: boolean;
   /** This year's prices as a multiple of the balance date's year's. Dividing an amount by it gives today's dollars. */
   priceIndex: number;
   people: PerPartner<PersonYear>;
@@ -65,27 +62,13 @@ export function runScenario(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): Projection {
-  const { people, balanceDate } = profile;
-  const retirementDates = retirementDatesOf(balanceDate, scenario);
-  // Each person dies on 31 December of the year they reach their death age.
-  const lastDeathYear = Math.max(
-    ...partners.map(
-      (partner) =>
-        people[partner].born.year + scenario.assumptions.deathAges[partner],
-    ),
-  );
   const years: YearRow[] = [];
   let yearMoneyRunsOut: number | null = null;
   let investments = openingInvestments(profile);
-  for (const thisYear of projectionYears(
-    balanceDate,
-    scenario.assumptions,
-    lastDeathYear,
-  )) {
+  for (const thisYear of projectionYears(profile, scenario)) {
     const { row, shortfallLeft, endInvestments } = yearRow(
       profile,
       scenario,
-      retirementDates,
       thisYear,
       investments,
     );
@@ -96,7 +79,7 @@ export function runScenario(
   return {
     years,
     yearMoneyRunsOut,
-    lowestPoint: lowestPoint(years, firstRetirementDate(retirementDates)),
+    lowestPoint: lowestPoint(years),
     whatsLeft: whatsLeft(investments, years),
   };
 }
@@ -105,19 +88,11 @@ export function runScenario(
 function yearRow(
   profile: HouseholdProfile,
   scenario: Scenario,
-  retirementDates: PerPartner<number>,
   thisYear: ProjectionYear,
   investments: Investments,
 ): { row: YearRow; shortfallLeft: number; endInvestments: Investments } {
-  const pay = eachPartner((partner) =>
-    careerPay(profile.people[partner], retirementDates[partner], thisYear),
-  );
-  const spending = householdSpending(
-    profile,
-    scenario,
-    retirementDates,
-    thisYear,
-  );
+  const pay = eachPartner((partner) => careerPay(profile, partner, thisYear));
+  const spending = householdSpending(profile, scenario, thisYear);
   const netCash = pay.first + pay.second - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,
@@ -127,6 +102,7 @@ function yearRow(
   );
   const row = {
     year: thisYear.year,
+    fromFirstRetirementDate: thisYear.fromFirstRetirementDate,
     priceIndex: thisYear.priceIndex,
     people: eachPartner((partner) => ({
       pay: pay[partner],

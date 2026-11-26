@@ -28,6 +28,7 @@ export { scenarioLimits, type Range } from "@/engine/schema/scenarioLimits";
 export { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
 export {
   openingYearOf,
+  projectionYearMonths,
   yearMonthSchema,
   type YearMonth,
 } from "@/engine/schema/dates";
