@@ -196,6 +196,47 @@ describe("the lowest point", () => {
     });
   });
 
+  test("is exactly $0 in the year the money runs out when the investments earn a return", () => {
+    // Uneven balances, so splitting a withdrawal between the partners rounds.
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2026, month: 12 },
+      people: {
+        first: {
+          retired: true,
+          born: { year: 1985, month: 3 },
+          ...noInvestments,
+          nonRegistered: { balance: 70_001 },
+          tfsa: { balance: 13_337 },
+        },
+        second: {
+          retired: true,
+          born: { year: 1987, month: 8 },
+          ...noInvestments,
+          nonRegistered: { balance: 29_999 },
+          tfsa: { balance: 7_123 },
+        },
+      },
+    });
+    const scenario = exampleScenarioWith({
+      retirementSpending: 60_000,
+      people: {
+        first: { plannedRetirementYear: null },
+        second: { plannedRetirementYear: null },
+      },
+      // Both die at the end of 2029.
+      assumptions: {
+        investmentReturn: 0.03,
+        inflation: 0.04,
+        deathAges: { first: 44, second: 42 },
+      },
+    });
+    // 2027's $62,400 of spending leaves about $60,700, and half a year's return on that is less than 2028's $64,896.
+    expect(runScenario(profile, scenario).lowestPoint).toEqual({
+      amount: 0,
+      year: 2028,
+    });
+  });
+
   test("is null when the last death comes before the first retirement date", () => {
     const profile = exampleProfileWith({
       people: {

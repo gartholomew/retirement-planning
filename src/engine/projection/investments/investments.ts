@@ -103,17 +103,22 @@ function withdrawalsFor(
   const withdrawals = eachPartner(() => eachAccount(() => 0));
   let leftToWithdraw = shortfall;
   for (const accountKind of drawdownOrder) {
-    const householdBalance =
-      investments.first[accountKind] + investments.second[accountKind];
+    const householdBalanceAtMidYear = balanceAtMidYear(
+      investments.first[accountKind] + investments.second[accountKind],
+      halfYearGrowth,
+    );
     const householdWithdrawal = Math.min(
       leftToWithdraw,
-      balanceAtMidYear(householdBalance, halfYearGrowth),
+      householdBalanceAtMidYear,
     );
     if (householdWithdrawal === 0) continue;
+    // A share of 1 takes exactly what each account holds, leaving it at $0.
+    // A share below 1 never rounds to more than an account holds.
+    const shareWithdrawn = householdWithdrawal / householdBalanceAtMidYear;
     for (const partner of partners)
       withdrawals[partner][accountKind] =
-        (householdWithdrawal * investments[partner][accountKind]) /
-        householdBalance;
+        shareWithdrawn *
+        balanceAtMidYear(investments[partner][accountKind], halfYearGrowth);
     leftToWithdraw -= householdWithdrawal;
   }
   return { withdrawals, shortfallLeft: leftToWithdraw };
