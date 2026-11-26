@@ -43,7 +43,7 @@ function projectedYear(
   { assumptions }: Scenario,
   year: number,
 ): ProjectionYear {
-  const yearsOn = year - balanceDate.year;
-  const priceIndex = (1 + assumptions.inflation) ** yearsOn;
+  const yearsSinceBalanceDateYear = year - balanceDate.year;
+  const priceIndex = (1 + assumptions.inflation) ** yearsSinceBalanceDateYear;
   return { year, priceIndex };
 }
