@@ -1,5 +1,8 @@
 import { partners, type PerPartner } from "@/engine/schema";
-import { endBalances, type PerAccount } from "@/engine/projection/accounts";
+import {
+  endBalances,
+  type PerAccount,
+} from "@/engine/projection/investments/accounts";
 import type { Projection, YearRow } from "@/engine/projection/runScenario";
 
 export function lowestPoint(
