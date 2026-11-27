@@ -7,6 +7,9 @@ export default defineConfig({
   // Its `paths` resolve the `@e2e/` imports; the solution tsconfig.json has none.
   tsconfig: "./tsconfig.e2e.json",
   forbidOnly: !!process.env.CI,
+  // CI's runner has 2 cores, where Playwright's default of half the cores runs 1 worker. On 2 cores,
+  // 2 workers ran the suite fastest, ahead of 1 worker, 3 workers and fully parallel.
+  workers: process.env.CI ? 2 : undefined,
   // In CI, each failure is also annotated on the pull request.
   reporter: process.env.CI ? [["github"], ["dot"]] : "list",
   use: { baseURL: "http://localhost:8080", trace: "retain-on-failure" },
