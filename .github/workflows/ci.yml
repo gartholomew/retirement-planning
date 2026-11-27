@@ -50,8 +50,23 @@ jobs:
         run: |
           nohup sh -c 'npx playwright install --with-deps --only-shell chromium firefox > "$RUNNER_TEMP/browsers.log" 2>&1
             echo $? > "$RUNNER_TEMP/browsers.tmp" && mv "$RUNNER_TEMP/browsers.tmp" "$RUNNER_TEMP/browsers.status"' > /dev/null 2>&1 &
+      - uses: docker/setup-buildx-action@v4
       - name: Build the image
-        run: npm run image
+        id: build
+        uses: docker/build-push-action@v7
+        env:
+          DOCKER_BUILD_SUMMARY: false
+          DOCKER_BUILD_RECORD_UPLOAD: false
+        with:
+          context: .
+          platforms: linux/amd64
+          build-args: REVISION=${{ github.sha }}
+          tags: retirement-planning
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max,ignore-error=true
+      - name: Point npm run serve at the image
+        run: echo "${{ steps.build.outputs.imageid }}" > .image-id
       - name: Wait for the browsers
         run: |
           # Gives up after 5 minutes, still printing the log, so a stalled install shows where it stopped.
