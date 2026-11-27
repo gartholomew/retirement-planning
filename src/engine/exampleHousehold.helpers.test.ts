@@ -1,6 +1,7 @@
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
 import { newScenario } from "@/engine/newScenario";
 import {
+  deathAgeToDieIn,
   eachPartner,
   householdProfileSchema,
   type HouseholdProfile,
@@ -43,21 +44,13 @@ export const bothWorking = {
   people: { first: { retired: false }, second: { retired: false } },
 } satisfies DeepPartial<HouseholdProfile>;
 
-/**
- * Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. Each person's
- * death age is worked out from their birth year by reversing the engine's rule that a person dies on 31 December of
- * the year they reach their death age.
- *
- * A change to the engine's death-year rule must change this helper too. A change made to the rule and this helper
- * together would still pass every test that uses the helper. `runScenario.test.ts` checks the rule with death ages
- * written out, so it catches a change made to both.
- */
+/** Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. */
 export const bothDyingIn =
   (year: number) =>
   (profile: HouseholdProfile): DeepPartial<Scenario> => ({
     assumptions: {
-      deathAges: eachPartner(
-        (partner) => year - profile.people[partner].born.year,
+      deathAges: eachPartner((partner) =>
+        deathAgeToDieIn(profile.people[partner], year),
       ),
     },
   });
