@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
-  exampleScenarioWith,
+  newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
@@ -24,12 +24,8 @@ describe("the year the money runs out", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 60_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2029.
       assumptions: {
         investmentReturn: 0,
@@ -63,12 +59,8 @@ describe("the year the money runs out", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 60_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2028.
       assumptions: {
         investmentReturn: 0,
@@ -99,12 +91,8 @@ describe("the lowest point", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 30_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2028.
       assumptions: {
         investmentReturn: 0,
@@ -139,7 +127,7 @@ describe("the lowest point", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 30_000,
       people: {
         first: { plannedRetirementYear: 2028 },
@@ -176,12 +164,8 @@ describe("the lowest point", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 60_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2029.
       assumptions: {
         investmentReturn: 0,
@@ -217,12 +201,8 @@ describe("the lowest point", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 60_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2029.
       assumptions: {
         investmentReturn: 0.03,
@@ -244,7 +224,7 @@ describe("the lowest point", () => {
         second: { retired: false, born: { year: 1987, month: 8 } },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       people: {
         first: { plannedRetirementYear: 2040 },
         second: { plannedRetirementYear: 2040 },
@@ -275,12 +255,8 @@ describe("what's left", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 30_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2028.
       assumptions: {
         investmentReturn: 0,
@@ -312,7 +288,7 @@ describe("what's left", () => {
       },
     });
     // Both die at the end of 2026.
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 41, second: 39 } },
     });
     expect(runScenario(profile, scenario)).toMatchObject({

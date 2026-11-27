@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
-  exampleScenarioWith,
+  newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
@@ -15,7 +15,7 @@ describe("the household's spending", () => {
       spendingWhileWorking,
       people: { first: { retired: false }, second: { retired: false } },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending,
       people: {
         first: { plannedRetirementYear: 2031 },
@@ -34,9 +34,8 @@ describe("the household's spending", () => {
       spendingWhileWorking,
       people: { first: { retired: true }, second: { retired: false } },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending,
-      people: { first: { plannedRetirementYear: null } },
       assumptions: { inflation: 0 },
     });
     const [openingYear] = runScenario(profile, scenario).years;
@@ -50,7 +49,7 @@ describe("the household's spending", () => {
       spendingWhileWorking,
       people: { first: { retired: false }, second: { retired: false } },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       people: {
         first: { plannedRetirementYear: 2050 },
         second: { plannedRetirementYear: 2050 },
@@ -68,7 +67,7 @@ describe("the household's spending", () => {
       spendingWhileWorking,
       people: { first: { retired: false }, second: { retired: false } },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       people: {
         first: { plannedRetirementYear: 2050 },
         second: { plannedRetirementYear: 2050 },

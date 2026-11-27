@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { exampleScenario } from "@/engine/exampleHousehold";
 import {
   exampleProfileWith,
-  exampleScenarioWith,
   fcacExampleMortgage,
+  newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
+import { newScenario } from "@/engine/newScenario";
 import {
   scenarioLimits,
   type Range,
@@ -78,7 +78,7 @@ describe("a fixed limit", () => {
     },
   ])("for $name is from $range.min to $range.max", ({ limit, range }) => {
     const profile = exampleProfileWith({ mortgage: fcacExampleMortgage });
-    expect(limit(scenarioLimits(profile, exampleScenario))).toEqual(range);
+    expect(limit(scenarioLimits(profile, newScenario(profile)))).toEqual(range);
   });
 });
 
@@ -90,7 +90,7 @@ describe("a planned retirement year", () => {
     });
     // The balance date is in 2026. Born 1985, they turn 70 in 2055.
     expect(
-      scenarioLimits(profile, exampleScenario).people.first
+      scenarioLimits(profile, newScenario(profile)).people.first
         .plannedRetirementYear,
     ).toEqual({ min: 2027, max: 2055 });
   });
@@ -100,7 +100,7 @@ describe("a planned retirement year", () => {
       people: { first: { retired: true } },
     });
     expect(
-      scenarioLimits(profile, exampleScenario).people.first
+      scenarioLimits(profile, newScenario(profile)).people.first
         .plannedRetirementYear,
     ).toBeNull();
   });
@@ -112,7 +112,7 @@ describe("part-time pay", () => {
       people: { first: { retired: false, pay: 72_500 } },
     });
     expect(
-      scenarioLimits(profile, exampleScenario).people.first.partTimePay,
+      scenarioLimits(profile, newScenario(profile)).people.first.partTimePay,
     ).toEqual({ min: 0, max: 72_500 });
   });
 
@@ -121,17 +121,15 @@ describe("part-time pay", () => {
       people: { first: { retired: true } },
     });
     expect(
-      scenarioLimits(profile, exampleScenario).people.first.partTimePay,
+      scenarioLimits(profile, newScenario(profile)).people.first.partTimePay,
     ).toBeNull();
   });
 });
 
 describe("the renewal rate and prepayment privilege", () => {
   test("are none without a mortgage", () => {
-    const { assumptions } = scenarioLimits(
-      exampleProfileWith({ mortgage: null }),
-      exampleScenario,
-    );
+    const profile = exampleProfileWith({ mortgage: null });
+    const { assumptions } = scenarioLimits(profile, newScenario(profile));
     expect(assumptions.mortgageRenewalRate).toBeNull();
     expect(assumptions.mortgagePrepaymentPrivilege).toBeNull();
   });
@@ -143,7 +141,7 @@ describe("a death age", () => {
       balanceDate,
       people: { first: { born: { year: 1985, month: 3 } } },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       equityPayout: null,
       oneTimeCosts: [],
     });
@@ -163,7 +161,7 @@ describe("a death age's lowest value", () => {
     },
   });
   const scenarioWithSecondDyingAt = (second: number) =>
-    exampleScenarioWith({
+    newScenarioWith(profile, {
       assumptions: { deathAges: { second } },
       equityPayout: null,
       oneTimeCosts: [
@@ -173,7 +171,7 @@ describe("a death age's lowest value", () => {
     });
 
   test("rises to the age reached in the year of the holder's own payout", () => {
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       equityPayout: { holder: "first", year: 2080, amount: 200_000 },
       oneTimeCosts: [],
     });
@@ -207,12 +205,11 @@ describe("an equity payout's year", () => {
       employerShares: { purchaseYear: 2023 },
     },
   };
-  const scenario = exampleScenarioWith({
-    assumptions: { deathAges: { first: 95 } },
-  });
-
   test("is from the opening year to the year of the holder's death", () => {
     const profile = exampleProfileWith({ balanceDate, people });
+    const scenario = newScenarioWith(profile, {
+      assumptions: { deathAges: { first: 95 } },
+    });
     // A September 2026 balance date's opening year is 2026. Born 1985, they die at 95 in 2080.
     expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
       min: 2026,
@@ -224,6 +221,9 @@ describe("an equity payout's year", () => {
     const profile = exampleProfileWith({
       balanceDate: decemberBalanceDate,
       people,
+    });
+    const scenario = newScenarioWith(profile, {
+      assumptions: { deathAges: { first: 95 } },
     });
     // A December 2026 balance date's opening year is 2027. Born 1985, they die at 95 in 2080.
     expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
@@ -237,7 +237,7 @@ describe("an equity payout's year", () => {
       people: { second: { employerShares: null } },
     });
     expect(
-      scenarioLimits(profile, exampleScenario).equityPayoutYear.second,
+      scenarioLimits(profile, newScenario(profile)).equityPayoutYear.second,
     ).toBeNull();
   });
 });
@@ -246,7 +246,7 @@ describe("a prepayment's year", () => {
   test("is none without a mortgage", () => {
     const profile = exampleProfileWith({ mortgage: null });
     expect(
-      scenarioLimits(profile, exampleScenario).mortgagePrepaymentYear,
+      scenarioLimits(profile, newScenario(profile)).mortgagePrepaymentYear,
     ).toBeNull();
   });
 
@@ -258,7 +258,7 @@ describe("a prepayment's year", () => {
     // The balance date is in 2026. FCAC's example's 300th monthly payment, counting from September 2026, falls in
     // September 2051.
     expect(
-      scenarioLimits(profile, exampleScenario).mortgagePrepaymentYear,
+      scenarioLimits(profile, newScenario(profile)).mortgagePrepaymentYear,
     ).toEqual({ min: 2027, max: 2051 });
   });
 });
@@ -268,12 +268,11 @@ describe("a one-time cost's year", () => {
     first: { born: { year: 1985, month: 3 } },
     second: { born: { year: 1987, month: 8 } },
   };
-  const scenario = exampleScenarioWith({
-    assumptions: { deathAges: { first: 95, second: 97 } },
-  });
-
   test("is from the opening year to the year of the last death", () => {
     const profile = exampleProfileWith({ balanceDate, people });
+    const scenario = newScenarioWith(profile, {
+      assumptions: { deathAges: { first: 95, second: 97 } },
+    });
     // A September 2026 balance date's opening year is 2026. The second, born 1987, dies last, at 97 in 2084.
     expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({
       min: 2026,
@@ -285,6 +284,9 @@ describe("a one-time cost's year", () => {
     const profile = exampleProfileWith({
       balanceDate: decemberBalanceDate,
       people,
+    });
+    const scenario = newScenarioWith(profile, {
+      assumptions: { deathAges: { first: 95, second: 97 } },
     });
     // A December 2026 balance date's opening year is 2027. The second, born 1987, dies last, at 97 in 2084.
     expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({

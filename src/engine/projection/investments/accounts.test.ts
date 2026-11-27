@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
-  exampleScenarioWith,
+  newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
@@ -17,7 +17,7 @@ describe("an account", () => {
         second: { retired: false, pay: 64_000 },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       people: {
         first: { plannedRetirementYear: 2050 },
         second: { plannedRetirementYear: 2050 },
@@ -47,7 +47,7 @@ describe("an account", () => {
         second: { retired: false, pay: 0 },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       people: {
         first: { plannedRetirementYear: 2050 },
         second: { plannedRetirementYear: 2050 },
@@ -75,7 +75,7 @@ describe("an account", () => {
         second: { retired: false, pay: 0 },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       people: {
         first: { plannedRetirementYear: 2050 },
         second: { plannedRetirementYear: 2050 },
@@ -102,12 +102,8 @@ describe("an account", () => {
         second: { retired: true, ...noInvestments },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 104_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
     const [y2027] = runScenario(profile, scenario).years;

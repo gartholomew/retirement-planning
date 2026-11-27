@@ -1,7 +1,5 @@
-import {
-  exampleHouseholdProfile,
-  exampleScenario,
-} from "@/engine/exampleHousehold";
+import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
+import { newScenario } from "@/engine/newScenario";
 import {
   householdProfileSchema,
   type HouseholdProfile,
@@ -10,16 +8,21 @@ import {
   type Scenario,
 } from "@/engine/schema";
 
-// Test helpers. A test sets every fact its expectations depend on, and the example household fills in the rest. The
-// example household's own test keeps it valid.
+// Test helpers. A test sets every fact its expectations depend on. The example household's profile, and the new
+// scenario for the profile a test builds, fill in the rest. The example household's own test keeps it valid.
 
 /** The example household's profile with these changes. */
 export const exampleProfileWith = (changes: DeepPartial<HouseholdProfile>) =>
   withChanges(exampleHouseholdProfile, changes);
 
-/** The example household's scenario with these changes. */
-export const exampleScenarioWith = (changes: DeepPartial<Scenario>) =>
-  withChanges(exampleScenario, changes);
+/**
+ * The new scenario for this profile with these changes. It agrees with the profile as the planner's would: someone
+ * already retired has no retirement date.
+ */
+export const newScenarioWith = (
+  profile: HouseholdProfile,
+  changes: DeepPartial<Scenario>,
+) => withChanges(newScenario(profile), changes);
 
 /** Every account empty, for a test that sets the balances it depends on. */
 export const noInvestments = {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
-  exampleScenarioWith,
+  newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
@@ -24,12 +24,8 @@ describe("a household year", () => {
         },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       retirementSpending: 60_000,
-      people: {
-        first: { plannedRetirementYear: null },
-        second: { plannedRetirementYear: null },
-      },
       // Both die at the end of 2029.
       assumptions: {
         investmentReturn: 0,

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   exampleProfileWith,
-  exampleScenarioWith,
+  newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
@@ -14,7 +14,7 @@ describe("a plain projection", () => {
         second: { born: { year: 1987, month: 8 } },
       },
     });
-    const scenario = exampleScenarioWith({
+    const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 95, second: 92 } },
     });
     const { years } = runScenario(profile, scenario);
