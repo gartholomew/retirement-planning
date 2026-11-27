@@ -60,8 +60,9 @@ jobs:
             }
       # The image's `npm ci` reruns only when package.json, the lockfile or the Node image changes.
       # The cache keeps every layer (mode=max) because that install is in the build stage, not the image.
+      # A failed cache write, such as GitHub throttling uploads, only warns (ignore-error=true).
       - name: Build the image
-        run: npm run image -- --cache-from type=gha --cache-to type=gha,mode=max
+        run: npm run image -- --cache-from type=gha --cache-to type=gha,mode=max,ignore-error=true
       - name: Wait for the browsers
         run: |
           # Gives up after 5 minutes, still printing the log, so a stalled install shows where it stopped.
