@@ -147,7 +147,7 @@ const fixedRanges = {
     oasStartAge: { min: 65, max: 70 },
   },
   assumptions: {
-    investmentReturn: { min: 0.01, max: 0.15 },
+    investmentReturn: { min: 0, max: 0.15 },
     inflation: { min: 0, max: 0.06 },
     wageGrowth: { min: 0, max: 0.06 },
     survivorSpending: { min: 0.5, max: 1 },

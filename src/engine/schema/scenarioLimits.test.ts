@@ -44,7 +44,7 @@ describe("a fixed limit", () => {
     {
       name: "the investment return",
       limit: ({ assumptions }) => assumptions.investmentReturn,
-      range: { min: 0.01, max: 0.15 },
+      range: { min: 0, max: 0.15 },
     },
     {
       name: "inflation",
