@@ -50,8 +50,18 @@ jobs:
         run: |
           nohup sh -c 'npx playwright install --with-deps --only-shell chromium firefox > "$RUNNER_TEMP/browsers.log" 2>&1
             echo $? > "$RUNNER_TEMP/browsers.tmp" && mv "$RUNNER_TEMP/browsers.tmp" "$RUNNER_TEMP/browsers.status"' > /dev/null 2>&1 &
+      # Only actions get the credentials for GitHub's cache, so this one hands them to the image build.
+      - name: Let the image build use the cache
+        uses: actions/github-script@v9
+        with:
+          script: |
+            for (const [name, value] of Object.entries(process.env)) {
+              if (name.startsWith("ACTIONS_")) core.exportVariable(name, value);
+            }
+      # The image's `npm ci` reruns only when package.json, the lockfile or the Node image changes.
+      # The cache keeps every layer (mode=max) because that install is in the build stage, not the image.
       - name: Build the image
-        run: npm run image
+        run: npm run image -- --cache-from type=gha --cache-to type=gha,mode=max
       - name: Wait for the browsers
         run: |
           # Gives up after 5 minutes, still printing the log, so a stalled install shows where it stopped.
