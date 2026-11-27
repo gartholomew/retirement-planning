@@ -18,7 +18,10 @@ describe("a new plan", () => {
       exampleProfileWith({ balanceDate, mortgage }),
       "first",
     );
-    expect(openStoredPlan(storedPlan)).toEqual({ kind: "opened", storedPlan });
+    expect(openStoredPlan(storedPlan)).toEqual({
+      status: "opened",
+      storedPlan,
+    });
   });
 
   test("holds one scenario, Scenario 1, at the new-scenario defaults", () => {
