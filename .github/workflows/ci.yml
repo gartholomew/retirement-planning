@@ -50,6 +50,8 @@ jobs:
         run: |
           nohup sh -c 'npx playwright install --with-deps --only-shell chromium firefox > "$RUNNER_TEMP/browsers.log" 2>&1
             echo $? > "$RUNNER_TEMP/browsers.tmp" && mv "$RUNNER_TEMP/browsers.tmp" "$RUNNER_TEMP/browsers.status"' > /dev/null 2>&1 &
+      # Without a layer cache: on CI, restoring the cached packages took about as long as installing
+      # them. See docs/adr/0003-image-job-builds-without-a-layer-cache.md.
       - name: Build the image
         run: npm run image
       - name: Wait for the browsers
