@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothDyingIn,
   bothRetired,
   bothWorking,
   exampleProfileWith,
@@ -81,25 +82,18 @@ describe("a shortfall", () => {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          born: { year: 1985, month: 3 },
           nonRegistered: { balance: 70_001 },
           tfsa: { balance: 13_337 },
         },
         second: {
-          born: { year: 1987, month: 8 },
           nonRegistered: { balance: 29_999 },
           tfsa: { balance: 7_123 },
         },
       },
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(profile, bothDyingIn(2029), {
       retirementSpending: 60_000,
-      // Both die at the end of 2029.
-      assumptions: {
-        investmentReturn: 0.03,
-        inflation: 0.04,
-        deathAges: { first: 44, second: 42 },
-      },
+      assumptions: { investmentReturn: 0.03, inflation: 0.04 },
     });
     const [, y2028, y2029] = runScenario(profile, scenario).years;
     // 2027's $62,400 of spending leaves about $60,700, and half a year's return on that is less than 2028's $64,896.
