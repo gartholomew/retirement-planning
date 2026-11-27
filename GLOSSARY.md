@@ -124,6 +124,10 @@ _Avoid_: PRB, CPP top-up
 The CPP pension paid to a surviving partner, based on the deceased partner's CPP pension and reduced when the survivor also draws their own.
 _Avoid_: Widow's pension, spousal benefit, survivor benefit
 
+**Death age**:
+The age a scenario assumes a person dies at, on 31 December of the year they reach it.
+_Avoid_: Life expectancy, lifespan, end age
+
 **Planning age**:
 The age a projection runs to, set so there is only a one-in-four chance of living longer. For a couple, it is set on the chance that either partner is still alive.
 _Avoid_: Life expectancy, end age

@@ -1,7 +1,7 @@
 import {
+  deathsOf,
   eachPartner,
   openingYearOf,
-  partners,
   projectionYearMonths,
   type Assumptions,
   type HouseholdProfile,
@@ -39,7 +39,7 @@ export function projectionYears(
     retirementDates.first,
     retirementDates.second,
   );
-  const lastDeathYear = lastDeathYearOf(profile, scenario);
+  const { lastDeathYear } = deathsOf(profile, scenario);
   const years: ProjectionYear[] = [];
   for (let year = openingYearOf(balanceDate); year <= lastDeathYear; year++)
     years.push({
@@ -59,18 +59,6 @@ function retirementDatesOf(
   // Someone already retired has no planned retirement year: their career pay ended before the balance date.
   return eachPartner(
     (partner) => people[partner].plannedRetirementYear ?? balanceDate.year,
-  );
-}
-
-function lastDeathYearOf(
-  { people }: HouseholdProfile,
-  { assumptions }: Scenario,
-): number {
-  // Each person dies on 31 December of the year they reach their death age.
-  return Math.max(
-    ...partners.map(
-      (partner) => people[partner].born.year + assumptions.deathAges[partner],
-    ),
   );
 }
 

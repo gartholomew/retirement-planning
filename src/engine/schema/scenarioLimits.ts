@@ -10,6 +10,7 @@ import {
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import { openingYearOf, type YearMonth } from "@/engine/schema/dates";
+import { deathAgeToDieIn, deathsOf } from "@/engine/schema/deaths";
 
 export interface Range {
   min: number;
@@ -56,11 +57,7 @@ export function scenarioLimits(
   scenario: Scenario,
 ): ScenarioLimits {
   const { people, mortgage, balanceDate } = profile;
-  // Each person dies on 31 December of the year they reach their death age.
-  const deathYears = eachPartner(
-    (partner) =>
-      people[partner].born.year + scenario.assumptions.deathAges[partner],
-  );
+  const deaths = deathsOf(profile, scenario);
   // One-time events start in the opening year.
   const openingYear = openingYearOf(balanceDate);
   return {
@@ -75,9 +72,9 @@ export function scenarioLimits(
           partner,
           balanceDate,
           scenario,
-          deathYears,
+          deaths.yearByPerson,
         );
-        return { min: lastYear - people[partner].born.year, max: 120 };
+        return { min: deathAgeToDieIn(people[partner], lastYear), max: 120 };
       }),
       mortgageRenewalRate: mortgage && fixedRanges.mortgageRenewalRate,
       mortgagePrepaymentPrivilege:
@@ -87,7 +84,7 @@ export function scenarioLimits(
       (partner) =>
         people[partner].employerShares && {
           min: openingYear,
-          max: deathYears[partner],
+          max: deaths.yearByPerson[partner],
         },
     ),
     // Prepayments are paid on 1 January, so the first is in the year after the balance date's.
@@ -97,7 +94,7 @@ export function scenarioLimits(
     },
     oneTimeCostYear: {
       min: openingYear,
-      max: Math.max(deathYears.first, deathYears.second),
+      max: deaths.lastDeathYear,
     },
   };
 }
