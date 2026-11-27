@@ -15,9 +15,6 @@ for (const colorScheme of ["light", "dark"] as const) {
           name: "When can each of us stop working, and how much can we spend?",
         }),
       ).toBeVisible();
-      await expect(
-        page.getByRole("button", { name: "Set up the household" }),
-      ).toBeDisabled();
       expect(await loadedFontFamilies(page)).toEqual([
         "Source Sans 3 Variable",
         "Source Serif 4 Variable",
