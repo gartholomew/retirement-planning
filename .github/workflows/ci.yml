@@ -66,8 +66,8 @@ jobs:
           build-args: REVISION=${{ github.sha }}
           tags: retirement-planning
           load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max,ignore-error=true,compression=zstd,force-compression=true
+          cache-from: type=gha,scope=zstd
+          cache-to: type=gha,scope=zstd,mode=max,ignore-error=true,compression=zstd
       - name: Point npm run serve at the image
         run: echo "${{ steps.build.outputs.imageid }}" > .image-id
       - name: Wait for the browsers
