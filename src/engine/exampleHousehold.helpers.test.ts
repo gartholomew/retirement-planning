@@ -17,9 +17,9 @@ export const exampleProfileWith = (...facts: DeepPartial<HouseholdProfile>[]) =>
   withFacts(exampleHouseholdProfile, ...facts);
 
 /**
- * The new scenario for this profile with these facts, a later fact winning over an earlier one. A fact worked out from
- * the profile, such as `bothDyingIn(2029)`, is worked out from this one. The scenario agrees with the profile as the
- * planner's would: someone already retired has no retirement date.
+ * The new scenario for this profile with these facts, a later fact winning over an earlier one. A fact given as a
+ * function of a profile, such as `bothDyingIn(2029)`, is called with `profile`. The scenario agrees with the profile as
+ * the planner's would: someone already retired has no retirement date.
  */
 export const newScenarioWith = (
   profile: HouseholdProfile,
@@ -44,11 +44,13 @@ export const bothWorking = {
 } satisfies DeepPartial<HouseholdProfile>;
 
 /**
- * Both people dying at the end of this year, for `newScenarioWith`. Each death age is worked out from the profile's
- * birth year by reversing the engine's rule that a person dies on 31 December of the year they reach their death age.
+ * Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. Each person's
+ * death age is worked out from their birth year by reversing the engine's rule that a person dies on 31 December of
+ * the year they reach their death age.
  *
- * A change to that rule must change this too. A change made to both would still pass every test that uses this, so
- * `runScenario.test.ts` checks the rule with death ages written out.
+ * A change to the engine's death-year rule must change this helper too. A change made to the rule and this helper
+ * together would still pass every test that uses the helper. `runScenario.test.ts` checks the rule with death ages
+ * written out, so it catches a change made to both.
  */
 export const bothDyingIn =
   (year: number) =>
