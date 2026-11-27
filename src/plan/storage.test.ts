@@ -20,14 +20,14 @@ describe("a committed fixture", () => {
   test.each(Object.entries(fixtures))(
     "%s opens through the upgrades",
     (_path, fixture) => {
-      expect(openStoredPlan(fixture).kind).toBe("opened");
+      expect(openStoredPlan(fixture).status).toBe("opened");
     },
   );
 });
 
 describe("a copy from a newer version of the planner", () => {
   test("is refused as newer, not as damaged", () => {
-    expect(openStoredPlan({ schemaVersion: SCHEMA_VERSION + 1 }).kind).toBe(
+    expect(openStoredPlan({ schemaVersion: SCHEMA_VERSION + 1 }).status).toBe(
       "newer",
     );
   });
@@ -41,13 +41,13 @@ describe("a copy without a readable schema version", () => {
     ["version 0", { schemaVersion: 0 }],
     ["an array", []],
   ])("is refused: %s", (_copy, data) => {
-    expect(openStoredPlan(data).kind).toBe("refused");
+    expect(openStoredPlan(data).status).toBe("refused");
   });
 });
 
 describe("the example household", () => {
   test("opens, with something in every part of the profile", () => {
-    expect(openStoredPlan(examplePlan).kind).toBe("opened");
+    expect(openStoredPlan(examplePlan).status).toBe("opened");
     const { people, mortgage } = examplePlan.plan.householdProfile;
     const both = Object.values(people);
     for (const person of both) {
@@ -66,7 +66,7 @@ describe("saving a plan", () => {
     const storage = storageHolding(null);
     savePlan(storage, examplePlan);
     expect(loadPlan(storage)).toEqual({
-      kind: "opened",
+      status: "opened",
       storedPlan: examplePlan,
     });
   });
@@ -85,7 +85,7 @@ describe("saving a plan", () => {
 
 describe("loading a plan", () => {
   test("with nothing stored finds none", () => {
-    expect(loadPlan(storageHolding(null))).toBeNull();
+    expect(loadPlan(storageHolding(null))).toEqual({ status: "none" });
   });
 
   test.each([
@@ -95,7 +95,7 @@ describe("loading a plan", () => {
     "refuses a stored copy that %s and leaves it untouched",
     (_reason, text) => {
       const storage = storageHolding(text);
-      expect(loadPlan(storage)?.kind).toBe("refused");
+      expect(loadPlan(storage).status).toBe("refused");
       expect(storage.text).toBe(text);
     },
   );

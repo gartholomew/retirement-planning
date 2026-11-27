@@ -2,15 +2,15 @@ import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import type { PlanCopy } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 
 /** What the planner shows while this browser has no plan open. */
 export function StartScreen({
-  unopenedBecause,
+  browserCopy,
   onExploreExample,
 }: {
-  /** Why this browser's plan didn't open, or null when it keeps none. */
-  unopenedBecause: "newer" | "refused" | null;
+  browserCopy: Exclude<PlanCopy, { status: "opened" }>;
   onExploreExample: () => void;
 }) {
   return (
@@ -31,7 +31,7 @@ export function StartScreen({
           When can each of us stop working, and how much can we spend?
         </Typography>
         <Typography>Everything entered stays in this browser.</Typography>
-        {unopenedBecause === "newer" && (
+        {browserCopy.status === "newer" && (
           <Alert
             severity="warning"
             action={
@@ -49,7 +49,7 @@ export function StartScreen({
             Reload this page to get the new version.
           </Alert>
         )}
-        {unopenedBecause === "refused" && (
+        {browserCopy.status === "refused" && (
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
