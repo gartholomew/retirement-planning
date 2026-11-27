@@ -38,6 +38,19 @@ describe("each person", () => {
     expect(bornIn(10)).toEqual(["people.first.born"]);
   });
 
+  test("reaches at most 120 in the balance date's year", () => {
+    const bornIn = (year: number) =>
+      refusedFields(
+        exampleProfileWith({
+          balanceDate,
+          people: { first: { born: { year, month: 1 }, retired: true } },
+        }),
+      );
+    // A death age is at most 120, and at least the age reached in the balance date's year.
+    expect(bornIn(1906)).toEqual([]);
+    expect(bornIn(1905)).toEqual(["people.first.born"]);
+  });
+
   test("has lived abroad at most the years since turning 18", () => {
     const abroad = (yearsAbroad: number) =>
       refusedFields(
