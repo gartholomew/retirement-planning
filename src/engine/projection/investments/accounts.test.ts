@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothRetired,
+  bothWorking,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -8,13 +10,13 @@ import { runScenario } from "@/engine/projection/runScenario";
 
 describe("an account", () => {
   test("earns the investment return, compounded over the opening year's months", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
       // A surplus every year, so nothing is drawn.
       spendingWhileWorking: 50_000,
       people: {
-        first: { retired: false, pay: 72_000, rrsp: { balance: 100_000 } },
-        second: { retired: false, pay: 64_000 },
+        first: { pay: 72_000, rrsp: { balance: 100_000 } },
+        second: { pay: 64_000 },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -35,16 +37,15 @@ describe("an account", () => {
   });
 
   test("earns half the year's return on the year's contributions, which land mid-year", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking: 0,
       people: {
         first: {
-          retired: false,
           pay: 20_000,
           nonRegistered: { balance: 100_000 },
         },
-        second: { retired: false, pay: 0 },
+        second: { pay: 0 },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -63,16 +64,15 @@ describe("an account", () => {
   });
 
   test("earns the return for half the opening year's months on its contributions", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
       spendingWhileWorking: 0,
       people: {
         first: {
-          retired: false,
           pay: 40_000,
           nonRegistered: { balance: 100_000 },
         },
-        second: { retired: false, pay: 0 },
+        second: { pay: 0 },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -91,15 +91,12 @@ describe("an account", () => {
   });
 
   test("loses half the year's return on the year's withdrawals, which come out mid-year", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
-          ...noInvestments,
           nonRegistered: { balance: 100_000 },
         },
-        second: { retired: true, ...noInvestments },
       },
     });
     const scenario = newScenarioWith(profile, {

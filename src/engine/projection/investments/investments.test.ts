@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothRetired,
+  bothWorking,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -8,12 +10,12 @@ import { runScenario } from "@/engine/projection/runScenario";
 
 describe("a surplus", () => {
   test("goes to non-registered, split by each person's pay", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking: 50_000,
       people: {
-        first: { retired: false, pay: 60_000, nonRegistered: { balance: 0 } },
-        second: { retired: false, pay: 40_000, nonRegistered: { balance: 0 } },
+        first: { pay: 60_000, nonRegistered: { balance: 0 } },
+        second: { pay: 40_000, nonRegistered: { balance: 0 } },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -40,17 +42,15 @@ describe("a surplus", () => {
 
 describe("a shortfall", () => {
   test("draws non-registered, then RRSP, then TFSA, each from both partners in proportion to their balances", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           nonRegistered: { balance: 30_000 },
           rrsp: { balance: 10_000 },
           tfsa: { balance: 50_000 },
         },
         second: {
-          retired: true,
           nonRegistered: { balance: 10_000 },
           rrsp: { balance: 30_000 },
           tfsa: { balance: 50_000 },
@@ -77,20 +77,16 @@ describe("a shortfall", () => {
 
   test("that empties an account leaves it at exactly $0 from then on", () => {
     // Uneven balances, so splitting a withdrawal between the partners rounds.
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 70_001 },
           tfsa: { balance: 13_337 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
           nonRegistered: { balance: 29_999 },
           tfsa: { balance: 7_123 },
         },

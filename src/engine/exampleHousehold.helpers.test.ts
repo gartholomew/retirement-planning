@@ -4,32 +4,51 @@ import {
   householdProfileSchema,
   type HouseholdProfile,
   type Mortgage,
-  type Person,
   type Scenario,
 } from "@/engine/schema";
 
-// Test helpers. A test sets every fact its expectations depend on. The example household's profile, and the new
-// scenario for the profile a test builds, fill in the rest. The example household's own test keeps it valid.
+// Test helpers. A test names every fact its expectations depend on, by value or by a name such as `bothRetired`. The
+// example household's profile, and the new scenario for the profile a test builds, fill in the rest. The example
+// household's own test keeps it valid.
 
-/** The example household's profile with these changes. */
-export const exampleProfileWith = (changes: DeepPartial<HouseholdProfile>) =>
-  withChanges(exampleHouseholdProfile, changes);
+/** The example household's profile with these facts, a later fact winning over an earlier one. */
+export const exampleProfileWith = (...facts: DeepPartial<HouseholdProfile>[]) =>
+  withFacts(exampleHouseholdProfile, ...facts);
 
 /**
- * The new scenario for this profile with these changes. It agrees with the profile as the planner's would: someone
- * already retired has no retirement date.
+ * The new scenario for this profile with these facts, a later fact winning over an earlier one. It agrees with the
+ * profile as the planner's would: someone already retired has no retirement date.
  */
 export const newScenarioWith = (
   profile: HouseholdProfile,
-  changes: DeepPartial<Scenario>,
-) => withChanges(newScenario(profile), changes);
+  ...facts: DeepPartial<Scenario>[]
+) => withFacts(newScenario(profile), ...facts);
 
-/** Every account empty, for a test that sets the balances it depends on. */
+/** Both people already retired at the balance date. */
+export const bothRetired = {
+  people: { first: { retired: true }, second: { retired: true } },
+} satisfies DeepPartial<HouseholdProfile>;
+
+/** Both people still in their career job at the balance date. */
+export const bothWorking = {
+  people: { first: { retired: false }, second: { retired: false } },
+} satisfies DeepPartial<HouseholdProfile>;
+
+/** Every account of both people empty, for a test that sets the balances it depends on in a later fact. */
 export const noInvestments = {
-  rrsp: { balance: 0 },
-  tfsa: { balance: 0 },
-  nonRegistered: { balance: 0 },
-} satisfies DeepPartial<Person>;
+  people: {
+    first: {
+      rrsp: { balance: 0 },
+      tfsa: { balance: 0 },
+      nonRegistered: { balance: 0 },
+    },
+    second: {
+      rrsp: { balance: 0 },
+      tfsa: { balance: 0 },
+      nonRegistered: { balance: 0 },
+    },
+  },
+} satisfies DeepPartial<HouseholdProfile>;
 
 // FCAC, "Interest on mortgages", figure 1: $300,000 over 25 years at 2.50% is $1,343.90 a month.
 // https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html
@@ -49,10 +68,11 @@ householdProfileSchema.parse({
 });
 
 /**
- * Fictional households at the edges the engine handles. Each passes validation, so an invalid one fails at import.
+ * Fictional households at the edges the engine handles, for the tests of what holds in every household. Each
+ * passes validation, so an invalid one fails at import.
  */
 export const testHouseholds = {
-  "the example household": validProfileWith({}),
+  "the example household": validProfileWith(),
   "a large age gap": validProfileWith({
     people: {
       first: { born: { year: 1960, month: 5 }, retired: false },
@@ -67,9 +87,7 @@ export const testHouseholds = {
   "an already-retired partner": validProfileWith({
     people: { first: { retired: true } },
   }),
-  "both retired": validProfileWith({
-    people: { first: { retired: true }, second: { retired: true } },
-  }),
+  "both retired": validProfileWith(bothRetired),
   "no mortgage": validProfileWith({ mortgage: null }),
   "no employer shares": validProfileWith({
     people: { first: { employerShares: null } },
@@ -86,25 +104,33 @@ export type DeepPartial<T> = T extends readonly unknown[]
     ? { [K in keyof T]?: DeepPartial<T[K]> }
     : T;
 
-/** Plain objects merge field by field. Anything else in `changes`, an array or null included, replaces. */
-export function withChanges<T>(base: T, changes: NoInfer<DeepPartial<T>>): T;
-export function withChanges(base: unknown, changes: unknown): unknown {
-  if (!isPlainObject(base) || !isPlainObject(changes))
-    return changes === undefined ? base : changes;
+/**
+ * `base` with each of these facts in turn. Plain objects merge field by field. Anything else in a fact, an array or
+ * null included, replaces.
+ */
+export function withFacts<T>(base: T, ...facts: NoInfer<DeepPartial<T>>[]): T;
+export function withFacts(base: unknown, ...facts: unknown[]): unknown {
+  return facts.reduce(withFact, base);
+}
+
+/** The example household's profile with these facts, which must pass validation. */
+function validProfileWith(...facts: DeepPartial<HouseholdProfile>[]) {
+  return householdProfileSchema.parse(exampleProfileWith(...facts));
+}
+
+// Function declarations, so the test households can use them as the file loads.
+
+function withFact(base: unknown, fact: unknown): unknown {
+  if (!isPlainObject(base) || !isPlainObject(fact))
+    return fact === undefined ? base : fact;
   return Object.fromEntries(
-    Object.keys({ ...base, ...changes }).map((key) => [
+    Object.keys({ ...base, ...fact }).map((key) => [
       key,
-      withChanges(base[key], changes[key]),
+      withFact(base[key], fact[key]),
     ]),
   );
 }
 
-/** The example household's profile with these changes, which must pass validation. */
-function validProfileWith(changes: DeepPartial<HouseholdProfile>) {
-  return householdProfileSchema.parse(exampleProfileWith(changes));
-}
-
-// A function declaration, so the test households can use it as the file loads.
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

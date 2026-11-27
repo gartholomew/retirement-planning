@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothRetired,
+  bothWorking,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -8,19 +10,15 @@ import { runScenario } from "@/engine/projection/runScenario";
 
 describe("the year the money runs out", () => {
   test("is the first year a shortfall is more than the investments hold", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 100_000 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
         },
       },
     });
@@ -43,19 +41,15 @@ describe("the year the money runs out", () => {
   });
 
   test("is null when the investments reach $0 only at the last death", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 120_000 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
         },
       },
     });
@@ -75,19 +69,15 @@ describe("the year the money runs out", () => {
 
 describe("the lowest point", () => {
   test("is the smallest the investments are at a year's end, in today's dollars", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 174_825 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
         },
       },
     });
@@ -108,22 +98,18 @@ describe("the lowest point", () => {
   });
 
   test("leaves out the years before the first retirement date", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking: 60_000,
       people: {
         first: {
-          retired: false,
           pay: 0,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 400_000 },
         },
         second: {
-          retired: false,
           pay: 0,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
         },
       },
     });
@@ -148,19 +134,15 @@ describe("the lowest point", () => {
   });
 
   test("is $0 in the year the money runs out", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 100_000 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
         },
       },
     });
@@ -182,20 +164,16 @@ describe("the lowest point", () => {
 
   test("is exactly $0 in the year the money runs out when the investments earn a return", () => {
     // Uneven balances, so splitting a withdrawal between the partners rounds.
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 70_001 },
           tfsa: { balance: 13_337 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
           nonRegistered: { balance: 29_999 },
           tfsa: { balance: 7_123 },
         },
@@ -218,10 +196,10 @@ describe("the lowest point", () => {
   });
 
   test("is null when the last death comes before the first retirement date", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothWorking, {
       people: {
-        first: { retired: false, born: { year: 1985, month: 3 } },
-        second: { retired: false, born: { year: 1987, month: 8 } },
+        first: { born: { year: 1985, month: 3 } },
+        second: { born: { year: 1987, month: 8 } },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -238,19 +216,15 @@ describe("the lowest point", () => {
 
 describe("what's left", () => {
   test("is the investments at the last death, in today's dollars, with their RRSP part", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
-          retired: true,
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 174_825 },
         },
         second: {
-          retired: true,
           born: { year: 1987, month: 8 },
-          ...noInvestments,
           rrsp: { balance: 22_050 },
         },
       },
@@ -272,17 +246,15 @@ describe("what's left", () => {
   });
 
   test("is the investments at the balance date when the last death is at its end", () => {
-    const profile = exampleProfileWith({
+    const profile = exampleProfileWith(noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
           born: { year: 1985, month: 3 },
-          ...noInvestments,
           nonRegistered: { balance: 10_000 },
         },
         second: {
           born: { year: 1987, month: 8 },
-          ...noInvestments,
           rrsp: { balance: 20_000 },
         },
       },
