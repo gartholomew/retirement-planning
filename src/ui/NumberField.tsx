@@ -10,8 +10,10 @@ import OutlinedInput from "@mui/material/OutlinedInput";
 import { useId, type ReactNode } from "react";
 
 /**
- * MUI's outlined Number Field, copied in from its docs, on Base UI's NumberField. A blank field's value is null.
- * It formats for en-CA.
+ * MUI's outlined Number Field on Base UI's NumberField, copied in from MUI's docs without its stub for server
+ * rendering, which this page never does: https://mui.com/material-ui/react-number-field/#outlined-field
+ *
+ * A blank field's value is null. It formats for en-CA.
  */
 export function NumberField({
   label,
@@ -42,7 +44,6 @@ export function NumberField({
         </FormControl>
       )}
     >
-      <SSRInitialFilled {...other} />
       <InputLabel htmlFor={id}>{label}</InputLabel>
       <BaseNumberField.Input
         render={(props, state) => (
@@ -97,9 +98,3 @@ export function NumberField({
     </BaseNumberField.Root>
   );
 }
-
-// FormControl looks for a child named "Input" to know, on its first render, whether its label starts shrunk.
-function SSRInitialFilled(_: BaseNumberField.Root.Props) {
-  return null;
-}
-SSRInitialFilled.muiName = "Input";
