@@ -1,6 +1,7 @@
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
 import { newScenario } from "@/engine/newScenario";
 import {
+  eachPartner,
   householdProfileSchema,
   type HouseholdProfile,
   type Mortgage,
@@ -16,13 +17,21 @@ export const exampleProfileWith = (...facts: DeepPartial<HouseholdProfile>[]) =>
   withFacts(exampleHouseholdProfile, ...facts);
 
 /**
- * The new scenario for this profile with these facts, a later fact winning over an earlier one. It agrees with the
- * profile as the planner's would: someone already retired has no retirement date.
+ * The new scenario for this profile with these facts, a later fact winning over an earlier one. A fact worked out from
+ * the profile, such as `bothDyingIn(2029)`, is worked out from this one. The scenario agrees with the profile as the
+ * planner's would: someone already retired has no retirement date.
  */
 export const newScenarioWith = (
   profile: HouseholdProfile,
-  ...facts: DeepPartial<Scenario>[]
-) => withFacts(newScenario(profile), ...facts);
+  ...facts: (
+    | DeepPartial<Scenario>
+    | ((profile: HouseholdProfile) => DeepPartial<Scenario>)
+  )[]
+) =>
+  withFacts(
+    newScenario(profile),
+    ...facts.map((fact) => (typeof fact === "function" ? fact(profile) : fact)),
+  );
 
 /** Both people already retired at the balance date. */
 export const bothRetired = {
@@ -33,6 +42,23 @@ export const bothRetired = {
 export const bothWorking = {
   people: { first: { retired: false }, second: { retired: false } },
 } satisfies DeepPartial<HouseholdProfile>;
+
+/**
+ * Both people dying at the end of this year, for `newScenarioWith`. Each death age is worked out from the profile's
+ * birth year by reversing the engine's rule that a person dies on 31 December of the year they reach their death age.
+ *
+ * A change to that rule must change this too. A change made to both would still pass every test that uses this, so
+ * `runScenario.test.ts` checks the rule with death ages written out.
+ */
+export const bothDyingIn =
+  (year: number) =>
+  (profile: HouseholdProfile): DeepPartial<Scenario> => ({
+    assumptions: {
+      deathAges: eachPartner(
+        (partner) => year - profile.people[partner].born.year,
+      ),
+    },
+  });
 
 /** Every account of both people empty, for a test that sets the balances it depends on in a later fact. */
 export const noInvestments = {
