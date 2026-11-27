@@ -10,7 +10,7 @@ import {
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import { openingYearOf, type YearMonth } from "@/engine/schema/dates";
-import { deathAgeToDieIn, deathsOf } from "@/engine/schema/deaths";
+import { deathAgeToDieIn, deathsOf, maxDeathAge } from "@/engine/schema/deaths";
 
 export interface Range {
   min: number;
@@ -74,7 +74,10 @@ export function scenarioLimits(
           scenario,
           deaths.yearByPerson,
         );
-        return { min: deathAgeToDieIn(people[partner], lastYear), max: 120 };
+        return {
+          min: deathAgeToDieIn(people[partner], lastYear),
+          max: maxDeathAge,
+        };
       }),
       mortgageRenewalRate: mortgage && fixedRanges.mortgageRenewalRate,
       mortgagePrepaymentPrivilege:

@@ -1,4 +1,5 @@
 import { interestPerPayment } from "@/engine/mortgage";
+import { deathAgeToDieIn, maxDeathAge } from "@/engine/schema/deaths";
 import {
   partners,
   perPartner,
@@ -123,6 +124,9 @@ export const householdProfileSchema = z
       const yearsSince18 = ageAt(person.born, balanceDate) - 18;
       if (yearsSince18 < 0)
         refuse(["people", partner, "born"], "Must be 18 or older");
+      // A death age is at least the age reached in the balance date's year, so this one would leave none.
+      else if (deathAgeToDieIn(person, balanceDate.year) > maxDeathAge)
+        refuse(["people", partner, "born"], "Check the year");
       else if (person.yearsAbroad > yearsSince18)
         refuse(
           ["people", partner, "yearsAbroad"],
