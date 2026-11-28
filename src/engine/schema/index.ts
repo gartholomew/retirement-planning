@@ -28,6 +28,7 @@ export { deathAgeToDieIn, deathsOf } from "@/engine/schema/deaths";
 export { scenarioLimits, type Range } from "@/engine/schema/scenarioLimits";
 export { scenarioRefusals } from "@/engine/schema/scenarioRefusals";
 export {
+  monthsSinceYearZero,
   openingYearOf,
   projectionYearMonths,
   yearMonthSchema,

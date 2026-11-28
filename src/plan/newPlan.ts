@@ -1,6 +1,6 @@
 import { eachPartner, newScenario, type HouseholdProfile } from "@/engine";
 import { SCHEMA_VERSION } from "@/plan/migrations";
-import type { PositionUpdateMonths, StoredPlan } from "@/plan/storedPlanSchema";
+import type { StoredPlan, UpdateMonths } from "@/plan/storedPlanSchema";
 
 /** The plan setup finishes with: the household profile and a first scenario with the new-scenario defaults. */
 export function newPlan(
@@ -19,7 +19,7 @@ export function newPlan(
         },
       ],
     },
-    positionUpdateMonths: updateMonthsAtBalanceDate(householdProfile),
+    updateMonths: updateMonthsAtBalanceDate(householdProfile),
     lastShare: null,
     passphraseKey: null,
   };
@@ -29,14 +29,9 @@ export function newPlan(
 export function updateMonthsAtBalanceDate({
   balanceDate,
   mortgage,
-}: HouseholdProfile): PositionUpdateMonths {
-  const months = { balance: balanceDate, roomLeft: balanceDate };
+}: HouseholdProfile): UpdateMonths {
   return {
-    people: eachPartner(() => ({
-      rrsp: months,
-      tfsa: months,
-      nonRegistered: { balance: balanceDate, bookValue: balanceDate },
-    })),
+    people: eachPartner(() => balanceDate),
     mortgageBalance: mortgage && balanceDate,
   };
 }

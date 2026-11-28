@@ -10,7 +10,7 @@ export const examplePlan: StoredPlan = {
     householdProfile: exampleHouseholdProfile,
     scenarios: [{ id: "example", name: "Retire at 65", ...exampleScenario }],
   },
-  positionUpdateMonths: updateMonthsAtBalanceDate(exampleHouseholdProfile),
+  updateMonths: updateMonthsAtBalanceDate(exampleHouseholdProfile),
   lastShare: null,
   passphraseKey: null,
 };

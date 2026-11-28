@@ -1,0 +1,1152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "number",
+      "const": 4
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "householdProfile": {
+          "type": "object",
+          "properties": {
+            "people": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "enum": [
+                  "first",
+                  "second"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "born": {
+                    "type": "object",
+                    "properties": {
+                      "year": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "month": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 12
+                      }
+                    },
+                    "required": [
+                      "year",
+                      "month"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "retired": {
+                    "type": "boolean"
+                  },
+                  "pay": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "cppEarningsTable": {
+                    "type": "string"
+                  },
+                  "yearsAbroad": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "rrsp": {
+                    "type": "object",
+                    "properties": {
+                      "balance": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "roomLeft": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "balance",
+                      "roomLeft"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "tfsa": {
+                    "type": "object",
+                    "properties": {
+                      "balance": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "roomLeft": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "balance",
+                      "roomLeft"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "nonRegistered": {
+                    "type": "object",
+                    "properties": {
+                      "balance": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "bookValue": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "balance",
+                      "bookValue"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "employerShares": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "purchaseYear": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "purchaseYear"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "born",
+                  "retired",
+                  "pay",
+                  "cppEarningsTable",
+                  "yearsAbroad",
+                  "rrsp",
+                  "tfsa",
+                  "nonRegistered",
+                  "employerShares"
+                ],
+                "additionalProperties": false
+              },
+              "required": [
+                "first",
+                "second"
+              ]
+            },
+            "spendingWhileWorking": {
+              "type": "number",
+              "minimum": 0
+            },
+            "mortgage": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "balance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "rate": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 0.25
+                    },
+                    "regularPayment": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "paymentsPerYear": {
+                      "type": "number",
+                      "enum": [
+                        12,
+                        24,
+                        26,
+                        52
+                      ]
+                    },
+                    "termEnd": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "month": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "month"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "amountFirstBorrowed": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "balance",
+                    "rate",
+                    "regularPayment",
+                    "paymentsPerYear",
+                    "termEnd",
+                    "amountFirstBorrowed"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "balanceDate": {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              },
+              "required": [
+                "year",
+                "month"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "people",
+            "spendingWhileWorking",
+            "mortgage",
+            "balanceDate"
+          ],
+          "additionalProperties": false
+        },
+        "scenarios": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "headline": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "sustainableSpending",
+                      "earliestRetirementDate"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "retirementSpending": {
+                "type": "number",
+                "minimum": 0
+              },
+              "people": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "first",
+                    "second"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "plannedRetirementYear": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "partTimeYears": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "partTimePay": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "cppStartAge": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "oasStartAge": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "plannedRetirementYear",
+                    "partTimeYears",
+                    "partTimePay",
+                    "cppStartAge",
+                    "oasStartAge"
+                  ],
+                  "additionalProperties": false
+                },
+                "required": [
+                  "first",
+                  "second"
+                ]
+              },
+              "assumptions": {
+                "type": "object",
+                "properties": {
+                  "investmentReturn": {
+                    "type": "number"
+                  },
+                  "inflation": {
+                    "type": "number"
+                  },
+                  "wageGrowth": {
+                    "type": "number"
+                  },
+                  "survivorSpending": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "nonRegisteredInterestShare": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "deathAges": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "enum": [
+                        "first",
+                        "second"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "required": [
+                      "first",
+                      "second"
+                    ]
+                  },
+                  "mortgageRenewalRate": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "mortgagePrepaymentPrivilege": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "investmentReturn",
+                  "inflation",
+                  "wageGrowth",
+                  "survivorSpending",
+                  "nonRegisteredInterestShare",
+                  "deathAges",
+                  "mortgageRenewalRate",
+                  "mortgagePrepaymentPrivilege"
+                ],
+                "additionalProperties": false
+              },
+              "equityPayout": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "holder": {
+                        "type": "string",
+                        "enum": [
+                          "first",
+                          "second"
+                        ]
+                      },
+                      "year": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "amount": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "holder",
+                      "year",
+                      "amount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mortgagePrepayments": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "oneTimeCosts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "year": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "year",
+                    "label",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "headline",
+              "retirementSpending",
+              "people",
+              "assumptions",
+              "equityPayout",
+              "mortgagePrepayments",
+              "oneTimeCosts",
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "householdProfile",
+        "scenarios"
+      ],
+      "additionalProperties": false
+    },
+    "updateMonths": {
+      "type": "object",
+      "properties": {
+        "people": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "first",
+              "second"
+            ]
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "year": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "month": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            },
+            "required": [
+              "year",
+              "month"
+            ],
+            "additionalProperties": false
+          },
+          "required": [
+            "first",
+            "second"
+          ]
+        },
+        "mortgageBalance": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 12
+                }
+              },
+              "required": [
+                "year",
+                "month"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "people",
+        "mortgageBalance"
+      ],
+      "additionalProperties": false
+    },
+    "lastShare": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "at": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "plan": {
+              "type": "object",
+              "properties": {
+                "householdProfile": {
+                  "type": "object",
+                  "properties": {
+                    "people": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "enum": [
+                          "first",
+                          "second"
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "pattern": "\\S"
+                          },
+                          "born": {
+                            "type": "object",
+                            "properties": {
+                              "year": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "month": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 12
+                              }
+                            },
+                            "required": [
+                              "year",
+                              "month"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "retired": {
+                            "type": "boolean"
+                          },
+                          "pay": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "cppEarningsTable": {
+                            "type": "string"
+                          },
+                          "yearsAbroad": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "rrsp": {
+                            "type": "object",
+                            "properties": {
+                              "balance": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "roomLeft": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "balance",
+                              "roomLeft"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "tfsa": {
+                            "type": "object",
+                            "properties": {
+                              "balance": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "roomLeft": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "balance",
+                              "roomLeft"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "nonRegistered": {
+                            "type": "object",
+                            "properties": {
+                              "balance": {
+                                "type": "number",
+                                "minimum": 0
+                              },
+                              "bookValue": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "balance",
+                              "bookValue"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "employerShares": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "purchaseYear": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "purchaseYear"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "born",
+                          "retired",
+                          "pay",
+                          "cppEarningsTable",
+                          "yearsAbroad",
+                          "rrsp",
+                          "tfsa",
+                          "nonRegistered",
+                          "employerShares"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "required": [
+                        "first",
+                        "second"
+                      ]
+                    },
+                    "spendingWhileWorking": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "mortgage": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "balance": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            "rate": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 0.25
+                            },
+                            "regularPayment": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            },
+                            "paymentsPerYear": {
+                              "type": "number",
+                              "enum": [
+                                12,
+                                24,
+                                26,
+                                52
+                              ]
+                            },
+                            "termEnd": {
+                              "type": "object",
+                              "properties": {
+                                "year": {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                "month": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 12
+                                }
+                              },
+                              "required": [
+                                "year",
+                                "month"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "amountFirstBorrowed": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "balance",
+                            "rate",
+                            "regularPayment",
+                            "paymentsPerYear",
+                            "termEnd",
+                            "amountFirstBorrowed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "balanceDate": {
+                      "type": "object",
+                      "properties": {
+                        "year": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "month": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "month"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "people",
+                    "spendingWhileWorking",
+                    "mortgage",
+                    "balanceDate"
+                  ],
+                  "additionalProperties": false
+                },
+                "scenarios": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "headline": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "sustainableSpending",
+                              "earliestRetirementDate"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "retirementSpending": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "people": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "first",
+                            "second"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "plannedRetirementYear": {
+                              "anyOf": [
+                                {
+                                  "type": "integer",
+                                  "minimum": -9007199254740991,
+                                  "maximum": 9007199254740991
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "partTimeYears": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "partTimePay": {
+                              "type": "number",
+                              "minimum": 0
+                            },
+                            "cppStartAge": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "oasStartAge": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "plannedRetirementYear",
+                            "partTimeYears",
+                            "partTimePay",
+                            "cppStartAge",
+                            "oasStartAge"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "required": [
+                          "first",
+                          "second"
+                        ]
+                      },
+                      "assumptions": {
+                        "type": "object",
+                        "properties": {
+                          "investmentReturn": {
+                            "type": "number"
+                          },
+                          "inflation": {
+                            "type": "number"
+                          },
+                          "wageGrowth": {
+                            "type": "number"
+                          },
+                          "survivorSpending": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "nonRegisteredInterestShare": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "deathAges": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "first",
+                                "second"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "required": [
+                              "first",
+                              "second"
+                            ]
+                          },
+                          "mortgageRenewalRate": {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          "mortgagePrepaymentPrivilege": {
+                            "type": "number",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "investmentReturn",
+                          "inflation",
+                          "wageGrowth",
+                          "survivorSpending",
+                          "nonRegisteredInterestShare",
+                          "deathAges",
+                          "mortgageRenewalRate",
+                          "mortgagePrepaymentPrivilege"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "equityPayout": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "holder": {
+                                "type": "string",
+                                "enum": [
+                                  "first",
+                                  "second"
+                                ]
+                              },
+                              "year": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "amount": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": [
+                              "holder",
+                              "year",
+                              "amount"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "mortgagePrepayments": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "amount": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "oneTimeCosts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "year": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "label": {
+                              "type": "string"
+                            },
+                            "amount": {
+                              "type": "number",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "year",
+                            "label",
+                            "amount"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "name": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      }
+                    },
+                    "required": [
+                      "headline",
+                      "retirementSpending",
+                      "people",
+                      "assumptions",
+                      "equityPayout",
+                      "mortgagePrepayments",
+                      "oneTimeCosts",
+                      "id",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "householdProfile",
+                "scenarios"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "at",
+            "plan"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "passphraseKey": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "format": "base64url",
+              "contentEncoding": "base64url",
+              "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+            },
+            "salt": {
+              "type": "string",
+              "format": "base64url",
+              "contentEncoding": "base64url",
+              "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+            }
+          },
+          "required": [
+            "key",
+            "salt"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "plan",
+    "updateMonths",
+    "lastShare",
+    "passphraseKey"
+  ],
+  "additionalProperties": false
+}

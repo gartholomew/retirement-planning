@@ -78,15 +78,48 @@ describe("the mortgage balance's update month", () => {
           plan: {
             householdProfile: {
               mortgage: hasMortgage ? fcacExampleMortgage : null,
+              balanceDate: updated,
             },
           },
-          positionUpdateMonths: { mortgageBalance },
+          updateMonths: {
+            people: { first: updated, second: updated },
+            mortgageBalance,
+          },
         }),
       ).error?.issues;
-    const refused = [{ path: ["positionUpdateMonths", "mortgageBalance"] }];
+    const refused = [{ path: ["updateMonths", "mortgageBalance"] }];
     expect(issuesWithMonth(true, updated)).toBeUndefined();
     expect(issuesWithMonth(false, null)).toBeUndefined();
     expect(issuesWithMonth(false, updated)).toMatchObject(refused);
     expect(issuesWithMonth(true, null)).toMatchObject(refused);
+  });
+});
+
+describe("the balance date", () => {
+  test("is refused unless it's the latest update month", () => {
+    const issuesWithBalanceDate = (balanceDate: YearMonth) =>
+      storedPlanSchema.safeParse(
+        examplePlanWith({
+          plan: {
+            householdProfile: { mortgage: fcacExampleMortgage, balanceDate },
+          },
+          updateMonths: {
+            people: {
+              first: { year: 2026, month: 9 },
+              second: { year: 2026, month: 7 },
+            },
+            mortgageBalance: { year: 2026, month: 10 },
+          },
+        }),
+      ).error?.issues;
+    const refused = [{ path: ["plan", "householdProfile", "balanceDate"] }];
+    // The mortgage balance's October is the latest.
+    expect(issuesWithBalanceDate({ year: 2026, month: 10 })).toBeUndefined();
+    expect(issuesWithBalanceDate({ year: 2026, month: 9 })).toMatchObject(
+      refused,
+    );
+    expect(issuesWithBalanceDate({ year: 2026, month: 11 })).toMatchObject(
+      refused,
+    );
   });
 });

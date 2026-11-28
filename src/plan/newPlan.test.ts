@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { eachPartner, newScenario } from "@/engine";
+import { newScenario } from "@/engine";
 import {
   exampleProfileWith,
   fcacExampleMortgage,
@@ -39,13 +39,8 @@ describe("a new plan", () => {
       balanceDate,
       mortgage: fcacExampleMortgage,
     });
-    const months = { balance: balanceDate, roomLeft: balanceDate };
-    expect(newPlan(profile, "first").positionUpdateMonths).toEqual({
-      people: eachPartner(() => ({
-        rrsp: months,
-        tfsa: months,
-        nonRegistered: { balance: balanceDate, bookValue: balanceDate },
-      })),
+    expect(newPlan(profile, "first").updateMonths).toEqual({
+      people: { first: balanceDate, second: balanceDate },
       mortgageBalance: balanceDate,
     });
   });
