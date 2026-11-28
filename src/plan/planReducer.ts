@@ -1,12 +1,14 @@
 import type { Scenario } from "@/engine";
+import { householdChanged, type HouseholdAction } from "@/plan/householdChange";
 import {
   storedPlanSchema,
   type SavedScenario,
   type StoredPlan,
 } from "@/plan/storedPlanSchema";
 
-// New ids come in the action, so the same action on the same plan always gives the same result.
+// New ids and the clock's month come in the action, so the same action on the same plan always gives the same result.
 export type PlanAction =
+  | HouseholdAction
   | { type: "scenarioChanged"; scenario: SavedScenario }
   | { type: "scenarioAdded"; id: string; scenario: Scenario }
   | { type: "scenarioRenamed"; id: string; name: string }
@@ -33,6 +35,9 @@ function nextState(state: StoredPlan, action: PlanAction): StoredPlan {
     plan: { ...state.plan, scenarios: next },
   });
   switch (action.type) {
+    case "householdEdited":
+    case "balancesUpdated":
+      return householdChanged(state, action);
     case "scenarioChanged":
       return withScenarios(
         scenarios.map((scenario) =>
