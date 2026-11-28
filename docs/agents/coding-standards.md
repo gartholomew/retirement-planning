@@ -52,11 +52,17 @@ Every engine rule, every yearly figure and every reference value a test checks a
 // ITA s.117.1(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
 ```
 
+## On-screen text
+
+Text a change adds or edits on screen follows `docs/agents/ui-copy.md`.
+
 ## Comments
 
 Comments say why: the rule, the constraint, the surprise. Names and code already say what.
 
 Comments use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it. Each sentence makes one claim and reads without the line above it. A doc comment adds what its name can't say.
+
+A comment quotes the on-screen text it names, such as "Next" or "Review", so the label reads as a label and not as a word in the sentence.
 
 A comment never cites an issue or pull request number, which means nothing to someone reading the file. It states the reason itself, and a reason too long to repeat names its ADR file in `docs/adr/`.
 
