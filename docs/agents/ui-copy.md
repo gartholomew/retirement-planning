@@ -1,0 +1,27 @@
+# UI copy
+
+How the planner's on-screen text reads: headings, labels, help text, buttons, status lines and refusal messages. Draft copy this way, so review is about substance, and review checks every string a change adds or edits against it.
+
+## Voice
+
+The household speaks as "we" and "us": "When can each of us stop working". Headings say "the household". The planner calls itself "the planner", or the sentence has no subject.
+
+## Help text
+
+Help text is short and plain: what the field needs, and nothing the screen can do without. Leave out what the planner doesn't model ("The home's value isn't asked") and asides that need context to make sense.
+
+Use the terms on the household's own documents, such as "available RRSP contribution room", "book value" and "Annual gross pay". Link the CRA or Service Canada page a figure comes from.
+
+Write plain sentences. A colon joining an explanation to a statement ("The price isn't asked: …") or a trailing ", and X happens" clause reads as machine-written.
+
+## Labels
+
+A label is as short as it can be: "Passphrase", not "Household passphrase". A screen carries only the sentences it needs, so cut lines like "Scan with the phone's camera" or one restating what a link does.
+
+## Status
+
+Say "updated" for when balances were entered, never "as of". Status facts go one per line, as "Label: value".
+
+## Buttons
+
+A button names what really happens: "Set passphrase", not "Lock and make the link". "Cancel" sits beside the primary button, and only while there's something to cancel.

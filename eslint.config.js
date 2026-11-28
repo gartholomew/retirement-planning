@@ -85,6 +85,7 @@ export default defineConfig([
         { paths: [zodImport], patterns: [relativeImport] },
       ],
       "no-restricted-syntax": ["error", zodConfigCall],
+      "no-nested-ternary": "error",
     },
   },
   {
