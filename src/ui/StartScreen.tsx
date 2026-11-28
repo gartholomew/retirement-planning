@@ -33,7 +33,8 @@ export function StartScreen({
             // Keeps the face in view when a narrow screen crops the photo's sides.
             backgroundPosition: "70% center",
             opacity: 0.11,
-            animation: `${fadeIn} 4s ease-in`,
+            // Slows at the end too, so the fade doesn't stop dead at full strength.
+            animation: `${fadeIn} 4s ease-in-out`,
             "@media (prefers-reduced-motion: reduce)": { animation: "none" },
           },
           // The same opacity shows more against the dark scheme's page, so the photo is fainter there.
