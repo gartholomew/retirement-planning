@@ -55,5 +55,8 @@ export const theme = createTheme({
     MuiCard: { defaultProps: { variant: "outlined" } },
     // MUI lightens dark-mode paper by its elevation. The planner's paper keeps its own colour.
     MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+    // A step's circle fills its icon edge to edge. The 15px font size puts the icon on fractional pixels.
+    // On fractional pixels, an SVG's default `overflow: hidden` shaves the circle's right and bottom edges.
+    MuiStepIcon: { styleOverrides: { root: { overflow: "visible" } } },
   },
 });
