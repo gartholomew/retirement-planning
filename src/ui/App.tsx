@@ -1,7 +1,8 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
-import { examplePlan, loadPlan } from "@/plan";
+import { examplePlan, loadPlan, newPlan, savePlan } from "@/plan";
+import { HouseholdSteps } from "@/ui/householdSteps";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
 import { Workspace } from "@/ui/Workspace";
@@ -19,19 +20,33 @@ export function App() {
 }
 
 function CurrentScreen() {
-  const [browserCopy] = useState(() => loadPlan(localStorage));
-  const [exploringExample, setExploringExample] = useState(false);
+  const [browserCopy, setBrowserCopy] = useState(() => loadPlan(localStorage));
+  const [chosen, setChosen] = useState<"setup" | "example" | null>(null);
   if (browserCopy.status === "opened") {
     return <Workspace storedPlan={browserCopy.storedPlan} isExample={false} />;
   }
-  if (exploringExample) {
+  if (chosen === "example") {
     return <Workspace storedPlan={examplePlan} isExample />;
+  }
+  if (chosen === "setup") {
+    return (
+      <HouseholdSteps
+        onFinish={(householdProfile) => {
+          const storedPlan = newPlan(householdProfile, crypto.randomUUID());
+          savePlan(localStorage, storedPlan);
+          setBrowserCopy({ status: "opened", storedPlan });
+        }}
+      />
+    );
   }
   return (
     <StartScreen
       browserCopy={browserCopy}
+      onSetUp={() => {
+        setChosen("setup");
+      }}
       onExploreExample={() => {
-        setExploringExample(true);
+        setChosen("example");
       }}
     />
   );

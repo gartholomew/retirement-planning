@@ -1,0 +1,86 @@
+import type { ReactNode } from "react";
+import { partners, type Partner } from "@/engine";
+import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
+import {
+  dollarFormat,
+  personLabel,
+  personPath,
+  type HouseholdDraft,
+  type PersonDraft,
+} from "@/ui/householdSteps/householdDraft";
+import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
+
+/** What a step's form gets to show and change the draft. */
+export interface StepProps {
+  draft: HouseholdDraft;
+  onDraftChange: (draft: HouseholdDraft) => void;
+  /** The message to mark a field with, by its path in the household profile, or undefined to leave it unmarked. */
+  refusalAt: (path: string) => string | undefined;
+}
+
+/** A step's subject: the household profile's fields it asks for, its form, and its lines on "Review". */
+export interface Topic {
+  title: string;
+  /** Asked once for each person. */
+  personFields: (keyof PersonDraft)[];
+  /** Asked once for the household. */
+  householdFields: Exclude<keyof HouseholdDraft, "people">[];
+  Form: (props: StepProps) => ReactNode;
+  summaryLines: (draft: HouseholdDraft) => string[];
+}
+
+/** Each field a topic asks for: its path in the household profile, and whose it is, or null for the household's. */
+export const fieldsOf = ({
+  personFields,
+  householdFields,
+}: Topic): { path: string; partner: Partner | null }[] => [
+  ...partners.flatMap((partner) =>
+    personFields.map((field) => ({
+      path: personPath(partner, field),
+      partner,
+    })),
+  ),
+  ...householdFields.map((path) => ({ path, partner: null })),
+];
+
+/** The topics setup asks about, in order. "Review" follows them. */
+export const topics: Topic[] = [
+  {
+    title: "Ages and pay",
+    personFields: ["name", "born", "retired", "pay"],
+    householdFields: [],
+    Form: AgesAndPayStep,
+    summaryLines: (draft) =>
+      partners.map((partner) => {
+        const { born, retired, pay } = draft.people[partner];
+        const facts = [
+          ...(born
+            ? [`born ${monthYear.format(new Date(born.year, born.month - 1))}`]
+            : []),
+          retired ? "retired" : "working",
+          ...(pay === null
+            ? []
+            : [`${dollars.format(pay)} a year${retired ? " part-time" : ""}`]),
+        ];
+        return `${personLabel(draft, partner)}: ${facts.join(", ")}`;
+      }),
+  },
+  {
+    title: "Spending",
+    personFields: [],
+    householdFields: ["spendingWhileWorking"],
+    Form: SpendingStep,
+    summaryLines: ({ spendingWhileWorking }) =>
+      spendingWhileWorking === null
+        ? []
+        : [
+            `Spending while working: ${dollars.format(spendingWhileWorking)} a year`,
+          ],
+  },
+];
+
+const dollars = new Intl.NumberFormat("en-CA", dollarFormat);
+const monthYear = new Intl.DateTimeFormat("en-CA", {
+  month: "long",
+  year: "numeric",
+});

@@ -8,9 +8,11 @@ import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 /** What the planner shows while this browser has no plan open. */
 export function StartScreen({
   browserCopy,
+  onSetUp,
   onExploreExample,
 }: {
   browserCopy: Exclude<PlanCopy, { status: "opened" }>;
+  onSetUp: () => void;
   onExploreExample: () => void;
 }) {
   return (
@@ -53,8 +55,11 @@ export function StartScreen({
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-          {/* Setting up the household isn't built yet. */}
-          <Button variant="contained" disabled>
+          <Button
+            variant="contained"
+            disabled={browserCopy.status !== "none"}
+            onClick={onSetUp}
+          >
             Set up the household
           </Button>
           <Button variant="outlined" onClick={onExploreExample}>
