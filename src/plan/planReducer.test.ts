@@ -54,14 +54,12 @@ const householdEdit = (
   thisMonth: YearMonth,
 ): PlanAction => ({ type: "householdEdited", householdProfile, thisMonth });
 
-describe("a changed scenario", () => {
+describe("an edited scenario", () => {
   test("is saved in its place, leaving the rest of the plan alone", () => {
-    const changed = { ...second, retirementSpending: 72_000 };
+    const edited = { ...second, retirementSpending: 72_000 };
     expect(
-      planReducer(plan, { type: "scenarioChanged", scenario: changed }),
-    ).toEqual(
-      examplePlanWith({ plan: { scenarios: [first, changed, third] } }),
-    );
+      planReducer(plan, { type: "scenarioEdited", scenario: edited }),
+    ).toEqual(examplePlanWith({ plan: { scenarios: [first, edited, third] } }));
   });
 });
 
@@ -291,9 +289,9 @@ describe("an action the stored plan would refuse", () => {
       ["plan", "householdProfile", "people", "first", "tfsa", "balance"],
     ],
     [
-      "a changed scenario's spending",
+      "an edited scenario's spending",
       {
-        type: "scenarioChanged",
+        type: "scenarioEdited",
         scenario: { ...second, retirementSpending: 150_001 },
       },
       ["plan", "scenarios", 1, "retirementSpending"],
