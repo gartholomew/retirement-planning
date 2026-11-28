@@ -25,7 +25,7 @@ export interface PersonDraft {
 /** A value the household profile can't take yet. */
 export interface FieldRefusal {
   message: string;
-  /** A missing field is marked only once Next is pressed. Any other refusal is marked as it's typed. */
+  /** A missing field is marked only once "Next" is pressed. Any other refusal is marked as it's typed. */
   isMissing: boolean;
 }
 
@@ -47,20 +47,20 @@ export function householdProfileOf(
   { people, spendingWhileWorking }: HouseholdDraft,
   balanceDate: YearMonth,
 ): HouseholdProfile {
-  const none = { balance: 0, roomLeft: 0 };
   return {
     people: eachPartner((partner) => {
       const { name, born, retired, pay } = people[partner];
       return {
         name,
-        // An age every rule accepts, so a missing birth month is refused only as missing.
+        // The schema skips its rules across fields, such as 18 or older, while any field is refused.
+        // A blank birth month stands in as an age every rule accepts, so it's refused only as missing.
         born: born ?? { year: balanceDate.year - 40, month: 1 },
         retired,
         pay: pay ?? 0,
         cppEarningsTable: "",
         yearsAbroad: 0,
-        rrsp: none,
-        tfsa: none,
+        rrsp: { balance: 0, roomLeft: 0 },
+        tfsa: { balance: 0, roomLeft: 0 },
         nonRegistered: { balance: 0, bookValue: 0 },
         employerShares: null,
       };
@@ -72,7 +72,7 @@ export function householdProfileOf(
 }
 
 /** Each field refused, keyed by its path in the household profile, such as `people.first.born`. */
-export function draftRefusals(
+export function refusalsOf(
   draft: HouseholdDraft,
   balanceDate: YearMonth,
 ): Map<string, FieldRefusal> {

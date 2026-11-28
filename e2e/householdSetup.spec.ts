@@ -8,7 +8,7 @@ test.describe("setting up the household", () => {
     const isPhone = (page.viewportSize()?.width ?? 0) < 900;
     await page.goto("/");
     await page.getByRole("button", { name: "Set up the household" }).click();
-    await expect(page.getByText("Step 1 of 3: The two of us")).toBeVisible({
+    await expect(page.getByText("Step 1 of 3: Ages and pay")).toBeVisible({
       visible: isPhone,
     });
 
@@ -45,13 +45,15 @@ test.describe("setting up the household", () => {
     await sam.getByLabel("Retired, maybe working part-time").check();
     await page.getByRole("button", { name: "Next" }).click();
 
-    await page
-      .getByLabel("Household spending per year, while working")
-      .fill("56000");
+    const spendingField = page.getByLabel(
+      "Household spending per year, while working",
+    );
+    await spendingField.fill("56000");
     await expectAccessible(page);
-    await page.getByRole("button", { name: "Next" }).click();
+    // Enter in a field presses "Next".
+    await spendingField.press("Enter");
 
-    await expect(page.getByText("Step 3 of 3: Check")).toBeVisible({
+    await expect(page.getByText("Step 3 of 3: Review")).toBeVisible({
       visible: isPhone,
     });
     for (const line of [

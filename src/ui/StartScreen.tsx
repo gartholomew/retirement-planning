@@ -55,7 +55,6 @@ export function StartScreen({
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-          {/* Setting up would replace a copy that won't open. */}
           <Button
             variant="contained"
             disabled={browserCopy.status !== "none"}

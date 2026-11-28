@@ -8,17 +8,17 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import type { HouseholdProfile, YearMonth } from "@/engine";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
-import { CheckStep } from "@/ui/householdSteps/CheckStep";
-import { entrySteps, fieldsOf } from "@/ui/householdSteps/entrySteps";
 import {
   blankDraft,
-  draftRefusals,
   householdProfileOf,
+  refusalsOf,
 } from "@/ui/householdSteps/householdDraft";
+import { ReviewStep } from "@/ui/householdSteps/ReviewStep";
+import { fieldsOf, topics } from "@/ui/householdSteps/topics";
 
 /**
- * Setting up the household: one topic a step, both people side by side, then Check. Next checks the step and won't
- * continue until it passes.
+ * Setting up the household: one topic per step, both people side by side, then "Review". "Next" checks the step and
+ * won't continue until it passes.
  */
 export function HouseholdSteps({
   onFinish,
@@ -29,29 +29,27 @@ export function HouseholdSteps({
   const [draft, setDraft] = useState(blankDraft);
   const [currentStep, setCurrentStep] = useState(0);
   const [missingMarked, setMissingMarked] = useState(false);
-  const refusals = draftRefusals(draft, balanceDate);
-  const entryStep = entrySteps[currentStep];
-  const titles = [...entrySteps.map(({ title }) => title), "Check"];
+  const refusals = refusalsOf(draft, balanceDate);
+  const topic = topics[currentStep];
+  const titles = [...topics.map(({ title }) => title), "Review"];
 
   const goTo = (step: number) => {
     setMissingMarked(false);
     setCurrentStep(step);
   };
   const next = () => {
-    if (entryStep) {
-      const blocked = fieldsOf(entryStep).some(({ path }) =>
-        refusals.has(path),
-      );
+    if (topic) {
+      const blocked = fieldsOf(topic).some(({ path }) => refusals.has(path));
       if (blocked) setMissingMarked(true);
       else goTo(currentStep + 1);
       return;
     }
     // Setup counts every balance as updated in the month it finishes. If that month refuses something, such as
-    // someone working who turns 70 in a new year, Check lists it.
-    const finishedIn = clockMonth();
-    setBalanceDate(finishedIn);
-    if (draftRefusals(draft, finishedIn).size === 0)
-      onFinish(householdProfileOf(draft, finishedIn));
+    // someone working who turns 70 in a new year, "Review" lists it.
+    const thisMonth = clockMonth();
+    setBalanceDate(thisMonth);
+    if (refusalsOf(draft, thisMonth).size === 0)
+      onFinish(householdProfileOf(draft, thisMonth));
   };
 
   return (
@@ -81,38 +79,47 @@ export function HouseholdSteps({
         <Typography sx={{ display: { md: "none" }, my: 2 }}>
           Step {currentStep + 1} of {titles.length}: {titles[currentStep]}
         </Typography>
-        {entryStep ? (
-          <entryStep.Form
-            draft={draft}
-            onDraftChange={setDraft}
-            refusalAt={(path) => {
-              const refusal = refusals.get(path);
-              return refusal && (!refusal.isMissing || missingMarked)
-                ? refusal.message
-                : undefined;
-            }}
-          />
-        ) : (
-          <CheckStep draft={draft} refusals={refusals} onChangeStep={goTo} />
-        )}
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ justifyContent: "flex-end", mt: 3 }}
+        {/* A form, so Enter in a field presses "Next". noValidate leaves refusals to the planner. */}
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            next();
+          }}
         >
-          {currentStep > 0 && (
-            <Button
-              onClick={() => {
-                goTo(currentStep - 1);
+          {topic ? (
+            <topic.Form
+              draft={draft}
+              onDraftChange={setDraft}
+              refusalAt={(path) => {
+                const refusal = refusals.get(path);
+                return refusal && (!refusal.isMissing || missingMarked)
+                  ? refusal.message
+                  : undefined;
               }}
-            >
-              Back
-            </Button>
+            />
+          ) : (
+            <ReviewStep draft={draft} refusals={refusals} onChangeStep={goTo} />
           )}
-          <Button variant="contained" onClick={next}>
-            {entryStep ? "Next" : "Open the workspace"}
-          </Button>
-        </Stack>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ justifyContent: "flex-end", mt: 3 }}
+          >
+            {currentStep > 0 && (
+              <Button
+                onClick={() => {
+                  goTo(currentStep - 1);
+                }}
+              >
+                Back
+              </Button>
+            )}
+            <Button type="submit" variant="contained">
+              {topic ? "Next" : "Open the workspace"}
+            </Button>
+          </Stack>
+        </form>
       </Container>
     </>
   );

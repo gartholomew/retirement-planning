@@ -1,5 +1,5 @@
 import Paper from "@mui/material/Paper";
-import type { StepProps } from "@/ui/householdSteps/entrySteps";
+import type { StepProps } from "@/ui/householdSteps/topics";
 import { dollarFormat } from "@/ui/householdSteps/householdDraft";
 import { NumberField } from "@/ui/NumberField";
 

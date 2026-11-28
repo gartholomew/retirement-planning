@@ -8,7 +8,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { partners } from "@/engine";
-import type { StepProps } from "@/ui/householdSteps/entrySteps";
+import type { StepProps } from "@/ui/householdSteps/topics";
 import {
   dollarFormat,
   personLabel,
@@ -19,7 +19,7 @@ import { MonthField } from "@/ui/MonthField";
 import { NumberField } from "@/ui/NumberField";
 
 /** Each person's name, birth month, and whether and what they're paid. */
-export function TwoOfUsStep({ draft, onDraftChange, refusalAt }: StepProps) {
+export function AgesAndPayStep({ draft, onDraftChange, refusalAt }: StepProps) {
   return (
     <Stack direction={{ xs: "column", md: "row" }} spacing={3}>
       {partners.map((partner) => {

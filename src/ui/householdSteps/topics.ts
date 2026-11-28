@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { partners, type Partner } from "@/engine";
+import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
 import {
   dollarFormat,
   personLabel,
@@ -8,7 +9,6 @@ import {
   type PersonDraft,
 } from "@/ui/householdSteps/householdDraft";
 import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
-import { TwoOfUsStep } from "@/ui/householdSteps/TwoOfUsStep";
 
 /** What a step's form gets to show and change the draft. */
 export interface StepProps {
@@ -18,8 +18,8 @@ export interface StepProps {
   refusalAt: (path: string) => string | undefined;
 }
 
-/** A step before Check: the household profile's fields it asks for, its form, and its lines on Check. */
-export interface EntryStep {
+/** A step's subject: the household profile's fields it asks for, its form, and its lines on "Review". */
+export interface Topic {
   title: string;
   /** Asked once for each person. */
   personFields: (keyof PersonDraft)[];
@@ -29,11 +29,11 @@ export interface EntryStep {
   summaryLines: (draft: HouseholdDraft) => string[];
 }
 
-/** Each field a step asks for: its path in the household profile, and whose it is, or null for the household's. */
+/** Each field a topic asks for: its path in the household profile, and whose it is, or null for the household's. */
 export const fieldsOf = ({
   personFields,
   householdFields,
-}: EntryStep): { path: string; partner: Partner | null }[] => [
+}: Topic): { path: string; partner: Partner | null }[] => [
   ...partners.flatMap((partner) =>
     personFields.map((field) => ({
       path: personPath(partner, field),
@@ -43,13 +43,13 @@ export const fieldsOf = ({
   ...householdFields.map((path) => ({ path, partner: null })),
 ];
 
-/** The steps setup walks in order before Check. */
-export const entrySteps: EntryStep[] = [
+/** The topics setup asks about, in order. "Review" follows them. */
+export const topics: Topic[] = [
   {
-    title: "The two of us",
+    title: "Ages and pay",
     personFields: ["name", "born", "retired", "pay"],
     householdFields: [],
-    Form: TwoOfUsStep,
+    Form: AgesAndPayStep,
     summaryLines: (draft) =>
       partners.map((partner) => {
         const { born, retired, pay } = draft.people[partner];
