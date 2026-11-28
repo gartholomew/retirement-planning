@@ -28,7 +28,7 @@ export function householdChanged(
   action: HouseholdAction,
 ): StoredPlan {
   const balancesLastUpdated = balancesLastUpdatedAfter(state, action);
-  // The latest of the balances last updated, not the clock's month, as the stored plan requires.
+  // Not thisMonth, since an edit may update no balance.
   const balanceDate = balanceDateOf(balancesLastUpdated);
   return {
     ...state,

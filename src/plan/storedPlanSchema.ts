@@ -56,7 +56,6 @@ export interface PassphraseKey {
   salt: string;
 }
 
-/** The latest of a plan's balances last updated, which its balance date must be. */
 export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
   return [people.first, people.second, mortgage]
     .filter((month) => month !== null)
