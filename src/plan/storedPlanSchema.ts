@@ -56,6 +56,14 @@ export interface PassphraseKey {
   salt: string;
 }
 
+export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
+  return [people.first, people.second, mortgage]
+    .filter((month) => month !== null)
+    .reduce((latest, month) =>
+      monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,
+    );
+}
+
 const savedScenarioSchema = scenarioSchema.extend({
   id: z.string().min(1),
   name: z.string().regex(/\S/),
@@ -119,11 +127,3 @@ export const storedPlanSchema = z
       message: "Must be the latest of the balances last updated",
     },
   );
-
-function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
-  return [people.first, people.second, mortgage]
-    .filter((month) => month !== null)
-    .reduce((latest, month) =>
-      monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,
-    );
-}
