@@ -34,7 +34,7 @@ export function StartScreen({
             backgroundPosition: "70% center",
             opacity: 0.11,
             // Slows at the end too, so the fade doesn't stop dead at full strength.
-            animation: `${fadeIn} 4s ease-in-out`,
+            animation: `${fadeIn} 6s ease-in-out`,
             "@media (prefers-reduced-motion: reduce)": { animation: "none" },
           },
           // The same opacity shows more against the dark scheme's page, so the photo is fainter there.
