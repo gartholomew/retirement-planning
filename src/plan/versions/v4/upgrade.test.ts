@@ -8,7 +8,7 @@ describe("the upgrade to version 4", () => {
     expect(upgrade.apply(v3Fixture)).toEqual(v4Fixture);
   });
 
-  test("sets each person's update month to the latest of their field months", () => {
+  test("sets each person's balances last updated to the latest of their field months", () => {
     const yearMonth = (year: number, month: number) => ({ year, month });
     const upgraded = upgrade.apply({
       ...v3Fixture,
@@ -43,12 +43,12 @@ describe("the upgrade to version 4", () => {
       },
     });
     expect(upgraded).toMatchObject({
-      updateMonths: {
+      balancesLastUpdated: {
         people: {
           first: { year: 2026, month: 3 },
           second: { year: 2026, month: 2 },
         },
-        mortgageBalance: null,
+        mortgage: null,
       },
     });
     expect(upgraded).not.toHaveProperty("positionUpdateMonths");

@@ -17,7 +17,7 @@ import { SCHEMA_VERSION } from "@/plan/migrations";
 export interface StoredPlan {
   schemaVersion: typeof SCHEMA_VERSION;
   plan: Plan;
-  updateMonths: UpdateMonths;
+  balancesLastUpdated: BalancesLastUpdated;
   /** null until the plan is first shared. */
   lastShare: LastShare | null;
   /** null until the plan passphrase is set. */
@@ -36,11 +36,11 @@ export interface SavedScenario extends Scenario {
   name: string;
 }
 
-/** Each person's update month and the mortgage balance's. The latest of them is the balance date. */
-export interface UpdateMonths {
+/** The month each person's balances, and the mortgage balance, were last updated. The latest is the balance date. */
+export interface BalancesLastUpdated {
   people: PerPartner<YearMonth>;
   /** null when there's no mortgage. */
-  mortgageBalance: YearMonth | null;
+  mortgage: YearMonth | null;
 }
 
 export interface LastShare {
@@ -90,9 +90,9 @@ export const storedPlanSchema = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
     plan: planSchema,
-    updateMonths: z.strictObject({
+    balancesLastUpdated: z.strictObject({
       people: perPartner(yearMonthSchema),
-      mortgageBalance: yearMonthSchema.nullable(),
+      mortgage: yearMonthSchema.nullable(),
     }),
     lastShare: z
       .strictObject({ at: z.int().nonnegative(), plan: planSchema })
@@ -102,26 +102,26 @@ export const storedPlanSchema = z
       .nullable(),
   })
   .refine(
-    ({ plan, updateMonths }) =>
+    ({ plan, balancesLastUpdated }) =>
       (plan.householdProfile.mortgage === null) ===
-      (updateMonths.mortgageBalance === null),
+      (balancesLastUpdated.mortgage === null),
     {
-      path: ["updateMonths", "mortgageBalance"],
+      path: ["balancesLastUpdated", "mortgage"],
       message: "Only with a mortgage",
     },
   )
   .refine(
-    ({ plan, updateMonths }) =>
+    ({ plan, balancesLastUpdated }) =>
       monthsSinceYearZero(plan.householdProfile.balanceDate) ===
-      monthsSinceYearZero(latestUpdateMonth(updateMonths)),
+      monthsSinceYearZero(balanceDateOf(balancesLastUpdated)),
     {
       path: ["plan", "householdProfile", "balanceDate"],
-      message: "Must be the latest update month",
+      message: "Must be the latest of the balances last updated",
     },
   );
 
-function latestUpdateMonth({ people, mortgageBalance }: UpdateMonths) {
-  return [people.first, people.second, mortgageBalance]
+function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
+  return [people.first, people.second, mortgage]
     .filter((month) => month !== null)
     .reduce((latest, month) =>
       monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,

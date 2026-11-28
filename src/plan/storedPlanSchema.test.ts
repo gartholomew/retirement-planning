@@ -66,12 +66,12 @@ describe("a saved scenario", () => {
   });
 });
 
-describe("the mortgage balance's update month", () => {
+describe("the month the mortgage balance was last updated", () => {
   test("is set exactly when there's a mortgage", () => {
     const updated = { year: 2026, month: 9 };
     const issuesWithMonth = (
       hasMortgage: boolean,
-      mortgageBalance: YearMonth | null,
+      mortgageMonth: YearMonth | null,
     ) =>
       storedPlanSchema.safeParse(
         examplePlanWith({
@@ -81,13 +81,13 @@ describe("the mortgage balance's update month", () => {
               balanceDate: updated,
             },
           },
-          updateMonths: {
+          balancesLastUpdated: {
             people: { first: updated, second: updated },
-            mortgageBalance,
+            mortgage: mortgageMonth,
           },
         }),
       ).error?.issues;
-    const refused = [{ path: ["updateMonths", "mortgageBalance"] }];
+    const refused = [{ path: ["balancesLastUpdated", "mortgage"] }];
     expect(issuesWithMonth(true, updated)).toBeUndefined();
     expect(issuesWithMonth(false, null)).toBeUndefined();
     expect(issuesWithMonth(false, updated)).toMatchObject(refused);
@@ -96,19 +96,19 @@ describe("the mortgage balance's update month", () => {
 });
 
 describe("the balance date", () => {
-  test("is refused unless it's the latest update month", () => {
+  test("is refused unless it's the latest of the balances last updated", () => {
     const issuesWithBalanceDate = (balanceDate: YearMonth) =>
       storedPlanSchema.safeParse(
         examplePlanWith({
           plan: {
             householdProfile: { mortgage: fcacExampleMortgage, balanceDate },
           },
-          updateMonths: {
+          balancesLastUpdated: {
             people: {
               first: { year: 2026, month: 9 },
               second: { year: 2026, month: 7 },
             },
-            mortgageBalance: { year: 2026, month: 10 },
+            mortgage: { year: 2026, month: 10 },
           },
         }),
       ).error?.issues;

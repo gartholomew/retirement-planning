@@ -165,7 +165,7 @@
       }
     ]
   },
-  "updateMonths": {
+  "balancesLastUpdated": {
     "people": {
       "first": {
         "year": 2026,
@@ -176,7 +176,7 @@
         "month": 7
       }
     },
-    "mortgageBalance": {
+    "mortgage": {
       "year": 2026,
       "month": 10
     }

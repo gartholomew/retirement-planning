@@ -39,9 +39,9 @@ describe("a new plan", () => {
       balanceDate,
       mortgage: fcacExampleMortgage,
     });
-    expect(newPlan(profile, "first").updateMonths).toEqual({
+    expect(newPlan(profile, "first").balancesLastUpdated).toEqual({
       people: { first: balanceDate, second: balanceDate },
-      mortgageBalance: balanceDate,
+      mortgage: balanceDate,
     });
   });
 });

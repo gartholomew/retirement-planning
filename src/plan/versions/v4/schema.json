@@ -512,7 +512,7 @@
       ],
       "additionalProperties": false
     },
-    "updateMonths": {
+    "balancesLastUpdated": {
       "type": "object",
       "properties": {
         "people": {
@@ -549,7 +549,7 @@
             "second"
           ]
         },
-        "mortgageBalance": {
+        "mortgage": {
           "anyOf": [
             {
               "type": "object",
@@ -579,7 +579,7 @@
       },
       "required": [
         "people",
-        "mortgageBalance"
+        "mortgage"
       ],
       "additionalProperties": false
     },
@@ -1144,7 +1144,7 @@
   "required": [
     "schemaVersion",
     "plan",
-    "updateMonths",
+    "balancesLastUpdated",
     "lastShare",
     "passphraseKey"
   ],

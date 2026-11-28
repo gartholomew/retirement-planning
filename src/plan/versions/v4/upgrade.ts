@@ -7,8 +7,8 @@ import {
 } from "@/engine";
 import type { Upgrade } from "@/plan/migrations";
 
-// Version 3 kept an update month for each balance field, as `positionUpdateMonths`. Version 4 keeps one per person,
-// as `updateMonths`, and the balance date must be the latest of them.
+// Version 3 kept the month each balance field was last updated, as `positionUpdateMonths`. Version 4 keeps one month
+// for each person's balances and one for the mortgage balance, as `balancesLastUpdated`.
 export const upgrade: Upgrade = {
   from: 3,
   apply: (storedPlan) => {
@@ -48,10 +48,12 @@ const v3StoredPlan = z
       mortgageBalance: z.unknown(),
     }),
   })
-  .transform(({ positionUpdateMonths, ...storedPlan }) => ({
-    ...storedPlan,
-    updateMonths: positionUpdateMonths,
-  }));
+  .transform(
+    ({ positionUpdateMonths: { people, mortgageBalance }, ...storedPlan }) => ({
+      ...storedPlan,
+      balancesLastUpdated: { people, mortgage: mortgageBalance },
+    }),
+  );
 
 function latest(months: YearMonth[]) {
   return months.reduce((latest, month) =>
