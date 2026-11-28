@@ -18,6 +18,7 @@ export const test = base.extend({
 });
 
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
+// In Firefox, this crashes the page after a test locates a named region with `getByRole("region", { name })`.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check. A
   // looping animation never ends, so it doesn't hold the check up.
