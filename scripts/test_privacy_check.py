@@ -65,11 +65,27 @@ class PrivacyCheckTest(unittest.TestCase):
         outside = self.run_hook("Write", file_path=str(self.tmp / "notes.md"), content="Zebulon")
         self.assertEqual((inside.returncode, outside.returncode), (2, 0))
 
-    def test_missing_denylist_warns_and_passes(self):
+    def test_missing_denylist_blocks_text(self):
         self.denylist.unlink()
-        result = self.run_check("Zebulon")
-        self.assertEqual(result.returncode, 0)
+        result = self.run_check("nothing private here")
+        self.assertEqual(result.returncode, 1)
         self.assertIn("no denylist", result.stderr)
+
+    def test_missing_denylist_blocks_only_what_the_hook_would_publish(self):
+        self.denylist.unlink()
+        publishing = self.run_hook("Bash", command="gh issue comment 1 --body 'nothing private here'")
+        local = self.run_hook("Bash", command="ls notes/")
+        self.assertEqual((publishing.returncode, local.returncode), (2, 0))
+        self.assertIn("no denylist", publishing.stderr)
+
+    def test_empty_denylist_lets_everything_through(self):
+        self.denylist.write_text("")
+        self.assertEqual(self.run_check("Zebulon").returncode, 0)
+
+    def test_hook_blocks_when_it_crashes(self):
+        result = self.run_check("not a hook payload", "--hook")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("crashed with JSONDecodeError", result.stderr)
 
 
 if __name__ == "__main__":

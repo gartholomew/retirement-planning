@@ -1,8 +1,8 @@
 #!/bin/sh
-# Block a commit whose message matches the privacy denylist (see scripts/privacy_check.py).
+# Block a commit whose message matches the privacy denylist, or any commit without one (see scripts/privacy_check.py).
 # The sed drops the diff that `git commit -v` appends below the scissors line.
 sed '/^# -* >8 -*$/,$d' "$1" | python3 scripts/privacy_check.py ||
-  { echo "Commit blocked: the commit message matches the privacy denylist." >&2; exit 1; }
+  { echo "Commit blocked by the privacy check on the commit message." >&2; exit 1; }
 
 # The subject is the first line that isn't a comment or blank, as git will store it.
 subject=$(grep -v -m 1 -e '^#' -e '^[[:space:]]*$' "$1")
