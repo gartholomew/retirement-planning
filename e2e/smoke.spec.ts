@@ -21,3 +21,21 @@ test("the server sends the CSP and caching headers", async ({ page }) => {
     "cache-control": "public, max-age=31536000, immutable",
   });
 });
+
+test("the server asks search engines to leave the page out", async ({
+  page,
+}) => {
+  const index = await page.goto("/");
+  expect(index?.headers()).toMatchObject({ "x-robots-tag": "noindex" });
+});
+
+test("the server compresses the app's script", async ({ page }) => {
+  const scriptResponse = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith(".js"),
+  );
+  await page.goto("/");
+  // Each browser picks the best encoding it accepts: zstd in current ones, gzip in older ones.
+  expect((await scriptResponse).headers()["content-encoding"]).toMatch(
+    /^(zstd|gzip)$/,
+  );
+});
