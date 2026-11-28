@@ -23,7 +23,7 @@ export interface HouseholdProfile {
   spendingWhileWorking: number;
   /** null when there's no mortgage. */
   mortgage: Mortgage | null;
-  /** The month the balances and room were last entered, taken as at its end. Every projection starts there. */
+  /** The latest month that any balances were last updated, taken as at its end. Every projection starts there. */
   balanceDate: YearMonth;
 }
 

@@ -1,5 +1,6 @@
 import {
   householdProfileSchema,
+  monthsSinceYearZero,
   perPartner,
   scenarioRefusals,
   scenarioSchema,
@@ -16,7 +17,7 @@ import { SCHEMA_VERSION } from "@/plan/migrations";
 export interface StoredPlan {
   schemaVersion: typeof SCHEMA_VERSION;
   plan: Plan;
-  positionUpdateMonths: PositionUpdateMonths;
+  balancesLastUpdated: BalancesLastUpdated;
   /** null until the plan is first shared. */
   lastShare: LastShare | null;
   /** null until the plan passphrase is set. */
@@ -35,17 +36,11 @@ export interface SavedScenario extends Scenario {
   name: string;
 }
 
-/** The month each position field was last saved. Saving one also sets the balance date to that month. */
-export interface PositionUpdateMonths {
-  people: PerPartner<PersonUpdateMonths>;
+/** The month each person's balances, and the mortgage balance, were last updated. The latest is the balance date. */
+export interface BalancesLastUpdated {
+  people: PerPartner<YearMonth>;
   /** null when there's no mortgage. */
-  mortgageBalance: YearMonth | null;
-}
-
-export interface PersonUpdateMonths {
-  rrsp: { balance: YearMonth; roomLeft: YearMonth };
-  tfsa: { balance: YearMonth; roomLeft: YearMonth };
-  nonRegistered: { balance: YearMonth; bookValue: YearMonth };
+  mortgage: YearMonth | null;
 }
 
 export interface LastShare {
@@ -91,27 +86,13 @@ const planSchema = z
     });
   });
 
-const roomUpdateMonths = z.strictObject({
-  balance: yearMonthSchema,
-  roomLeft: yearMonthSchema,
-});
-
 export const storedPlanSchema = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
     plan: planSchema,
-    positionUpdateMonths: z.strictObject({
-      people: perPartner(
-        z.strictObject({
-          rrsp: roomUpdateMonths,
-          tfsa: roomUpdateMonths,
-          nonRegistered: z.strictObject({
-            balance: yearMonthSchema,
-            bookValue: yearMonthSchema,
-          }),
-        }),
-      ),
-      mortgageBalance: yearMonthSchema.nullable(),
+    balancesLastUpdated: z.strictObject({
+      people: perPartner(yearMonthSchema),
+      mortgage: yearMonthSchema.nullable(),
     }),
     lastShare: z
       .strictObject({ at: z.int().nonnegative(), plan: planSchema })
@@ -121,11 +102,28 @@ export const storedPlanSchema = z
       .nullable(),
   })
   .refine(
-    ({ plan, positionUpdateMonths }) =>
+    ({ plan, balancesLastUpdated }) =>
       (plan.householdProfile.mortgage === null) ===
-      (positionUpdateMonths.mortgageBalance === null),
+      (balancesLastUpdated.mortgage === null),
     {
-      path: ["positionUpdateMonths", "mortgageBalance"],
+      path: ["balancesLastUpdated", "mortgage"],
       message: "Only with a mortgage",
     },
+  )
+  .refine(
+    ({ plan, balancesLastUpdated }) =>
+      monthsSinceYearZero(plan.householdProfile.balanceDate) ===
+      monthsSinceYearZero(balanceDateOf(balancesLastUpdated)),
+    {
+      path: ["plan", "householdProfile", "balanceDate"],
+      message: "Must be the latest of the balances last updated",
+    },
   );
+
+function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
+  return [people.first, people.second, mortgage]
+    .filter((month) => month !== null)
+    .reduce((latest, month) =>
+      monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,
+    );
+}

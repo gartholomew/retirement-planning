@@ -66,27 +66,60 @@ describe("a saved scenario", () => {
   });
 });
 
-describe("the mortgage balance's update month", () => {
+describe("the month the mortgage balance was last updated", () => {
   test("is set exactly when there's a mortgage", () => {
     const updated = { year: 2026, month: 9 };
     const issuesWithMonth = (
       hasMortgage: boolean,
-      mortgageBalance: YearMonth | null,
+      mortgageMonth: YearMonth | null,
     ) =>
       storedPlanSchema.safeParse(
         examplePlanWith({
           plan: {
             householdProfile: {
               mortgage: hasMortgage ? fcacExampleMortgage : null,
+              balanceDate: updated,
             },
           },
-          positionUpdateMonths: { mortgageBalance },
+          balancesLastUpdated: {
+            people: { first: updated, second: updated },
+            mortgage: mortgageMonth,
+          },
         }),
       ).error?.issues;
-    const refused = [{ path: ["positionUpdateMonths", "mortgageBalance"] }];
+    const refused = [{ path: ["balancesLastUpdated", "mortgage"] }];
     expect(issuesWithMonth(true, updated)).toBeUndefined();
     expect(issuesWithMonth(false, null)).toBeUndefined();
     expect(issuesWithMonth(false, updated)).toMatchObject(refused);
     expect(issuesWithMonth(true, null)).toMatchObject(refused);
+  });
+});
+
+describe("the balance date", () => {
+  test("is refused unless it's the latest of the balances last updated", () => {
+    const issuesWithBalanceDate = (balanceDate: YearMonth) =>
+      storedPlanSchema.safeParse(
+        examplePlanWith({
+          plan: {
+            householdProfile: { mortgage: fcacExampleMortgage, balanceDate },
+          },
+          balancesLastUpdated: {
+            people: {
+              first: { year: 2026, month: 9 },
+              second: { year: 2026, month: 7 },
+            },
+            mortgage: { year: 2026, month: 10 },
+          },
+        }),
+      ).error?.issues;
+    const refused = [{ path: ["plan", "householdProfile", "balanceDate"] }];
+    // The mortgage balance's October is the latest.
+    expect(issuesWithBalanceDate({ year: 2026, month: 10 })).toBeUndefined();
+    expect(issuesWithBalanceDate({ year: 2026, month: 9 })).toMatchObject(
+      refused,
+    );
+    expect(issuesWithBalanceDate({ year: 2026, month: 11 })).toMatchObject(
+      refused,
+    );
   });
 });

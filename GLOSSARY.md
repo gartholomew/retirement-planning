@@ -15,12 +15,12 @@ The facts about a household that a projection starts from, such as ages, account
 _Avoid_: Our numbers, inputs, personal data
 
 **Balance date**:
-The month the household profile's balances and room were last entered, taken as at its end.
+The latest month that any balances were last updated, taken as at its end. Projections start from it, and older balances count as current.
 _Avoid_: As-of date, snapshot date, stamp
 
-**Update month**:
-The month a person's balances, or the mortgage balance, were last entered. The latest one is the balance date.
-_Avoid_: As-of date, stamp
+**Balances last updated**:
+The month a person's balances, or the mortgage balance, were last updated. The latest one is the balance date.
+_Avoid_: Update month, as-of date, stamp
 
 **Assumption**:
 A belief about the world that the household does not control, such as investment returns, inflation, or how long each person lives.

@@ -2,7 +2,7 @@
  * The stored plan's current version. A changed shape needs a new version: a folder in versions/ with the snapshot, a
  * fixture and the upgrade from the version before.
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export interface Upgrade {
   /** The version it takes a stored plan from, to the next. */
