@@ -12,6 +12,12 @@
 	# let it lay its own buttons over the real plan.
 	header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
 
+	# The address spreads only when someone shares it, since search engines leave the planner out.
+	header X-Robots-Tag "noindex"
+
+	# The app's script is most of a first visit, and compressing it saves the home connection's upload.
+	encode zstd gzip
+
 	# A reload after an update fetches the new index.html, which names the new content-hashed assets.
 	@index path / /index.html
 	header @index Cache-Control "no-cache"
