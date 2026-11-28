@@ -1,9 +1,12 @@
 import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
+import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import type { PlanCopy } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
+import photo from "@/ui/startScreenPhoto.webp";
 
 /** What the planner shows while this browser has no plan open. */
 export function StartScreen({
@@ -17,6 +20,26 @@ export function StartScreen({
 }) {
   return (
     <>
+      <Box
+        sx={[
+          {
+            position: "fixed",
+            inset: 0,
+            zIndex: -1,
+            // To axe, a layer over the whole screen that takes clicks looks like an open dialog.
+            pointerEvents: "none",
+            backgroundImage: `url(${photo})`,
+            backgroundSize: "cover",
+            // Keeps the face in view when a narrow screen crops the photo's sides.
+            backgroundPosition: "70% center",
+            opacity: 0.03,
+            animation: `${fadeIn} 4s ease-in`,
+            "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+          },
+          // The same opacity shows more against the dark scheme's page, so the photo is fainter there.
+          (theme) => theme.applyStyles("dark", { opacity: 0.02 }),
+        ]}
+      />
       <Stack
         component="header"
         direction="row"
@@ -70,3 +93,6 @@ export function StartScreen({
     </>
   );
 }
+
+// No end keyframe, so the photo fades up to its own opacity in each colour scheme.
+const fadeIn = keyframes({ from: { opacity: 0 } });
