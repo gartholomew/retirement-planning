@@ -32,12 +32,12 @@ export function StartScreen({
             backgroundSize: "cover",
             // Keeps the face in view when a narrow screen crops the photo's sides.
             backgroundPosition: "70% center",
-            opacity: 0.03,
+            opacity: 0.05,
             animation: `${fadeIn} 4s ease-in`,
             "@media (prefers-reduced-motion: reduce)": { animation: "none" },
           },
           // The same opacity shows more against the dark scheme's page, so the photo is fainter there.
-          (theme) => theme.applyStyles("dark", { opacity: 0.02 }),
+          (theme) => theme.applyStyles("dark", { opacity: 0.035 }),
         ]}
       />
       <Stack
