@@ -35,7 +35,34 @@ jobs:
       - run: npm ci
       - run: npm run check
 
+  # Says whether a pull request changes anything the image builds or the e2e tests read.
+  # It always says true on pushes to main: a newer run on main replaces a queued one, and a
+  # docs-only merge would otherwise drop the image of a code merge queued before it.
+  # It runs on pushes too, because a skipped job here would also skip `publish`.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.diff.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A pull request checks out a merge commit, whose first parent is its base branch.
+          fetch-depth: 2
+      # A file moved out of src/ into docs/ still runs `image`: `--no-renames` lists its old path too.
+      # The list is read in full: with pipefail, `grep -q` stopping early could fail a piped `git diff`.
+      - id: diff
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^ HEAD)
+          if [ "$GITHUB_EVENT_NAME" = push ] ||
+            grep -qvE '^(docs/|scripts/|\.claude/|AGENTS\.md$|GLOSSARY\.md$|LICENSE$)' <<< "$files"
+          then echo image=true; else echo image=false; fi >> "$GITHUB_OUTPUT"
+
   image:
+    # Skipped by `if:`, the job still reports `image`, which the ruleset requires to pass. A workflow
+    # skipped by `paths:` never reports, so its pull request could never merge.
+    # Runs unless `changes` says false, so it also runs when `changes` fails.
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
