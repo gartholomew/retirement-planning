@@ -14,6 +14,10 @@ import {
   examplePlanWith,
   savedScenarioWith,
 } from "@/plan/examplePlan.helpers.test";
+import {
+  scenarioKnockOnChanges,
+  type HouseholdAction,
+} from "@/plan/householdChange";
 import { planReducer, type PlanAction } from "@/plan/planReducer";
 import type { StoredPlan } from "@/plan/storedPlanSchema";
 
@@ -255,6 +259,72 @@ describe("a balance update", () => {
       mortgage: november,
     });
     expect(after.plan.householdProfile.balanceDate).toEqual(november);
+  });
+});
+
+describe("a household change that leaves saved scenarios outside their scenario limits", () => {
+  // Balances updated in September 2026 make 2027 the first retirement date allowed.
+  // A January 2027 update makes it 2028.
+  // Born in 1985, the first turns 70 in 2055.
+  // Born in 1987, the second turns 70 in 2057, after retiring in 2052.
+  // The example scenario's other values are inside the limits in 2027 too.
+  const retiringIn2027 = savedScenarioWith({
+    id: "a",
+    name: "Retire in 2027",
+    people: {
+      first: { plannedRetirementYear: 2027 },
+      second: { plannedRetirementYear: 2052 },
+    },
+  });
+  const retiringIn2030 = savedScenarioWith({
+    id: "b",
+    name: "Retire in 2030",
+    people: {
+      first: { plannedRetirementYear: 2030 },
+      second: { plannedRetirementYear: 2052 },
+    },
+  });
+  const twoScenarios = examplePlanWith({
+    plan: {
+      householdProfile: {
+        people: {
+          first: { retired: false, born: { year: 1985, month: 3 } },
+          second: { retired: false, born: { year: 1987, month: 8 } },
+        },
+        balanceDate: september,
+      },
+      scenarios: [retiringIn2027, retiringIn2030],
+    },
+  });
+  const januaryUpdate: HouseholdAction = {
+    type: "balancesUpdated",
+    householdProfile: twoScenarios.plan.householdProfile,
+    thisMonth: { year: 2027, month: 1 },
+  };
+
+  test("brings each back inside in the same transition", () => {
+    expect(planReducer(twoScenarios, januaryUpdate).plan.scenarios).toEqual([
+      withFacts(retiringIn2027, {
+        people: { first: { plannedRetirementYear: 2028 } },
+      }),
+      retiringIn2030,
+    ]);
+  });
+
+  test("lists the knock-on changes of only the scenarios it changes", () => {
+    expect(scenarioKnockOnChanges(twoScenarios, januaryUpdate)).toEqual([
+      {
+        id: "a",
+        name: "Retire in 2027",
+        knockOnChanges: [
+          {
+            path: ["people", "first", "plannedRetirementYear"],
+            from: 2027,
+            to: 2028,
+          },
+        ],
+      },
+    ]);
   });
 });
 

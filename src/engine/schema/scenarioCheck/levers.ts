@@ -10,6 +10,12 @@ import {
 } from "@/engine/schema/partners";
 import type { PersonLevers, Scenario } from "@/engine/schema/scenario";
 import {
+  clamp,
+  valueInsideRange,
+  valuesInsideRanges,
+  type KnockOnChangeRecorder,
+} from "@/engine/schema/scenarioCheck/knockOnChanges";
+import {
   refusalsUnlessEachInRange,
   refusalsUnlessInRange,
   type Path,
@@ -65,6 +71,37 @@ export function leverRefusals(
   ];
 }
 
+/** The headline, retirement spending and each person's levers. */
+export function leversInsideLimits(
+  { people }: HouseholdProfile,
+  scenario: Scenario,
+  limits: LeverLimits,
+  recorder: KnockOnChangeRecorder,
+): Pick<Scenario, "headline" | "retirementSpending" | "people"> {
+  return {
+    headline: recorder.moved(
+      ["headline"],
+      scenario.headline,
+      headlineInside(scenario.headline, limits),
+    ),
+    retirementSpending: valueInsideRange(
+      limits.retirementSpending,
+      scenario.retirementSpending,
+      ["retirementSpending"],
+      recorder,
+    ),
+    people: eachPartner((partner) =>
+      personLeversInsideLimits(
+        people[partner],
+        scenario.people[partner],
+        limits.people[partner],
+        ["people", partner],
+        recorder,
+      ),
+    ),
+  };
+}
+
 function personLeverLimits(
   { retired, born, pay }: Person,
   balanceDate: YearMonth,
@@ -84,17 +121,21 @@ function personLeverLimits(
   };
 }
 
-/** Solving for the earliest retirement date needs someone still working. */
 function headlineRefusals(
   { headline }: Scenario,
-  { people }: LeverLimits,
+  limits: LeverLimits,
 ): Refusal[] {
-  const someoneWorking = partners.some(
-    (partner) => people[partner].plannedRetirementYear,
-  );
-  return headline === "earliestRetirementDate" && !someoneWorking
+  return noDateToSolveFor(headline, limits)
     ? [{ path: ["headline"], message: "No retirement date to solve for" }]
     : [];
+}
+
+/** It solves for spending instead, as a new scenario does. */
+function headlineInside(
+  headline: Scenario["headline"],
+  limits: LeverLimits,
+): Scenario["headline"] {
+  return noDateToSolveFor(headline, limits) ? "sustainableSpending" : headline;
 }
 
 function personLeverRefusals(
@@ -112,6 +153,28 @@ function personLeverRefusals(
   ];
 }
 
+function personLeversInsideLimits(
+  person: Person,
+  levers: PersonLevers,
+  { plannedRetirementYear, ...ranges }: PersonLeverLimits,
+  path: Path,
+  recorder: KnockOnChangeRecorder,
+): PersonLevers {
+  return {
+    ...levers,
+    plannedRetirementYear: recorder.moved(
+      [...path, "plannedRetirementYear"],
+      levers.plannedRetirementYear,
+      retirementYearInsideRange(
+        person,
+        levers.plannedRetirementYear,
+        plannedRetirementYear,
+      ),
+    ),
+    ...valuesInsideRanges(levers, ranges, path, recorder),
+  };
+}
+
 /** A working person's retirement date is within their range. Someone already retired has neither. */
 function retirementYearRefusals(
   year: number | null,
@@ -123,6 +186,23 @@ function retirementYearRefusals(
     ? []
     : [{ path, message: "None for someone already retired" }];
 }
+
+/** Someone already retired has none. Someone working with none retires in the year they turn 65. */
+function retirementYearInsideRange(
+  { born }: Person,
+  year: number | null,
+  range: Range | null,
+): number | null {
+  return range && clamp(year ?? born.year + 65, range);
+}
+
+/** Solving for the earliest retirement date needs someone still working. */
+const noDateToSolveFor = (
+  headline: Scenario["headline"],
+  { people }: LeverLimits,
+) =>
+  headline === "earliestRetirementDate" &&
+  !partners.some((partner) => people[partner].plannedRetirementYear);
 
 // The same for every household.
 const fixedRanges = {

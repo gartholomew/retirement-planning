@@ -1,12 +1,15 @@
 import {
   eachPartner,
+  scenarioInsideLimits,
   type HouseholdProfile,
+  type KnockOnChange,
   type Person,
   type YearMonth,
 } from "@/engine";
 import {
   balanceDateOf,
   type BalancesLastUpdated,
+  type SavedScenario,
   type StoredPlan,
 } from "@/plan/storedPlanSchema";
 
@@ -22,21 +25,57 @@ export interface HouseholdAction {
   thisMonth: YearMonth;
 }
 
-/** The plan with the action's profile, each balance it marks as updated this month, and a balance date to match. */
+export interface ScenarioKnockOnChanges extends Pick<
+  SavedScenario,
+  "id" | "name"
+> {
+  knockOnChanges: KnockOnChange[];
+}
+
+/**
+ * The plan with the action's profile, each balance it marks as updated this month, a balance date to match, and each
+ * saved scenario back inside its scenario limits.
+ */
 export function householdChanged(
   state: StoredPlan,
   action: HouseholdAction,
 ): StoredPlan {
+  return afterHouseholdAction(state, action).storedPlan;
+}
+
+/** Only the saved scenarios a household action changes, so a screen can list them before dispatching. */
+export function scenarioKnockOnChanges(
+  state: StoredPlan,
+  action: HouseholdAction,
+): ScenarioKnockOnChanges[] {
+  return afterHouseholdAction(state, action).scenarioKnockOnChanges;
+}
+
+function afterHouseholdAction(state: StoredPlan, action: HouseholdAction) {
   const balancesLastUpdated = balancesLastUpdatedAfter(state, action);
   // Not thisMonth, since an edit may update no balance.
   const balanceDate = balanceDateOf(balancesLastUpdated);
+  const householdProfile = { ...action.householdProfile, balanceDate };
+  const scenariosInsideLimits = state.plan.scenarios.map((scenario) =>
+    scenarioInsideLimits(householdProfile, scenario),
+  );
   return {
-    ...state,
-    plan: {
-      ...state.plan,
-      householdProfile: { ...action.householdProfile, balanceDate },
+    storedPlan: {
+      ...state,
+      plan: {
+        ...state.plan,
+        householdProfile,
+        scenarios: scenariosInsideLimits.map(({ scenario }) => scenario),
+      },
+      balancesLastUpdated,
     },
-    balancesLastUpdated,
+    scenarioKnockOnChanges: scenariosInsideLimits
+      .filter(({ knockOnChanges }) => knockOnChanges.length)
+      .map(({ scenario: { id, name }, knockOnChanges }) => ({
+        id,
+        name,
+        knockOnChanges,
+      })),
   };
 }
 

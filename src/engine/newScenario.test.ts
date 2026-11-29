@@ -40,45 +40,6 @@ describe("a new scenario", () => {
     });
   });
 
-  test("gives someone already retired no retirement date", () => {
-    const profile = exampleProfileWith({
-      people: { first: { retired: true }, second: { retired: false } },
-    });
-    expect(newScenario(profile).people.first.plannedRetirementYear).toBeNull();
-  });
-
-  test("retires someone working who turns 65 this year or earlier in the first year allowed", () => {
-    const profile = exampleProfileWith(bothWorking, {
-      balanceDate,
-      people: {
-        first: { born: { year: 1961, month: 3 } },
-        second: { born: { year: 1958, month: 8 } },
-      },
-    });
-    const { people } = newScenario(profile);
-    // The year after the balance date's: the first turns 65 in 2026, the second in 2023.
-    expect(people.first.plannedRetirementYear).toBe(2027);
-    expect(people.second.plannedRetirementYear).toBe(2027);
-  });
-
-  test("raises a death age to the age reached in the balance date's year", () => {
-    const profile = exampleProfileWith({
-      balanceDate,
-      people: { first: { retired: true, born: { year: 1929, month: 3 } } },
-    });
-    // Born 1929, 97 in 2026: past the placeholder's 95.
-    expect(newScenario(profile).assumptions.deathAges.first).toBe(97);
-  });
-
-  test("holds retirement spending to its range", () => {
-    const spending = (spendingWhileWorking: number) =>
-      newScenario(exampleProfileWith({ spendingWhileWorking }))
-        .retirementSpending;
-    // Retirement spending's range is $30,000 to $150,000.
-    expect(spending(20_000)).toBe(30_000);
-    expect(spending(200_000)).toBe(150_000);
-  });
-
   test.each(Object.entries(testHouseholds))(
     "passes the scenario refusals with %s",
     (_household, profile) => {

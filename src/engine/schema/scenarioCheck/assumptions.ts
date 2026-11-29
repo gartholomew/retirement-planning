@@ -13,6 +13,11 @@ import {
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import {
+  valueInsideRange,
+  valuesInsideRanges,
+  type KnockOnChangeRecorder,
+} from "@/engine/schema/scenarioCheck/knockOnChanges";
+import {
   refusalsUnlessEachInRange,
   refusalsUnlessInRange,
   type Range,
@@ -72,6 +77,25 @@ export function assumptionRefusals(
       ),
     ),
   ];
+}
+
+export function assumptionsInsideLimits(
+  assumptions: Assumptions,
+  { deathAges, ...ranges }: AssumptionLimits,
+  recorder: KnockOnChangeRecorder,
+): Assumptions {
+  return {
+    ...assumptions,
+    ...valuesInsideRanges(assumptions, ranges, ["assumptions"], recorder),
+    deathAges: eachPartner((partner) =>
+      valueInsideRange(
+        deathAges[partner],
+        assumptions.deathAges[partner],
+        ["assumptions", "deathAges", partner],
+        recorder,
+      ),
+    ),
+  };
 }
 
 function lastYearAlive(

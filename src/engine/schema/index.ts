@@ -26,8 +26,10 @@ export {
 } from "@/engine/schema/scenario";
 export { deathAgeToDieIn, deathsOf } from "@/engine/schema/deaths";
 export {
+  scenarioInsideLimits,
   scenarioLimits,
   scenarioRefusals,
+  type KnockOnChange,
   type Range,
 } from "@/engine/schema/scenarioCheck";
 export {
