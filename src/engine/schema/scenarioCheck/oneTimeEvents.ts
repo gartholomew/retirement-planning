@@ -9,7 +9,7 @@ import type {
   Scenario,
 } from "@/engine/schema/scenario";
 import {
-  refusalsIfOutside,
+  refusalsUnlessInRange,
   type Range,
   type Refusal,
 } from "@/engine/schema/scenarioCheck/ranges";
@@ -56,7 +56,7 @@ export function oneTimeEventRefusals(
     ...equityPayoutRefusals(equityPayout, limits.equityPayoutYear),
     ...prepaymentRefusals(mortgagePrepayments, limits.mortgagePrepaymentYear),
     ...oneTimeCosts.flatMap(({ year }, i) =>
-      refusalsIfOutside(limits.oneTimeCostYear, year, [
+      refusalsUnlessInRange(limits.oneTimeCostYear, year, [
         "oneTimeCosts",
         i,
         "year",
@@ -76,7 +76,7 @@ function equityPayoutRefusals(
     return [
       { path: ["equityPayout", "holder"], message: "Holds no employer shares" },
     ];
-  return refusalsIfOutside(range, payout.year, ["equityPayout", "year"]);
+  return refusalsUnlessInRange(range, payout.year, ["equityPayout", "year"]);
 }
 
 /** Prepayments need a mortgage. Each is within its range of years, at most one a year, and at least the minimum. */
@@ -89,7 +89,7 @@ function prepaymentRefusals(
     return [{ path: ["mortgagePrepayments"], message: "Needs a mortgage" }];
   return prepayments.flatMap(({ year, amount }, i) => {
     const path = ["mortgagePrepayments", i];
-    const refusals = refusalsIfOutside(range, year, [...path, "year"]);
+    const refusals = refusalsUnlessInRange(range, year, [...path, "year"]);
     if (prepayments.findIndex((other) => other.year === year) !== i)
       refusals.push({ path: [...path, "year"], message: "One a year" });
     // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.

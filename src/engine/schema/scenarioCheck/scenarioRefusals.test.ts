@@ -56,7 +56,7 @@ describe("a value the scenario schema refuses", () => {
   });
 });
 
-describe("a value outside its limit", () => {
+describe("a value not in its range", () => {
   test("for retirement spending is refused with its range", () => {
     const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, { retirementSpending: 150_001 });

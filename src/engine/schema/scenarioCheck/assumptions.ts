@@ -13,8 +13,8 @@ import {
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import {
-  rangeRefusals,
-  refusalsIfOutside,
+  refusalsUnlessEachInRange,
+  refusalsUnlessInRange,
   type Range,
   type Refusal,
 } from "@/engine/schema/scenarioCheck/ranges";
@@ -63,13 +63,13 @@ export function assumptionRefusals(
   { deathAges, ...ranges }: AssumptionLimits,
 ): Refusal[] {
   return [
-    ...rangeRefusals(assumptions, ranges, ["assumptions"]),
+    ...refusalsUnlessEachInRange(assumptions, ranges, ["assumptions"]),
     ...partners.flatMap((partner) =>
-      refusalsIfOutside(deathAges[partner], assumptions.deathAges[partner], [
-        "assumptions",
-        "deathAges",
-        partner,
-      ]),
+      refusalsUnlessInRange(
+        deathAges[partner],
+        assumptions.deathAges[partner],
+        ["assumptions", "deathAges", partner],
+      ),
     ),
   ];
 }

@@ -10,8 +10,8 @@ import {
 } from "@/engine/schema/partners";
 import type { PersonLevers, Scenario } from "@/engine/schema/scenario";
 import {
-  rangeRefusals,
-  refusalsIfOutside,
+  refusalsUnlessEachInRange,
+  refusalsUnlessInRange,
   type Path,
   type Range,
   type Refusal,
@@ -51,7 +51,7 @@ export function leverRefusals(
 ): Refusal[] {
   return [
     ...headlineRefusals(scenario, limits),
-    ...refusalsIfOutside(
+    ...refusalsUnlessInRange(
       limits.retirementSpending,
       scenario.retirementSpending,
       ["retirementSpending"],
@@ -108,7 +108,7 @@ function personLeverRefusals(
       plannedRetirementYear,
       [...path, "plannedRetirementYear"],
     ),
-    ...rangeRefusals(levers, ranges, path),
+    ...refusalsUnlessEachInRange(levers, ranges, path),
   ];
 }
 
@@ -118,7 +118,7 @@ function retirementYearRefusals(
   range: Range | null,
   path: Path,
 ): Refusal[] {
-  if (range) return refusalsIfOutside(range, year, path);
+  if (range) return refusalsUnlessInRange(range, year, path);
   return year === null
     ? []
     : [{ path, message: "None for someone already retired" }];

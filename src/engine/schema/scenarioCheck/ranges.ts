@@ -11,20 +11,22 @@ export interface Refusal {
   message: string;
 }
 
-/** Each value outside its range, skipping any value with no range. */
-export function rangeRefusals<Key extends string>(
+/** Skips any value whose range is null. */
+export function refusalsUnlessEachInRange<Key extends string>(
   values: NoInfer<Record<Key, number>>,
   ranges: Record<Key, Range | null>,
   path: Path,
 ): Refusal[] {
   return keysOf(ranges).flatMap((key) => {
     const range = ranges[key];
-    return range ? refusalsIfOutside(range, values[key], [...path, key]) : [];
+    return range
+      ? refusalsUnlessInRange(range, values[key], [...path, key])
+      : [];
   });
 }
 
-/** A refusal for a value that's null or outside its range. */
-export function refusalsIfOutside(
+/** A null value isn't in range either. */
+export function refusalsUnlessInRange(
   { min, max }: Range,
   value: number | null,
   path: Path,
