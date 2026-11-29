@@ -9,7 +9,7 @@ import {
   scenarioLimits,
   type Range,
   type ScenarioLimits,
-} from "@/engine/schema/scenarioLimits";
+} from "@/engine/schema/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 const decemberBalanceDate = { year: 2026, month: 12 };

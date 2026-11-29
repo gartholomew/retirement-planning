@@ -66,6 +66,10 @@ _Avoid_: Equity, stock, holdings, lot
 A one-time sale for cash of all the shares one person holds in their employer, for an assumed amount in an assumed year.
 _Avoid_: Exit, liquidity event, windfall
 
+**One-time event**:
+An equity payout, a prepayment or a one-time cost: an amount a scenario places in a single year.
+_Avoid_: Lump sum, windfall, event
+
 **Plan link**:
 A link that carries a plan, locked with the plan passphrase. It is how a plan moves between devices and partners, and the copy that survives if a browser loses its own.
 _Avoid_: Household link, share link, save file, export, backup
