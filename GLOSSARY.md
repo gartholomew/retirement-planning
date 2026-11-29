@@ -42,6 +42,10 @@ _Avoid_: Valid ranges, bounds, constraints
 A value the planner won't accept, with where it is and why, such as a retirement date after the year a person turns 70. A plan with one is never saved or projected.
 _Avoid_: Validation error, error, invalid value
 
+**Knock-on change**:
+A change the planner makes to a saved scenario to bring it back inside its scenario limits after the household profile changes: a value moved to its nearest limit or to what a new scenario has, or a one-time event dropped.
+_Avoid_: Move (for the change itself), adjustment, correction
+
 **Baseline**:
 The saved scenario another scenario is compared with, solved the same way.
 _Avoid_: Reference scenario, benchmark
