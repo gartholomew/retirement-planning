@@ -4,15 +4,15 @@ import type { Scenario } from "@/engine/schema/scenario";
 import {
   assumptionLimits,
   type AssumptionLimits,
-} from "@/engine/schema/scenarioLimits/assumptions";
+} from "@/engine/schema/scenarioCheck/assumptions";
 import {
   leverLimits,
   type LeverLimits,
-} from "@/engine/schema/scenarioLimits/levers";
+} from "@/engine/schema/scenarioCheck/levers";
 import {
   oneTimeEventLimits,
   type OneTimeEventLimits,
-} from "@/engine/schema/scenarioLimits/oneTimeEvents";
+} from "@/engine/schema/scenarioCheck/oneTimeEvents";
 
 /** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
 export type ScenarioLimits = LeverLimits & {

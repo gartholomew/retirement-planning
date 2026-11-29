@@ -29,7 +29,7 @@ export {
   scenarioLimits,
   scenarioRefusals,
   type Range,
-} from "@/engine/schema/scenarioLimits";
+} from "@/engine/schema/scenarioCheck";
 export {
   monthsSinceYearZero,
   openingYearOf,

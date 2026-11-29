@@ -7,7 +7,7 @@ import {
   type DeepPartial,
 } from "@/engine/exampleHousehold.helpers.test";
 import type { Headline, Scenario } from "@/engine/schema/scenario";
-import { scenarioRefusals } from "@/engine/schema/scenarioLimits";
+import { scenarioRefusals } from "@/engine/schema/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 

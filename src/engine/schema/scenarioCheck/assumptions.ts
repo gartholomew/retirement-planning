@@ -17,7 +17,7 @@ import {
   refusalsIfOutside,
   type Range,
   type Refusal,
-} from "@/engine/schema/scenarioLimits/ranges";
+} from "@/engine/schema/scenarioCheck/ranges";
 
 export type AssumptionLimits = Record<
   Exclude<

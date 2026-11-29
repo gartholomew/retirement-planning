@@ -15,7 +15,7 @@ import {
   type Path,
   type Range,
   type Refusal,
-} from "@/engine/schema/scenarioLimits/ranges";
+} from "@/engine/schema/scenarioCheck/ranges";
 
 export interface LeverLimits {
   retirementSpending: Range;

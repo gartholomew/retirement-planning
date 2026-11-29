@@ -12,7 +12,7 @@ import {
   refusalsIfOutside,
   type Range,
   type Refusal,
-} from "@/engine/schema/scenarioLimits/ranges";
+} from "@/engine/schema/scenarioCheck/ranges";
 
 export interface OneTimeEventLimits {
   /** Keyed by the payout's holder. null for someone with no employer shares. */
