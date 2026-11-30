@@ -29,31 +29,31 @@ export type ScenarioWithDropped = Omit<
 
 /** Each value that differs between the two, and each one-time event dropped, in the order of the scenario's keys. */
 export function knockOnChangesBetween(
-  given: Scenario,
-  after: ScenarioWithDropped,
+  asGiven: Scenario,
+  insideLimits: ScenarioWithDropped,
 ): KnockOnChange[] {
   return keysOf(knockOnChangesByKey).flatMap((key) =>
-    knockOnChangesAt(key, given, after),
+    knockOnChangesAt(key, asGiven, insideLimits),
   );
 }
 
 // A generic key lets TypeScript check each entry of the map against the values at its own key.
 function knockOnChangesAt<Key extends keyof Scenario>(
   key: Key,
-  given: Pick<Scenario, Key>,
-  after: Pick<ScenarioWithDropped, Key>,
+  asGiven: Pick<Scenario, Key>,
+  insideLimits: Pick<ScenarioWithDropped, Key>,
 ): KnockOnChange[] {
-  return knockOnChangesByKey[key](given[key], after[key], [key]);
+  return knockOnChangesByKey[key](asGiven[key], insideLimits[key], [key]);
 }
 
 /** Every value in a record, such as a person's levers. */
 function recordKnockOnChanges<T extends Record<keyof T, ChangedValue>>(
-  given: T,
-  after: T,
+  asGiven: T,
+  insideLimits: T,
   path: Path,
 ): KnockOnChange[] {
-  return keysOf(given).flatMap((key) =>
-    valueKnockOnChanges(given[key], after[key], [...path, key]),
+  return keysOf(asGiven).flatMap((key) =>
+    valueKnockOnChanges(asGiven[key], insideLimits[key], [...path, key]),
   );
 }
 
@@ -67,47 +67,59 @@ function valueKnockOnChanges(
 
 /** A one-time event's scenario limit is on its year alone, so its year is the only value compared. */
 function oneTimeEventKnockOnChanges(
-  given: OneTimeEvent | null,
-  after: OneTimeEvent | null,
+  asGiven: OneTimeEvent | null,
+  insideLimits: OneTimeEvent | null,
   path: Path,
 ): KnockOnChange[] {
-  if (!given) return [];
-  if (!after) return [{ path, dropped: given }];
-  return valueKnockOnChanges(given.year, after.year, [...path, "year"]);
+  if (!asGiven) return [];
+  if (!insideLimits) return [{ path, dropped: asGiven }];
+  return valueKnockOnChanges(asGiven.year, insideLimits.year, [
+    ...path,
+    "year",
+  ]);
 }
 
 function eachOneTimeEventKnockOnChanges(
-  given: OneTimeEvent[],
-  after: (OneTimeEvent | null)[],
+  asGiven: OneTimeEvent[],
+  insideLimits: (OneTimeEvent | null)[],
   path: Path,
 ): KnockOnChange[] {
-  return given.flatMap((oneTimeEvent, i) =>
+  return asGiven.flatMap((oneTimeEvent, i) =>
     // A one-time event brought inside its limits stays at its index, as null when it's dropped.
-    oneTimeEventKnockOnChanges(oneTimeEvent, after[i] ?? null, [...path, i]),
+    oneTimeEventKnockOnChanges(oneTimeEvent, insideLimits[i] ?? null, [
+      ...path,
+      i,
+    ]),
   );
 }
 
 /** Its type needs an entry for every key of a scenario, so none goes uncompared. */
 const knockOnChangesByKey: {
   [Key in keyof Scenario]: (
-    given: Scenario[Key],
-    after: ScenarioWithDropped[Key],
+    asGiven: Scenario[Key],
+    insideLimits: ScenarioWithDropped[Key],
     path: Path,
   ) => KnockOnChange[];
 } = {
   headline: valueKnockOnChanges,
   retirementSpending: valueKnockOnChanges,
-  people: (given, after, path) =>
+  people: (asGiven, insideLimits, path) =>
     partners.flatMap((partner) =>
-      recordKnockOnChanges(given[partner], after[partner], [...path, partner]),
+      recordKnockOnChanges(asGiven[partner], insideLimits[partner], [
+        ...path,
+        partner,
+      ]),
     ),
   assumptions: (
-    { deathAges, ...given },
-    { deathAges: deathAgesAfter, ...after },
+    { deathAges: deathAgesAsGiven, ...asGiven },
+    { deathAges: deathAgesInsideLimits, ...insideLimits },
     path,
   ) => [
-    ...recordKnockOnChanges(given, after, path),
-    ...recordKnockOnChanges(deathAges, deathAgesAfter, [...path, "deathAges"]),
+    ...recordKnockOnChanges(asGiven, insideLimits, path),
+    ...recordKnockOnChanges(deathAgesAsGiven, deathAgesInsideLimits, [
+      ...path,
+      "deathAges",
+    ]),
   ],
   equityPayout: oneTimeEventKnockOnChanges,
   mortgagePrepayments: eachOneTimeEventKnockOnChanges,
