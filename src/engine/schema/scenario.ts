@@ -66,12 +66,16 @@ export interface EquityPayout {
 }
 
 export interface MortgagePrepayment {
+  /** Unique among the scenario's prepayments. */
+  id: string;
   year: number;
   /** Paid to the lender on 1 January, in future dollars. */
   amount: number;
 }
 
 export interface OneTimeCost {
+  /** Unique among the scenario's one-time costs. */
+  id: string;
   year: number;
   label: string;
   /** In today's dollars. */
@@ -117,10 +121,15 @@ export const scenarioSchema = z.strictObject({
     })
     .nullable(),
   mortgagePrepayments: z.array(
-    z.strictObject({ year: z.int(), amount: z.number().positive() }),
+    z.strictObject({
+      id: z.string().min(1),
+      year: z.int(),
+      amount: z.number().positive(),
+    }),
   ),
   oneTimeCosts: z.array(
     z.strictObject({
+      id: z.string().min(1),
       year: z.int(),
       label: z.string(),
       amount: z.number().positive(),

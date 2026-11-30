@@ -39,10 +39,11 @@ const nearlyPaidOff = withFacts(mortgaged, {
   },
 });
 const prepaymentAmount = 5_000;
-/** A new scenario with a prepayment in each of these years. */
+/** A new scenario with a prepayment in each of these years, each with its index as its id. */
 const scenarioPrepayingIn = (...years: number[]) =>
   newScenarioWith(mortgaged, {
-    mortgagePrepayments: years.map((year) => ({
+    mortgagePrepayments: years.map((year, i) => ({
+      id: String(i),
       year,
       amount: prepaymentAmount,
     })),
@@ -194,12 +195,12 @@ const cases: TestCase[] = [
       {
         equityPayout: { holder: "first", year: 2026, amount: 50_000 },
         mortgagePrepayments: [
-          { year: 2027, amount: prepaymentAmount },
-          { year: 2028, amount: prepaymentAmount },
+          { id: "a", year: 2027, amount: prepaymentAmount },
+          { id: "b", year: 2028, amount: prepaymentAmount },
         ],
         oneTimeCosts: [
-          { year: 2026, label: "Roof", amount: 20_000 },
-          { year: 2027, label: "Car", amount: 30_000 },
+          { id: "a", year: 2026, label: "Roof", amount: 20_000 },
+          { id: "b", year: 2027, label: "Car", amount: 30_000 },
         ],
       },
     ),
@@ -210,11 +211,11 @@ const cases: TestCase[] = [
       },
       {
         path: ["mortgagePrepayments", 0],
-        dropped: { year: 2027, amount: prepaymentAmount },
+        dropped: { id: "a", year: 2027, amount: prepaymentAmount },
       },
       {
         path: ["oneTimeCosts", 0],
-        dropped: { year: 2026, label: "Roof", amount: 20_000 },
+        dropped: { id: "a", year: 2026, label: "Roof", amount: 20_000 },
       },
     ],
   },
@@ -226,11 +227,11 @@ const cases: TestCase[] = [
     expectedKnockOnChanges: [
       {
         path: ["mortgagePrepayments", 0],
-        dropped: { year: 2027, amount: prepaymentAmount },
+        dropped: { id: "0", year: 2027, amount: prepaymentAmount },
       },
       {
         path: ["mortgagePrepayments", 1],
-        dropped: { year: 2030, amount: prepaymentAmount },
+        dropped: { id: "1", year: 2030, amount: prepaymentAmount },
       },
     ],
   },
@@ -267,7 +268,7 @@ const cases: TestCase[] = [
       {
         assumptions: { deathAges: { first: 95, second: 97 } },
         equityPayout: { holder: "first", year: 2080, amount: 50_000 },
-        oneTimeCosts: [{ year: 2084, label: "Care", amount: 40_000 }],
+        oneTimeCosts: [{ id: "a", year: 2084, label: "Care", amount: 40_000 }],
       },
     ),
     expectedKnockOnChanges: [
@@ -283,7 +284,7 @@ const cases: TestCase[] = [
       { path: ["mortgagePrepayments", 0, "year"], from: 2028, to: 2027 },
       {
         path: ["mortgagePrepayments", 1],
-        dropped: { year: 2029, amount: prepaymentAmount },
+        dropped: { id: "1", year: 2029, amount: prepaymentAmount },
       },
     ],
   },
@@ -294,7 +295,7 @@ const cases: TestCase[] = [
     expectedKnockOnChanges: [
       {
         path: ["mortgagePrepayments", 0],
-        dropped: { year: 2029, amount: prepaymentAmount },
+        dropped: { id: "0", year: 2029, amount: prepaymentAmount },
       },
     ],
   },
@@ -306,7 +307,7 @@ const cases: TestCase[] = [
     expectedKnockOnChanges: [
       {
         path: ["mortgagePrepayments", 0],
-        dropped: { year: 2027, amount: prepaymentAmount },
+        dropped: { id: "0", year: 2027, amount: prepaymentAmount },
       },
     ],
   },
