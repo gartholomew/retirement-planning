@@ -4,7 +4,6 @@ import { assumptionsInsideLimits } from "@/engine/schema/scenarioCheck/assumptio
 import {
   knockOnChangesBetween,
   type KnockOnChange,
-  type ScenarioWithDropped,
 } from "@/engine/schema/scenarioCheck/knockOnChanges";
 import { leversInsideLimits } from "@/engine/schema/scenarioCheck/levers";
 import { oneTimeEventsInsideLimits } from "@/engine/schema/scenarioCheck/oneTimeEvents";
@@ -18,18 +17,18 @@ export function scenarioInsideLimits<S extends Scenario>(
   profile: HouseholdProfile,
   scenario: S,
 ): { scenario: S; knockOnChanges: KnockOnChange[] } {
-  const withDropped = scenarioWithDropped(profile, scenario);
+  const insideLimits = plainScenarioInsideLimits(profile, scenario);
   return {
-    scenario: { ...scenario, ...withoutDropped(withDropped) },
-    knockOnChanges: knockOnChangesBetween(scenario, withDropped),
+    scenario: { ...scenario, ...insideLimits },
+    knockOnChanges: knockOnChangesBetween(scenario, insideLimits),
   };
 }
 
 // Takes a plain scenario, not a saved one: spreading a generic type skips the check on each value written.
-function scenarioWithDropped(
+function plainScenarioInsideLimits(
   profile: HouseholdProfile,
   scenario: Scenario,
-): ScenarioWithDropped {
+): Scenario {
   // So that a one-time event past a new death year has its year changed rather than raising the death age, the levers
   // and assumptions come inside the scenario limits of the scenario without its one-time events.
   const withoutOneTimeEvents = {
@@ -57,15 +56,5 @@ function scenarioWithDropped(
       withLeversAndAssumptionsInside,
       scenarioLimits(profile, withLeversAndAssumptionsInside),
     ),
-  };
-}
-
-function withoutDropped(scenario: ScenarioWithDropped): Scenario {
-  return {
-    ...scenario,
-    mortgagePrepayments: scenario.mortgagePrepayments.filter(
-      (prepayment) => prepayment !== null,
-    ),
-    oneTimeCosts: scenario.oneTimeCosts.filter((cost) => cost !== null),
   };
 }

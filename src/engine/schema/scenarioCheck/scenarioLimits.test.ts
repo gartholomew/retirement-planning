@@ -165,8 +165,8 @@ describe("a death age's lowest value", () => {
       assumptions: { deathAges: { second } },
       equityPayout: null,
       oneTimeCosts: [
-        { year: 2083, label: "Roof", amount: 25_000 },
-        { year: 2070, label: "Car", amount: 30_000 },
+        { id: "a", year: 2083, label: "Roof", amount: 25_000 },
+        { id: "b", year: 2070, label: "Car", amount: 30_000 },
       ],
     });
 

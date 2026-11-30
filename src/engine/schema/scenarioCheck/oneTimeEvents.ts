@@ -12,6 +12,7 @@ import type {
 import {
   clamp,
   refusalsUnlessInRange,
+  type Path,
   type Range,
   type Refusal,
 } from "@/engine/schema/scenarioCheck/ranges";
@@ -24,12 +25,11 @@ export interface OneTimeEventLimits {
   oneTimeCostYear: Range;
 }
 
-/** Each one-time event inside its scenario limits, or null in its place when it's dropped. */
-export interface OneTimeEventsInsideLimits {
-  equityPayout: EquityPayout | null;
-  mortgagePrepayments: (MortgagePrepayment | null)[];
-  oneTimeCosts: (OneTimeCost | null)[];
-}
+/** The payout, prepayments and one-time costs. */
+type OneTimeEvents = Pick<
+  Scenario,
+  "equityPayout" | "mortgagePrepayments" | "oneTimeCosts"
+>;
 
 export function oneTimeEventLimits(
   { people, mortgage, balanceDate }: HouseholdProfile,
@@ -64,6 +64,7 @@ export function oneTimeEventRefusals(
   return [
     ...equityPayoutRefusals(equityPayout, limits.equityPayoutYear),
     ...prepaymentRefusals(mortgagePrepayments, limits.mortgagePrepaymentYear),
+    ...repeatedIdRefusals(mortgagePrepayments, ["mortgagePrepayments"]),
     ...oneTimeCosts.flatMap(({ year }, i) =>
       refusalsUnlessInRange(limits.oneTimeCostYear, year, [
         "oneTimeCosts",
@@ -71,22 +72,24 @@ export function oneTimeEventRefusals(
         "year",
       ]),
     ),
+    ...repeatedIdRefusals(oneTimeCosts, ["oneTimeCosts"]),
   ];
 }
 
+/** A dropped prepayment or one-time cost is left out of its list, and a dropped payout is null. */
 export function oneTimeEventsInsideLimits(
   { equityPayout, mortgagePrepayments, oneTimeCosts }: Scenario,
   limits: OneTimeEventLimits,
-): OneTimeEventsInsideLimits {
+): OneTimeEvents {
   return {
     equityPayout: payoutInsideLimits(equityPayout, limits.equityPayoutYear),
     mortgagePrepayments: prepaymentsInsideLimits(
       mortgagePrepayments,
       limits.mortgagePrepaymentYear,
     ),
-    oneTimeCosts: oneTimeCosts.map((cost) => {
+    oneTimeCosts: oneTimeCosts.flatMap((cost) => {
       const year = yearInsideRange(limits.oneTimeCostYear, cost.year);
-      return year === null ? null : { ...cost, year };
+      return year === null ? [] : [{ ...cost, year }];
     }),
   };
 }
@@ -141,17 +144,29 @@ function prepaymentRefusals(
 function prepaymentsInsideLimits(
   prepayments: MortgagePrepayment[],
   range: Range | null,
-): (MortgagePrepayment | null)[] {
+): MortgagePrepayment[] {
   const prepaymentYears = new Set(prepayments.map(({ year }) => year));
-  return prepayments.map((prepayment) => {
+  return prepayments.flatMap((prepayment) => {
     // A prepayment dated after its range changes to the range's latest year.
     if (range && prepayment.year > range.max) {
-      if (prepaymentYears.has(range.max)) return null;
+      if (prepaymentYears.has(range.max)) return [];
       prepaymentYears.add(range.max);
     }
     const year = yearInsideRange(range, prepayment.year);
-    return year === null ? null : { ...prepayment, year };
+    return year === null ? [] : [{ ...prepayment, year }];
   });
+}
+
+/** A knock-on change finds a prepayment or one-time cost by its id, so no two in one list can share one. */
+function repeatedIdRefusals(
+  prepaymentsOrCosts: (MortgagePrepayment | OneTimeCost)[],
+  path: Path,
+): Refusal[] {
+  return prepaymentsOrCosts.flatMap(({ id }, i) =>
+    prepaymentsOrCosts.findIndex((other) => other.id === id) === i
+      ? []
+      : [{ path: [...path, i, "id"], message: "Already used" }],
+  );
 }
 
 /**

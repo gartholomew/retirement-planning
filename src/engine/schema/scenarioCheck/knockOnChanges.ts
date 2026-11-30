@@ -1,11 +1,12 @@
 import { partners } from "@/engine/schema/partners";
 import type {
   Headline,
+  MortgagePrepayment,
+  OneTimeCost,
   OneTimeEvent,
   Scenario,
 } from "@/engine/schema/scenario";
 import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
-import type { OneTimeEventsInsideLimits } from "@/engine/schema/scenarioCheck/oneTimeEvents";
 import type { Path } from "@/engine/schema/scenarioCheck/ranges";
 
 /** Its path is in the scenario as given. */
@@ -21,17 +22,10 @@ export type KnockOnChange =
 /** What a knock-on change can change: a headline, a retirement date or another number. */
 export type ChangedValue = number | Headline | null;
 
-/** The scenario brought inside its scenario limits, with null in place of each dropped one-time event. */
-export type ScenarioWithDropped = Omit<
-  Scenario,
-  keyof OneTimeEventsInsideLimits
-> &
-  OneTimeEventsInsideLimits;
-
 /** Each value that differs between the two, and each one-time event dropped, in the order of the scenario's keys. */
 export function knockOnChangesBetween(
   asGiven: Scenario,
-  insideLimits: ScenarioWithDropped,
+  insideLimits: Scenario,
 ): KnockOnChange[] {
   return keysOf(knockOnChangesByKey).flatMap((key) =>
     knockOnChangesAt(key, asGiven, insideLimits),
@@ -42,7 +36,7 @@ export function knockOnChangesBetween(
 function knockOnChangesAt<Key extends keyof Scenario>(
   key: Key,
   asGiven: Pick<Scenario, Key>,
-  insideLimits: Pick<ScenarioWithDropped, Key>,
+  insideLimits: Pick<Scenario, Key>,
 ): KnockOnChange[] {
   return knockOnChangesByKey[key](asGiven[key], insideLimits[key], [key]);
 }
@@ -80,17 +74,18 @@ function oneTimeEventKnockOnChanges(
   ]);
 }
 
+/** Each prepayment or one-time cost is found inside its limits by its id, and is dropped when it isn't there. */
 function eachOneTimeEventKnockOnChanges(
-  asGiven: OneTimeEvent[],
-  insideLimits: (OneTimeEvent | null)[],
+  asGiven: (MortgagePrepayment | OneTimeCost)[],
+  insideLimits: (MortgagePrepayment | OneTimeCost)[],
   path: Path,
 ): KnockOnChange[] {
   return asGiven.flatMap((oneTimeEvent, i) =>
-    // A one-time event brought inside its limits stays at its index, as null when it's dropped.
-    oneTimeEventKnockOnChanges(oneTimeEvent, insideLimits[i] ?? null, [
-      ...path,
-      i,
-    ]),
+    oneTimeEventKnockOnChanges(
+      oneTimeEvent,
+      insideLimits.find(({ id }) => id === oneTimeEvent.id) ?? null,
+      [...path, i],
+    ),
   );
 }
 
@@ -98,7 +93,7 @@ function eachOneTimeEventKnockOnChanges(
 const knockOnChangesByKey: {
   [Key in keyof Scenario]: (
     asGiven: Scenario[Key],
-    insideLimits: ScenarioWithDropped[Key],
+    insideLimits: Scenario[Key],
     path: Path,
   ) => KnockOnChange[];
 } = {
