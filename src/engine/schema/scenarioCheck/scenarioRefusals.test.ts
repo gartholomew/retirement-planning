@@ -22,36 +22,42 @@ describe("a value the scenario schema refuses", () => {
   }>([
     {
       name: "NaN for retirement spending",
-      facts: { retirementSpending: Number.NaN },
-      path: ["retirementSpending"],
+      facts: { levers: { retirementSpending: Number.NaN } },
+      path: ["levers", "retirementSpending"],
       message: "Invalid input: expected number, received NaN",
     },
     {
       name: "Infinity for a one-time cost's amount",
       facts: {
-        oneTimeCosts: [
-          { id: "a", year: 2030, label: "Roof", amount: Infinity },
-        ],
+        oneTimeEvents: {
+          oneTimeCosts: [
+            { id: "a", year: 2030, label: "Roof", amount: Infinity },
+          ],
+        },
       },
-      path: ["oneTimeCosts", 0, "amount"],
+      path: ["oneTimeEvents", "oneTimeCosts", 0, "amount"],
       message: "Invalid input: expected number, received Infinity",
     },
     {
       name: "a one-time cost's year that isn't whole",
       facts: {
-        oneTimeCosts: [
-          { id: "a", year: 2025.5, label: "Roof", amount: 25_000 },
-        ],
+        oneTimeEvents: {
+          oneTimeCosts: [
+            { id: "a", year: 2025.5, label: "Roof", amount: 25_000 },
+          ],
+        },
       },
-      path: ["oneTimeCosts", 0, "year"],
+      path: ["oneTimeEvents", "oneTimeCosts", 0, "year"],
       message: "Invalid input: expected int, received number",
     },
     {
       name: "a one-time cost of $0",
       facts: {
-        oneTimeCosts: [{ id: "a", year: 2030, label: "Roof", amount: 0 }],
+        oneTimeEvents: {
+          oneTimeCosts: [{ id: "a", year: 2030, label: "Roof", amount: 0 }],
+        },
       },
-      path: ["oneTimeCosts", 0, "amount"],
+      path: ["oneTimeEvents", "oneTimeCosts", 0, "amount"],
       message: "Too small: expected number to be >0",
     },
   ])("such as $name gives only Zod's refusal", ({ facts, path, message }) => {
@@ -65,10 +71,15 @@ describe("a value the scenario schema refuses", () => {
 describe("a value outside its limits", () => {
   test("for retirement spending is refused with its limits", () => {
     const profile = exampleProfileWith();
-    const scenario = newScenarioWith(profile, { retirementSpending: 150_001 });
+    const scenario = newScenarioWith(profile, {
+      levers: { retirementSpending: 150_001 },
+    });
     // Retirement spending's limit is the same for every household.
     expect(scenarioRefusals(profile, scenario)).toEqual([
-      { path: ["retirementSpending"], message: "From 30000 to 150000" },
+      {
+        path: ["levers", "retirementSpending"],
+        message: "From 30000 to 150000",
+      },
     ]);
   });
 
@@ -78,12 +89,12 @@ describe("a value outside its limits", () => {
       people: { first: { retired: false, born: { year: 1985, month: 3 } } },
     });
     const scenario = newScenarioWith(profile, {
-      people: { first: { plannedRetirementYear: null } },
+      levers: { people: { first: { plannedRetirementYear: null } } },
     });
     // The balance date is in 2026. Born 1985, they turn 70 in 2055.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "first", "plannedRetirementYear"],
         message: "From 2027 to 2055",
       },
     ]);
@@ -92,11 +103,14 @@ describe("a value outside its limits", () => {
   test("for the CPP start age is refused with its limits", () => {
     const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, {
-      people: { first: { cppStartAge: 71 } },
+      levers: { people: { first: { cppStartAge: 71 } } },
     });
     // The CPP start age's limit is the same for every household.
     expect(scenarioRefusals(profile, scenario)).toEqual([
-      { path: ["people", "first", "cppStartAge"], message: "From 60 to 70" },
+      {
+        path: ["levers", "people", "first", "cppStartAge"],
+        message: "From 60 to 70",
+      },
     ]);
   });
 
@@ -118,8 +132,7 @@ describe("a value outside its limits", () => {
     });
     const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 121 } },
-      equityPayout: null,
-      oneTimeCosts: [],
+      oneTimeEvents: { equityPayout: null, oneTimeCosts: [] },
     });
     // Born 1985, they reach 41 in 2026. 120 is the oldest death age the planner offers.
     expect(scenarioRefusals(profile, scenario)).toEqual([
@@ -142,12 +155,17 @@ describe("a value outside its limits", () => {
     });
     const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 95 } },
-      equityPayout: { holder: "first", year: 2025, amount: 200_000 },
-      oneTimeCosts: [],
+      oneTimeEvents: {
+        equityPayout: { holder: "first", year: 2025, amount: 200_000 },
+        oneTimeCosts: [],
+      },
     });
     // The balance date is in 2026. Born 1985, they die at 95 in 2080.
     expect(scenarioRefusals(profile, scenario)).toEqual([
-      { path: ["equityPayout", "year"], message: "From 2026 to 2080" },
+      {
+        path: ["oneTimeEvents", "equityPayout", "year"],
+        message: "From 2026 to 2080",
+      },
     ]);
   });
 
@@ -157,12 +175,14 @@ describe("a value outside its limits", () => {
       mortgage: fcacExampleMortgage,
     });
     const scenario = newScenarioWith(profile, {
-      mortgagePrepayments: [{ id: "a", year: 2026, amount: 10_000 }],
+      oneTimeEvents: {
+        mortgagePrepayments: [{ id: "a", year: 2026, amount: 10_000 }],
+      },
     });
     // The balance date is in 2026. FCAC's example is paid off in September 2051.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["mortgagePrepayments", 0, "year"],
+        path: ["oneTimeEvents", "mortgagePrepayments", 0, "year"],
         message: "From 2027 to 2051",
       },
     ]);
@@ -178,12 +198,17 @@ describe("a value outside its limits", () => {
     });
     const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 95, second: 97 } },
-      equityPayout: null,
-      oneTimeCosts: [{ id: "a", year: 2025, label: "Roof", amount: 25_000 }],
+      oneTimeEvents: {
+        equityPayout: null,
+        oneTimeCosts: [{ id: "a", year: 2025, label: "Roof", amount: 25_000 }],
+      },
     });
     // The balance date is in 2026. The second, born 1987, dies last, at 97 in 2084.
     expect(scenarioRefusals(profile, scenario)).toEqual([
-      { path: ["oneTimeCosts", 0, "year"], message: "From 2026 to 2084" },
+      {
+        path: ["oneTimeEvents", "oneTimeCosts", 0, "year"],
+        message: "From 2026 to 2084",
+      },
     ]);
   });
 });
@@ -201,8 +226,10 @@ describe("limits acting together", () => {
     });
     const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 94 } },
-      equityPayout: { holder: "first", year: 2080, amount: 200_000 },
-      oneTimeCosts: [],
+      oneTimeEvents: {
+        equityPayout: { holder: "first", year: 2080, amount: 200_000 },
+        oneTimeCosts: [],
+      },
     });
     // Born 1985, they're 95 in the payout's year, 2080. At 94, they die in 2079.
     expect(scenarioRefusals(profile, scenario)).toEqual([
@@ -210,7 +237,10 @@ describe("limits acting together", () => {
         path: ["assumptions", "deathAges", "first"],
         message: "From 95 to 120",
       },
-      { path: ["equityPayout", "year"], message: "From 2026 to 2079" },
+      {
+        path: ["oneTimeEvents", "equityPayout", "year"],
+        message: "From 2026 to 2079",
+      },
     ]);
   });
 
@@ -224,11 +254,13 @@ describe("limits acting together", () => {
     });
     const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 95, second: 95 } },
-      equityPayout: null,
-      oneTimeCosts: [
-        { id: "a", year: 2083, label: "Roof", amount: 25_000 },
-        { id: "b", year: 2070, label: "Car", amount: 30_000 },
-      ],
+      oneTimeEvents: {
+        equityPayout: null,
+        oneTimeCosts: [
+          { id: "a", year: 2083, label: "Roof", amount: 25_000 },
+          { id: "b", year: 2070, label: "Car", amount: 30_000 },
+        ],
+      },
     });
     // The first, born 1985, dies at 95 in 2080. The second, born 1987, dies at 95 in 2082. The last cost is in 2083.
     // A death age of 98 for the first, or 96 for the second, keeps someone alive in 2083.
@@ -241,20 +273,29 @@ describe("limits acting together", () => {
         path: ["assumptions", "deathAges", "second"],
         message: "From 96 to 120",
       },
-      { path: ["oneTimeCosts", 0, "year"], message: "From 2026 to 2082" },
+      {
+        path: ["oneTimeEvents", "oneTimeCosts", 0, "year"],
+        message: "From 2026 to 2082",
+      },
     ]);
   });
 });
 
-describe("the headline", () => {
+describe("the headline solved for", () => {
   test("isn't the earliest retirement date when both are retired", () => {
     const profile = exampleProfileWith(bothRetired);
-    const refusalsSolvingFor = (headline: Headline | null) =>
-      scenarioRefusals(profile, newScenarioWith(profile, { headline }));
+    const refusalsSolvingFor = (solvedFor: Headline | null) =>
+      scenarioRefusals(
+        profile,
+        newScenarioWith(profile, { levers: { solvedFor } }),
+      );
     expect(refusalsSolvingFor("sustainableSpending")).toEqual([]);
     expect(refusalsSolvingFor(null)).toEqual([]);
     expect(refusalsSolvingFor("earliestRetirementDate")).toEqual([
-      { path: ["headline"], message: "No retirement date to solve for" },
+      {
+        path: ["levers", "solvedFor"],
+        message: "No retirement date to solve for",
+      },
     ]);
   });
 
@@ -267,8 +308,10 @@ describe("the headline", () => {
       },
     });
     const datingSecond = newScenarioWith(secondWorking, {
-      headline: "earliestRetirementDate",
-      people: { second: { plannedRetirementYear: 2052 } },
+      levers: {
+        solvedFor: "earliestRetirementDate",
+        people: { second: { plannedRetirementYear: 2052 } },
+      },
     });
     expect(scenarioRefusals(secondWorking, datingSecond)).toEqual([]);
   });
@@ -283,13 +326,13 @@ describe("a planned retirement year", () => {
       scenarioRefusals(
         profile,
         newScenarioWith(profile, {
-          people: { first: { plannedRetirementYear } },
+          levers: { people: { first: { plannedRetirementYear } } },
         }),
       );
     expect(refusalsRetiredWith(null)).toEqual([]);
     expect(refusalsRetiredWith(2030)).toEqual([
       {
-        path: ["people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "first", "plannedRetirementYear"],
         message: "None for someone already retired",
       },
     ]);
@@ -302,10 +345,15 @@ describe("an equity payout", () => {
       people: { second: { employerShares: null } },
     });
     const scenario = newScenarioWith(profile, {
-      equityPayout: { holder: "second", year: 2030, amount: 200_000 },
+      oneTimeEvents: {
+        equityPayout: { holder: "second", year: 2030, amount: 200_000 },
+      },
     });
     expect(scenarioRefusals(profile, scenario)).toEqual([
-      { path: ["equityPayout", "holder"], message: "Holds no employer shares" },
+      {
+        path: ["oneTimeEvents", "equityPayout", "holder"],
+        message: "Holds no employer shares",
+      },
     ]);
   });
 });
@@ -319,10 +367,15 @@ describe("mortgage prepayments", () => {
   test("need a mortgage", () => {
     const noMortgage = exampleProfileWith({ mortgage: null });
     const scenario = newScenarioWith(noMortgage, {
-      mortgagePrepayments: [{ id: "a", year: 2027, amount: 10_000 }],
+      oneTimeEvents: {
+        mortgagePrepayments: [{ id: "a", year: 2027, amount: 10_000 }],
+      },
     });
     expect(scenarioRefusals(noMortgage, scenario)).toEqual([
-      { path: ["mortgagePrepayments"], message: "Needs a mortgage" },
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments"],
+        message: "Needs a mortgage",
+      },
     ]);
   });
 
@@ -331,16 +384,21 @@ describe("mortgage prepayments", () => {
       scenarioRefusals(
         profile,
         newScenarioWith(profile, {
-          mortgagePrepayments: years.map((year, i) => ({
-            id: String(i),
-            year,
-            amount: 10_000,
-          })),
+          oneTimeEvents: {
+            mortgagePrepayments: years.map((year, i) => ({
+              id: String(i),
+              year,
+              amount: 10_000,
+            })),
+          },
         }),
       );
     expect(refusalsPrepayingIn(2027, 2028)).toEqual([]);
     expect(refusalsPrepayingIn(2028, 2028)).toEqual([
-      { path: ["mortgagePrepayments", 1, "year"], message: "One a year" },
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments", 1, "year"],
+        message: "One a year",
+      },
     ]);
   });
 
@@ -350,12 +408,17 @@ describe("mortgage prepayments", () => {
       scenarioRefusals(
         profile,
         newScenarioWith(profile, {
-          mortgagePrepayments: [{ id: "a", year: 2027, amount }],
+          oneTimeEvents: {
+            mortgagePrepayments: [{ id: "a", year: 2027, amount }],
+          },
         }),
       );
     expect(refusalsPrepaying(100)).toEqual([]);
     expect(refusalsPrepaying(99.99)).toEqual([
-      { path: ["mortgagePrepayments", 0, "amount"], message: "At least 100" },
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments", 0, "amount"],
+        message: "At least 100",
+      },
     ]);
   });
 });
@@ -376,24 +439,32 @@ describe("a prepayment's or one-time cost's id", () => {
       profile,
       newScenarioWith(profile, {
         assumptions: { deathAges: { first: 95, second: 95 } },
-        mortgagePrepayments: prepaymentIds.map((id, i) => ({
-          id,
-          year: 2030 + i,
-          amount: 10_000,
-        })),
-        oneTimeCosts: costIds.map((id) => ({
-          id,
-          year: 2030,
-          label: "Roof",
-          amount: 25_000,
-        })),
+        oneTimeEvents: {
+          mortgagePrepayments: prepaymentIds.map((id, i) => ({
+            id,
+            year: 2030 + i,
+            amount: 10_000,
+          })),
+          oneTimeCosts: costIds.map((id) => ({
+            id,
+            year: 2030,
+            label: "Roof",
+            amount: 25_000,
+          })),
+        },
       }),
     );
 
   test("is refused when an earlier one in its list has it", () => {
     expect(refusalsWithIds(["a", "a"], ["b", "c", "b"])).toEqual([
-      { path: ["mortgagePrepayments", 1, "id"], message: "Already used" },
-      { path: ["oneTimeCosts", 2, "id"], message: "Already used" },
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments", 1, "id"],
+        message: "Already used",
+      },
+      {
+        path: ["oneTimeEvents", "oneTimeCosts", 2, "id"],
+        message: "Already used",
+      },
     ]);
   });
 

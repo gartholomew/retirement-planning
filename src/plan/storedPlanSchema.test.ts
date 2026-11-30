@@ -27,7 +27,10 @@ describe("the stored plan", () => {
 describe("a saved scenario", () => {
   test("that doesn't fit its household is refused at its place in the plan", () => {
     const scenarioRetiringIn = (id: string, plannedRetirementYear: number) =>
-      savedScenarioWith({ id, people: { first: { plannedRetirementYear } } });
+      savedScenarioWith({
+        id,
+        levers: { people: { first: { plannedRetirementYear } } },
+      });
     // 2026 is the balance date's year, which has begun.
     const plan = examplePlanWith({
       plan: {
@@ -44,6 +47,7 @@ describe("a saved scenario", () => {
           "plan",
           "scenarios",
           1,
+          "levers",
           "people",
           "first",
           "plannedRetirementYear",

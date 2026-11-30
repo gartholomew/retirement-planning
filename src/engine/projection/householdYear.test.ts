@@ -15,7 +15,7 @@ describe("a household year", () => {
       people: { first: { nonRegistered: { balance: 100_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
     // $60,000 in 2027 leaves $40,000 for 2028's $60,000, and nothing for 2029's.

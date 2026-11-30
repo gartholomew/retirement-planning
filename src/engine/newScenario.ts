@@ -9,7 +9,7 @@ import {
  * turn 65, CPP and OAS at 65, the default assumptions and no one-time events. Each value is inside the scenario limits.
  */
 export function newScenario(profile: HouseholdProfile): Scenario {
-  const levers = {
+  const personLevers = {
     // Inside the scenario limits, a working person with no retirement date retires in the year they turn 65.
     plannedRetirementYear: null,
     partTimeYears: 0,
@@ -18,10 +18,12 @@ export function newScenario(profile: HouseholdProfile): Scenario {
     oasStartAge: 65,
   };
   const defaults: Scenario = {
-    headline: "sustainableSpending",
-    // Retirement spending, like spending while working, leaves out the mortgage.
-    retirementSpending: profile.spendingWhileWorking,
-    people: { first: { ...levers }, second: { ...levers } },
+    levers: {
+      solvedFor: "sustainableSpending",
+      // Retirement spending, like spending while working, leaves out the mortgage.
+      retirementSpending: profile.spendingWhileWorking,
+      people: { first: { ...personLevers }, second: { ...personLevers } },
+    },
     // shortcut: default assumptions without their source; take them from the PAG 2026 defaults, with their source, once
     // the yearly figures are in the engine.
     assumptions: {
@@ -34,9 +36,11 @@ export function newScenario(profile: HouseholdProfile): Scenario {
       mortgageRenewalRate: 0.044,
       mortgagePrepaymentPrivilege: 0.15,
     },
-    equityPayout: null,
-    mortgagePrepayments: [],
-    oneTimeCosts: [],
+    oneTimeEvents: {
+      equityPayout: null,
+      mortgagePrepayments: [],
+      oneTimeCosts: [],
+    },
   };
   return scenarioInsideLimits(profile, defaults).scenario;
 }

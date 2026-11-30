@@ -4,7 +4,7 @@ import type { ProjectionYear } from "@/engine/projection/projectionYear";
 /** The household's living spending: spending while working, then retirement spending from the first retirement date. */
 export function householdSpending(
   { spendingWhileWorking }: HouseholdProfile,
-  { retirementSpending }: Scenario,
+  { levers: { retirementSpending } }: Scenario,
   projectionYear: ProjectionYear,
 ): number {
   const spendingInTodaysDollars = projectionYear.retirementStarted

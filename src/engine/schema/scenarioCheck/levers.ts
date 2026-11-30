@@ -8,7 +8,7 @@ import {
   partners,
   type PerPartner,
 } from "@/engine/schema/partners";
-import type { PersonLevers, Scenario } from "@/engine/schema/scenario";
+import type { Levers, PersonLevers } from "@/engine/schema/scenario";
 import {
   clamp,
   refusalsUnlessEachInsideLimits,
@@ -34,9 +34,6 @@ interface PersonLeverLimits {
   oasStartAge: Limits;
 }
 
-/** The headline, retirement spending and each person's levers. */
-type Levers = Pick<Scenario, "headline" | "retirementSpending" | "people">;
-
 export function leverLimits({
   people,
   balanceDate,
@@ -49,20 +46,17 @@ export function leverLimits({
   };
 }
 
-/** The headline, retirement spending and each person's levers. */
-export function leverRefusals(
-  scenario: Scenario,
-  limits: LeverLimits,
-): Refusal[] {
+export function leverRefusals(levers: Levers, limits: LeverLimits): Refusal[] {
   return [
-    ...headlineRefusals(scenario, limits),
+    ...solvedForRefusals(levers, limits),
     ...refusalsUnlessInsideLimits(
       limits.retirementSpending,
-      scenario.retirementSpending,
-      ["retirementSpending"],
+      levers.retirementSpending,
+      ["levers", "retirementSpending"],
     ),
     ...partners.flatMap((partner) =>
-      personLeverRefusals(scenario.people[partner], limits.people[partner], [
+      personLeverRefusals(levers.people[partner], limits.people[partner], [
+        "levers",
         "people",
         partner,
       ]),
@@ -72,19 +66,19 @@ export function leverRefusals(
 
 export function leversInsideLimits(
   { people }: HouseholdProfile,
-  scenario: Scenario,
+  levers: Levers,
   limits: LeverLimits,
 ): Levers {
   return {
-    headline: headlineInsideLimits(scenario, limits),
+    solvedFor: solvedForInsideLimits(levers, limits),
     retirementSpending: clamp(
-      scenario.retirementSpending,
+      levers.retirementSpending,
       limits.retirementSpending,
     ),
     people: eachPartner((partner) =>
       personLeversInsideLimits(
         people[partner],
-        scenario.people[partner],
+        levers.people[partner],
         limits.people[partner],
       ),
     ),
@@ -110,48 +104,55 @@ function personLeverLimits(
   };
 }
 
-function headlineRefusals(
-  { headline }: Scenario,
+function solvedForRefusals(
+  { solvedFor }: Levers,
   limits: LeverLimits,
 ): Refusal[] {
-  return noDateToSolveFor(headline, limits)
-    ? [{ path: ["headline"], message: "No retirement date to solve for" }]
+  return noDateToSolveFor(solvedFor, limits)
+    ? [
+        {
+          path: ["levers", "solvedFor"],
+          message: "No retirement date to solve for",
+        },
+      ]
     : [];
 }
 
 /** It solves for spending instead, as a new scenario does. */
-function headlineInsideLimits(
-  { headline }: Scenario,
+function solvedForInsideLimits(
+  { solvedFor }: Levers,
   limits: LeverLimits,
-): Scenario["headline"] {
-  return noDateToSolveFor(headline, limits) ? "sustainableSpending" : headline;
+): Levers["solvedFor"] {
+  return noDateToSolveFor(solvedFor, limits)
+    ? "sustainableSpending"
+    : solvedFor;
 }
 
 function personLeverRefusals(
-  levers: PersonLevers,
+  personLevers: PersonLevers,
   { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
   path: Path,
 ): Refusal[] {
   return [
     ...retirementYearRefusals(
-      levers.plannedRetirementYear,
+      personLevers.plannedRetirementYear,
       plannedRetirementYear,
       [...path, "plannedRetirementYear"],
     ),
-    ...refusalsUnlessEachInsideLimits(levers, otherLimits, path),
+    ...refusalsUnlessEachInsideLimits(personLevers, otherLimits, path),
   ];
 }
 
 function personLeversInsideLimits(
   person: Person,
-  levers: PersonLevers,
+  personLevers: PersonLevers,
   { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
 ): PersonLevers {
   return {
-    ...valuesInsideLimits(levers, otherLimits),
+    ...valuesInsideLimits(personLevers, otherLimits),
     plannedRetirementYear: retirementYearInsideLimits(
       person,
-      levers.plannedRetirementYear,
+      personLevers.plannedRetirementYear,
       plannedRetirementYear,
     ),
   };
@@ -181,14 +182,14 @@ function retirementYearInsideLimits(
 
 /** Solving for the earliest retirement date needs someone still working. */
 const noDateToSolveFor = (
-  headline: Scenario["headline"],
+  solvedFor: Levers["solvedFor"],
   { people }: LeverLimits,
 ) => {
   // Only someone still working has limits on their retirement date.
   const someoneWorking = partners.some(
     (partner) => people[partner].plannedRetirementYear !== null,
   );
-  return headline === "earliestRetirementDate" && !someoneWorking;
+  return solvedFor === "earliestRetirementDate" && !someoneWorking;
 };
 
 // The same for every household.

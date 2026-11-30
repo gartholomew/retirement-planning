@@ -11,7 +11,7 @@ import {
   type Partner,
   type PerPartner,
 } from "@/engine/schema/partners";
-import type { Assumptions, Scenario } from "@/engine/schema/scenario";
+import type { Assumptions, OneTimeEvents } from "@/engine/schema/scenario";
 import {
   clamp,
   refusalsUnlessEachInsideLimits,
@@ -37,7 +37,7 @@ export type AssumptionLimits = Record<
 
 export function assumptionLimits(
   { people, mortgage, balanceDate }: HouseholdProfile,
-  scenario: Scenario,
+  oneTimeEvents: OneTimeEvents,
   deaths: Deaths,
 ): AssumptionLimits {
   return {
@@ -46,7 +46,7 @@ export function assumptionLimits(
       const lastYear = lastYearAlive(
         partner,
         balanceDate,
-        scenario,
+        oneTimeEvents,
         deaths.yearByPerson,
       );
       return {
@@ -93,7 +93,7 @@ export function assumptionsInsideLimits(
 function lastYearAlive(
   partner: Partner,
   balanceDate: YearMonth,
-  { equityPayout, oneTimeCosts }: Scenario,
+  { equityPayout, oneTimeCosts }: OneTimeEvents,
   deathYears: PerPartner<number>,
 ): number {
   let year = balanceDate.year;

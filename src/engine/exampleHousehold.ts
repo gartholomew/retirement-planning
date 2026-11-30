@@ -3,22 +3,24 @@ import type { HouseholdProfile, Scenario } from "@/engine/schema";
 // A fictional household, built in so the planner can be explored before anything real is entered. Every figure is
 // invented.
 export const exampleScenario: Scenario = {
-  headline: "sustainableSpending",
-  retirementSpending: 60_000,
-  people: {
-    first: {
-      plannedRetirementYear: 2050,
-      partTimeYears: 0,
-      partTimePay: 0,
-      cppStartAge: 65,
-      oasStartAge: 65,
-    },
-    second: {
-      plannedRetirementYear: 2052,
-      partTimeYears: 0,
-      partTimePay: 0,
-      cppStartAge: 65,
-      oasStartAge: 65,
+  levers: {
+    solvedFor: "sustainableSpending",
+    retirementSpending: 60_000,
+    people: {
+      first: {
+        plannedRetirementYear: 2050,
+        partTimeYears: 0,
+        partTimePay: 0,
+        cppStartAge: 65,
+        oasStartAge: 65,
+      },
+      second: {
+        plannedRetirementYear: 2052,
+        partTimeYears: 0,
+        partTimePay: 0,
+        cppStartAge: 65,
+        oasStartAge: 65,
+      },
     },
   },
   assumptions: {
@@ -32,9 +34,11 @@ export const exampleScenario: Scenario = {
     mortgageRenewalRate: 0.044,
     mortgagePrepaymentPrivilege: 0.15,
   },
-  equityPayout: null,
-  mortgagePrepayments: [],
-  oneTimeCosts: [],
+  oneTimeEvents: {
+    equityPayout: null,
+    mortgagePrepayments: [],
+    oneTimeCosts: [],
+  },
 };
 
 // Earnings records follow the Statement of Contributions' layout: before 2019 a row holds the base contribution, the

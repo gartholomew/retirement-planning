@@ -7,7 +7,7 @@ import type {
   EquityPayout,
   MortgagePrepayment,
   OneTimeCost,
-  Scenario,
+  OneTimeEvents,
 } from "@/engine/schema/scenario";
 import {
   clamp,
@@ -24,12 +24,6 @@ export interface OneTimeEventLimits {
   mortgagePrepaymentYear: Limits | null;
   oneTimeCostYear: Limits;
 }
-
-/** The payout, prepayments and one-time costs. */
-type OneTimeEvents = Pick<
-  Scenario,
-  "equityPayout" | "mortgagePrepayments" | "oneTimeCosts"
->;
 
 export function oneTimeEventLimits(
   { people, mortgage, balanceDate }: HouseholdProfile,
@@ -58,27 +52,31 @@ export function oneTimeEventLimits(
 }
 
 export function oneTimeEventRefusals(
-  { equityPayout, mortgagePrepayments, oneTimeCosts }: Scenario,
+  { equityPayout, mortgagePrepayments, oneTimeCosts }: OneTimeEvents,
   limits: OneTimeEventLimits,
 ): Refusal[] {
   return [
     ...equityPayoutRefusals(equityPayout, limits.equityPayoutYear),
     ...prepaymentRefusals(mortgagePrepayments, limits.mortgagePrepaymentYear),
-    ...repeatedIdRefusals(mortgagePrepayments, ["mortgagePrepayments"]),
+    ...repeatedIdRefusals(mortgagePrepayments, [
+      "oneTimeEvents",
+      "mortgagePrepayments",
+    ]),
     ...oneTimeCosts.flatMap(({ year }, i) =>
       refusalsUnlessInsideLimits(limits.oneTimeCostYear, year, [
+        "oneTimeEvents",
         "oneTimeCosts",
         i,
         "year",
       ]),
     ),
-    ...repeatedIdRefusals(oneTimeCosts, ["oneTimeCosts"]),
+    ...repeatedIdRefusals(oneTimeCosts, ["oneTimeEvents", "oneTimeCosts"]),
   ];
 }
 
 /** A dropped prepayment or one-time cost is left out of its list, and a dropped payout is null. */
 export function oneTimeEventsInsideLimits(
-  { equityPayout, mortgagePrepayments, oneTimeCosts }: Scenario,
+  { equityPayout, mortgagePrepayments, oneTimeCosts }: OneTimeEvents,
   limits: OneTimeEventLimits,
 ): OneTimeEvents {
   return {
@@ -103,9 +101,13 @@ function equityPayoutRefusals(
   const yearLimits = yearLimitsByHolder[payout.holder];
   if (!yearLimits)
     return [
-      { path: ["equityPayout", "holder"], message: "Holds no employer shares" },
+      {
+        path: ["oneTimeEvents", "equityPayout", "holder"],
+        message: "Holds no employer shares",
+      },
     ];
   return refusalsUnlessInsideLimits(yearLimits, payout.year, [
+    "oneTimeEvents",
     "equityPayout",
     "year",
   ]);
@@ -127,9 +129,14 @@ function prepaymentRefusals(
 ): Refusal[] {
   if (!prepayments.length) return [];
   if (!yearLimits)
-    return [{ path: ["mortgagePrepayments"], message: "Needs a mortgage" }];
+    return [
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments"],
+        message: "Needs a mortgage",
+      },
+    ];
   return prepayments.flatMap(({ year, amount }, i) => {
-    const path = ["mortgagePrepayments", i];
+    const path = ["oneTimeEvents", "mortgagePrepayments", i];
     const refusals = refusalsUnlessInsideLimits(yearLimits, year, [
       ...path,
       "year",

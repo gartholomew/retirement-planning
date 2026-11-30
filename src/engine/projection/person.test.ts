@@ -13,7 +13,7 @@ describe("a person's pay", () => {
       people: { first: { retired: false, pay: 72_000 } },
     });
     const scenario = newScenarioWith(profile, {
-      people: { first: { plannedRetirementYear: 2028 } },
+      levers: { people: { first: { plannedRetirementYear: 2028 } } },
       assumptions: { wageGrowth: 0.05 },
     });
     const [y2027, y2028] = runScenario(profile, scenario).years;
@@ -28,7 +28,7 @@ describe("a person's pay", () => {
       people: { first: { retired: false, pay: 72_000 } },
     });
     const scenario = newScenarioWith(profile, {
-      people: { first: { plannedRetirementYear: 2050 } },
+      levers: { people: { first: { plannedRetirementYear: 2050 } } },
     });
     const [y2026] = runScenario(profile, scenario).years;
     // October to December: 3/12 × $72,000

@@ -20,9 +20,11 @@ describe("a surplus", () => {
       },
     });
     const scenario = newScenarioWith(profile, {
-      people: {
-        first: { plannedRetirementYear: 2050 },
-        second: { plannedRetirementYear: 2050 },
+      levers: {
+        people: {
+          first: { plannedRetirementYear: 2050 },
+          second: { plannedRetirementYear: 2050 },
+        },
       },
       assumptions: { investmentReturn: 0, inflation: 0, wageGrowth: 0 },
     });
@@ -59,7 +61,7 @@ describe("a shortfall", () => {
       },
     });
     const scenario = newScenarioWith(profile, {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
     const [y2027] = runScenario(profile, scenario).years;
@@ -92,7 +94,7 @@ describe("a shortfall", () => {
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0.03, inflation: 0.04 },
     });
     const [, y2028, y2029] = runScenario(profile, scenario).years;
