@@ -7,14 +7,14 @@ import type {
   Scenario,
 } from "@/engine/schema/scenario";
 import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
-import type { Path } from "@/engine/schema/scenarioCheck/ranges";
+import type { Path } from "@/engine/schema/scenarioCheck/limits";
 
 /** Its path is in the scenario as given. */
 export type KnockOnChange =
   /** To its nearest limit, or to what a new scenario has. */
   | { path: Path; from: ChangedValue; to: ChangedValue }
   /**
-   * For being dated before its range, having no range or one that holds no year, or being a prepayment whose year
+   * For being dated before its limits, having no limits or limits that hold no year, or being a prepayment whose year
    * changes to one another holds.
    */
   | { path: Path; dropped: OneTimeEvent };

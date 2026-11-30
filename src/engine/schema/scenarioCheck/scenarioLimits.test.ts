@@ -7,7 +7,7 @@ import {
 import { newScenario } from "@/engine/newScenario";
 import {
   scenarioLimits,
-  type Range,
+  type Limits,
   type ScenarioLimits,
 } from "@/engine/schema/scenarioCheck";
 
@@ -18,67 +18,69 @@ describe("a fixed limit", () => {
   // Each of these limits is the same for every household. The renewal rate's and prepayment privilege's need a mortgage.
   test.each<{
     name: string;
-    limit: (limits: ScenarioLimits) => Range | null;
-    range: Range;
+    limitsOf: (scenarioLimits: ScenarioLimits) => Limits | null;
+    limits: Limits;
   }>([
     {
       name: "retirement spending",
-      limit: (limits) => limits.retirementSpending,
-      range: { min: 30_000, max: 150_000 },
+      limitsOf: ({ retirementSpending }) => retirementSpending,
+      limits: { min: 30_000, max: 150_000 },
     },
     {
       name: "part-time years",
-      limit: ({ people }) => people.first.partTimeYears,
-      range: { min: 0, max: 10 },
+      limitsOf: ({ people }) => people.first.partTimeYears,
+      limits: { min: 0, max: 10 },
     },
     {
       name: "the CPP start age",
-      limit: ({ people }) => people.first.cppStartAge,
-      range: { min: 60, max: 70 },
+      limitsOf: ({ people }) => people.first.cppStartAge,
+      limits: { min: 60, max: 70 },
     },
     {
       name: "the OAS start age",
-      limit: ({ people }) => people.first.oasStartAge,
-      range: { min: 65, max: 70 },
+      limitsOf: ({ people }) => people.first.oasStartAge,
+      limits: { min: 65, max: 70 },
     },
     {
       name: "the investment return",
-      limit: ({ assumptions }) => assumptions.investmentReturn,
-      range: { min: 0, max: 0.15 },
+      limitsOf: ({ assumptions }) => assumptions.investmentReturn,
+      limits: { min: 0, max: 0.15 },
     },
     {
       name: "inflation",
-      limit: ({ assumptions }) => assumptions.inflation,
-      range: { min: 0, max: 0.06 },
+      limitsOf: ({ assumptions }) => assumptions.inflation,
+      limits: { min: 0, max: 0.06 },
     },
     {
       name: "wage growth",
-      limit: ({ assumptions }) => assumptions.wageGrowth,
-      range: { min: 0, max: 0.06 },
+      limitsOf: ({ assumptions }) => assumptions.wageGrowth,
+      limits: { min: 0, max: 0.06 },
     },
     {
       name: "survivor spending",
-      limit: ({ assumptions }) => assumptions.survivorSpending,
-      range: { min: 0.5, max: 1 },
+      limitsOf: ({ assumptions }) => assumptions.survivorSpending,
+      limits: { min: 0.5, max: 1 },
     },
     {
       name: "the non-registered interest share",
-      limit: ({ assumptions }) => assumptions.nonRegisteredInterestShare,
-      range: { min: 0, max: 1 },
+      limitsOf: ({ assumptions }) => assumptions.nonRegisteredInterestShare,
+      limits: { min: 0, max: 1 },
     },
     {
       name: "the renewal rate",
-      limit: ({ assumptions }) => assumptions.mortgageRenewalRate,
-      range: { min: 0.01, max: 0.1 },
+      limitsOf: ({ assumptions }) => assumptions.mortgageRenewalRate,
+      limits: { min: 0.01, max: 0.1 },
     },
     {
       name: "the prepayment privilege",
-      limit: ({ assumptions }) => assumptions.mortgagePrepaymentPrivilege,
-      range: { min: 0, max: 0.25 },
+      limitsOf: ({ assumptions }) => assumptions.mortgagePrepaymentPrivilege,
+      limits: { min: 0, max: 0.25 },
     },
-  ])("for $name is from $range.min to $range.max", ({ limit, range }) => {
+  ])("for $name is from $limits.min to $limits.max", ({ limitsOf, limits }) => {
     const profile = exampleProfileWith({ mortgage: fcacExampleMortgage });
-    expect(limit(scenarioLimits(profile, newScenario(profile)))).toEqual(range);
+    expect(limitsOf(scenarioLimits(profile, newScenario(profile)))).toEqual(
+      limits,
+    );
   });
 });
 

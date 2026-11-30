@@ -62,8 +62,8 @@ describe("a value the scenario schema refuses", () => {
   });
 });
 
-describe("a value not in its range", () => {
-  test("for retirement spending is refused with its range", () => {
+describe("a value outside its limits", () => {
+  test("for retirement spending is refused with its limits", () => {
     const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, { retirementSpending: 150_001 });
     // Retirement spending's limit is the same for every household.
@@ -72,7 +72,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for a working person's missing retirement year is refused with its range", () => {
+  test("for a working person's missing retirement year is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: { first: { retired: false, born: { year: 1985, month: 3 } } },
@@ -89,7 +89,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for the CPP start age is refused with its range", () => {
+  test("for the CPP start age is refused with its limits", () => {
     const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, {
       people: { first: { cppStartAge: 71 } },
@@ -100,7 +100,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for inflation is refused with its range", () => {
+  test("for inflation is refused with its limits", () => {
     const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, {
       assumptions: { inflation: 0.07 },
@@ -111,7 +111,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for a death age is refused with its range", () => {
+  test("for a death age is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: { first: { born: { year: 1985, month: 3 } } },
@@ -130,7 +130,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for the payout's year is refused with its range", () => {
+  test("for the payout's year is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
@@ -151,7 +151,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for a prepayment's year is refused with its range", () => {
+  test("for a prepayment's year is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       mortgage: fcacExampleMortgage,
@@ -168,7 +168,7 @@ describe("a value not in its range", () => {
     ]);
   });
 
-  test("for a one-time cost's year is refused with its range", () => {
+  test("for a one-time cost's year is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {

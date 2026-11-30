@@ -184,7 +184,7 @@ const cases: TestCase[] = [
   {
     // In January 2027 the payout and one-time costs start in the opening year, 2027.
     // In January 2027 prepayments start in 2028, the year after the balance date's.
-    // FCAC's example is paid off in September 2051, so a 2028 prepayment is inside its range.
+    // FCAC's example is paid off in September 2051, so a 2028 prepayment is inside its limits.
     name: "drops one-time events dated before their new earliest year",
     profile: withFacts(holdingShares, {
       mortgage: fcacExampleMortgage,

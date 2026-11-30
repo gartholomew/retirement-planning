@@ -30,7 +30,7 @@ export {
   scenarioLimits,
   scenarioRefusals,
   type KnockOnChange,
-  type Range,
+  type Limits,
 } from "@/engine/schema/scenarioCheck";
 export {
   monthsSinceYearZero,

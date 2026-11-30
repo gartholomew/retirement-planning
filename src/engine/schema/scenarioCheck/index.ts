@@ -1,5 +1,5 @@
 export type { KnockOnChange } from "@/engine/schema/scenarioCheck/knockOnChanges";
-export type { Range } from "@/engine/schema/scenarioCheck/ranges";
+export type { Limits } from "@/engine/schema/scenarioCheck/limits";
 export { scenarioInsideLimits } from "@/engine/schema/scenarioCheck/scenarioInsideLimits";
 export {
   scenarioLimits,

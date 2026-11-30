@@ -3,7 +3,7 @@ import { scenarioSchema, type Scenario } from "@/engine/schema/scenario";
 import { assumptionRefusals } from "@/engine/schema/scenarioCheck/assumptions";
 import { leverRefusals } from "@/engine/schema/scenarioCheck/levers";
 import { oneTimeEventRefusals } from "@/engine/schema/scenarioCheck/oneTimeEvents";
-import type { Refusal } from "@/engine/schema/scenarioCheck/ranges";
+import type { Refusal } from "@/engine/schema/scenarioCheck/limits";
 import { scenarioLimits } from "@/engine/schema/scenarioCheck/scenarioLimits";
 import { z } from "@/engine/zod";
 
