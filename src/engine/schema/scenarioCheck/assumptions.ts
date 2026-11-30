@@ -13,6 +13,11 @@ import {
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import {
+  knockOnChangesUnlessEachInRange,
+  knockOnChangesUnlessInRange,
+  type KnockOnChange,
+} from "@/engine/schema/scenarioCheck/knockOnChanges";
+import {
   refusalsUnlessEachInRange,
   refusalsUnlessInRange,
   type Range,
@@ -66,6 +71,22 @@ export function assumptionRefusals(
     ...refusalsUnlessEachInRange(assumptions, ranges, ["assumptions"]),
     ...partners.flatMap((partner) =>
       refusalsUnlessInRange(
+        deathAges[partner],
+        assumptions.deathAges[partner],
+        ["assumptions", "deathAges", partner],
+      ),
+    ),
+  ];
+}
+
+export function assumptionKnockOnChanges(
+  assumptions: Assumptions,
+  { deathAges, ...ranges }: AssumptionLimits,
+): KnockOnChange[] {
+  return [
+    ...knockOnChangesUnlessEachInRange(assumptions, ranges, ["assumptions"]),
+    ...partners.flatMap((partner) =>
+      knockOnChangesUnlessInRange(
         deathAges[partner],
         assumptions.deathAges[partner],
         ["assumptions", "deathAges", partner],

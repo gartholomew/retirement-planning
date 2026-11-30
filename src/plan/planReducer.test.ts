@@ -51,8 +51,8 @@ const before = examplePlanWith({
 
 const householdEdit = (
   householdProfile: HouseholdProfile,
-  thisMonth: YearMonth,
-): PlanAction => ({ type: "householdEdited", householdProfile, thisMonth });
+  clockMonth: YearMonth,
+): PlanAction => ({ type: "householdEdited", householdProfile, clockMonth });
 
 describe("an edited scenario", () => {
   test("is saved in its place, leaving the rest of the plan alone", () => {
@@ -144,7 +144,7 @@ describe("deleting a scenario", () => {
 });
 
 describe("a household edit", () => {
-  test("marks only the people whose balances it changes", () => {
+  test("marks as updated only the people whose balances it changes", () => {
     const edited = withFacts(before.plan.householdProfile, {
       people: { second: { tfsa: { balance: 70_000 } } },
     });
@@ -182,7 +182,7 @@ describe("a household edit", () => {
     expect(after.plan.householdProfile.balanceDate).toEqual(september);
   });
 
-  test("marks the mortgage balance when it changes", () => {
+  test("marks the mortgage balance as updated when it changes", () => {
     const edited = withFacts(before.plan.householdProfile, {
       mortgage: { balance: 290_000 },
     });
@@ -194,7 +194,7 @@ describe("a household edit", () => {
     });
   });
 
-  test("marks an added mortgage's balance as updated this month", () => {
+  test("marks an added mortgage's balance as updated in the clock's month", () => {
     const withoutMortgage = withFacts(before, {
       plan: { householdProfile: { mortgage: null } },
       balancesLastUpdated: { mortgage: null },
@@ -244,17 +244,67 @@ describe("a household edit", () => {
 });
 
 describe("a balance update", () => {
-  test("counts every balance as updated this month, changed or not", () => {
+  test("marks every balance as updated in the clock's month, changed or not", () => {
     const after = planReducer(before, {
       type: "balancesUpdated",
       householdProfile: before.plan.householdProfile,
-      thisMonth: november,
+      clockMonth: november,
     });
     expect(after.balancesLastUpdated).toEqual({
       people: { first: november, second: november },
       mortgage: november,
     });
     expect(after.plan.householdProfile.balanceDate).toEqual(november);
+  });
+});
+
+describe("a household change that leaves saved scenarios outside their scenario limits", () => {
+  // Balances updated in September 2026 make 2027 the lowest retirement date the scenario limits allow.
+  // Balances updated in January 2027 make 2028 the lowest retirement date the scenario limits allow.
+  // Born in 1985, the first turns 70 in 2055.
+  // Born in 1987, the second turns 70 in 2057, after retiring in 2052.
+  // The example scenario's other values are inside the limits in 2027 too.
+  const retiringIn2027 = savedScenarioWith({
+    id: "a",
+    name: "Retire in 2027",
+    people: {
+      first: { plannedRetirementYear: 2027 },
+      second: { plannedRetirementYear: 2052 },
+    },
+  });
+  const retiringIn2030 = savedScenarioWith({
+    id: "b",
+    name: "Retire in 2030",
+    people: {
+      first: { plannedRetirementYear: 2030 },
+      second: { plannedRetirementYear: 2052 },
+    },
+  });
+  const twoScenarios = examplePlanWith({
+    plan: {
+      householdProfile: {
+        people: {
+          first: { retired: false, born: { year: 1985, month: 3 } },
+          second: { retired: false, born: { year: 1987, month: 8 } },
+        },
+        balanceDate: september,
+      },
+      scenarios: [retiringIn2027, retiringIn2030],
+    },
+  });
+  const januaryUpdate: PlanAction = {
+    type: "balancesUpdated",
+    householdProfile: twoScenarios.plan.householdProfile,
+    clockMonth: { year: 2027, month: 1 },
+  };
+
+  test("brings each scenario back inside its limits, in the same transition", () => {
+    expect(planReducer(twoScenarios, januaryUpdate).plan.scenarios).toEqual([
+      withFacts(retiringIn2027, {
+        people: { first: { plannedRetirementYear: 2028 } },
+      }),
+      retiringIn2030,
+    ]);
   });
 });
 
@@ -273,7 +323,7 @@ describe("an action the stored plan would refuse", () => {
         householdProfile: withFacts(plan.plan.householdProfile, {
           people: { first: { name: " " } },
         }),
-        thisMonth: november,
+        clockMonth: november,
       },
       ["plan", "householdProfile", "people", "first", "name"],
     ],
@@ -284,7 +334,7 @@ describe("an action the stored plan would refuse", () => {
         householdProfile: withFacts(plan.plan.householdProfile, {
           people: { first: { tfsa: { balance: -1 } } },
         }),
-        thisMonth: november,
+        clockMonth: november,
       },
       ["plan", "householdProfile", "people", "first", "tfsa", "balance"],
     ],

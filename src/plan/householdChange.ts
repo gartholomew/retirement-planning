@@ -1,70 +1,112 @@
 import {
   eachPartner,
+  scenarioInsideLimits,
   type HouseholdProfile,
+  type KnockOnChange,
   type Person,
   type YearMonth,
 } from "@/engine";
 import {
   balanceDateOf,
   type BalancesLastUpdated,
+  type SavedScenario,
   type StoredPlan,
 } from "@/plan/storedPlanSchema";
 
 /**
- * A changed household profile. "householdEdited" marks only the people whose balances changed, and the mortgage
- * balance if it changed. "balancesUpdated" marks every balance, changed or not.
+ * A changed household profile. "householdEdited" marks as updated only the people whose balances changed, and the
+ * mortgage balance if it changed. "balancesUpdated" marks every balance as updated, changed or not.
  */
 export interface HouseholdAction {
   type: "householdEdited" | "balancesUpdated";
   /** Its balance date is replaced by the latest of the balances last updated. */
   householdProfile: HouseholdProfile;
-  /** The clock's month. Each balance the action marks counts as last updated in it. */
-  thisMonth: YearMonth;
+  /** Each balance the action marks as updated was last updated in it. */
+  clockMonth: YearMonth;
 }
 
-/** The plan with the action's profile, each balance it marks as updated this month, and a balance date to match. */
+export interface ScenarioKnockOnChanges extends Pick<
+  SavedScenario,
+  "id" | "name"
+> {
+  knockOnChanges: KnockOnChange[];
+}
+
+/**
+ * The plan with the action's profile, each balance it marks as updated in the clock's month, a balance date to match,
+ * and each saved scenario back inside its scenario limits.
+ */
 export function householdChanged(
   state: StoredPlan,
   action: HouseholdAction,
 ): StoredPlan {
-  const balancesLastUpdated = balancesLastUpdatedAfter(state, action);
-  // Not thisMonth, since an edit may update no balance.
-  const balanceDate = balanceDateOf(balancesLastUpdated);
+  const balancesLastUpdated = balancesLastUpdatedWith(action, state);
+  const householdProfile = withBalanceDate(
+    action.householdProfile,
+    balancesLastUpdated,
+  );
   return {
     ...state,
     plan: {
       ...state.plan,
-      householdProfile: { ...action.householdProfile, balanceDate },
+      householdProfile,
+      scenarios: state.plan.scenarios.map(
+        (scenario) => scenarioInsideLimits(householdProfile, scenario).scenario,
+      ),
     },
     balancesLastUpdated,
   };
 }
 
-function balancesLastUpdatedAfter(
+/** Only the saved scenarios a household action changes, so a screen can list them before dispatching the action. */
+export function knockOnChangesOf(
+  action: HouseholdAction,
+  storedPlan: StoredPlan,
+): ScenarioKnockOnChanges[] {
+  const householdProfile = withBalanceDate(
+    action.householdProfile,
+    balancesLastUpdatedWith(action, storedPlan),
+  );
+  return storedPlan.plan.scenarios.flatMap(({ id, name, ...scenario }) => {
+    const { knockOnChanges } = scenarioInsideLimits(householdProfile, scenario);
+    return knockOnChanges.length ? [{ id, name, knockOnChanges }] : [];
+  });
+}
+
+function balancesLastUpdatedWith(
+  { type, householdProfile, clockMonth }: HouseholdAction,
   { plan, balancesLastUpdated }: StoredPlan,
-  { type, householdProfile, thisMonth }: HouseholdAction,
 ): BalancesLastUpdated {
   const { people, mortgage } = plan.householdProfile;
-  const marked = <Month extends YearMonth | null>(
+  const lastUpdatedOnceMarked = <Month extends YearMonth | null>(
     changed: boolean,
-    month: Month,
-  ) => (type === "balancesUpdated" || changed ? thisMonth : month);
+    lastUpdated: Month,
+  ) => (type === "balancesUpdated" || changed ? clockMonth : lastUpdated);
   return {
     people: eachPartner((partner) =>
-      marked(
+      lastUpdatedOnceMarked(
         balancesChanged(people[partner], householdProfile.people[partner]),
         balancesLastUpdated.people[partner],
       ),
     ),
-    // A removed mortgage has no balance to mark, and an added one's balance has changed.
+    // A removed mortgage has no balance to mark as updated, and an added one's balance has changed.
     mortgage:
       householdProfile.mortgage &&
-      marked(
+      lastUpdatedOnceMarked(
         householdProfile.mortgage.balance !== mortgage?.balance,
         balancesLastUpdated.mortgage,
       ),
   };
 }
+
+/** The balance date isn't the clock's month, since an edit may mark no balance as updated. */
+const withBalanceDate = (
+  householdProfile: HouseholdProfile,
+  balancesLastUpdated: BalancesLastUpdated,
+): HouseholdProfile => ({
+  ...householdProfile,
+  balanceDate: balanceDateOf(balancesLastUpdated),
+});
 
 /** Whether any of a person's balances, room left or book value differ. */
 function balancesChanged(before: Person, after: Person) {

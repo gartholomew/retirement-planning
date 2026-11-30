@@ -1,8 +1,6 @@
 import {
-  partners,
-  scenarioLimits,
+  scenarioInsideLimits,
   type HouseholdProfile,
-  type Range,
   type Scenario,
 } from "@/engine/schema";
 
@@ -11,18 +9,18 @@ import {
  * turn 65, CPP and OAS at 65, the default assumptions and no one-time events. Each value is inside the scenario limits.
  */
 export function newScenario(profile: HouseholdProfile): Scenario {
-  const { people, spendingWhileWorking } = profile;
   const levers = {
+    // Inside the scenario limits, a working person with no retirement date retires in the year they turn 65.
     plannedRetirementYear: null,
     partTimeYears: 0,
     partTimePay: 0,
     cppStartAge: 65,
     oasStartAge: 65,
   };
-  const scenario: Scenario = {
+  const defaults: Scenario = {
     headline: "sustainableSpending",
     // Retirement spending, like spending while working, leaves out the mortgage.
-    retirementSpending: spendingWhileWorking,
+    retirementSpending: profile.spendingWhileWorking,
     people: { first: { ...levers }, second: { ...levers } },
     // shortcut: default assumptions without their source; take them from the PAG 2026 defaults, with their source, once
     // the yearly figures are in the engine.
@@ -40,29 +38,8 @@ export function newScenario(profile: HouseholdProfile): Scenario {
     mortgagePrepayments: [],
     oneTimeCosts: [],
   };
-  // Only these defaults can fall outside a household's limits.
-  const limits = scenarioLimits(profile, scenario);
-  scenario.retirementSpending = clamp(
-    spendingWhileWorking,
-    limits.retirementSpending,
-  );
-  for (const partner of partners) {
-    const yearTurning65 = people[partner].born.year + 65;
-    // Someone already retired has no range: their retirement date is past.
-    const range = limits.people[partner].plannedRetirementYear;
-    scenario.people[partner].plannedRetirementYear = range
-      ? clamp(yearTurning65, range)
-      : null;
-    scenario.assumptions.deathAges[partner] = clamp(
-      DEATH_AGE,
-      limits.assumptions.deathAges[partner],
-    );
-  }
-  return scenario;
+  return scenarioInsideLimits(profile, defaults).scenario;
 }
-
-const clamp = (value: number, { min, max }: Range) =>
-  Math.min(Math.max(value, min), max);
 
 // shortcut: one invented death age for both; take each from the planning-age table once it's in the engine.
 const DEATH_AGE = 95;
