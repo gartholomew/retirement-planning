@@ -299,12 +299,13 @@ const cases: TestCase[] = [
     ],
   },
   {
-    name: "drops the later of two prepayments in the same year",
-    profile: nearlyPaidOff,
-    scenario: scenarioPrepayingIn(2027, 2027),
+    // At 2.5%, 2 monthly payments of $1,000 pay off $1,500 in November 2026.
+    name: "drops the saved prepayments once the mortgage is paid off in the balance date's year",
+    profile: withFacts(nearlyPaidOff, { mortgage: { balance: 1_500 } }),
+    scenario: scenarioPrepayingIn(2027),
     expectedKnockOnChanges: [
       {
-        path: ["mortgagePrepayments", 1],
+        path: ["mortgagePrepayments", 0],
         dropped: { year: 2027, amount: prepaymentAmount },
       },
     ],

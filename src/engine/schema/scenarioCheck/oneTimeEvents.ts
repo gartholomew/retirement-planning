@@ -9,7 +9,10 @@ import type {
   OneTimeEvent,
   Scenario,
 } from "@/engine/schema/scenario";
-import type { KnockOnChange } from "@/engine/schema/scenarioCheck/knockOnChanges";
+import {
+  knockOnChangesUnlessInRange,
+  type KnockOnChange,
+} from "@/engine/schema/scenarioCheck/knockOnChanges";
 import {
   refusalsUnlessInRange,
   type Path,
@@ -123,7 +126,7 @@ function prepaymentRefusals(
   return prepayments.flatMap(({ year, amount }, i) => {
     const path = ["mortgagePrepayments", i];
     const refusals = refusalsUnlessInRange(range, year, [...path, "year"]);
-    if (earlierPrepaymentInYear(prepayments, year, i))
+    if (prepayments.findIndex((other) => other.year === year) !== i)
       refusals.push({ path: [...path, "year"], message: "One a year" });
     // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.
     if (amount < MINIMUM_PREPAYMENT)
@@ -135,68 +138,41 @@ function prepaymentRefusals(
   });
 }
 
-/**
- * A prepayment whose year changes to one another holds is dropped. The later of two prepayments in the same year is
- * dropped too.
- */
+/** A prepayment whose year changes to one another prepayment holds is dropped, since there's at most one a year. */
 function prepaymentKnockOnChanges(
   prepayments: MortgagePrepayment[],
   range: Range | null,
 ): KnockOnChange[] {
-  const yearsTaken = new Set(prepayments.map(({ year }) => year));
+  const prepaymentYears = new Set(prepayments.map(({ year }) => year));
   return prepayments.flatMap((prepayment, i) => {
-    const year = yearInside(prepayment.year, range);
-    const yearTaken =
-      year === prepayment.year
-        ? earlierPrepaymentInYear(prepayments, year, i)
-        : year !== null && yearsTaken.has(year);
-    if (year !== null) yearsTaken.add(year);
-    return changedOrDropped(prepayment, yearTaken ? null : year, [
-      "mortgagePrepayments",
-      i,
-    ]);
+    const path = ["mortgagePrepayments", i];
+    // A prepayment dated after its range changes to the range's latest year.
+    if (range && prepayment.year > range.max) {
+      if (prepaymentYears.has(range.max))
+        return [{ path, dropped: prepayment }];
+      prepaymentYears.add(range.max);
+    }
+    return knockOnChangesUnlessYearInRange(range, prepayment, path);
   });
 }
 
+/**
+ * A one-time event dated after its range changes to the range's latest year. A one-time event is dropped when it's
+ * dated before its range, or its range is null or holds no year.
+ */
 function knockOnChangesUnlessYearInRange(
   range: Range | null,
   oneTimeEvent: OneTimeEvent,
   path: Path,
 ): KnockOnChange[] {
-  return changedOrDropped(
-    oneTimeEvent,
-    yearInside(oneTimeEvent.year, range),
-    path,
-  );
-}
-
-/** Its year changed to `year`, or the one-time event dropped when `year` is null. */
-function changedOrDropped(
-  oneTimeEvent: OneTimeEvent,
-  year: number | null,
-  path: Path,
-): KnockOnChange[] {
-  if (year === null) return [{ path, dropped: oneTimeEvent }];
-  return year === oneTimeEvent.year
-    ? []
-    : [{ path: [...path, "year"], from: oneTimeEvent.year, to: year }];
-}
-
-/**
- * A one-time event's year inside its range: its own, or its range's latest year when it's later than that. null when
- * the one-time event has no range, or is dated before its range.
- */
-function yearInside(year: number, range: Range | null): number | null {
-  if (!range) return null;
-  const cappedYear = Math.min(year, range.max);
   // A one-time event dated before its range is past. The balances already hold one that happened.
-  return cappedYear < range.min ? null : cappedYear;
+  // A range can end before it starts, such as the prepayment range of a mortgage paid off in the balance date's year.
+  if (!range || oneTimeEvent.year < range.min || range.max < range.min)
+    return [{ path, dropped: oneTimeEvent }];
+  return knockOnChangesUnlessInRange(range, oneTimeEvent.year, [
+    ...path,
+    "year",
+  ]);
 }
-
-const earlierPrepaymentInYear = (
-  prepayments: MortgagePrepayment[],
-  year: number,
-  i: number,
-) => prepayments.findIndex((other) => other.year === year) !== i;
 
 const MINIMUM_PREPAYMENT = 100;

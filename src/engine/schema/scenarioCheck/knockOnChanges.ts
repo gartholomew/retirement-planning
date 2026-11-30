@@ -13,7 +13,10 @@ import {
 export type KnockOnChange =
   /** To its nearest limit, or to what a new scenario has. */
   | { path: Path; from: ChangedValue; to: ChangedValue }
-  /** For being dated before its range, having no range, or being a prepayment in a year another holds. */
+  /**
+   * For being dated before its range, having no range or one that holds no year, or being a prepayment whose year
+   * changes to one another holds.
+   */
   | { path: Path; dropped: OneTimeEvent };
 
 /** What a knock-on change can change: a headline, a retirement date or another number. */
