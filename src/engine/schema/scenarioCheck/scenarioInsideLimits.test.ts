@@ -23,6 +23,30 @@ const working = exampleProfileWith(bothWorking, {
 const firstPartnerRetired = withFacts(working, {
   people: { first: { retired: true } },
 });
+const holdingShares = withFacts(working, {
+  people: { first: { employerShares: { purchaseYear: 2023 } } },
+});
+const mortgaged = withFacts(working, { mortgage: fcacExampleMortgage });
+// Balances updated in September 2026 make 2027 the earliest prepayment year allowed.
+// At 2.5%, 12 monthly payments of $1,000 leave some of $12,000 owing, so the last is the 13th, in October 2027.
+// A mortgage paid off in 2027 makes 2027 the last prepayment year allowed too.
+const nearlyPaidOff = withFacts(mortgaged, {
+  mortgage: {
+    balance: 12_000,
+    rate: 0.025,
+    regularPayment: 1_000,
+    paymentsPerYear: 12,
+  },
+});
+const prepaymentAmount = 5_000;
+/** A new scenario with a prepayment in each of these years. */
+const scenarioPrepayingIn = (...years: number[]) =>
+  newScenarioWith(mortgaged, {
+    mortgagePrepayments: years.map((year) => ({
+      year,
+      amount: prepaymentAmount,
+    })),
+  });
 
 /** A scenario saved for one household profile, brought inside the limits of another. */
 interface TestCase {
@@ -154,6 +178,135 @@ const cases: TestCase[] = [
     }),
     expectedKnockOnChanges: [
       { path: ["assumptions", "mortgageRenewalRate"], from: 0, to: 0.01 },
+    ],
+  },
+  {
+    // In January 2027 the payout and one-time costs start in the opening year, 2027.
+    // In January 2027 prepayments start in 2028, the year after the balance date's.
+    // FCAC's example is paid off in September 2051, so a 2028 prepayment is inside its range.
+    name: "drops one-time events dated before their new earliest year",
+    profile: withFacts(holdingShares, {
+      mortgage: fcacExampleMortgage,
+      balanceDate: { year: 2027, month: 1 },
+    }),
+    scenario: newScenarioWith(
+      withFacts(holdingShares, { mortgage: fcacExampleMortgage }),
+      {
+        equityPayout: { holder: "first", year: 2026, amount: 50_000 },
+        mortgagePrepayments: [
+          { year: 2027, amount: prepaymentAmount },
+          { year: 2028, amount: prepaymentAmount },
+        ],
+        oneTimeCosts: [
+          { year: 2026, label: "Roof", amount: 20_000 },
+          { year: 2027, label: "Car", amount: 30_000 },
+        ],
+      },
+    ),
+    expectedKnockOnChanges: [
+      {
+        path: ["equityPayout"],
+        dropped: { holder: "first", year: 2026, amount: 50_000 },
+      },
+      {
+        path: ["mortgagePrepayments", 0],
+        dropped: { year: 2027, amount: prepaymentAmount },
+      },
+      {
+        path: ["oneTimeCosts", 0],
+        dropped: { year: 2026, label: "Roof", amount: 20_000 },
+      },
+    ],
+  },
+  {
+    // Prepayments need a mortgage.
+    name: "drops the saved prepayments once there's no mortgage",
+    profile: withFacts(working, { mortgage: null }),
+    scenario: scenarioPrepayingIn(2027, 2030),
+    expectedKnockOnChanges: [
+      {
+        path: ["mortgagePrepayments", 0],
+        dropped: { year: 2027, amount: prepaymentAmount },
+      },
+      {
+        path: ["mortgagePrepayments", 1],
+        dropped: { year: 2030, amount: prepaymentAmount },
+      },
+    ],
+  },
+  {
+    name: "drops a payout whose holder no longer holds employer shares",
+    profile: withFacts(holdingShares, {
+      people: { first: { employerShares: null } },
+    }),
+    scenario: newScenarioWith(holdingShares, {
+      equityPayout: { holder: "first", year: 2030, amount: 50_000 },
+    }),
+    expectedKnockOnChanges: [
+      {
+        path: ["equityPayout"],
+        dropped: { holder: "first", year: 2030, amount: 50_000 },
+      },
+    ],
+  },
+  {
+    // Born in 1985 and 1987, dying at 95 and 97, the first dies in 2080 and the second in 2084, the last death.
+    // Born in 1984 and 1986, dying at the same ages, they die in 2079 and 2083.
+    // The death ages stay, though the payout and the cost would have them alive.
+    name: "changes a one-time event's year after a new death year to that year",
+    profile: withFacts(holdingShares, {
+      people: {
+        first: { born: { year: 1984, month: 3 } },
+        second: { born: { year: 1986, month: 8 } },
+      },
+    }),
+    scenario: newScenarioWith(
+      withFacts(holdingShares, {
+        people: { second: { born: { year: 1987, month: 8 } } },
+      }),
+      {
+        assumptions: { deathAges: { first: 95, second: 97 } },
+        equityPayout: { holder: "first", year: 2080, amount: 50_000 },
+        oneTimeCosts: [{ year: 2084, label: "Care", amount: 40_000 }],
+      },
+    ),
+    expectedKnockOnChanges: [
+      { path: ["equityPayout", "year"], from: 2080, to: 2079 },
+      { path: ["oneTimeCosts", 0, "year"], from: 2084, to: 2083 },
+    ],
+  },
+  {
+    name: "drops a prepayment whose year changes to one an earlier prepayment changed to",
+    profile: nearlyPaidOff,
+    scenario: scenarioPrepayingIn(2028, 2029),
+    expectedKnockOnChanges: [
+      { path: ["mortgagePrepayments", 0, "year"], from: 2028, to: 2027 },
+      {
+        path: ["mortgagePrepayments", 1],
+        dropped: { year: 2029, amount: prepaymentAmount },
+      },
+    ],
+  },
+  {
+    name: "drops a prepayment whose year changes to one another prepayment is already in",
+    profile: nearlyPaidOff,
+    scenario: scenarioPrepayingIn(2029, 2027),
+    expectedKnockOnChanges: [
+      {
+        path: ["mortgagePrepayments", 0],
+        dropped: { year: 2029, amount: prepaymentAmount },
+      },
+    ],
+  },
+  {
+    name: "drops the later of two prepayments in the same year",
+    profile: nearlyPaidOff,
+    scenario: scenarioPrepayingIn(2027, 2027),
+    expectedKnockOnChanges: [
+      {
+        path: ["mortgagePrepayments", 1],
+        dropped: { year: 2027, amount: prepaymentAmount },
+      },
     ],
   },
 ];
