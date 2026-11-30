@@ -11,18 +11,15 @@ export interface Refusal {
   message: string;
 }
 
-/** Skips any value whose range is null. */
 export function refusalsUnlessEachInRange<Key extends string>(
   values: NoInfer<Record<Key, number>>,
   ranges: Record<Key, Range | null>,
   path: Path,
 ): Refusal[] {
-  return keysOf(ranges).flatMap((key) => {
-    const range = ranges[key];
-    return range
-      ? refusalsUnlessInRange(range, values[key], [...path, key])
-      : [];
-  });
+  return valuesWithRanges(values, ranges, path).flatMap(
+    ({ range, value, path: valuePath }) =>
+      refusalsUnlessInRange(range, value, valuePath),
+  );
 }
 
 /** A null value isn't in range either. */
@@ -36,6 +33,18 @@ export function refusalsUnlessInRange(
     : [];
 }
 
-export const keysOf = <T extends object>(object: T) =>
+/** Each value whose range isn't null, with that range and the value's path. */
+export function valuesWithRanges<Key extends string>(
+  values: NoInfer<Record<Key, number>>,
+  ranges: Record<Key, Range | null>,
+  path: Path,
+): { value: number; range: Range; path: Path }[] {
+  return keysOf(ranges).flatMap((key) => {
+    const range = ranges[key];
+    return range ? [{ value: values[key], range, path: [...path, key] }] : [];
+  });
+}
+
+const keysOf = <T extends object>(object: T) =>
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys types its keys as strings, but they're the object's own.
   Object.keys(object) as (keyof T)[];

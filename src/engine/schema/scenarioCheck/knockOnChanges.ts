@@ -1,6 +1,6 @@
-import type { Headline } from "@/engine/schema/scenario";
+import type { Headline, Scenario } from "@/engine/schema/scenario";
 import {
-  keysOf,
+  valuesWithRanges,
   type Path,
   type Range,
 } from "@/engine/schema/scenarioCheck/ranges";
@@ -8,48 +8,58 @@ import {
 /** Its path is in the scenario as given. */
 export interface KnockOnChange {
   path: Path;
-  from: MovedValue;
+  from: ChangedValue;
   /** Its nearest limit, or what a new scenario has. */
-  to: MovedValue;
+  to: ChangedValue;
 }
 
-/** A headline, a retirement date or another number a knock-on change moves. */
-export type MovedValue = number | Headline | null;
+/** What a knock-on change can change: a headline, a retirement date or another number. */
+export type ChangedValue = number | Headline | null;
 
-export interface KnockOnChangeRecorder {
-  /** Records a knock-on change when `to` differs from `from`, and gives back `to`. */
-  moved<Value extends MovedValue>(path: Path, from: Value, to: Value): Value;
+export function withKnockOnChangesApplied<S extends Scenario>(
+  scenario: S,
+  knockOnChanges: KnockOnChange[],
+): S {
+  const applied = knockOnChanges.reduce<unknown>(
+    (node, { path, to }) => withValueAt(node, path, to),
+    scenario,
+  );
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TypeScript can't follow a path into the scenario, so it can't check that each value fits where it's written.
+  return applied as S;
 }
 
-/** Skips any value with no range. */
-export function valuesInsideRanges<Key extends string>(
+export function knockOnChangesUnlessEachInRange<Key extends string>(
   values: NoInfer<Record<Key, number>>,
   ranges: Record<Key, Range | null>,
   path: Path,
-  recorder: KnockOnChangeRecorder,
-): Partial<Record<Key, number>> {
-  const inside: Partial<Record<Key, number>> = {};
-  for (const key of keysOf(ranges)) {
-    const range = ranges[key];
-    if (range)
-      inside[key] = valueInsideRange(
-        range,
-        values[key],
-        [...path, key],
-        recorder,
-      );
-  }
-  return inside;
+): KnockOnChange[] {
+  return valuesWithRanges(values, ranges, path).flatMap(
+    ({ range, value, path: valuePath }) =>
+      knockOnChangesUnlessInRange(range, value, valuePath),
+  );
 }
 
-export function valueInsideRange(
+/** A value outside its range is changed to its nearest limit. */
+export function knockOnChangesUnlessInRange(
   range: Range,
   value: number,
   path: Path,
-  recorder: KnockOnChangeRecorder,
-): number {
-  return recorder.moved(path, value, clamp(value, range));
+): KnockOnChange[] {
+  const to = clamp(value, range);
+  return to === value ? [] : [{ path, from: value, to }];
 }
 
 export const clamp = (value: number, { min, max }: Range) =>
   Math.min(Math.max(value, min), max);
+
+/** `node` with `value` where `path` leads. Only the objects along the path are copied. */
+function withValueAt(
+  node: unknown,
+  [key, ...rest]: Path,
+  value: ChangedValue,
+): unknown {
+  if (key === undefined) return value;
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- A knock-on change's path leads only through the scenario's objects.
+  const object = node as Record<PropertyKey, unknown>;
+  return { ...object, [key]: withValueAt(object[key], rest, value) };
+}

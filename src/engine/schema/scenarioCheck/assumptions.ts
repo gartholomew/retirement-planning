@@ -13,9 +13,9 @@ import {
 } from "@/engine/schema/partners";
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import {
-  valueInsideRange,
-  valuesInsideRanges,
-  type KnockOnChangeRecorder,
+  knockOnChangesUnlessEachInRange,
+  knockOnChangesUnlessInRange,
+  type KnockOnChange,
 } from "@/engine/schema/scenarioCheck/knockOnChanges";
 import {
   refusalsUnlessEachInRange,
@@ -79,23 +79,20 @@ export function assumptionRefusals(
   ];
 }
 
-export function assumptionsInsideLimits(
+export function assumptionKnockOnChanges(
   assumptions: Assumptions,
   { deathAges, ...ranges }: AssumptionLimits,
-  recorder: KnockOnChangeRecorder,
-): Assumptions {
-  return {
-    ...assumptions,
-    ...valuesInsideRanges(assumptions, ranges, ["assumptions"], recorder),
-    deathAges: eachPartner((partner) =>
-      valueInsideRange(
+): KnockOnChange[] {
+  return [
+    ...knockOnChangesUnlessEachInRange(assumptions, ranges, ["assumptions"]),
+    ...partners.flatMap((partner) =>
+      knockOnChangesUnlessInRange(
         deathAges[partner],
         assumptions.deathAges[partner],
         ["assumptions", "deathAges", partner],
-        recorder,
       ),
     ),
-  };
+  ];
 }
 
 function lastYearAlive(
