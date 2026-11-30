@@ -58,7 +58,11 @@ export function householdChanged(
   };
 }
 
-/** Only the saved scenarios a household action changes, so a screen can list them before dispatching the action. */
+/**
+ * Only the saved scenarios a household action changes, so a screen can list them before dispatching the action. It
+ * skips the stored plan's check, since the household steps refuse an impossible profile and knock-on changes leave no
+ * refusals.
+ */
 export function knockOnChangesOf(
   action: HouseholdAction,
   storedPlan: StoredPlan,

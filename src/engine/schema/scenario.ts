@@ -78,6 +78,8 @@ export interface OneTimeCost {
   amount: number;
 }
 
+export type OneTimeEvent = EquityPayout | MortgagePrepayment | OneTimeCost;
+
 // Only what each value's type requires. Every limit is in the scenario limits, outside the stored shape, so a slider's
 // range can change without a schema version.
 const personLeversSchema = z.strictObject({
