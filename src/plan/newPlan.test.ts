@@ -34,7 +34,7 @@ describe("a new plan", () => {
     });
   });
 
-  test("counts every balance as updated in the balance date's month", () => {
+  test("marks every balance as updated in the balance date's month", () => {
     const profile = exampleProfileWith({
       balanceDate,
       mortgage: fcacExampleMortgage,

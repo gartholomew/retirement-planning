@@ -44,12 +44,12 @@ export function HouseholdSteps({
       else goTo(currentStep + 1);
       return;
     }
-    // Setup counts every balance as updated in the month it finishes. If that month refuses something, such as
-    // someone working who turns 70 in a new year, "Review" lists it.
-    const thisMonth = clockMonth();
-    setBalanceDate(thisMonth);
-    if (refusalsOf(draft, thisMonth).size === 0)
-      onFinish(householdProfileOf(draft, thisMonth));
+    // Setup marks every balance as updated in the month it finishes. If the setup finish month refuses something,
+    // such as someone working who turns 70 in a new year, "Review" lists it.
+    const setupFinishMonth = clockMonth();
+    setBalanceDate(setupFinishMonth);
+    if (refusalsOf(draft, setupFinishMonth).size === 0)
+      onFinish(householdProfileOf(draft, setupFinishMonth));
   };
 
   return (

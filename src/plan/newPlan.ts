@@ -25,7 +25,7 @@ export function newPlan(
   };
 }
 
-/** Every balance counted as updated in the balance date's month, as setup counts them. */
+/** Every balance marked as updated in the balance date's month, as setup marks them. */
 export function balancesLastUpdatedAtBalanceDate({
   balanceDate,
   mortgage,
