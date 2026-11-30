@@ -14,25 +14,25 @@ import {
 import type { Assumptions, Scenario } from "@/engine/schema/scenario";
 import {
   clamp,
-  refusalsUnlessEachInRange,
-  refusalsUnlessInRange,
-  valuesInsideRanges,
-  type Range,
+  refusalsUnlessEachInsideLimits,
+  refusalsUnlessInsideLimits,
+  valuesInsideLimits,
+  type Limits,
   type Refusal,
-} from "@/engine/schema/scenarioCheck/ranges";
+} from "@/engine/schema/scenarioCheck/limits";
 
 export type AssumptionLimits = Record<
   Exclude<
     keyof Assumptions,
     "deathAges" | "mortgageRenewalRate" | "mortgagePrepaymentPrivilege"
   >,
-  Range
+  Limits
 > & {
-  deathAges: PerPartner<Range>;
+  deathAges: PerPartner<Limits>;
   /** null without a mortgage. */
-  mortgageRenewalRate: Range | null;
+  mortgageRenewalRate: Limits | null;
   /** null without a mortgage. */
-  mortgagePrepaymentPrivilege: Range | null;
+  mortgagePrepaymentPrivilege: Limits | null;
 };
 
 export function assumptionLimits(
@@ -41,7 +41,7 @@ export function assumptionLimits(
   deaths: Deaths,
 ): AssumptionLimits {
   return {
-    ...fixedRanges.assumptions,
+    ...fixedLimits.assumptions,
     deathAges: eachPartner((partner) => {
       const lastYear = lastYearAlive(
         partner,
@@ -54,20 +54,22 @@ export function assumptionLimits(
         max: maxDeathAge,
       };
     }),
-    mortgageRenewalRate: mortgage && fixedRanges.mortgageRenewalRate,
+    mortgageRenewalRate: mortgage && fixedLimits.mortgageRenewalRate,
     mortgagePrepaymentPrivilege:
-      mortgage && fixedRanges.mortgagePrepaymentPrivilege,
+      mortgage && fixedLimits.mortgagePrepaymentPrivilege,
   };
 }
 
 export function assumptionRefusals(
   assumptions: Assumptions,
-  { deathAges, ...ranges }: AssumptionLimits,
+  { deathAges, ...otherLimits }: AssumptionLimits,
 ): Refusal[] {
   return [
-    ...refusalsUnlessEachInRange(assumptions, ranges, ["assumptions"]),
+    ...refusalsUnlessEachInsideLimits(assumptions, otherLimits, [
+      "assumptions",
+    ]),
     ...partners.flatMap((partner) =>
-      refusalsUnlessInRange(
+      refusalsUnlessInsideLimits(
         deathAges[partner],
         assumptions.deathAges[partner],
         ["assumptions", "deathAges", partner],
@@ -78,10 +80,10 @@ export function assumptionRefusals(
 
 export function assumptionsInsideLimits(
   assumptions: Assumptions,
-  { deathAges, ...ranges }: AssumptionLimits,
+  { deathAges, ...otherLimits }: AssumptionLimits,
 ): Assumptions {
   return {
-    ...valuesInsideRanges(assumptions, ranges),
+    ...valuesInsideLimits(assumptions, otherLimits),
     deathAges: eachPartner((partner) =>
       clamp(assumptions.deathAges[partner], deathAges[partner]),
     ),
@@ -109,7 +111,7 @@ const otherPartner = (partner: Partner): Partner =>
   partner === "first" ? "second" : "first";
 
 // The same for every household.
-const fixedRanges = {
+const fixedLimits = {
   assumptions: {
     investmentReturn: { min: 0, max: 0.15 },
     inflation: { min: 0, max: 0.06 },

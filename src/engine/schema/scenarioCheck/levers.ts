@@ -11,27 +11,27 @@ import {
 import type { PersonLevers, Scenario } from "@/engine/schema/scenario";
 import {
   clamp,
-  refusalsUnlessEachInRange,
-  refusalsUnlessInRange,
-  valuesInsideRanges,
+  refusalsUnlessEachInsideLimits,
+  refusalsUnlessInsideLimits,
+  valuesInsideLimits,
+  type Limits,
   type Path,
-  type Range,
   type Refusal,
-} from "@/engine/schema/scenarioCheck/ranges";
+} from "@/engine/schema/scenarioCheck/limits";
 
 export interface LeverLimits {
-  retirementSpending: Range;
+  retirementSpending: Limits;
   people: PerPartner<PersonLeverLimits>;
 }
 
 interface PersonLeverLimits {
   /** null for someone already retired, whose retirement date is past. */
-  plannedRetirementYear: Range | null;
-  partTimeYears: Range;
+  plannedRetirementYear: Limits | null;
+  partTimeYears: Limits;
   /** null for someone already retired, who is paid their household profile's part-time pay. */
-  partTimePay: Range | null;
-  cppStartAge: Range;
-  oasStartAge: Range;
+  partTimePay: Limits | null;
+  cppStartAge: Limits;
+  oasStartAge: Limits;
 }
 
 /** The headline, retirement spending and each person's levers. */
@@ -42,7 +42,7 @@ export function leverLimits({
   balanceDate,
 }: HouseholdProfile): LeverLimits {
   return {
-    retirementSpending: fixedRanges.retirementSpending,
+    retirementSpending: fixedLimits.retirementSpending,
     people: eachPartner((partner) =>
       personLeverLimits(people[partner], balanceDate),
     ),
@@ -56,7 +56,7 @@ export function leverRefusals(
 ): Refusal[] {
   return [
     ...headlineRefusals(scenario, limits),
-    ...refusalsUnlessInRange(
+    ...refusalsUnlessInsideLimits(
       limits.retirementSpending,
       scenario.retirementSpending,
       ["retirementSpending"],
@@ -98,12 +98,12 @@ function personLeverLimits(
   // Someone already retired has no retirement date, and is paid their household profile's part-time pay.
   if (retired)
     return {
-      ...fixedRanges.personLevers,
+      ...fixedLimits.personLevers,
       plannedRetirementYear: null,
       partTimePay: null,
     };
   return {
-    ...fixedRanges.personLevers,
+    ...fixedLimits.personLevers,
     plannedRetirementYear: { min: balanceDate.year + 1, max: born.year + 70 },
     // Part-time pay is never more than career pay.
     partTimePay: { min: 0, max: pay },
@@ -129,7 +129,7 @@ function headlineInsideLimits(
 
 function personLeverRefusals(
   levers: PersonLevers,
-  { plannedRetirementYear, ...ranges }: PersonLeverLimits,
+  { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
   path: Path,
 ): Refusal[] {
   return [
@@ -138,17 +138,17 @@ function personLeverRefusals(
       plannedRetirementYear,
       [...path, "plannedRetirementYear"],
     ),
-    ...refusalsUnlessEachInRange(levers, ranges, path),
+    ...refusalsUnlessEachInsideLimits(levers, otherLimits, path),
   ];
 }
 
 function personLeversInsideLimits(
   person: Person,
   levers: PersonLevers,
-  { plannedRetirementYear, ...ranges }: PersonLeverLimits,
+  { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
 ): PersonLevers {
   return {
-    ...valuesInsideRanges(levers, ranges),
+    ...valuesInsideLimits(levers, otherLimits),
     plannedRetirementYear: retirementYearInsideLimits(
       person,
       levers.plannedRetirementYear,
@@ -157,13 +157,14 @@ function personLeversInsideLimits(
   };
 }
 
-/** A working person's retirement date is within their range. Someone already retired has neither. */
+/** A working person's retirement date is inside its limits. Someone already retired has neither. */
 function retirementYearRefusals(
   retirementYear: number | null,
-  range: Range | null,
+  yearLimits: Limits | null,
   path: Path,
 ): Refusal[] {
-  if (range) return refusalsUnlessInRange(range, retirementYear, path);
+  if (yearLimits)
+    return refusalsUnlessInsideLimits(yearLimits, retirementYear, path);
   return retirementYear === null
     ? []
     : [{ path, message: "None for someone already retired" }];
@@ -173,9 +174,9 @@ function retirementYearRefusals(
 function retirementYearInsideLimits(
   { born }: Person,
   retirementYear: number | null,
-  range: Range | null,
+  yearLimits: Limits | null,
 ): number | null {
-  return range && clamp(retirementYear ?? born.year + 65, range);
+  return yearLimits && clamp(retirementYear ?? born.year + 65, yearLimits);
 }
 
 /** Solving for the earliest retirement date needs someone still working. */
@@ -183,7 +184,7 @@ const noDateToSolveFor = (
   headline: Scenario["headline"],
   { people }: LeverLimits,
 ) => {
-  // Only someone still working has a range for their retirement date.
+  // Only someone still working has limits on their retirement date.
   const someoneWorking = partners.some(
     (partner) => people[partner].plannedRetirementYear !== null,
   );
@@ -191,7 +192,7 @@ const noDateToSolveFor = (
 };
 
 // The same for every household.
-const fixedRanges = {
+const fixedLimits = {
   retirementSpending: { min: 30_000, max: 150_000 },
   personLevers: {
     partTimeYears: { min: 0, max: 10 },
