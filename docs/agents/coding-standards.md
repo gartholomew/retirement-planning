@@ -4,11 +4,13 @@ The conventions no tool enforces. Formatting, lint and types are enforced by `np
 
 ## Names
 
-Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
+Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
 A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Review searches the whole change for the old word.
+
+A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
 ## Modules and imports
 
@@ -31,6 +33,8 @@ A function reads top-down too. A long body becomes a short list of named parts, 
 A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on. A test names every fact its expected values depend on, by value or by a name that says the fact, such as `noInvestments`, and never inherits one silently from the example household.
 
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
+
+A rule is tested once, at the deepest seam that owns it. An outer seam, such as the plan's reducer, tests only what it adds, such as applying a rule to every saved scenario in one save.
 
 A value a screen reads, such as a scenario limit, is tested where the interface returns it, not read back out of a refusal.
 
@@ -61,6 +65,8 @@ Text a change adds or edits on screen follows `docs/agents/ui-copy.md`.
 Comments say why: the rule, the constraint, the surprise. Names and code already say what.
 
 Comments use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it. Each sentence makes one claim and reads without the line above it. A doc comment adds what its name can't say.
+
+A comment's claim holds for every input the code beside it accepts. In a stack, each layer's comments describe the code in that layer.
 
 A comment quotes the on-screen text it names, such as "Next" or "Review", so the label reads as a label and not as a word in the sentence.
 
