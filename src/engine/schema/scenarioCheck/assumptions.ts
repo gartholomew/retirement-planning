@@ -39,31 +39,28 @@ export type AssumptionLimits = Record<
 };
 
 export function assumptionLimits(
-  profile: HouseholdProfile,
+  { people, mortgage, balanceDate }: HouseholdProfile,
   scenario: Scenario,
   deaths: Deaths,
 ): AssumptionLimits {
-  return limitsForLastYearsAlive(
-    profile,
-    eachPartner((partner) =>
-      lastYearAlive(
+  return {
+    ...fixedRanges.assumptions,
+    deathAges: eachPartner((partner) => {
+      const lastYear = lastYearAlive(
         partner,
-        profile.balanceDate,
+        balanceDate,
         scenario,
         deaths.yearByPerson,
-      ),
-    ),
-  );
-}
-
-/** No one-time event raises a death age's lowest value. */
-export function assumptionLimitsWithoutOneTimeEvents(
-  profile: HouseholdProfile,
-): AssumptionLimits {
-  return limitsForLastYearsAlive(
-    profile,
-    eachPartner(() => profile.balanceDate.year),
-  );
+      );
+      return {
+        min: deathAgeToDieIn(people[partner], lastYear),
+        max: maxDeathAge,
+      };
+    }),
+    mortgageRenewalRate: mortgage && fixedRanges.mortgageRenewalRate,
+    mortgagePrepaymentPrivilege:
+      mortgage && fixedRanges.mortgagePrepaymentPrivilege,
+  };
 }
 
 export function assumptionRefusals(
@@ -96,23 +93,6 @@ export function assumptionKnockOnChanges(
       ),
     ),
   ];
-}
-
-/** Each death age's lowest value has the person alive to the end of their last year alive. */
-function limitsForLastYearsAlive(
-  { people, mortgage }: HouseholdProfile,
-  lastYearAliveByPerson: PerPartner<number>,
-): AssumptionLimits {
-  return {
-    ...fixedRanges.assumptions,
-    deathAges: eachPartner((partner) => ({
-      min: deathAgeToDieIn(people[partner], lastYearAliveByPerson[partner]),
-      max: maxDeathAge,
-    })),
-    mortgageRenewalRate: mortgage && fixedRanges.mortgageRenewalRate,
-    mortgagePrepaymentPrivilege:
-      mortgage && fixedRanges.mortgagePrepaymentPrivilege,
-  };
 }
 
 function lastYearAlive(
