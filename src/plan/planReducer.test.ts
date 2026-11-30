@@ -56,7 +56,9 @@ const householdEdit = (
 
 describe("an edited scenario", () => {
   test("is saved in its place, leaving the rest of the plan alone", () => {
-    const edited = { ...second, retirementSpending: 72_000 };
+    const edited = withFacts(second, {
+      levers: { retirementSpending: 72_000 },
+    });
     expect(
       planReducer(plan, { type: "scenarioEdited", scenario: edited }),
     ).toEqual(examplePlanWith({ plan: { scenarios: [first, edited, third] } }));
@@ -267,17 +269,21 @@ describe("a household change that leaves saved scenarios outside their scenario 
   const retiringIn2027 = savedScenarioWith({
     id: "a",
     name: "Retire in 2027",
-    people: {
-      first: { plannedRetirementYear: 2027 },
-      second: { plannedRetirementYear: 2052 },
+    levers: {
+      people: {
+        first: { plannedRetirementYear: 2027 },
+        second: { plannedRetirementYear: 2052 },
+      },
     },
   });
   const retiringIn2030 = savedScenarioWith({
     id: "b",
     name: "Retire in 2030",
-    people: {
-      first: { plannedRetirementYear: 2030 },
-      second: { plannedRetirementYear: 2052 },
+    levers: {
+      people: {
+        first: { plannedRetirementYear: 2030 },
+        second: { plannedRetirementYear: 2052 },
+      },
     },
   });
   const twoScenarios = examplePlanWith({
@@ -301,7 +307,7 @@ describe("a household change that leaves saved scenarios outside their scenario 
   test("brings each scenario back inside its limits, in the same transition", () => {
     expect(planReducer(twoScenarios, januaryUpdate).plan.scenarios).toEqual([
       withFacts(retiringIn2027, {
-        people: { first: { plannedRetirementYear: 2028 } },
+        levers: { people: { first: { plannedRetirementYear: 2028 } } },
       }),
       retiringIn2030,
     ]);
@@ -342,18 +348,22 @@ describe("an action the stored plan would refuse", () => {
       "an edited scenario's spending",
       {
         type: "scenarioEdited",
-        scenario: { ...second, retirementSpending: 150_001 },
+        scenario: withFacts(second, {
+          levers: { retirementSpending: 150_001 },
+        }),
       },
-      ["plan", "scenarios", 1, "retirementSpending"],
+      ["plan", "scenarios", 1, "levers", "retirementSpending"],
     ],
     [
       "a new scenario's spending",
       {
         type: "scenarioAdded",
         id: "d",
-        scenario: { ...exampleScenario, retirementSpending: 150_001 },
+        scenario: withFacts(exampleScenario, {
+          levers: { retirementSpending: 150_001 },
+        }),
       },
-      ["plan", "scenarios", 3, "retirementSpending"],
+      ["plan", "scenarios", 3, "levers", "retirementSpending"],
     ],
     [
       "a new scenario's id",

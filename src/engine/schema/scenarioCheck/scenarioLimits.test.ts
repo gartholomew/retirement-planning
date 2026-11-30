@@ -144,8 +144,7 @@ describe("a death age", () => {
       people: { first: { born: { year: 1985, month: 3 } } },
     });
     const scenario = newScenarioWith(profile, {
-      equityPayout: null,
-      oneTimeCosts: [],
+      oneTimeEvents: { equityPayout: null, oneTimeCosts: [] },
     });
     // Born 1985, they reach 41 in 2026. 120 is the oldest death age the planner offers.
     expect(
@@ -165,17 +164,21 @@ describe("a death age's lowest value", () => {
   const scenarioWithSecondDyingAt = (second: number) =>
     newScenarioWith(profile, {
       assumptions: { deathAges: { second } },
-      equityPayout: null,
-      oneTimeCosts: [
-        { id: "a", year: 2083, label: "Roof", amount: 25_000 },
-        { id: "b", year: 2070, label: "Car", amount: 30_000 },
-      ],
+      oneTimeEvents: {
+        equityPayout: null,
+        oneTimeCosts: [
+          { id: "a", year: 2083, label: "Roof", amount: 25_000 },
+          { id: "b", year: 2070, label: "Car", amount: 30_000 },
+        ],
+      },
     });
 
   test("rises to the age reached in the year of the holder's own payout", () => {
     const scenario = newScenarioWith(profile, {
-      equityPayout: { holder: "first", year: 2080, amount: 200_000 },
-      oneTimeCosts: [],
+      oneTimeEvents: {
+        equityPayout: { holder: "first", year: 2080, amount: 200_000 },
+        oneTimeCosts: [],
+      },
     });
     // Born 1985, they're 95 in the payout's year, 2080.
     expect(

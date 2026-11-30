@@ -27,11 +27,11 @@ A belief about the world that the household does not control, such as investment
 _Avoid_: Parameter, setting
 
 **Lever**:
-A choice the household controls, such as each person's retirement date, spending level, drawdown strategy or benefit timing.
+A choice the household controls, such as which headline to solve for, each person's retirement date, spending level, drawdown strategy or benefit timing.
 _Avoid_: Dial, knob, option
 
 **Scenario**:
-A named set of lever and assumption settings applied to a household profile.
+A named set of lever and assumption settings, and one-time events, applied to a household profile.
 _Avoid_: Path, run, what-if
 
 **Scenario limits**:

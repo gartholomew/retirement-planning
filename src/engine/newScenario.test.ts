@@ -19,7 +19,7 @@ describe("a new scenario", () => {
         second: { born: { year: 1987, month: 8 } },
       },
     });
-    const levers = {
+    const personLevers = {
       partTimeYears: 0,
       partTimePay: 0,
       cppStartAge: 65,
@@ -27,16 +27,20 @@ describe("a new scenario", () => {
     };
     // The default assumptions' figures are left out: they'll be tested beside their PAG 2026 source.
     expect(newScenario(profile)).toMatchObject({
-      headline: "sustainableSpending",
-      // The household's spending while working, which, like retirement spending, leaves out the mortgage.
-      retirementSpending: 56_000,
-      people: {
-        first: { plannedRetirementYear: 2050, ...levers },
-        second: { plannedRetirementYear: 2052, ...levers },
+      levers: {
+        solvedFor: "sustainableSpending",
+        // The household's spending while working, which, like retirement spending, leaves out the mortgage.
+        retirementSpending: 56_000,
+        people: {
+          first: { plannedRetirementYear: 2050, ...personLevers },
+          second: { plannedRetirementYear: 2052, ...personLevers },
+        },
       },
-      equityPayout: null,
-      mortgagePrepayments: [],
-      oneTimeCosts: [],
+      oneTimeEvents: {
+        equityPayout: null,
+        mortgagePrepayments: [],
+        oneTimeCosts: [],
+      },
     });
   });
 

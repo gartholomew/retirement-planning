@@ -9,18 +9,19 @@ import {
 /** The answer a scenario is solved for. */
 export type Headline = "sustainableSpending" | "earliestRetirementDate";
 
-/** The levers and assumptions a scenario applies to a household profile. The stored plan keeps its name. */
+/** The levers, assumptions and one-time events a scenario applies to a household profile. The stored plan keeps its name. */
 export interface Scenario {
-  /** null for a plain projection, which has no headline. */
-  headline: Headline | null;
-  /** Retirement spending a year, in today's dollars. When the headline is sustainable spending, it replaces this. */
+  levers: Levers;
+  assumptions: Assumptions;
+  oneTimeEvents: OneTimeEvents;
+}
+
+export interface Levers {
+  /** The headline the scenario is solved for. null for a plain projection, which has no headline. */
+  solvedFor: Headline | null;
+  /** Retirement spending a year, in today's dollars. Solving for sustainable spending replaces this. */
   retirementSpending: number;
   people: PerPartner<PersonLevers>;
-  assumptions: Assumptions;
-  /** null when there's none. A scenario has at most one. */
-  equityPayout: EquityPayout | null;
-  mortgagePrepayments: MortgagePrepayment[];
-  oneTimeCosts: OneTimeCost[];
 }
 
 /** One person's levers. */
@@ -56,6 +57,13 @@ export interface Assumptions {
   mortgageRenewalRate: number;
   /** The most the lender lets be prepaid each year, as a share of the amount first borrowed. */
   mortgagePrepaymentPrivilege: number;
+}
+
+export interface OneTimeEvents {
+  /** null when there's none. A scenario has at most one. */
+  equityPayout: EquityPayout | null;
+  mortgagePrepayments: MortgagePrepayment[];
+  oneTimeCosts: OneTimeCost[];
 }
 
 export interface EquityPayout {
@@ -94,6 +102,14 @@ const personLeversSchema = z.strictObject({
   oasStartAge: z.int().nonnegative(),
 });
 
+const leversSchema = z.strictObject({
+  solvedFor: z
+    .enum(["sustainableSpending", "earliestRetirementDate"])
+    .nullable(),
+  retirementSpending: z.number().nonnegative(),
+  people: perPartner(personLeversSchema),
+});
+
 // A return, inflation or wage growth can be negative.
 const assumptionsSchema = z.strictObject({
   investmentReturn: z.number(),
@@ -106,13 +122,7 @@ const assumptionsSchema = z.strictObject({
   mortgagePrepaymentPrivilege: z.number().nonnegative(),
 });
 
-export const scenarioSchema = z.strictObject({
-  headline: z
-    .enum(["sustainableSpending", "earliestRetirementDate"])
-    .nullable(),
-  retirementSpending: z.number().nonnegative(),
-  people: perPartner(personLeversSchema),
-  assumptions: assumptionsSchema,
+const oneTimeEventsSchema = z.strictObject({
   equityPayout: z
     .strictObject({
       holder: z.enum(partners),
@@ -135,4 +145,10 @@ export const scenarioSchema = z.strictObject({
       amount: z.number().positive(),
     }),
   ),
+});
+
+export const scenarioSchema = z.strictObject({
+  levers: leversSchema,
+  assumptions: assumptionsSchema,
+  oneTimeEvents: oneTimeEventsSchema,
 });

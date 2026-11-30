@@ -24,17 +24,21 @@ describe("the knock-on changes of a household action", () => {
         savedScenarioWith({
           id: "a",
           name: "Retire in 2027",
-          people: {
-            first: { plannedRetirementYear: 2027 },
-            second: { plannedRetirementYear: 2052 },
+          levers: {
+            people: {
+              first: { plannedRetirementYear: 2027 },
+              second: { plannedRetirementYear: 2052 },
+            },
           },
         }),
         savedScenarioWith({
           id: "b",
           name: "Retire in 2030",
-          people: {
-            first: { plannedRetirementYear: 2030 },
-            second: { plannedRetirementYear: 2052 },
+          levers: {
+            people: {
+              first: { plannedRetirementYear: 2030 },
+              second: { plannedRetirementYear: 2052 },
+            },
           },
         }),
       ],
@@ -53,7 +57,7 @@ describe("the knock-on changes of a household action", () => {
         name: "Retire in 2027",
         knockOnChanges: [
           {
-            path: ["people", "first", "plannedRetirementYear"],
+            path: ["levers", "people", "first", "plannedRetirementYear"],
             from: 2027,
             to: 2028,
           },

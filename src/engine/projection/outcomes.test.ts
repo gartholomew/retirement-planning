@@ -16,7 +16,7 @@ describe("the year the money runs out", () => {
       people: { first: { nonRegistered: { balance: 100_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
     const { years, yearMoneyRunsOut } = runScenario(profile, scenario);
@@ -34,7 +34,7 @@ describe("the year the money runs out", () => {
       people: { first: { nonRegistered: { balance: 120_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
     // $60,000 in each of 2027 and 2028.
@@ -49,7 +49,7 @@ describe("the lowest point", () => {
       people: { first: { nonRegistered: { balance: 174_825 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
-      retirementSpending: 30_000,
+      levers: { retirementSpending: 30_000 },
       assumptions: { investmentReturn: 0, inflation: 0.05 },
     });
     // Spending is 1.05 × $30,000 = $31,500 in 2027 and 1.05² × $30,000 = $33,075 in 2028, leaving $110,250: $100,000
@@ -69,10 +69,12 @@ describe("the lowest point", () => {
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
-      retirementSpending: 30_000,
-      people: {
-        first: { plannedRetirementYear: 2028 },
-        second: { plannedRetirementYear: 2028 },
+      levers: {
+        retirementSpending: 30_000,
+        people: {
+          first: { plannedRetirementYear: 2028 },
+          second: { plannedRetirementYear: 2028 },
+        },
       },
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
@@ -89,7 +91,7 @@ describe("the lowest point", () => {
       people: { first: { nonRegistered: { balance: 100_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
     // $60,000 in 2027 leaves $40,000 for 2028's $60,000.
@@ -115,7 +117,7 @@ describe("the lowest point", () => {
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
-      retirementSpending: 60_000,
+      levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0.03, inflation: 0.04 },
     });
     // 2027's $62,400 of spending leaves about $60,700, and half a year's return on that is less than 2028's $64,896.
@@ -128,9 +130,11 @@ describe("the lowest point", () => {
   test("is null when the last death comes before the first retirement date", () => {
     const profile = exampleProfileWith(bothWorking);
     const scenario = newScenarioWith(profile, bothDyingIn(2030), {
-      people: {
-        first: { plannedRetirementYear: 2040 },
-        second: { plannedRetirementYear: 2040 },
+      levers: {
+        people: {
+          first: { plannedRetirementYear: 2040 },
+          second: { plannedRetirementYear: 2040 },
+        },
       },
     });
     expect(runScenario(profile, scenario).lowestPoint).toBeNull();
@@ -147,7 +151,7 @@ describe("what's left", () => {
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
-      retirementSpending: 30_000,
+      levers: { retirementSpending: 30_000 },
       assumptions: { investmentReturn: 0, inflation: 0.05 },
     });
     // Spending is 1.05 × $30,000 = $31,500 in 2027 and 1.05² × $30,000 = $33,075 in 2028, all from non-registered,

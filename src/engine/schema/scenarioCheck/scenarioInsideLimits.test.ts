@@ -42,11 +42,13 @@ const prepaymentAmount = 5_000;
 /** A new scenario with a prepayment in each of these years, each with its index as its id. */
 const scenarioPrepayingIn = (...years: number[]) =>
   newScenarioWith(mortgaged, {
-    mortgagePrepayments: years.map((year, i) => ({
-      id: String(i),
-      year,
-      amount: prepaymentAmount,
-    })),
+    oneTimeEvents: {
+      mortgagePrepayments: years.map((year, i) => ({
+        id: String(i),
+        year,
+        amount: prepaymentAmount,
+      })),
+    },
   });
 
 /** A scenario saved for one household profile, brought inside the limits of another. */
@@ -62,36 +64,38 @@ const cases: TestCase[] = [
     name: "changes a newly retired person's retirement date to none",
     profile: firstPartnerRetired,
     scenario: newScenarioWith(working, {
-      people: { first: { plannedRetirementYear: 2040 } },
+      levers: { people: { first: { plannedRetirementYear: 2040 } } },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "first", "plannedRetirementYear"],
         from: 2040,
         to: null,
       },
     ],
   },
   {
-    name: "changes the headline to sustainable spending once no one is working",
+    name: "changes the headline solved for to sustainable spending once no one is working",
     profile: withFacts(firstPartnerRetired, {
       people: { second: { retired: true } },
     }),
     scenario: newScenarioWith(
       withFacts(working, { people: { second: { retired: true } } }),
       {
-        headline: "earliestRetirementDate",
-        people: { first: { plannedRetirementYear: 2040 } },
+        levers: {
+          solvedFor: "earliestRetirementDate",
+          people: { first: { plannedRetirementYear: 2040 } },
+        },
       },
     ),
     expectedKnockOnChanges: [
       {
-        path: ["headline"],
+        path: ["levers", "solvedFor"],
         from: "earliestRetirementDate",
         to: "sustainableSpending",
       },
       {
-        path: ["people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "first", "plannedRetirementYear"],
         from: 2040,
         to: null,
       },
@@ -101,11 +105,11 @@ const cases: TestCase[] = [
     name: "changes the retirement date of someone working again from none to the year they turn 65",
     profile: working,
     scenario: newScenarioWith(firstPartnerRetired, {
-      people: { first: { plannedRetirementYear: null } },
+      levers: { people: { first: { plannedRetirementYear: null } } },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "first", "plannedRetirementYear"],
         from: null,
         to: 2050,
       },
@@ -118,11 +122,11 @@ const cases: TestCase[] = [
       people: { first: { born: { year: 1984, month: 3 } } },
     }),
     scenario: newScenarioWith(working, {
-      people: { first: { plannedRetirementYear: 2055 } },
+      levers: { people: { first: { plannedRetirementYear: 2055 } } },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "first", "plannedRetirementYear"],
         from: 2055,
         to: 2054,
       },
@@ -133,19 +137,25 @@ const cases: TestCase[] = [
     name: "changes part-time pay above career pay to career pay",
     profile: withFacts(working, { people: { first: { pay: 50_000 } } }),
     scenario: newScenarioWith(working, {
-      people: { first: { partTimeYears: 2, partTimePay: 60_000 } },
+      levers: { people: { first: { partTimeYears: 2, partTimePay: 60_000 } } },
     }),
     expectedKnockOnChanges: [
-      { path: ["people", "first", "partTimePay"], from: 60_000, to: 50_000 },
+      {
+        path: ["levers", "people", "first", "partTimePay"],
+        from: 60_000,
+        to: 50_000,
+      },
     ],
   },
   {
     // Every household's retirement spending is from $30,000 to $150,000.
     name: "changes retirement spending below $30,000 to $30,000",
     profile: working,
-    scenario: newScenarioWith(working, { retirementSpending: 20_000 }),
+    scenario: newScenarioWith(working, {
+      levers: { retirementSpending: 20_000 },
+    }),
     expectedKnockOnChanges: [
-      { path: ["retirementSpending"], from: 20_000, to: 30_000 },
+      { path: ["levers", "retirementSpending"], from: 20_000, to: 30_000 },
     ],
   },
   {
@@ -153,10 +163,10 @@ const cases: TestCase[] = [
     name: "changes a CPP start age below 60 to 60",
     profile: working,
     scenario: newScenarioWith(working, {
-      people: { first: { cppStartAge: 59 } },
+      levers: { people: { first: { cppStartAge: 59 } } },
     }),
     expectedKnockOnChanges: [
-      { path: ["people", "first", "cppStartAge"], from: 59, to: 60 },
+      { path: ["levers", "people", "first", "cppStartAge"], from: 59, to: 60 },
     ],
   },
   {
@@ -193,28 +203,30 @@ const cases: TestCase[] = [
     scenario: newScenarioWith(
       withFacts(holdingShares, { mortgage: fcacExampleMortgage }),
       {
-        equityPayout: { holder: "first", year: 2026, amount: 50_000 },
-        mortgagePrepayments: [
-          { id: "a", year: 2027, amount: prepaymentAmount },
-          { id: "b", year: 2028, amount: prepaymentAmount },
-        ],
-        oneTimeCosts: [
-          { id: "a", year: 2026, label: "Roof", amount: 20_000 },
-          { id: "b", year: 2027, label: "Car", amount: 30_000 },
-        ],
+        oneTimeEvents: {
+          equityPayout: { holder: "first", year: 2026, amount: 50_000 },
+          mortgagePrepayments: [
+            { id: "a", year: 2027, amount: prepaymentAmount },
+            { id: "b", year: 2028, amount: prepaymentAmount },
+          ],
+          oneTimeCosts: [
+            { id: "a", year: 2026, label: "Roof", amount: 20_000 },
+            { id: "b", year: 2027, label: "Car", amount: 30_000 },
+          ],
+        },
       },
     ),
     expectedKnockOnChanges: [
       {
-        path: ["equityPayout"],
+        path: ["oneTimeEvents", "equityPayout"],
         dropped: { holder: "first", year: 2026, amount: 50_000 },
       },
       {
-        path: ["mortgagePrepayments", 0],
+        path: ["oneTimeEvents", "mortgagePrepayments", 0],
         dropped: { id: "a", year: 2027, amount: prepaymentAmount },
       },
       {
-        path: ["oneTimeCosts", 0],
+        path: ["oneTimeEvents", "oneTimeCosts", 0],
         dropped: { id: "a", year: 2026, label: "Roof", amount: 20_000 },
       },
     ],
@@ -226,11 +238,11 @@ const cases: TestCase[] = [
     scenario: scenarioPrepayingIn(2027, 2030),
     expectedKnockOnChanges: [
       {
-        path: ["mortgagePrepayments", 0],
+        path: ["oneTimeEvents", "mortgagePrepayments", 0],
         dropped: { id: "0", year: 2027, amount: prepaymentAmount },
       },
       {
-        path: ["mortgagePrepayments", 1],
+        path: ["oneTimeEvents", "mortgagePrepayments", 1],
         dropped: { id: "1", year: 2030, amount: prepaymentAmount },
       },
     ],
@@ -241,11 +253,13 @@ const cases: TestCase[] = [
       people: { first: { employerShares: null } },
     }),
     scenario: newScenarioWith(holdingShares, {
-      equityPayout: { holder: "first", year: 2030, amount: 50_000 },
+      oneTimeEvents: {
+        equityPayout: { holder: "first", year: 2030, amount: 50_000 },
+      },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["equityPayout"],
+        path: ["oneTimeEvents", "equityPayout"],
         dropped: { holder: "first", year: 2030, amount: 50_000 },
       },
     ],
@@ -267,13 +281,21 @@ const cases: TestCase[] = [
       }),
       {
         assumptions: { deathAges: { first: 95, second: 97 } },
-        equityPayout: { holder: "first", year: 2080, amount: 50_000 },
-        oneTimeCosts: [{ id: "a", year: 2084, label: "Care", amount: 40_000 }],
+        oneTimeEvents: {
+          equityPayout: { holder: "first", year: 2080, amount: 50_000 },
+          oneTimeCosts: [
+            { id: "a", year: 2084, label: "Care", amount: 40_000 },
+          ],
+        },
       },
     ),
     expectedKnockOnChanges: [
-      { path: ["equityPayout", "year"], from: 2080, to: 2079 },
-      { path: ["oneTimeCosts", 0, "year"], from: 2084, to: 2083 },
+      { path: ["oneTimeEvents", "equityPayout", "year"], from: 2080, to: 2079 },
+      {
+        path: ["oneTimeEvents", "oneTimeCosts", 0, "year"],
+        from: 2084,
+        to: 2083,
+      },
     ],
   },
   {
@@ -281,9 +303,13 @@ const cases: TestCase[] = [
     profile: nearlyPaidOff,
     scenario: scenarioPrepayingIn(2028, 2029),
     expectedKnockOnChanges: [
-      { path: ["mortgagePrepayments", 0, "year"], from: 2028, to: 2027 },
       {
-        path: ["mortgagePrepayments", 1],
+        path: ["oneTimeEvents", "mortgagePrepayments", 0, "year"],
+        from: 2028,
+        to: 2027,
+      },
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments", 1],
         dropped: { id: "1", year: 2029, amount: prepaymentAmount },
       },
     ],
@@ -294,7 +320,7 @@ const cases: TestCase[] = [
     scenario: scenarioPrepayingIn(2029, 2027),
     expectedKnockOnChanges: [
       {
-        path: ["mortgagePrepayments", 0],
+        path: ["oneTimeEvents", "mortgagePrepayments", 0],
         dropped: { id: "0", year: 2029, amount: prepaymentAmount },
       },
     ],
@@ -306,7 +332,7 @@ const cases: TestCase[] = [
     scenario: scenarioPrepayingIn(2027),
     expectedKnockOnChanges: [
       {
-        path: ["mortgagePrepayments", 0],
+        path: ["oneTimeEvents", "mortgagePrepayments", 0],
         dropped: { id: "0", year: 2027, amount: prepaymentAmount },
       },
     ],

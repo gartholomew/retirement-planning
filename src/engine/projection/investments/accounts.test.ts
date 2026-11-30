@@ -20,9 +20,11 @@ describe("an account", () => {
       },
     });
     const scenario = newScenarioWith(profile, {
-      people: {
-        first: { plannedRetirementYear: 2050 },
-        second: { plannedRetirementYear: 2050 },
+      levers: {
+        people: {
+          first: { plannedRetirementYear: 2050 },
+          second: { plannedRetirementYear: 2050 },
+        },
       },
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
@@ -49,9 +51,11 @@ describe("an account", () => {
       },
     });
     const scenario = newScenarioWith(profile, {
-      people: {
-        first: { plannedRetirementYear: 2050 },
-        second: { plannedRetirementYear: 2050 },
+      levers: {
+        people: {
+          first: { plannedRetirementYear: 2050 },
+          second: { plannedRetirementYear: 2050 },
+        },
       },
       assumptions: { investmentReturn: 0.1025, inflation: 0, wageGrowth: 0 },
     });
@@ -76,9 +80,11 @@ describe("an account", () => {
       },
     });
     const scenario = newScenarioWith(profile, {
-      people: {
-        first: { plannedRetirementYear: 2050 },
-        second: { plannedRetirementYear: 2050 },
+      levers: {
+        people: {
+          first: { plannedRetirementYear: 2050 },
+          second: { plannedRetirementYear: 2050 },
+        },
       },
       assumptions: { investmentReturn: 0.1025 },
     });
@@ -100,7 +106,7 @@ describe("an account", () => {
       },
     });
     const scenario = newScenarioWith(profile, {
-      retirementSpending: 104_000,
+      levers: { retirementSpending: 104_000 },
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
     const [y2027] = runScenario(profile, scenario).years;

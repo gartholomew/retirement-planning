@@ -27,7 +27,7 @@ export function scenarioLimits(
   const deaths = deathsOf(profile, scenario);
   return {
     ...leverLimits(profile),
-    assumptions: assumptionLimits(profile, scenario, deaths),
+    assumptions: assumptionLimits(profile, scenario.oneTimeEvents, deaths),
     ...oneTimeEventLimits(profile, deaths),
   };
 }

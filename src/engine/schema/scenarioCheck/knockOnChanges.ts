@@ -1,9 +1,11 @@
 import { partners } from "@/engine/schema/partners";
 import type {
   Headline,
+  Levers,
   MortgagePrepayment,
   OneTimeCost,
   OneTimeEvent,
+  OneTimeEvents,
   Scenario,
 } from "@/engine/schema/scenario";
 import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
@@ -27,18 +29,35 @@ export function knockOnChangesBetween(
   asGiven: Scenario,
   insideLimits: Scenario,
 ): KnockOnChange[] {
-  return keysOf(knockOnChangesByKey).flatMap((key) =>
-    knockOnChangesAt(key, asGiven, insideLimits),
+  return knockOnChangesAtEachKey(
+    knockOnChangesByScenarioKey,
+    asGiven,
+    insideLimits,
+    [],
+  );
+}
+
+/** The knock-on changes at each key `byKey` compares, in the order of its keys. */
+function knockOnChangesAtEachKey<T>(
+  byKey: KnockOnChangesByKey<T>,
+  asGiven: T,
+  insideLimits: T,
+  path: Path,
+): KnockOnChange[] {
+  return keysOf(byKey).flatMap((key) =>
+    knockOnChangesAt(byKey, key, asGiven, insideLimits, path),
   );
 }
 
 // A generic key lets TypeScript check each entry of the map against the values at its own key.
-function knockOnChangesAt<Key extends keyof Scenario>(
+function knockOnChangesAt<T, Key extends keyof T>(
+  byKey: KnockOnChangesByKey<T>,
   key: Key,
-  asGiven: Pick<Scenario, Key>,
-  insideLimits: Pick<Scenario, Key>,
+  asGiven: Pick<T, Key>,
+  insideLimits: Pick<T, Key>,
+  path: Path,
 ): KnockOnChange[] {
-  return knockOnChangesByKey[key](asGiven[key], insideLimits[key], [key]);
+  return byKey[key](asGiven[key], insideLimits[key], [...path, key]);
 }
 
 /** Every value in a record, such as a person's levers. */
@@ -89,22 +108,22 @@ function eachOneTimeEventKnockOnChanges(
   );
 }
 
-/** Its type needs an entry for every key of a scenario, so none goes uncompared. */
-const knockOnChangesByKey: {
-  [Key in keyof Scenario]: (
-    asGiven: Scenario[Key],
-    insideLimits: Scenario[Key],
+/** How each key of a scenario, or of one of its parts, is compared. Its type needs an entry for every key, optional or not. */
+type KnockOnChangesByKey<T> = {
+  [Key in keyof T]-?: (
+    asGiven: T[Key],
+    insideLimits: T[Key],
     path: Path,
   ) => KnockOnChange[];
-} = {
-  headline: valueKnockOnChanges,
-  retirementSpending: valueKnockOnChanges,
-  people: (asGiven, insideLimits, path) =>
-    partners.flatMap((partner) =>
-      recordKnockOnChanges(asGiven[partner], insideLimits[partner], [
-        ...path,
-        partner,
-      ]),
+};
+
+const knockOnChangesByScenarioKey: KnockOnChangesByKey<Scenario> = {
+  levers: (asGiven, insideLimits, path) =>
+    knockOnChangesAtEachKey(
+      knockOnChangesByLeversKey,
+      asGiven,
+      insideLimits,
+      path,
     ),
   assumptions: (
     { deathAges: deathAgesAsGiven, ...asGiven },
@@ -117,6 +136,28 @@ const knockOnChangesByKey: {
       "deathAges",
     ]),
   ],
+  oneTimeEvents: (asGiven, insideLimits, path) =>
+    knockOnChangesAtEachKey(
+      knockOnChangesByOneTimeEventsKey,
+      asGiven,
+      insideLimits,
+      path,
+    ),
+};
+
+const knockOnChangesByLeversKey: KnockOnChangesByKey<Levers> = {
+  solvedFor: valueKnockOnChanges,
+  retirementSpending: valueKnockOnChanges,
+  people: (asGiven, insideLimits, path) =>
+    partners.flatMap((partner) =>
+      recordKnockOnChanges(asGiven[partner], insideLimits[partner], [
+        ...path,
+        partner,
+      ]),
+    ),
+};
+
+const knockOnChangesByOneTimeEventsKey: KnockOnChangesByKey<OneTimeEvents> = {
   equityPayout: oneTimeEventKnockOnChanges,
   mortgagePrepayments: eachOneTimeEventKnockOnChanges,
   oneTimeCosts: eachOneTimeEventKnockOnChanges,

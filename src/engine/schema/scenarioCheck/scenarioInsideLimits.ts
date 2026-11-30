@@ -33,9 +33,11 @@ function plainScenarioInsideLimits(
   // and assumptions come inside the scenario limits of the scenario without its one-time events.
   const withoutOneTimeEvents = {
     ...scenario,
-    equityPayout: null,
-    mortgagePrepayments: [],
-    oneTimeCosts: [],
+    oneTimeEvents: {
+      equityPayout: null,
+      mortgagePrepayments: [],
+      oneTimeCosts: [],
+    },
   };
   const leverAndAssumptionLimits = scenarioLimits(
     profile,
@@ -43,7 +45,11 @@ function plainScenarioInsideLimits(
   );
   const withLeversAndAssumptionsInside = {
     ...scenario,
-    ...leversInsideLimits(profile, scenario, leverAndAssumptionLimits),
+    levers: leversInsideLimits(
+      profile,
+      scenario.levers,
+      leverAndAssumptionLimits,
+    ),
     assumptions: assumptionsInsideLimits(
       scenario.assumptions,
       leverAndAssumptionLimits.assumptions,
@@ -52,8 +58,8 @@ function plainScenarioInsideLimits(
   // Each one-time event's latest year comes from the death ages, once they're inside their limits.
   return {
     ...withLeversAndAssumptionsInside,
-    ...oneTimeEventsInsideLimits(
-      withLeversAndAssumptionsInside,
+    oneTimeEvents: oneTimeEventsInsideLimits(
+      withLeversAndAssumptionsInside.oneTimeEvents,
       scenarioLimits(profile, withLeversAndAssumptionsInside),
     ),
   };

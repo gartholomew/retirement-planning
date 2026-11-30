@@ -54,7 +54,7 @@ export function projectionYears(
 /** Each person's retirement date, as its year: the first year without career pay. */
 function retirementDatesOf(
   balanceDate: YearMonth,
-  { people }: Scenario,
+  { levers: { people } }: Scenario,
 ): PerPartner<number> {
   // Someone already retired has no planned retirement year: their career pay ended before the balance date.
   return eachPartner(
