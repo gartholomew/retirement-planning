@@ -11,13 +11,9 @@ import {
 import type { PersonLevers, Scenario } from "@/engine/schema/scenario";
 import {
   clamp,
-  knockOnChangesUnlessEachInRange,
-  knockOnChangesUnlessInRange,
-  type KnockOnChange,
-} from "@/engine/schema/scenarioCheck/knockOnChanges";
-import {
   refusalsUnlessEachInRange,
   refusalsUnlessInRange,
+  valuesInsideRanges,
   type Path,
   type Range,
   type Refusal,
@@ -37,6 +33,9 @@ interface PersonLeverLimits {
   cppStartAge: Range;
   oasStartAge: Range;
 }
+
+/** The headline, retirement spending and each person's levers. */
+type Levers = Pick<Scenario, "headline" | "retirementSpending" | "people">;
 
 export function leverLimits({
   people,
@@ -71,28 +70,25 @@ export function leverRefusals(
   ];
 }
 
-/** The headline, retirement spending and each person's levers. */
-export function leverKnockOnChanges(
+export function leversInsideLimits(
   { people }: HouseholdProfile,
   scenario: Scenario,
   limits: LeverLimits,
-): KnockOnChange[] {
-  return [
-    ...headlineKnockOnChanges(scenario, limits),
-    ...knockOnChangesUnlessInRange(
-      limits.retirementSpending,
+): Levers {
+  return {
+    headline: headlineInsideLimits(scenario, limits),
+    retirementSpending: clamp(
       scenario.retirementSpending,
-      ["retirementSpending"],
+      limits.retirementSpending,
     ),
-    ...partners.flatMap((partner) =>
-      personLeverKnockOnChanges(
+    people: eachPartner((partner) =>
+      personLeversInsideLimits(
         people[partner],
         scenario.people[partner],
         limits.people[partner],
-        ["people", partner],
       ),
     ),
-  ];
+  };
 }
 
 function personLeverLimits(
@@ -124,13 +120,11 @@ function headlineRefusals(
 }
 
 /** It solves for spending instead, as a new scenario does. */
-function headlineKnockOnChanges(
+function headlineInsideLimits(
   { headline }: Scenario,
   limits: LeverLimits,
-): KnockOnChange[] {
-  return noDateToSolveFor(headline, limits)
-    ? [{ path: ["headline"], from: headline, to: "sustainableSpending" }]
-    : [];
+): Scenario["headline"] {
+  return noDateToSolveFor(headline, limits) ? "sustainableSpending" : headline;
 }
 
 function personLeverRefusals(
@@ -148,21 +142,19 @@ function personLeverRefusals(
   ];
 }
 
-function personLeverKnockOnChanges(
+function personLeversInsideLimits(
   person: Person,
   levers: PersonLevers,
   { plannedRetirementYear, ...ranges }: PersonLeverLimits,
-  path: Path,
-): KnockOnChange[] {
-  return [
-    ...retirementYearKnockOnChanges(
+): PersonLevers {
+  return {
+    ...valuesInsideRanges(levers, ranges),
+    plannedRetirementYear: retirementYearInsideLimits(
       person,
       levers.plannedRetirementYear,
       plannedRetirementYear,
-      [...path, "plannedRetirementYear"],
     ),
-    ...knockOnChangesUnlessEachInRange(levers, ranges, path),
-  ];
+  };
 }
 
 /** A working person's retirement date is within their range. Someone already retired has neither. */
@@ -178,14 +170,12 @@ function retirementYearRefusals(
 }
 
 /** Someone already retired has none. Someone working with none retires in the year they turn 65. */
-function retirementYearKnockOnChanges(
+function retirementYearInsideLimits(
   { born }: Person,
   retirementYear: number | null,
   range: Range | null,
-  path: Path,
-): KnockOnChange[] {
-  const to = range && clamp(retirementYear ?? born.year + 65, range);
-  return to === retirementYear ? [] : [{ path, from: retirementYear, to }];
+): number | null {
+  return range && clamp(retirementYear ?? born.year + 65, range);
 }
 
 /** Solving for the earliest retirement date needs someone still working. */

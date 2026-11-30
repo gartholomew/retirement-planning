@@ -33,8 +33,28 @@ export function refusalsUnlessInRange(
     : [];
 }
 
+/** A copy of `values`, with each one that has a range changed to its range's nearest limit. */
+export function valuesInsideRanges<Key extends string>(
+  values: NoInfer<Record<Key, number>>,
+  ranges: Record<Key, Range | null>,
+): Record<Key, number> {
+  const inside = { ...values };
+  for (const key of keysOf(ranges)) {
+    const range = ranges[key];
+    if (range) inside[key] = clamp(values[key], range);
+  }
+  return inside;
+}
+
+export const clamp = (value: number, { min, max }: Range) =>
+  Math.min(Math.max(value, min), max);
+
+export const keysOf = <T extends object>(object: T) =>
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys types its keys as strings, but they're the object's own.
+  Object.keys(object) as (keyof T)[];
+
 /** Each value whose range isn't null, with that range and the value's path. */
-export function valuesWithRanges<Key extends string>(
+function valuesWithRanges<Key extends string>(
   values: NoInfer<Record<Key, number>>,
   ranges: Record<Key, Range | null>,
   path: Path,
@@ -44,7 +64,3 @@ export function valuesWithRanges<Key extends string>(
     return range ? [{ value: values[key], range, path: [...path, key] }] : [];
   });
 }
-
-const keysOf = <T extends object>(object: T) =>
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys types its keys as strings, but they're the object's own.
-  Object.keys(object) as (keyof T)[];

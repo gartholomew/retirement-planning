@@ -1,13 +1,11 @@
+import { partners } from "@/engine/schema/partners";
 import type {
   Headline,
   OneTimeEvent,
   Scenario,
 } from "@/engine/schema/scenario";
-import {
-  valuesWithRanges,
-  type Path,
-  type Range,
-} from "@/engine/schema/scenarioCheck/ranges";
+import type { OneTimeEventsInsideLimits } from "@/engine/schema/scenarioCheck/oneTimeEvents";
+import { keysOf, type Path } from "@/engine/schema/scenarioCheck/ranges";
 
 /** Its path is in the scenario as given. */
 export type KnockOnChange =
@@ -22,67 +20,96 @@ export type KnockOnChange =
 /** What a knock-on change can change: a headline, a retirement date or another number. */
 export type ChangedValue = number | Headline | null;
 
-export function withKnockOnChangesApplied<S extends Scenario>(
-  scenario: S,
-  knockOnChanges: KnockOnChange[],
-): S {
-  // Applied in reverse, so a dropped one-time event never shifts the index of a knock-on change still to apply.
-  // Each array's knock-on changes come in index order.
-  const applied = knockOnChanges
-    .toReversed()
-    .reduce<unknown>(
-      (node, change) =>
-        withValueAt(node, change.path, "to" in change ? change.to : DROPPED),
-      scenario,
-    );
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TypeScript can't follow a path into the scenario, so it can't check that each value fits where it's written.
-  return applied as S;
-}
+/** The scenario brought inside its scenario limits, with null in place of each dropped one-time event. */
+export type ScenarioWithDropped = Omit<
+  Scenario,
+  keyof OneTimeEventsInsideLimits
+> &
+  OneTimeEventsInsideLimits;
 
-export function knockOnChangesUnlessEachInRange<Key extends string>(
-  values: NoInfer<Record<Key, number>>,
-  ranges: Record<Key, Range | null>,
-  path: Path,
+/** Each value that differs between the two, and each one-time event dropped, in the order of the scenario's keys. */
+export function knockOnChangesBetween(
+  given: Scenario,
+  after: ScenarioWithDropped,
 ): KnockOnChange[] {
-  return valuesWithRanges(values, ranges, path).flatMap(
-    ({ range, value, path: valuePath }) =>
-      knockOnChangesUnlessInRange(range, value, valuePath),
+  return keysOf(knockOnChangesByKey).flatMap((key) =>
+    knockOnChangesAt(key, given, after),
   );
 }
 
-/** A value outside its range is changed to its nearest limit. */
-export function knockOnChangesUnlessInRange(
-  range: Range,
-  value: number,
+// A generic key lets TypeScript check each entry of the map against the values at its own key.
+function knockOnChangesAt<Key extends keyof Scenario>(
+  key: Key,
+  given: Pick<Scenario, Key>,
+  after: Pick<ScenarioWithDropped, Key>,
+): KnockOnChange[] {
+  return knockOnChangesByKey[key](given[key], after[key], [key]);
+}
+
+/** Every value in a record, such as a person's levers. */
+function recordKnockOnChanges<T extends Record<keyof T, ChangedValue>>(
+  given: T,
+  after: T,
   path: Path,
 ): KnockOnChange[] {
-  const to = clamp(value, range);
-  return to === value ? [] : [{ path, from: value, to }];
+  return keysOf(given).flatMap((key) =>
+    valueKnockOnChanges(given[key], after[key], [...path, key]),
+  );
 }
 
-export const clamp = (value: number, { min, max }: Range) =>
-  Math.min(Math.max(value, min), max);
-
-/** `node` with `value` where `path` leads. Only the objects and arrays along the path are copied. */
-function withValueAt(
-  node: unknown,
-  [key, ...rest]: Path,
-  value: ChangedValue | typeof DROPPED,
-): unknown {
-  if (key === undefined) return value;
-  if (Array.isArray(node)) {
-    const index = Number(key);
-    const child = withValueAt(node[index], rest, value);
-    return child === DROPPED
-      ? node.toSpliced(index, 1)
-      : node.with(index, child);
-  }
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- A knock-on change's path leads only through the scenario's objects and arrays.
-  const object = node as Record<PropertyKey, unknown>;
-  const child = withValueAt(object[key], rest, value);
-  // A scenario's payout is null when it has none.
-  return { ...object, [key]: child === DROPPED ? null : child };
+function valueKnockOnChanges(
+  from: ChangedValue,
+  to: ChangedValue,
+  path: Path,
+): KnockOnChange[] {
+  return from === to ? [] : [{ path, from, to }];
 }
 
-/** In place of a dropped one-time event: it leaves its array, or a payout becomes null. */
-const DROPPED = Symbol("dropped");
+/** A one-time event's scenario limit is on its year alone, so its year is the only value compared. */
+function oneTimeEventKnockOnChanges(
+  given: OneTimeEvent | null,
+  after: OneTimeEvent | null,
+  path: Path,
+): KnockOnChange[] {
+  if (!given) return [];
+  if (!after) return [{ path, dropped: given }];
+  return valueKnockOnChanges(given.year, after.year, [...path, "year"]);
+}
+
+function eachOneTimeEventKnockOnChanges(
+  given: OneTimeEvent[],
+  after: (OneTimeEvent | null)[],
+  path: Path,
+): KnockOnChange[] {
+  return given.flatMap((oneTimeEvent, i) =>
+    // A one-time event brought inside its limits stays at its index, as null when it's dropped.
+    oneTimeEventKnockOnChanges(oneTimeEvent, after[i] ?? null, [...path, i]),
+  );
+}
+
+/** Its type needs an entry for every key of a scenario, so none goes uncompared. */
+const knockOnChangesByKey: {
+  [Key in keyof Scenario]: (
+    given: Scenario[Key],
+    after: ScenarioWithDropped[Key],
+    path: Path,
+  ) => KnockOnChange[];
+} = {
+  headline: valueKnockOnChanges,
+  retirementSpending: valueKnockOnChanges,
+  people: (given, after, path) =>
+    partners.flatMap((partner) =>
+      recordKnockOnChanges(given[partner], after[partner], [...path, partner]),
+    ),
+  assumptions: (
+    { deathAges, ...given },
+    { deathAges: deathAgesAfter, ...after },
+    path,
+  ) => [
+    ...recordKnockOnChanges(given, after, path),
+    ...recordKnockOnChanges(deathAges, deathAgesAfter, [...path, "deathAges"]),
+  ],
+  equityPayout: oneTimeEventKnockOnChanges,
+  mortgagePrepayments: eachOneTimeEventKnockOnChanges,
+  oneTimeCosts: eachOneTimeEventKnockOnChanges,
+};
