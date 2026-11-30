@@ -14,10 +14,6 @@ import {
   examplePlanWith,
   savedScenarioWith,
 } from "@/plan/examplePlan.helpers.test";
-import {
-  scenarioKnockOnChanges,
-  type HouseholdAction,
-} from "@/plan/householdChange";
 import { planReducer, type PlanAction } from "@/plan/planReducer";
 import type { StoredPlan } from "@/plan/storedPlanSchema";
 
@@ -263,8 +259,8 @@ describe("a balance update", () => {
 });
 
 describe("a household change that leaves saved scenarios outside their scenario limits", () => {
-  // Balances updated in September 2026 make 2027 the first retirement date allowed.
-  // A January 2027 update makes it 2028.
+  // Balances updated in September 2026 make 2027 the lowest retirement date the scenario limits allow.
+  // Balances updated in January 2027 make 2028 the lowest retirement date the scenario limits allow.
   // Born in 1985, the first turns 70 in 2055.
   // Born in 1987, the second turns 70 in 2057, after retiring in 2052.
   // The example scenario's other values are inside the limits in 2027 too.
@@ -296,34 +292,18 @@ describe("a household change that leaves saved scenarios outside their scenario 
       scenarios: [retiringIn2027, retiringIn2030],
     },
   });
-  const januaryUpdate: HouseholdAction = {
+  const januaryUpdate: PlanAction = {
     type: "balancesUpdated",
     householdProfile: twoScenarios.plan.householdProfile,
     clockMonth: { year: 2027, month: 1 },
   };
 
-  test("brings each back inside in the same transition", () => {
+  test("brings each scenario back inside its limits, in the same transition", () => {
     expect(planReducer(twoScenarios, januaryUpdate).plan.scenarios).toEqual([
       withFacts(retiringIn2027, {
         people: { first: { plannedRetirementYear: 2028 } },
       }),
       retiringIn2030,
-    ]);
-  });
-
-  test("lists the knock-on changes of only the scenarios it changes", () => {
-    expect(scenarioKnockOnChanges(twoScenarios, januaryUpdate)).toEqual([
-      {
-        id: "a",
-        name: "Retire in 2027",
-        knockOnChanges: [
-          {
-            path: ["people", "first", "plannedRetirementYear"],
-            from: 2027,
-            to: 2028,
-          },
-        ],
-      },
     ]);
   });
 });

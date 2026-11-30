@@ -40,43 +40,37 @@ export function householdChanged(
   state: StoredPlan,
   action: HouseholdAction,
 ): StoredPlan {
-  return afterHouseholdAction(state, action).storedPlan;
-}
-
-/** Only the saved scenarios a household action changes, so a screen can list them before dispatching. */
-export function scenarioKnockOnChanges(
-  state: StoredPlan,
-  action: HouseholdAction,
-): ScenarioKnockOnChanges[] {
-  return afterHouseholdAction(state, action).scenarioKnockOnChanges;
-}
-
-function afterHouseholdAction(state: StoredPlan, action: HouseholdAction) {
   const balancesLastUpdated = balancesLastUpdatedWith(action, state);
-  // Not clockMonth, since an edit may mark no balance as updated.
-  const balanceDate = balanceDateOf(balancesLastUpdated);
-  const householdProfile = { ...action.householdProfile, balanceDate };
-  const scenariosInsideLimits = state.plan.scenarios.map((scenario) =>
-    scenarioInsideLimits(householdProfile, scenario),
+  const householdProfile = withBalanceDate(
+    action.householdProfile,
+    balancesLastUpdated,
   );
   return {
-    storedPlan: {
-      ...state,
-      plan: {
-        ...state.plan,
-        householdProfile,
-        scenarios: scenariosInsideLimits.map(({ scenario }) => scenario),
-      },
-      balancesLastUpdated,
+    ...state,
+    plan: {
+      ...state.plan,
+      householdProfile,
+      scenarios: state.plan.scenarios.map(
+        (scenario) => scenarioInsideLimits(householdProfile, scenario).scenario,
+      ),
     },
-    scenarioKnockOnChanges: scenariosInsideLimits
-      .filter(({ knockOnChanges }) => knockOnChanges.length)
-      .map(({ scenario: { id, name }, knockOnChanges }) => ({
-        id,
-        name,
-        knockOnChanges,
-      })),
+    balancesLastUpdated,
   };
+}
+
+/** Only the saved scenarios a household action changes, so a screen can list them before dispatching the action. */
+export function knockOnChangesOf(
+  action: HouseholdAction,
+  storedPlan: StoredPlan,
+): ScenarioKnockOnChanges[] {
+  const householdProfile = withBalanceDate(
+    action.householdProfile,
+    balancesLastUpdatedWith(action, storedPlan),
+  );
+  return storedPlan.plan.scenarios.flatMap(({ id, name, ...scenario }) => {
+    const { knockOnChanges } = scenarioInsideLimits(householdProfile, scenario);
+    return knockOnChanges.length ? [{ id, name, knockOnChanges }] : [];
+  });
 }
 
 function balancesLastUpdatedWith(
@@ -104,6 +98,15 @@ function balancesLastUpdatedWith(
       ),
   };
 }
+
+/** The balance date isn't the clock's month, since an edit may mark no balance as updated. */
+const withBalanceDate = (
+  householdProfile: HouseholdProfile,
+  balancesLastUpdated: BalancesLastUpdated,
+): HouseholdProfile => ({
+  ...householdProfile,
+  balanceDate: balanceDateOf(balancesLastUpdated),
+});
 
 /** Whether any of a person's balances, room left or book value differ. */
 function balancesChanged(before: Person, after: Person) {

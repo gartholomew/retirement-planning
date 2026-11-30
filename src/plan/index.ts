@@ -1,6 +1,6 @@
 export { examplePlan } from "@/plan/examplePlan";
 export {
-  scenarioKnockOnChanges,
+  knockOnChangesOf,
   type HouseholdAction,
   type ScenarioKnockOnChanges,
 } from "@/plan/householdChange";
