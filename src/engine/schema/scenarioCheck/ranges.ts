@@ -1,3 +1,5 @@
+import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
+
 export interface Range {
   min: number;
   max: number;
@@ -48,10 +50,6 @@ export function valuesInsideRanges<Key extends string>(
 
 export const clamp = (value: number, { min, max }: Range) =>
   Math.min(Math.max(value, min), max);
-
-export const keysOf = <T extends object>(object: T) =>
-  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys types its keys as strings, but they're the object's own.
-  Object.keys(object) as (keyof T)[];
 
 /** Each value whose range isn't null, with that range and the value's path. */
 function valuesWithRanges<Key extends string>(

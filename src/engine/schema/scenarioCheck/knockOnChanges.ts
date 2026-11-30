@@ -4,8 +4,9 @@ import type {
   OneTimeEvent,
   Scenario,
 } from "@/engine/schema/scenario";
+import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
 import type { OneTimeEventsInsideLimits } from "@/engine/schema/scenarioCheck/oneTimeEvents";
-import { keysOf, type Path } from "@/engine/schema/scenarioCheck/ranges";
+import type { Path } from "@/engine/schema/scenarioCheck/ranges";
 
 /** Its path is in the scenario as given. */
 export type KnockOnChange =
