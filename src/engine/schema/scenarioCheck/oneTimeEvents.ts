@@ -6,16 +6,12 @@ import { eachPartner, type PerPartner } from "@/engine/schema/partners";
 import type {
   EquityPayout,
   MortgagePrepayment,
-  OneTimeEvent,
+  OneTimeCost,
   Scenario,
 } from "@/engine/schema/scenario";
 import {
-  knockOnChangesUnlessInRange,
-  type KnockOnChange,
-} from "@/engine/schema/scenarioCheck/knockOnChanges";
-import {
+  clamp,
   refusalsUnlessInRange,
-  type Path,
   type Range,
   type Refusal,
 } from "@/engine/schema/scenarioCheck/ranges";
@@ -26,6 +22,13 @@ export interface OneTimeEventLimits {
   /** null without a mortgage. */
   mortgagePrepaymentYear: Range | null;
   oneTimeCostYear: Range;
+}
+
+/** Each one-time event inside its scenario limits, or null in its place when it's dropped. */
+export interface OneTimeEventsInsideLimits {
+  equityPayout: EquityPayout | null;
+  mortgagePrepayments: (MortgagePrepayment | null)[];
+  oneTimeCosts: (OneTimeCost | null)[];
 }
 
 export function oneTimeEventLimits(
@@ -71,23 +74,21 @@ export function oneTimeEventRefusals(
   ];
 }
 
-export function oneTimeEventKnockOnChanges(
+export function oneTimeEventsInsideLimits(
   { equityPayout, mortgagePrepayments, oneTimeCosts }: Scenario,
   limits: OneTimeEventLimits,
-): KnockOnChange[] {
-  return [
-    ...payoutKnockOnChanges(equityPayout, limits.equityPayoutYear),
-    ...prepaymentKnockOnChanges(
+): OneTimeEventsInsideLimits {
+  return {
+    equityPayout: payoutInsideLimits(equityPayout, limits.equityPayoutYear),
+    mortgagePrepayments: prepaymentsInsideLimits(
       mortgagePrepayments,
       limits.mortgagePrepaymentYear,
     ),
-    ...oneTimeCosts.flatMap((cost, i) =>
-      knockOnChangesUnlessYearInRange(limits.oneTimeCostYear, cost, [
-        "oneTimeCosts",
-        i,
-      ]),
-    ),
-  ];
+    oneTimeCosts: oneTimeCosts.map((cost) => {
+      const year = yearInsideRange(limits.oneTimeCostYear, cost.year);
+      return year === null ? null : { ...cost, year };
+    }),
+  };
 }
 
 /** The payout's holder holds employer shares, and its year is within their range. */
@@ -104,15 +105,13 @@ function equityPayoutRefusals(
   return refusalsUnlessInRange(range, payout.year, ["equityPayout", "year"]);
 }
 
-function payoutKnockOnChanges(
+function payoutInsideLimits(
   payout: EquityPayout | null,
   rangeByHolder: PerPartner<Range | null>,
-): KnockOnChange[] {
-  return payout
-    ? knockOnChangesUnlessYearInRange(rangeByHolder[payout.holder], payout, [
-        "equityPayout",
-      ])
-    : [];
+): EquityPayout | null {
+  if (!payout) return null;
+  const year = yearInsideRange(rangeByHolder[payout.holder], payout.year);
+  return year === null ? null : { ...payout, year };
 }
 
 /** Prepayments need a mortgage. Each is within its range of years, at most one a year, and at least the minimum. */
@@ -139,40 +138,31 @@ function prepaymentRefusals(
 }
 
 /** A prepayment whose year changes to one another prepayment holds is dropped, since there's at most one a year. */
-function prepaymentKnockOnChanges(
+function prepaymentsInsideLimits(
   prepayments: MortgagePrepayment[],
   range: Range | null,
-): KnockOnChange[] {
+): (MortgagePrepayment | null)[] {
   const prepaymentYears = new Set(prepayments.map(({ year }) => year));
-  return prepayments.flatMap((prepayment, i) => {
-    const path = ["mortgagePrepayments", i];
+  return prepayments.map((prepayment) => {
     // A prepayment dated after its range changes to the range's latest year.
     if (range && prepayment.year > range.max) {
-      if (prepaymentYears.has(range.max))
-        return [{ path, dropped: prepayment }];
+      if (prepaymentYears.has(range.max)) return null;
       prepaymentYears.add(range.max);
     }
-    return knockOnChangesUnlessYearInRange(range, prepayment, path);
+    const year = yearInsideRange(range, prepayment.year);
+    return year === null ? null : { ...prepayment, year };
   });
 }
 
 /**
- * A one-time event dated after its range changes to the range's latest year. A one-time event is dropped when it's
- * dated before its range, or its range is null or holds no year.
+ * A year after its range changes to the range's latest year. It's null when its one-time event is dropped: dated
+ * before its range, or with a range that's null or holds no year.
  */
-function knockOnChangesUnlessYearInRange(
-  range: Range | null,
-  oneTimeEvent: OneTimeEvent,
-  path: Path,
-): KnockOnChange[] {
+function yearInsideRange(range: Range | null, year: number): number | null {
   // A one-time event dated before its range is past. The balances already hold one that happened.
   // A range can end before it starts, such as the prepayment range of a mortgage paid off in the balance date's year.
-  if (!range || oneTimeEvent.year < range.min || range.max < range.min)
-    return [{ path, dropped: oneTimeEvent }];
-  return knockOnChangesUnlessInRange(range, oneTimeEvent.year, [
-    ...path,
-    "year",
-  ]);
+  if (!range || year < range.min || range.max < range.min) return null;
+  return clamp(year, range);
 }
 
 const MINIMUM_PREPAYMENT = 100;
