@@ -6,8 +6,8 @@ import {
   fcacExampleMortgage,
   type DeepPartial,
 } from "@/engine/exampleHousehold.helpers.test";
-import type { Headline, Scenario } from "@/engine/schema/scenario";
-import { scenarioRefusals } from "@/engine/schema/scenarioCheck";
+import type { Headline, Scenario } from "@/engine/scenario/scenario";
+import { scenarioRefusals } from "@/engine/scenario/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 

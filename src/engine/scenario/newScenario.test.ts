@@ -4,8 +4,8 @@ import {
   exampleProfileWith,
   testHouseholds,
 } from "@/engine/exampleHousehold.helpers.test";
-import { newScenario } from "@/engine/newScenario";
-import { scenarioRefusals } from "@/engine/schema";
+import { newScenario } from "@/engine/scenario/newScenario";
+import { scenarioRefusals } from "@/engine/scenario/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 

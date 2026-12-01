@@ -1,21 +1,24 @@
-import { payoffMonth } from "@/engine/mortgage";
-import { openingYearOf } from "@/engine/schema/dates";
-import type { Deaths } from "@/engine/schema/deaths";
-import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import { eachPartner, type PerPartner } from "@/engine/schema/partners";
+import { openingYearOf } from "@/engine/dates";
+import {
+  eachPartner,
+  payoffMonth,
+  type HouseholdProfile,
+  type PerPartner,
+} from "@/engine/householdProfile";
+import type { Deaths } from "@/engine/scenario/deaths";
 import type {
   EquityPayout,
   MortgagePrepayment,
   OneTimeCost,
   OneTimeEvents,
-} from "@/engine/schema/scenario";
+} from "@/engine/scenario/scenario";
 import {
   clamp,
   refusalsUnlessInsideLimits,
   type Limits,
   type Path,
   type Refusal,
-} from "@/engine/schema/scenarioCheck/limits";
+} from "@/engine/scenario/scenarioCheck/limits";
 
 export interface OneTimeEventLimits {
   /** Keyed by the payout's holder. null for someone with no employer shares. */

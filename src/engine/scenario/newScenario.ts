@@ -1,8 +1,6 @@
-import {
-  scenarioInsideLimits,
-  type HouseholdProfile,
-  type Scenario,
-} from "@/engine/schema";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario/scenario";
+import { scenarioInsideLimits } from "@/engine/scenario/scenarioCheck";
 
 /**
  * The scenario a household starts from: solving for spending, with each working person retiring in the year they

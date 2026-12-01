@@ -1,10 +1,10 @@
-import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import { scenarioSchema, type Scenario } from "@/engine/schema/scenario";
-import { assumptionRefusals } from "@/engine/schema/scenarioCheck/assumptions";
-import { leverRefusals } from "@/engine/schema/scenarioCheck/levers";
-import { oneTimeEventRefusals } from "@/engine/schema/scenarioCheck/oneTimeEvents";
-import type { Refusal } from "@/engine/schema/scenarioCheck/limits";
-import { scenarioLimits } from "@/engine/schema/scenarioCheck/scenarioLimits";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import { scenarioSchema, type Scenario } from "@/engine/scenario/scenario";
+import { assumptionRefusals } from "@/engine/scenario/scenarioCheck/assumptions";
+import { leverRefusals } from "@/engine/scenario/scenarioCheck/levers";
+import { oneTimeEventRefusals } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
+import type { Refusal } from "@/engine/scenario/scenarioCheck/limits";
+import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
 import { z } from "@/engine/zod";
 
 /** Every value the scenario schema, a scenario limit or another rule refuses. The engine only runs a scenario with none. */

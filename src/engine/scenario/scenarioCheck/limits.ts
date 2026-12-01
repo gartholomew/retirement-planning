@@ -1,4 +1,4 @@
-import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
+import { keysOf } from "@/engine/scenario/scenarioCheck/keysOf";
 
 /** The lowest and highest a value can take. */
 export interface Limits {

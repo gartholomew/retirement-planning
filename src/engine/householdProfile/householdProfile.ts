@@ -1,16 +1,19 @@
-import { interestPerPayment } from "@/engine/mortgage";
-import { deathAgeToDieIn, maxDeathAge } from "@/engine/schema/deaths";
+import { interestPerPayment } from "@/engine/householdProfile/mortgage";
+import {
+  deathAgeToDieIn,
+  maxDeathAge,
+} from "@/engine/householdProfile/deathAge";
 import {
   partners,
   perPartner,
   type PerPartner,
-} from "@/engine/schema/partners";
+} from "@/engine/householdProfile/partners";
 import {
   ageAt,
   monthsSinceYearZero,
   yearMonthSchema,
   type YearMonth,
-} from "@/engine/schema/dates";
+} from "@/engine/dates";
 import { z } from "@/engine/zod";
 
 /**

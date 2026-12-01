@@ -3,7 +3,7 @@ import {
   partners,
   type HouseholdProfile,
   type PerPartner,
-} from "@/engine/schema";
+} from "@/engine/householdProfile";
 import {
   accountYear,
   eachAccount,

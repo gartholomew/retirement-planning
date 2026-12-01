@@ -4,12 +4,12 @@ import {
   fcacExampleMortgage,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
-import { newScenario } from "@/engine/newScenario";
+import { newScenario } from "@/engine/scenario/newScenario";
 import {
   scenarioLimits,
   type Limits,
   type ScenarioLimits,
-} from "@/engine/schema/scenarioCheck";
+} from "@/engine/scenario/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 const decemberBalanceDate = { year: 2026, month: 12 };

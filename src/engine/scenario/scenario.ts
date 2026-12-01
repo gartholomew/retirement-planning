@@ -4,7 +4,7 @@ import {
   perPartner,
   type Partner,
   type PerPartner,
-} from "@/engine/schema/partners";
+} from "@/engine/householdProfile";
 
 /** The answer a scenario is solved for. */
 export type Headline = "sustainableSpending" | "earliestRetirementDate";

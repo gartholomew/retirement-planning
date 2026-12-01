@@ -1,14 +1,10 @@
+import { openingYearOf, type YearMonth } from "@/engine/dates";
 import {
-  deathsOf,
   eachPartner,
-  openingYearOf,
-  projectionYearMonths,
-  type Assumptions,
   type HouseholdProfile,
   type PerPartner,
-  type Scenario,
-  type YearMonth,
-} from "@/engine/schema";
+} from "@/engine/householdProfile";
+import { deathsOf, type Assumptions, type Scenario } from "@/engine/scenario";
 
 /**
  * What a projection year is like before any money moves: who is in their career job, and how prices, wages and
@@ -81,3 +77,7 @@ function growthIn(
     halfYearGrowth: (1 + investmentReturn) ** (months / 24),
   };
 }
+
+/** The months in a projection year: those after the balance date's month in the opening year, and 12 in later years. */
+const projectionYearMonths = (balanceDate: YearMonth, year: number) =>
+  year === balanceDate.year ? 12 - balanceDate.month : 12;

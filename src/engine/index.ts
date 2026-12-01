@@ -1,4 +1,28 @@
-export { newScenario } from "@/engine/newScenario";
+export {
+  monthsSinceYearZero,
+  openingYearOf,
+  yearMonthSchema,
+  type YearMonth,
+} from "@/engine/dates";
+export {
+  exampleHouseholdProfile,
+  exampleScenario,
+} from "@/engine/exampleHousehold";
+export {
+  deathAgeToDieIn,
+  eachPartner,
+  householdProfileSchema,
+  partners,
+  perPartner,
+  type EmployerShares,
+  type HouseholdProfile,
+  type Mortgage,
+  type NonRegisteredAccount,
+  type Partner,
+  type PerPartner,
+  type Person,
+  type RegisteredAccount,
+} from "@/engine/householdProfile";
 export {
   runScenario,
   type AccountYear,
@@ -7,9 +31,21 @@ export {
   type Projection,
 } from "@/engine/projection";
 export {
-  exampleHouseholdProfile,
-  exampleScenario,
-} from "@/engine/exampleHousehold";
-export * from "@/engine/schema";
+  deathsOf,
+  newScenario,
+  scenarioInsideLimits,
+  scenarioLimits,
+  scenarioRefusals,
+  scenarioSchema,
+  type Assumptions,
+  type EquityPayout,
+  type Headline,
+  type KnockOnChange,
+  type Limits,
+  type MortgagePrepayment,
+  type OneTimeCost,
+  type PersonLevers,
+  type Scenario,
+} from "@/engine/scenario";
 // The Zod every schema in the app is built with, configured for the page's CSP.
 export { z } from "@/engine/zod";

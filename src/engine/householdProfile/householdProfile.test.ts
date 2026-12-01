@@ -6,7 +6,7 @@ import {
 import {
   householdProfileSchema,
   type HouseholdProfile,
-} from "@/engine/schema/householdProfile";
+} from "@/engine/householdProfile/householdProfile";
 
 // The fields a profile is refused on, as dotted paths.
 const refusedFields = (profile: HouseholdProfile) =>

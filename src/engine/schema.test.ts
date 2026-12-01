@@ -1,13 +1,11 @@
 import { describe, expectTypeOf, test } from "vitest";
 import type { z } from "@/engine/zod";
+import { yearMonthSchema, type YearMonth } from "@/engine/dates";
 import {
   householdProfileSchema,
-  scenarioSchema,
-  yearMonthSchema,
   type HouseholdProfile,
-  type Scenario,
-  type YearMonth,
-} from "@/engine/schema";
+} from "@/engine/householdProfile";
+import { scenarioSchema, type Scenario } from "@/engine/scenario";
 
 describe("each schema", () => {
   // Checked by tsc: the documented interfaces and the schemas can't drift apart.

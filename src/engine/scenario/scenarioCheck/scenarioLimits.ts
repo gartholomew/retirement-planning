@@ -1,18 +1,18 @@
-import { deathsOf } from "@/engine/schema/deaths";
-import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import type { Scenario } from "@/engine/schema/scenario";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import { deathsOf } from "@/engine/scenario/deaths";
+import type { Scenario } from "@/engine/scenario/scenario";
 import {
   assumptionLimits,
   type AssumptionLimits,
-} from "@/engine/schema/scenarioCheck/assumptions";
+} from "@/engine/scenario/scenarioCheck/assumptions";
 import {
   leverLimits,
   type LeverLimits,
-} from "@/engine/schema/scenarioCheck/levers";
+} from "@/engine/scenario/scenarioCheck/levers";
 import {
   oneTimeEventLimits,
   type OneTimeEventLimits,
-} from "@/engine/schema/scenarioCheck/oneTimeEvents";
+} from "@/engine/scenario/scenarioCheck/oneTimeEvents";
 
 /** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
 export type ScenarioLimits = LeverLimits & {

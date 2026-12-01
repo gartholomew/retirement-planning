@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { fcacExampleMortgage } from "@/engine/exampleHousehold.helpers.test";
-import { payoffMonth } from "@/engine/mortgage";
+import { payoffMonth } from "@/engine/householdProfile/mortgage";
 
 describe("the payoff month", () => {
   test("of FCAC's worked example is its 300th monthly payment", () => {

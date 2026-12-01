@@ -1,9 +1,9 @@
-import type {
-  HouseholdProfile,
-  Person,
-} from "@/engine/schema/householdProfile";
-import { eachPartner, type PerPartner } from "@/engine/schema/partners";
-import type { Scenario } from "@/engine/schema/scenario";
+import {
+  eachPartner,
+  type HouseholdProfile,
+  type PerPartner,
+} from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario/scenario";
 
 /** When each person dies: on 31 December of the year they reach their death age. */
 export interface Deaths {
@@ -24,9 +24,3 @@ export function deathsOf(
     lastDeathYear: Math.max(yearByPerson.first, yearByPerson.second),
   };
 }
-
-export const maxDeathAge = 120;
-
-/** The death age that makes a person die in `year`: the age they reach that year. */
-export const deathAgeToDieIn = ({ born }: Person, year: number) =>
-  year - born.year;

@@ -1,17 +1,15 @@
-import type { YearMonth } from "@/engine/schema/dates";
+import type { YearMonth } from "@/engine/dates";
 import {
   deathAgeToDieIn,
-  maxDeathAge,
-  type Deaths,
-} from "@/engine/schema/deaths";
-import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import {
   eachPartner,
+  maxDeathAge,
   partners,
+  type HouseholdProfile,
   type Partner,
   type PerPartner,
-} from "@/engine/schema/partners";
-import type { Assumptions, OneTimeEvents } from "@/engine/schema/scenario";
+} from "@/engine/householdProfile";
+import type { Deaths } from "@/engine/scenario/deaths";
+import type { Assumptions, OneTimeEvents } from "@/engine/scenario/scenario";
 import {
   clamp,
   refusalsUnlessEachInsideLimits,
@@ -19,7 +17,7 @@ import {
   valuesInsideLimits,
   type Limits,
   type Refusal,
-} from "@/engine/schema/scenarioCheck/limits";
+} from "@/engine/scenario/scenarioCheck/limits";
 
 export type AssumptionLimits = Record<
   Exclude<

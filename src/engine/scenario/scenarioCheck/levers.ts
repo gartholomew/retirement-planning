@@ -1,14 +1,12 @@
-import type { YearMonth } from "@/engine/schema/dates";
-import type {
-  HouseholdProfile,
-  Person,
-} from "@/engine/schema/householdProfile";
+import type { YearMonth } from "@/engine/dates";
 import {
   eachPartner,
   partners,
+  type HouseholdProfile,
+  type Person,
   type PerPartner,
-} from "@/engine/schema/partners";
-import type { Levers, PersonLevers } from "@/engine/schema/scenario";
+} from "@/engine/householdProfile";
+import type { Levers, PersonLevers } from "@/engine/scenario/scenario";
 import {
   clamp,
   refusalsUnlessEachInsideLimits,
@@ -17,7 +15,7 @@ import {
   type Limits,
   type Path,
   type Refusal,
-} from "@/engine/schema/scenarioCheck/limits";
+} from "@/engine/scenario/scenarioCheck/limits";
 
 export interface LeverLimits {
   retirementSpending: Limits;
