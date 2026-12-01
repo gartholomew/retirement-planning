@@ -1,9 +1,6 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { exampleScenario } from "@/engine";
-import {
-  fcacExampleMortgage,
-  withFacts,
-} from "@/engine/exampleHousehold.helpers.test";
+import { withFacts } from "@/engine/exampleHousehold.helpers.test";
 import {
   examplePlanWith,
   savedScenarioWith,
@@ -16,8 +13,6 @@ const second = savedScenarioWith({ id: "b", name: "Scenario 2" });
 const third = savedScenarioWith({ id: "c", name: "Part-time" });
 const plan = examplePlanWith({ plan: { scenarios: [first, second, third] } });
 
-const september = { year: 2026, month: 9 };
-const october = { year: 2026, month: 10 };
 const november = { year: 2026, month: 11 };
 
 describe("an edited scenario", () => {
@@ -108,91 +103,6 @@ describe("deleting a scenario", () => {
     expect(planReducer(onlyOne, { type: "scenarioDeleted", id: "a" })).toBe(
       onlyOne,
     );
-  });
-});
-
-describe("a household action", () => {
-  test("updates the balances last updated and the balance date in the same save", () => {
-    // The mortgage balance's October is the latest of the balances last updated.
-    const before = examplePlanWith({
-      plan: {
-        householdProfile: {
-          mortgage: fcacExampleMortgage,
-          balanceDate: october,
-        },
-      },
-      balancesLastUpdated: {
-        people: { first: september, second: september },
-        mortgage: october,
-      },
-    });
-    // Removing the mortgage leaves the people's September as the balance date, not the clock's November.
-    const after = planReducer(before, {
-      type: "householdEdited",
-      householdProfile: withFacts(before.plan.householdProfile, {
-        mortgage: null,
-      }),
-      clockMonth: november,
-    });
-    expect(after.balancesLastUpdated).toEqual({
-      people: { first: september, second: september },
-      mortgage: null,
-    });
-    expect(after.plan.householdProfile.balanceDate).toEqual(september);
-  });
-});
-
-describe("a household change that leaves saved scenarios outside their scenario limits", () => {
-  // Balances updated in September 2026 make 2027 the lowest retirement date the scenario limits allow.
-  // Balances updated in January 2027 make 2028 the lowest retirement date the scenario limits allow.
-  // Born in 1985, the first turns 70 in 2055.
-  // Born in 1987, the second turns 70 in 2057, after retiring in 2052.
-  // The example scenario's other values are inside the limits in 2027 too.
-  const retiringIn2027 = savedScenarioWith({
-    id: "a",
-    name: "Retire in 2027",
-    levers: {
-      people: {
-        first: { plannedRetirementYear: 2027 },
-        second: { plannedRetirementYear: 2052 },
-      },
-    },
-  });
-  const retiringIn2030 = savedScenarioWith({
-    id: "b",
-    name: "Retire in 2030",
-    levers: {
-      people: {
-        first: { plannedRetirementYear: 2030 },
-        second: { plannedRetirementYear: 2052 },
-      },
-    },
-  });
-  const twoScenarios = examplePlanWith({
-    plan: {
-      householdProfile: {
-        people: {
-          first: { retired: false, born: { year: 1985, month: 3 } },
-          second: { retired: false, born: { year: 1987, month: 8 } },
-        },
-        balanceDate: september,
-      },
-      scenarios: [retiringIn2027, retiringIn2030],
-    },
-  });
-  const januaryUpdate: PlanAction = {
-    type: "balancesUpdated",
-    householdProfile: twoScenarios.plan.householdProfile,
-    clockMonth: { year: 2027, month: 1 },
-  };
-
-  test("brings each scenario back inside its limits, in the same transition", () => {
-    expect(planReducer(twoScenarios, januaryUpdate).plan.scenarios).toEqual([
-      withFacts(retiringIn2027, {
-        levers: { people: { first: { plannedRetirementYear: 2028 } } },
-      }),
-      retiringIn2030,
-    ]);
   });
 });
 

@@ -13,7 +13,7 @@ import {
   markBalancesUpdated,
 } from "@/plan/balancesLastUpdated";
 import { examplePlanWith } from "@/plan/examplePlan.helpers.test";
-import type { HouseholdAction } from "@/plan/householdChange";
+import type { HouseholdAction } from "@/plan/householdAction";
 
 const july = { year: 2026, month: 7 };
 const september = { year: 2026, month: 9 };

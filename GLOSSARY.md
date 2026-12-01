@@ -7,8 +7,12 @@ A planner a household uses to explore when and how its members stop working, and
 ### Plans
 
 **Plan**:
-A household profile and its saved scenarios together: everything one browser keeps for the household.
+A household profile and its saved scenarios together: what a plan link carries.
 _Avoid_: Household (for the two together), file, workspace
+
+**Stored plan**:
+Everything one browser keeps for the household: the plan, the balances last updated, the plan as it was last shared, and a key made from the plan passphrase, never the passphrase itself.
+_Avoid_: Saved plan, local plan
 
 **Household profile**:
 The facts about a household that a projection starts from, such as ages, account balances, incomes and debts. Private to the household.

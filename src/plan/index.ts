@@ -1,9 +1,9 @@
 export { examplePlan } from "@/plan/examplePlan";
 export {
-  knockOnChangesOf,
+  applyHouseholdAction,
+  type ChangedScenario,
   type HouseholdAction,
-  type ScenarioKnockOnChanges,
-} from "@/plan/householdChange";
+} from "@/plan/householdAction";
 export { newPlan } from "@/plan/newPlan";
 export { planReducer, type PlanAction } from "@/plan/planReducer";
 export { loadPlan, savePlan, type PlanCopy } from "@/plan/storage";
