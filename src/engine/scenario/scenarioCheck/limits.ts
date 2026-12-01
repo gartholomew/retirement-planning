@@ -1,3 +1,4 @@
+import type { Refusal } from "@/engine/refusal";
 import { keysOf } from "@/engine/scenario/scenarioCheck/keysOf";
 
 /** The lowest and highest a value can take. */
@@ -7,12 +8,6 @@ export interface Limits {
 }
 
 export type Path = PropertyKey[];
-
-/** A value the scenario can't hold: where it is, and why. */
-export interface Refusal {
-  path: Path;
-  message: string;
-}
 
 /**
  * What checking a value against its limits gives: the refusals of any part of it, and the value brought back inside

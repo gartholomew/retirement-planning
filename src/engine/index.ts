@@ -30,6 +30,7 @@ export {
   type PersonYear,
   type Projection,
 } from "@/engine/projection";
+export type { Refusal } from "@/engine/refusal";
 export {
   deathsOf,
   newScenario,

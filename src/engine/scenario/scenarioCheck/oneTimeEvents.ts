@@ -8,6 +8,7 @@ import {
   type Partner,
   type PerPartner,
 } from "@/engine/householdProfile";
+import type { Refusal } from "@/engine/refusal";
 import type { Deaths } from "@/engine/scenario/deaths";
 import type {
   EquityPayout,
@@ -22,7 +23,6 @@ import {
   type LimitCheckResult,
   type Limits,
   type Path,
-  type Refusal,
 } from "@/engine/scenario/scenarioCheck/limits";
 
 export interface OneTimeEventLimits {

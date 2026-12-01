@@ -1,6 +1,7 @@
-import { eachPartner, newScenario, type HouseholdProfile } from "@/engine";
+import { newScenario, type HouseholdProfile } from "@/engine";
+import { markBalancesUpdatedAtBalanceDate } from "@/plan/balancesLastUpdated";
 import { SCHEMA_VERSION } from "@/plan/migrations";
-import type { BalancesLastUpdated, StoredPlan } from "@/plan/storedPlanSchema";
+import type { StoredPlan } from "@/plan/storedPlanSchema";
 
 /** The plan setup finishes with: the household profile and a first scenario with the new-scenario defaults. */
 export function newPlan(
@@ -19,19 +20,8 @@ export function newPlan(
         },
       ],
     },
-    balancesLastUpdated: balancesLastUpdatedAtBalanceDate(householdProfile),
+    balancesLastUpdated: markBalancesUpdatedAtBalanceDate(householdProfile),
     lastShare: null,
     passphraseKey: null,
-  };
-}
-
-/** Every balance marked as updated in the balance date's month, as setup marks them. */
-export function balancesLastUpdatedAtBalanceDate({
-  balanceDate,
-  mortgage,
-}: HouseholdProfile): BalancesLastUpdated {
-  return {
-    people: eachPartner(() => balanceDate),
-    mortgage: mortgage && balanceDate,
   };
 }

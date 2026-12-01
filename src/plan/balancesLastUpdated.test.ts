@@ -1,0 +1,216 @@
+import { describe, expect, test } from "vitest";
+import type { HouseholdProfile, Person, YearMonth } from "@/engine";
+import {
+  exampleProfileWith,
+  fcacExampleMortgage,
+  withFacts,
+  type DeepPartial,
+} from "@/engine/exampleHousehold.helpers.test";
+import {
+  balanceDateOf,
+  balancesLastUpdatedRefusals,
+  markBalancesUpdatedAtBalanceDate,
+  markBalancesUpdated,
+} from "@/plan/balancesLastUpdated";
+import { examplePlanWith } from "@/plan/examplePlan.helpers.test";
+import type { HouseholdAction } from "@/plan/householdChange";
+
+const july = { year: 2026, month: 7 };
+const september = { year: 2026, month: 9 };
+const october = { year: 2026, month: 10 };
+const november = { year: 2026, month: 11 };
+
+// Every balance, room left and book value above zero, so setting one to 0 changes it.
+const accountsAboveZero = {
+  rrsp: { balance: 100_000, roomLeft: 10_000 },
+  tfsa: { balance: 50_000, roomLeft: 5_000 },
+  nonRegistered: { balance: 20_000, bookValue: 15_000 },
+};
+// The first person's balances and the mortgage balance were updated in September, the second's in July.
+const before = examplePlanWith({
+  plan: {
+    householdProfile: {
+      people: { first: accountsAboveZero, second: accountsAboveZero },
+      mortgage: fcacExampleMortgage,
+      balanceDate: september,
+    },
+  },
+  balancesLastUpdated: {
+    people: { first: september, second: july },
+    mortgage: september,
+  },
+});
+
+const householdEdit = (
+  householdProfile: HouseholdProfile,
+  clockMonth: YearMonth,
+): HouseholdAction => ({
+  type: "householdEdited",
+  householdProfile,
+  clockMonth,
+});
+
+describe("a household edit", () => {
+  test("marks as updated only the people whose balances it changes", () => {
+    const edited = withFacts(before.plan.householdProfile, {
+      people: { second: { tfsa: { balance: 70_000 } } },
+    });
+    expect(
+      markBalancesUpdated(before, householdEdit(edited, november)),
+    ).toEqual({
+      people: { first: september, second: november },
+      mortgage: september,
+    });
+  });
+
+  test.each<[string, DeepPartial<Person>]>([
+    ["RRSP balance", { rrsp: { balance: 0 } }],
+    ["RRSP room left", { rrsp: { roomLeft: 0 } }],
+    ["TFSA balance", { tfsa: { balance: 0 } }],
+    ["TFSA room left", { tfsa: { roomLeft: 0 } }],
+    ["non-registered balance", { nonRegistered: { balance: 0 } }],
+    ["book value", { nonRegistered: { bookValue: 0 } }],
+  ])("counts a change to the %s as a change to balances", (_, first) => {
+    const edited = withFacts(before.plan.householdProfile, {
+      people: { first },
+    });
+    expect(
+      markBalancesUpdated(before, householdEdit(edited, november)).people,
+    ).toEqual({ first: november, second: july });
+  });
+
+  test("that changes no balance leaves the balances last updated as they were", () => {
+    const edited = withFacts(before.plan.householdProfile, {
+      spendingWhileWorking: 70_000,
+    });
+    expect(
+      markBalancesUpdated(before, householdEdit(edited, november)),
+    ).toEqual(before.balancesLastUpdated);
+  });
+
+  test("marks the mortgage balance as updated when it changes", () => {
+    const edited = withFacts(before.plan.householdProfile, {
+      mortgage: { balance: 290_000 },
+    });
+    expect(
+      markBalancesUpdated(before, householdEdit(edited, november)),
+    ).toEqual({
+      people: { first: september, second: july },
+      mortgage: november,
+    });
+  });
+
+  test("marks an added mortgage's balance as updated in the clock's month", () => {
+    const withoutMortgage = withFacts(before, {
+      plan: { householdProfile: { mortgage: null } },
+      balancesLastUpdated: { mortgage: null },
+    });
+    const edited = withFacts(withoutMortgage.plan.householdProfile, {
+      mortgage: fcacExampleMortgage,
+    });
+    expect(
+      markBalancesUpdated(withoutMortgage, householdEdit(edited, november))
+        .mortgage,
+    ).toEqual(november);
+  });
+
+  test("clears the month a removed mortgage's balance was last updated", () => {
+    const edited = withFacts(before.plan.householdProfile, { mortgage: null });
+    expect(
+      markBalancesUpdated(before, householdEdit(edited, november)).mortgage,
+    ).toBeNull();
+  });
+});
+
+describe("a balance update", () => {
+  test("marks every balance as updated in the clock's month, changed or not", () => {
+    expect(
+      markBalancesUpdated(before, {
+        type: "balancesUpdated",
+        householdProfile: before.plan.householdProfile,
+        clockMonth: november,
+      }),
+    ).toEqual({
+      people: { first: november, second: november },
+      mortgage: november,
+    });
+  });
+});
+
+describe("the balances last updated a plan starts with", () => {
+  test("are all in the balance date's month", () => {
+    const profile = exampleProfileWith({
+      balanceDate: november,
+      mortgage: fcacExampleMortgage,
+    });
+    expect(markBalancesUpdatedAtBalanceDate(profile)).toEqual({
+      people: { first: november, second: november },
+      mortgage: november,
+    });
+  });
+});
+
+describe("the month the mortgage balance was last updated", () => {
+  test("is set exactly when there's a mortgage", () => {
+    const refusalsWithMonth = (
+      hasMortgage: boolean,
+      mortgageMonth: YearMonth | null,
+    ) =>
+      balancesLastUpdatedRefusals(
+        exampleProfileWith({
+          mortgage: hasMortgage ? fcacExampleMortgage : null,
+          balanceDate: september,
+        }),
+        {
+          people: { first: september, second: september },
+          mortgage: mortgageMonth,
+        },
+      );
+    const refused = [
+      {
+        path: ["balancesLastUpdated", "mortgage"],
+        message: "Only with a mortgage",
+      },
+    ];
+    expect(refusalsWithMonth(true, september)).toEqual([]);
+    expect(refusalsWithMonth(false, null)).toEqual([]);
+    expect(refusalsWithMonth(false, september)).toEqual(refused);
+    expect(refusalsWithMonth(true, null)).toEqual(refused);
+  });
+});
+
+describe("the balance date", () => {
+  test("is the latest of the balances last updated", () => {
+    expect(
+      balanceDateOf({
+        people: { first: september, second: july },
+        mortgage: october,
+      }),
+    ).toEqual(october);
+    // Without a mortgage, the latest of the people's months.
+    expect(
+      balanceDateOf({
+        people: { first: september, second: july },
+        mortgage: null,
+      }),
+    ).toEqual(september);
+  });
+
+  test("is refused unless it's the latest of the balances last updated", () => {
+    const refusalsWithBalanceDate = (balanceDate: YearMonth) =>
+      balancesLastUpdatedRefusals(
+        exampleProfileWith({ mortgage: fcacExampleMortgage, balanceDate }),
+        { people: { first: september, second: july }, mortgage: october },
+      );
+    const refused = [
+      {
+        path: ["plan", "householdProfile", "balanceDate"],
+        message: "Must be the latest of the balances last updated",
+      },
+    ];
+    // The mortgage balance's October is the latest.
+    expect(refusalsWithBalanceDate(october)).toEqual([]);
+    expect(refusalsWithBalanceDate(september)).toEqual(refused);
+    expect(refusalsWithBalanceDate(november)).toEqual(refused);
+  });
+});
