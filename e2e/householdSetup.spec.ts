@@ -1,7 +1,7 @@
 import { expect, expectAccessible, test } from "@e2e/fixtures";
 
 test.describe("setting up the household", () => {
-  test("opens the workspace on a plan this browser keeps, after a reload too", async ({
+  test("opens the workspace on the stored plan, after a reload too", async ({
     page,
   }) => {
     // Below MUI's md breakpoint, 900px, a line names the step in place of the stepper.

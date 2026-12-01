@@ -1,7 +1,12 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
-import { examplePlan, loadPlan, newPlan, savePlan } from "@/plan";
+import {
+  exampleStoredPlan,
+  loadStoredPlan,
+  newStoredPlan,
+  saveStoredPlan,
+} from "@/plan";
 import { HouseholdSteps } from "@/ui/householdSteps";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
@@ -9,7 +14,7 @@ import { Workspace } from "@/ui/Workspace";
 
 export function App() {
   return (
-    // The chosen colour scheme goes in local storage under its own key, beside the plan. With noSsr,
+    // The chosen colour scheme goes in local storage under its own key, beside the stored plan. With noSsr,
     // MUI sets the scheme in the first render, so the first paint has it. Without, MUI waits a render
     // for hydration, which this page never does, and the light scheme shows for a frame or two.
     <ThemeProvider theme={theme} modeStorageKey="colorScheme" noSsr>
@@ -20,20 +25,25 @@ export function App() {
 }
 
 function CurrentScreen() {
-  const [browserCopy, setBrowserCopy] = useState(() => loadPlan(localStorage));
+  const [browserCopy, setBrowserCopy] = useState(() =>
+    loadStoredPlan(localStorage),
+  );
   const [chosen, setChosen] = useState<"setup" | "example" | null>(null);
   if (browserCopy.status === "opened") {
     return <Workspace storedPlan={browserCopy.storedPlan} isExample={false} />;
   }
   if (chosen === "example") {
-    return <Workspace storedPlan={examplePlan} isExample />;
+    return <Workspace storedPlan={exampleStoredPlan} isExample />;
   }
   if (chosen === "setup") {
     return (
       <HouseholdSteps
         onFinish={(householdProfile) => {
-          const storedPlan = newPlan(householdProfile, crypto.randomUUID());
-          savePlan(localStorage, storedPlan);
+          const storedPlan = newStoredPlan(
+            householdProfile,
+            crypto.randomUUID(),
+          );
+          saveStoredPlan(localStorage, storedPlan);
           setBrowserCopy({ status: "opened", storedPlan });
         }}
       />

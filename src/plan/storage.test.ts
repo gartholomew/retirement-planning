@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { examplePlan } from "@/plan/examplePlan";
-import { examplePlanWith } from "@/plan/examplePlan.helpers.test";
+import { exampleStoredPlan } from "@/plan/exampleStoredPlan";
+import { exampleStoredPlanWith } from "@/plan/exampleStoredPlan.helpers.test";
 import { SCHEMA_VERSION } from "@/plan/migrations";
-import { loadPlan, openStoredPlan, savePlan } from "@/plan/storage";
+import { loadStoredPlan, openStoredPlan, saveStoredPlan } from "@/plan/storage";
 
 // One fictional stored plan for each schema version.
 const fixtures = import.meta.glob<unknown>(
@@ -47,8 +47,8 @@ describe("a copy without a readable schema version", () => {
 
 describe("the example household", () => {
   test("opens, with something in every part of the profile", () => {
-    expect(openStoredPlan(examplePlan).status).toBe("opened");
-    const { people, mortgage } = examplePlan.plan.householdProfile;
+    expect(openStoredPlan(exampleStoredPlan).status).toBe("opened");
+    const { people, mortgage } = exampleStoredPlan.plan.householdProfile;
     const both = Object.values(people);
     for (const person of both) {
       expect(person.cppEarningsTable).toMatch(/^Year\s+Your contributions/);
@@ -61,47 +61,50 @@ describe("the example household", () => {
   });
 });
 
-describe("saving a plan", () => {
+describe("saving a stored plan", () => {
   test("and loading it gives it back unchanged", () => {
     const storage = storageHolding(null);
-    savePlan(storage, examplePlan);
-    expect(loadPlan(storage)).toEqual({
+    saveStoredPlan(storage, exampleStoredPlan);
+    expect(loadStoredPlan(storage)).toEqual({
       status: "opened",
-      storedPlan: examplePlan,
+      storedPlan: exampleStoredPlan,
     });
   });
 
   test("that fails validation throws, so storage keeps one the next load opens", () => {
-    const storage = storageHolding(JSON.stringify(examplePlan));
-    const broken = examplePlanWith({
+    const storage = storageHolding(JSON.stringify(exampleStoredPlan));
+    const broken = exampleStoredPlanWith({
       plan: { householdProfile: { spendingWhileWorking: Number.NaN } },
     });
     expect(() => {
-      savePlan(storage, broken);
+      saveStoredPlan(storage, broken);
     }).toThrow();
-    expect(storage.text).toBe(JSON.stringify(examplePlan));
+    expect(storage.text).toBe(JSON.stringify(exampleStoredPlan));
   });
 });
 
-describe("loading a plan", () => {
+describe("loading a stored plan", () => {
   test("with nothing stored finds none", () => {
-    expect(loadPlan(storageHolding(null))).toEqual({ status: "none" });
+    expect(loadStoredPlan(storageHolding(null))).toEqual({ status: "none" });
   });
 
   test.each([
     ["can't be read", '{"schemaVersion": 1, "plan": '],
-    ["fails validation", JSON.stringify({ ...examplePlan, passphraseKey: "" })],
+    [
+      "fails validation",
+      JSON.stringify({ ...exampleStoredPlan, passphraseKey: "" }),
+    ],
   ])(
     "refuses a stored copy that %s and leaves it untouched",
     (_reason, text) => {
       const storage = storageHolding(text);
-      expect(loadPlan(storage).status).toBe("refused");
+      expect(loadStoredPlan(storage).status).toBe("refused");
       expect(storage.text).toBe(text);
     },
   );
 });
 
-// A browser's local storage, holding one plan.
+// A browser's local storage, holding one stored plan.
 function storageHolding(text: string | null) {
   const storage = {
     text,

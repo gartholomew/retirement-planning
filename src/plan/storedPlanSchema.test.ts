@@ -1,9 +1,9 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { z } from "@/engine";
 import {
-  examplePlanWith,
+  exampleStoredPlanWith,
   savedScenarioWith,
-} from "@/plan/examplePlan.helpers.test";
+} from "@/plan/exampleStoredPlan.helpers.test";
 import { SCHEMA_VERSION } from "@/plan/migrations";
 import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
 
@@ -31,7 +31,7 @@ describe("a saved scenario", () => {
         levers: { people: { first: { plannedRetirementYear } } },
       });
     // 2026 is the balance date's year, which has begun.
-    const plan = examplePlanWith({
+    const storedPlan = exampleStoredPlanWith({
       plan: {
         householdProfile: { balanceDate: { year: 2026, month: 9 } },
         scenarios: [
@@ -40,7 +40,7 @@ describe("a saved scenario", () => {
         ],
       },
     });
-    expect(storedPlanSchema.safeParse(plan).error?.issues).toMatchObject([
+    expect(storedPlanSchema.safeParse(storedPlan).error?.issues).toMatchObject([
       {
         path: [
           "plan",
@@ -58,7 +58,7 @@ describe("a saved scenario", () => {
   test("is refused when an earlier scenario has its id", () => {
     const issuesWithIds = (...ids: string[]) =>
       storedPlanSchema.safeParse(
-        examplePlanWith({
+        exampleStoredPlanWith({
           plan: { scenarios: ids.map((id) => savedScenarioWith({ id })) },
         }),
       ).error?.issues;
@@ -73,14 +73,14 @@ describe("the balances last updated", () => {
   test("are refused where they don't fit the household profile", () => {
     // A month for the mortgage balance, in a household without a mortgage.
     const september = { year: 2026, month: 9 };
-    const plan = examplePlanWith({
+    const storedPlan = exampleStoredPlanWith({
       plan: { householdProfile: { mortgage: null, balanceDate: september } },
       balancesLastUpdated: {
         people: { first: september, second: september },
         mortgage: september,
       },
     });
-    expect(storedPlanSchema.safeParse(plan).error?.issues).toMatchObject([
+    expect(storedPlanSchema.safeParse(storedPlan).error?.issues).toMatchObject([
       { path: ["balancesLastUpdated", "mortgage"] },
     ]);
   });
