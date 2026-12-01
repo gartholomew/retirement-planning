@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { partners, type Partner } from "@/engine";
+import { dollarFormat } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
 import {
-  dollarFormat,
   personLabel,
   personPath,
   type HouseholdDraft,

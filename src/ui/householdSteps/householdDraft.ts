@@ -100,13 +100,6 @@ export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
   people[partner].name.trim() ||
   (partner === "first" ? "First person" : "Second person");
 
-/** Dollars as the steps show them: whole dollars, such as $72,000. */
-export const dollarFormat: Intl.NumberFormatOptions = {
-  style: "currency",
-  currency: "CAD",
-  maximumFractionDigits: 0,
-};
-
 /** Each field the planner needs that's still blank, by its path, with its message. */
 function missingFields({
   people,

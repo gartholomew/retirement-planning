@@ -53,6 +53,29 @@ for (const colorScheme of ["light", "dark"] as const) {
 
       expect(await page.evaluate(() => localStorage.length)).toBe(0);
     });
+
+    test("shows whether the money lasts", async ({ page }) => {
+      await page.goto("/");
+      await page
+        .getByRole("button", { name: "Explore the example household" })
+        .click();
+
+      await expect(
+        page.getByRole("heading", { level: 2, name: "Does the money last?" }),
+      ).toBeVisible();
+      await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
+      // The engine's committed figures test pins the figures. This pins the words and the money's rounding, to $100.
+      await expect(page.getByText(/^Lasts to \d{4}$/)).toBeVisible();
+      await expect(
+        page.getByText(/^Lowest: \$[\d,]+00 in \d{4}$/),
+      ).toBeVisible();
+      await expect(
+        page.getByText(
+          /^Left at end: \$[\d,]+00 \(\$[\d,]+00 untaxed RRSP\/RRIF\), before estate costs$/,
+        ),
+      ).toBeVisible();
+      await expectAccessible(page);
+    });
   });
 }
 

@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import type { StoredPlan } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
+import { HeadlineCard } from "@/ui/HeadlineCard";
 
 /** The scenario tabs over the levers panel and the results. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
@@ -18,6 +19,9 @@ export function Workspace({
   isExample: boolean;
 }) {
   const [leversOpen, setLeversOpen] = useState(false);
+  const { householdProfile, scenarios } = storedPlan.plan;
+  const selectedTab = 0;
+  const selectedScenario = scenarios[selectedTab];
   const levers = <Box sx={{ p: 2 }} />;
   return (
     <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
@@ -34,12 +38,12 @@ export function Workspace({
         {/* The tabs scroll, so the colour scheme menu keeps its place at the end on a phone. */}
         <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
           <Tabs
-            value={0}
+            value={selectedTab}
             aria-label="Scenarios"
             variant="scrollable"
             sx={{ flex: 1, minWidth: 0 }}
           >
-            {storedPlan.plan.scenarios.map(({ id, name }) => (
+            {scenarios.map(({ id, name }) => (
               <Tab key={id} label={name} />
             ))}
           </Tabs>
@@ -65,6 +69,12 @@ export function Workspace({
           {levers}
         </Box>
         <Box component="main" sx={{ p: 2, minWidth: 0 }}>
+          {selectedScenario && (
+            <HeadlineCard
+              householdProfile={householdProfile}
+              scenario={selectedScenario}
+            />
+          )}
           <Fab
             variant="extended"
             color="primary"

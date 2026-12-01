@@ -8,9 +8,9 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { partners } from "@/engine";
+import { dollarFormat } from "@/ui/dollarFormat";
 import type { StepProps } from "@/ui/householdSteps/topics";
 import {
-  dollarFormat,
   personLabel,
   personPath,
   type PersonDraft,
