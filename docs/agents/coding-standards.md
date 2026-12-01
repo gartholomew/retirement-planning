@@ -8,7 +8,7 @@ Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceD
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
-A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Review searches the whole change for the old word.
+A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Review searches the whole change for the old word.
 
 A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
@@ -17,6 +17,8 @@ A type's parts follow the glossary's. A glossary concept cut out of a bigger typ
 ## Modules and imports
 
 A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/scenario`. Inside a module, its files and tests import its internals freely. Any test may also import any module's test helpers directly. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
+
+A helper stays in the file that uses it until a second file needs it. A one-line literal, such as `{ refusals: [], insideLimits: x }`, is written in place: a helper for it is one more way to do the same thing.
 
 Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative path.
 
