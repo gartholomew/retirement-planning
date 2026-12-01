@@ -1,8 +1,4 @@
 export {
-  deathAgeToDieIn,
-  maxDeathAge,
-} from "@/engine/householdProfile/deathAge";
-export {
   householdProfileSchema,
   type EmployerShares,
   type HouseholdProfile,

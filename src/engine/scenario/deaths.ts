@@ -1,3 +1,4 @@
+import { deathYearOf } from "@/engine/deathAge";
 import {
   eachPartner,
   type HouseholdProfile,
@@ -5,7 +6,7 @@ import {
 } from "@/engine/householdProfile";
 import type { Scenario } from "@/engine/scenario/scenario";
 
-/** When each person dies: on 31 December of the year they reach their death age. */
+/** When each person dies. */
 export interface Deaths {
   yearByPerson: PerPartner<number>;
   /** The year of the last death, whoever's it is. */
@@ -16,8 +17,8 @@ export function deathsOf(
   { people }: HouseholdProfile,
   { assumptions }: Scenario,
 ): Deaths {
-  const yearByPerson = eachPartner(
-    (partner) => people[partner].born.year + assumptions.deathAges[partner],
+  const yearByPerson = eachPartner((partner) =>
+    deathYearOf(people[partner].born, assumptions.deathAges[partner]),
   );
   return {
     yearByPerson,

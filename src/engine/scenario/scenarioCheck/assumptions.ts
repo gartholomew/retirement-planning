@@ -1,8 +1,7 @@
 import type { YearMonth } from "@/engine/dates";
+import { deathAgeToDieIn, maxDeathAge } from "@/engine/deathAge";
 import {
-  deathAgeToDieIn,
   eachPartner,
-  maxDeathAge,
   partners,
   type HouseholdProfile,
   type Partner,
@@ -48,7 +47,7 @@ export function assumptionLimits(
         deaths.yearByPerson,
       );
       return {
-        min: deathAgeToDieIn(people[partner], lastYear),
+        min: deathAgeToDieIn(people[partner].born, lastYear),
         max: maxDeathAge,
       };
     }),

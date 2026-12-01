@@ -4,12 +4,12 @@ export {
   yearMonthSchema,
   type YearMonth,
 } from "@/engine/dates";
+export { deathAgeToDieIn } from "@/engine/deathAge";
 export {
   exampleHouseholdProfile,
   exampleScenario,
 } from "@/engine/exampleHousehold";
 export {
-  deathAgeToDieIn,
   eachPartner,
   householdProfileSchema,
   partners,
