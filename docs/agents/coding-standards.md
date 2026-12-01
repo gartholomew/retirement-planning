@@ -20,7 +20,9 @@ A module is a directory with an `index.ts`. The index exports the module's publi
 
 Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative path.
 
-Lint enforces both rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it.
+The engine's modules import one way: the scenario uses the household profile, and the projection uses both.
+
+Lint enforces these rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it, unless it joins the engine's import order.
 
 The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps.
 

@@ -9,5 +9,8 @@ subject=$(grep -v -m 1 -e '^#' -e '^[[:space:]]*$' "$1")
 case $subject in
   # Git writes these subjects itself when main is merged into a branch under review.
   "Merge branch '"* | "Merge remote-tracking branch '"*) ;;
+  # A fixup commit, even of a fixup, is checked by the subject of the commit git rebase --autosquash folds it into.
+  # A squash! or amend! commit stays refused, because the rebase writes its final message where no hook runs.
+  "fixup! "*) scripts/conventional-commit.sh "$(printf '%s' "$subject" | sed 's/^\(fixup! \)*//')" || exit 1 ;;
   *) scripts/conventional-commit.sh "$subject" || exit 1 ;;
 esac
