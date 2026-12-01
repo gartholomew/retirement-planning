@@ -16,7 +16,8 @@ export interface Refusal {
 
 /**
  * What checking a value against its limits gives: the refusals of any part of it, and the value brought back inside
- * them.
+ * them. A rule that brings a value inside its limits returns its refusals beside that value, rather than recording
+ * them on the side, as docs/adr/0005-scenario-check-rules-return-refusals-and-value.md explains.
  */
 export interface LimitCheckResult<T> {
   refusals: Refusal[];
