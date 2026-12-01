@@ -9,12 +9,11 @@ import {
 import type { Levers, PersonLevers } from "@/engine/scenario/scenario";
 import {
   clamp,
-  passedCheck,
   recordCheck,
   refusalsUnlessInsideLimits,
   valueCheck,
   valueCheckByKey,
-  type LimitCheck,
+  type LimitCheckResult,
   type Limits,
   type Path,
 } from "@/engine/scenario/scenarioCheck/limits";
@@ -50,7 +49,7 @@ export function leversCheck(
   { people }: HouseholdProfile,
   levers: Levers,
   limits: LeverLimits,
-): LimitCheck<Levers> {
+): LimitCheckResult<Levers> {
   return recordCheck({
     solvedFor: solvedForCheck(levers.solvedFor, limits),
     retirementSpending: valueCheck(
@@ -97,13 +96,13 @@ function personLeverLimits(
 function solvedForCheck(
   solvedFor: Levers["solvedFor"],
   { people }: LeverLimits,
-): LimitCheck<Levers["solvedFor"]> {
+): LimitCheckResult<Levers["solvedFor"]> {
   // Only someone still working has limits on their retirement date.
   const someoneWorking = partners.some(
     (partner) => people[partner].plannedRetirementYear !== null,
   );
   if (solvedFor !== "earliestRetirementDate" || someoneWorking)
-    return passedCheck(solvedFor);
+    return { refusals: [], insideLimits: solvedFor };
   return {
     refusals: [
       {
@@ -120,7 +119,7 @@ function personLeversCheck(
   personLevers: PersonLevers,
   { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
   path: Path,
-): LimitCheck<PersonLevers> {
+): LimitCheckResult<PersonLevers> {
   return recordCheck({
     plannedRetirementYear: retirementYearCheck(
       person,
@@ -141,7 +140,7 @@ function retirementYearCheck(
   retirementYear: number | null,
   yearLimits: Limits | null,
   path: Path,
-): LimitCheck<number | null> {
+): LimitCheckResult<number | null> {
   if (yearLimits)
     return {
       refusals: refusalsUnlessInsideLimits(yearLimits, retirementYear, path),

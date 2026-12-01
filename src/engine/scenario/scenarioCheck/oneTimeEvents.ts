@@ -17,11 +17,9 @@ import type {
   OneTimeEvents,
 } from "@/engine/scenario/scenario";
 import {
-  listCheck,
-  passedCheck,
   recordCheck,
   valueCheck,
-  type LimitCheck,
+  type LimitCheckResult,
   type Limits,
   type Path,
   type Refusal,
@@ -87,7 +85,7 @@ export function lowestDeathAgeByPerson(
 export function oneTimeEventsCheck(
   { equityPayout, mortgagePrepayments, oneTimeCosts }: OneTimeEvents,
   limits: OneTimeEventLimits,
-): LimitCheck<OneTimeEvents> {
+): LimitCheckResult<OneTimeEvents> {
   return recordCheck({
     equityPayout: equityPayoutCheck(equityPayout, limits.equityPayoutYear),
     mortgagePrepayments: prepaymentsCheck(
@@ -153,8 +151,8 @@ function latestYearNeedingThemAlive(
 function equityPayoutCheck(
   payout: EquityPayout | null,
   yearLimitsByHolder: PerPartner<Limits | null>,
-): LimitCheck<EquityPayout | null> {
-  if (!payout) return passedCheck(null);
+): LimitCheckResult<EquityPayout | null> {
+  if (!payout) return { refusals: [], insideLimits: null };
   const yearLimits = yearLimitsByHolder[payout.holder];
   if (!yearLimits)
     return {
@@ -176,7 +174,7 @@ function equityPayoutCheck(
 function prepaymentsCheck(
   prepayments: MortgagePrepayment[],
   yearLimits: Limits | null,
-): LimitCheck<MortgagePrepayment[]> {
+): LimitCheckResult<MortgagePrepayment[]> {
   const path = ["oneTimeEvents", "mortgagePrepayments"];
   if (!yearLimits)
     return {
@@ -213,7 +211,7 @@ function oneTimeEventCheck<T extends OneTimeEvent>(
   oneTimeEvent: T,
   yearLimits: Limits,
   path: Path,
-): LimitCheck<T | null> {
+): LimitCheckResult<T | null> {
   const { refusals, insideLimits: year } = valueCheck(
     yearLimits,
     oneTimeEvent.year,
@@ -225,6 +223,21 @@ function oneTimeEventCheck<T extends OneTimeEvent>(
   const dropped =
     oneTimeEvent.year < yearLimits.min || yearLimits.max < yearLimits.min;
   return { refusals, insideLimits: dropped ? null : { ...oneTimeEvent, year } };
+}
+
+/**
+ * Each one-time event's refusals, in order, and the one-time events inside their limits, leaving out each one
+ * dropped.
+ */
+function listCheck<T extends OneTimeEvent>(
+  results: LimitCheckResult<T | null>[],
+): LimitCheckResult<T[]> {
+  return {
+    refusals: results.flatMap(({ refusals }) => refusals),
+    insideLimits: results.flatMap(({ insideLimits }) =>
+      insideLimits === null ? [] : [insideLimits],
+    ),
+  };
 }
 
 /** A prepayment in the same year as an earlier one is refused. */

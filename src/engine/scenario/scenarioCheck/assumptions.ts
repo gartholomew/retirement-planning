@@ -8,7 +8,7 @@ import type { Assumptions } from "@/engine/scenario/scenario";
 import {
   recordCheck,
   valueCheckByKey,
-  type LimitCheck,
+  type LimitCheckResult,
   type Limits,
 } from "@/engine/scenario/scenarioCheck/limits";
 
@@ -45,7 +45,7 @@ export function assumptionLimits(
 export function assumptionsCheck(
   assumptions: Assumptions,
   { deathAges, ...otherLimits }: AssumptionLimits,
-): LimitCheck<Assumptions> {
+): LimitCheckResult<Assumptions> {
   return recordCheck({
     ...valueCheckByKey(assumptions, otherLimits, ["assumptions"]),
     deathAges: recordCheck(
