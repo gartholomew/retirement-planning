@@ -10,6 +10,7 @@ import {
   type LeverLimits,
 } from "@/engine/scenario/scenarioCheck/levers";
 import {
+  lowestDeathAgeByPerson,
   oneTimeEventLimits,
   type OneTimeEventLimits,
 } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
@@ -29,7 +30,10 @@ export function scenarioLimits(
   const deaths = deathsOf(profile, scenario);
   return {
     levers: leverLimits(profile),
-    assumptions: assumptionLimits(profile, scenario.oneTimeEvents, deaths),
+    assumptions: assumptionLimits(
+      profile,
+      lowestDeathAgeByPerson(profile, scenario.oneTimeEvents, deaths),
+    ),
     oneTimeEvents: oneTimeEventLimits(profile, deaths),
   };
 }
