@@ -12,6 +12,8 @@ A name says what its value is, in words a reader already knows: `householdBalanc
 
 A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
+A type's parts follow the glossary's. A glossary concept cut out of a bigger type is a part that type is missing, so the type gets it as a field: `Levers` began as a `Pick` of three `Scenario` fields, and is now `Scenario`'s `levers`.
+
 ## Modules and imports
 
 A module is a directory with an `index.ts`. The index exports the module's public interface, and every other file in the directory is internal. Code outside a module imports only `@/<module>`, never a file inside it. A module nested in another is one of that module's internals: outside `src/engine`, code imports `@/engine`, never `@/engine/schema`. Inside a module, its files and tests import its internals freely. Any test may also import any module's test helpers directly. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
