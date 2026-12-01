@@ -1,18 +1,15 @@
 import { maxDeathAge } from "@/engine/deathAge";
 import {
   eachPartner,
-  partners,
   type HouseholdProfile,
   type PerPartner,
 } from "@/engine/householdProfile";
 import type { Assumptions } from "@/engine/scenario/scenario";
 import {
-  clamp,
-  refusalsUnlessEachInsideLimits,
-  refusalsUnlessInsideLimits,
-  valuesInsideLimits,
+  recordCheck,
+  valueCheckByKey,
+  type LimitCheck,
   type Limits,
-  type Refusal,
 } from "@/engine/scenario/scenarioCheck/limits";
 
 export type AssumptionLimits = Record<
@@ -45,34 +42,19 @@ export function assumptionLimits(
   };
 }
 
-export function assumptionRefusals(
+export function assumptionsCheck(
   assumptions: Assumptions,
   { deathAges, ...otherLimits }: AssumptionLimits,
-): Refusal[] {
-  return [
-    ...refusalsUnlessEachInsideLimits(assumptions, otherLimits, [
-      "assumptions",
-    ]),
-    ...partners.flatMap((partner) =>
-      refusalsUnlessInsideLimits(
-        deathAges[partner],
-        assumptions.deathAges[partner],
-        ["assumptions", "deathAges", partner],
-      ),
+): LimitCheck<Assumptions> {
+  return recordCheck({
+    ...valueCheckByKey(assumptions, otherLimits, ["assumptions"]),
+    deathAges: recordCheck(
+      valueCheckByKey(assumptions.deathAges, deathAges, [
+        "assumptions",
+        "deathAges",
+      ]),
     ),
-  ];
-}
-
-export function assumptionsInsideLimits(
-  assumptions: Assumptions,
-  { deathAges, ...otherLimits }: AssumptionLimits,
-): Assumptions {
-  return {
-    ...valuesInsideLimits(assumptions, otherLimits),
-    deathAges: eachPartner((partner) =>
-      clamp(assumptions.deathAges[partner], deathAges[partner]),
-    ),
-  };
+  });
 }
 
 // The same for every household.

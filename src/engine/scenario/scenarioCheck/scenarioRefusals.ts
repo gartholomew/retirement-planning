@@ -1,8 +1,11 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
 import { scenarioSchema, type Scenario } from "@/engine/scenario/scenario";
-import { assumptionRefusals } from "@/engine/scenario/scenarioCheck/assumptions";
-import { leverRefusals } from "@/engine/scenario/scenarioCheck/levers";
-import { oneTimeEventRefusals } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
+import { assumptionsCheck } from "@/engine/scenario/scenarioCheck/assumptions";
+import { leversCheck } from "@/engine/scenario/scenarioCheck/levers";
+import {
+  idAndAmountRefusals,
+  oneTimeEventsCheck,
+} from "@/engine/scenario/scenarioCheck/oneTimeEvents";
 import type { Refusal } from "@/engine/scenario/scenarioCheck/limits";
 import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
 import { z } from "@/engine/zod";
@@ -18,9 +21,11 @@ export function scenarioRefusals(
     return result.error.issues.map(({ path, message }) => ({ path, message }));
   const limits = scenarioLimits(profile, scenario);
   return [
-    ...leverRefusals(scenario.levers, limits.levers),
-    ...assumptionRefusals(scenario.assumptions, limits.assumptions),
-    ...oneTimeEventRefusals(scenario.oneTimeEvents, limits.oneTimeEvents),
+    ...leversCheck(profile, scenario.levers, limits.levers).refusals,
+    ...assumptionsCheck(scenario.assumptions, limits.assumptions).refusals,
+    ...oneTimeEventsCheck(scenario.oneTimeEvents, limits.oneTimeEvents)
+      .refusals,
+    ...idAndAmountRefusals(scenario.oneTimeEvents),
   ];
 }
 

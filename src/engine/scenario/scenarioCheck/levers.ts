@@ -9,12 +9,14 @@ import {
 import type { Levers, PersonLevers } from "@/engine/scenario/scenario";
 import {
   clamp,
-  refusalsUnlessEachInsideLimits,
+  passedCheck,
+  recordCheck,
   refusalsUnlessInsideLimits,
-  valuesInsideLimits,
+  valueCheck,
+  valueCheckByKey,
+  type LimitCheck,
   type Limits,
   type Path,
-  type Refusal,
 } from "@/engine/scenario/scenarioCheck/limits";
 
 export interface LeverLimits {
@@ -44,43 +46,29 @@ export function leverLimits({
   };
 }
 
-export function leverRefusals(levers: Levers, limits: LeverLimits): Refusal[] {
-  return [
-    ...solvedForRefusals(levers, limits),
-    ...refusalsUnlessInsideLimits(
+export function leversCheck(
+  { people }: HouseholdProfile,
+  levers: Levers,
+  limits: LeverLimits,
+): LimitCheck<Levers> {
+  return recordCheck({
+    solvedFor: solvedForCheck(levers.solvedFor, limits),
+    retirementSpending: valueCheck(
       limits.retirementSpending,
       levers.retirementSpending,
       ["levers", "retirementSpending"],
     ),
-    ...partners.flatMap((partner) =>
-      personLeverRefusals(levers.people[partner], limits.people[partner], [
-        "levers",
-        "people",
-        partner,
-      ]),
-    ),
-  ];
-}
-
-export function leversInsideLimits(
-  { people }: HouseholdProfile,
-  levers: Levers,
-  limits: LeverLimits,
-): Levers {
-  return {
-    solvedFor: solvedForInsideLimits(levers, limits),
-    retirementSpending: clamp(
-      levers.retirementSpending,
-      limits.retirementSpending,
-    ),
-    people: eachPartner((partner) =>
-      personLeversInsideLimits(
-        people[partner],
-        levers.people[partner],
-        limits.people[partner],
+    people: recordCheck(
+      eachPartner((partner) =>
+        personLeversCheck(
+          people[partner],
+          levers.people[partner],
+          limits.people[partner],
+          ["levers", "people", partner],
+        ),
       ),
     ),
-  };
+  });
 }
 
 function personLeverLimits(
@@ -102,93 +90,71 @@ function personLeverLimits(
   };
 }
 
-function solvedForRefusals(
-  { solvedFor }: Levers,
-  limits: LeverLimits,
-): Refusal[] {
-  return noDateToSolveFor(solvedFor, limits)
-    ? [
-        {
-          path: ["levers", "solvedFor"],
-          message: "No retirement date to solve for",
-        },
-      ]
-    : [];
-}
-
-/** It solves for spending instead, as a new scenario does. */
-function solvedForInsideLimits(
-  { solvedFor }: Levers,
-  limits: LeverLimits,
-): Levers["solvedFor"] {
-  return noDateToSolveFor(solvedFor, limits)
-    ? "sustainableSpending"
-    : solvedFor;
-}
-
-function personLeverRefusals(
-  personLevers: PersonLevers,
-  { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
-  path: Path,
-): Refusal[] {
-  return [
-    ...retirementYearRefusals(
-      personLevers.plannedRetirementYear,
-      plannedRetirementYear,
-      [...path, "plannedRetirementYear"],
-    ),
-    ...refusalsUnlessEachInsideLimits(personLevers, otherLimits, path),
-  ];
-}
-
-function personLeversInsideLimits(
-  person: Person,
-  personLevers: PersonLevers,
-  { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
-): PersonLevers {
-  return {
-    ...valuesInsideLimits(personLevers, otherLimits),
-    plannedRetirementYear: retirementYearInsideLimits(
-      person,
-      personLevers.plannedRetirementYear,
-      plannedRetirementYear,
-    ),
-  };
-}
-
-/** A working person's retirement date is inside its limits. Someone already retired has neither. */
-function retirementYearRefusals(
-  retirementYear: number | null,
-  yearLimits: Limits | null,
-  path: Path,
-): Refusal[] {
-  if (yearLimits)
-    return refusalsUnlessInsideLimits(yearLimits, retirementYear, path);
-  return retirementYear === null
-    ? []
-    : [{ path, message: "None for someone already retired" }];
-}
-
-/** Someone already retired has none. Someone working with none retires in the year they turn 65. */
-function retirementYearInsideLimits(
-  { born }: Person,
-  retirementYear: number | null,
-  yearLimits: Limits | null,
-): number | null {
-  return yearLimits && clamp(retirementYear ?? born.year + 65, yearLimits);
-}
-
-/** Solving for the earliest retirement date needs someone still working. */
-const noDateToSolveFor = (
+/**
+ * Solving for the earliest retirement date needs someone still working. With no one working, it solves for spending
+ * instead, as a new scenario does.
+ */
+function solvedForCheck(
   solvedFor: Levers["solvedFor"],
   { people }: LeverLimits,
-) => {
+): LimitCheck<Levers["solvedFor"]> {
   // Only someone still working has limits on their retirement date.
   const someoneWorking = partners.some(
     (partner) => people[partner].plannedRetirementYear !== null,
   );
-  return solvedFor === "earliestRetirementDate" && !someoneWorking;
-};
+  if (solvedFor !== "earliestRetirementDate" || someoneWorking)
+    return passedCheck(solvedFor);
+  return {
+    refusals: [
+      {
+        path: ["levers", "solvedFor"],
+        message: "No retirement date to solve for",
+      },
+    ],
+    insideLimits: "sustainableSpending",
+  };
+}
+
+function personLeversCheck(
+  person: Person,
+  personLevers: PersonLevers,
+  { plannedRetirementYear, ...otherLimits }: PersonLeverLimits,
+  path: Path,
+): LimitCheck<PersonLevers> {
+  return recordCheck({
+    plannedRetirementYear: retirementYearCheck(
+      person,
+      personLevers.plannedRetirementYear,
+      plannedRetirementYear,
+      [...path, "plannedRetirementYear"],
+    ),
+    ...valueCheckByKey(personLevers, otherLimits, path),
+  });
+}
+
+/**
+ * A working person's retirement date is inside its limits, and a missing one changes to the year they turn 65. Someone
+ * already retired has none.
+ */
+function retirementYearCheck(
+  { born }: Person,
+  retirementYear: number | null,
+  yearLimits: Limits | null,
+  path: Path,
+): LimitCheck<number | null> {
+  if (yearLimits)
+    return {
+      refusals: refusalsUnlessInsideLimits(yearLimits, retirementYear, path),
+      insideLimits: clamp(retirementYear ?? born.year + 65, yearLimits),
+    };
+  return {
+    refusals:
+      retirementYear === null
+        ? []
+        : [{ path, message: "None for someone already retired" }],
+    insideLimits: null,
+  };
+}
 
 // The same for every household.
 const fixedLimits = {
