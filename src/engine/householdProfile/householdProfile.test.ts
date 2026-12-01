@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, expectTypeOf, test } from "vitest";
 import {
   exampleProfileWith,
   fcacExampleMortgage,
@@ -7,6 +7,7 @@ import {
   householdProfileSchema,
   type HouseholdProfile,
 } from "@/engine/householdProfile/householdProfile";
+import type { z } from "@/engine/zod";
 
 // The fields a profile is refused on, as dotted paths.
 const refusedFields = (profile: HouseholdProfile) =>
@@ -15,6 +16,15 @@ const refusedFields = (profile: HouseholdProfile) =>
     .error?.issues.map(({ path }) => path.join(".")) ?? [];
 
 const balanceDate = { year: 2026, month: 9 };
+
+describe("the household profile schema", () => {
+  // tsc checks this, so the documented interface and the schema can't drift apart.
+  test("parses to exactly the HouseholdProfile type", () => {
+    expectTypeOf<
+      z.infer<typeof householdProfileSchema>
+    >().toEqualTypeOf<HouseholdProfile>();
+  });
+});
 
 describe("numbers", () => {
   test.each([Number.NaN, Infinity, -Infinity])("keep out %s", (balance) => {
