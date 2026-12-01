@@ -105,8 +105,8 @@ export function oneTimeEventsCheck(
 }
 
 /**
- * A prepayment below the minimum, and an id an earlier prepayment or one-time cost in its list has. No household change
- * can break these rules, so they need no knock-on change.
+ * A prepayment below the minimum, and an id an earlier prepayment or one-time cost in its list has. No change to the
+ * household profile can break these rules, so they need no knock-on change.
  */
 export function idAndAmountRefusals({
   mortgagePrepayments,

@@ -10,7 +10,7 @@ import {
   type Refusal,
   type YearMonth,
 } from "@/engine";
-import type { HouseholdAction } from "@/plan/householdChange";
+import type { HouseholdAction } from "@/plan/householdAction";
 import type { StoredPlan } from "@/plan/storedPlanSchema";
 
 /** The month each person's balances, and the mortgage balance, were last updated. The latest is the balance date. */

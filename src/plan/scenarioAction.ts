@@ -8,14 +8,14 @@ export type ScenarioAction =
   | { type: "scenarioDuplicated"; id: string; copyId: string }
   | { type: "scenarioDeleted"; id: string };
 
-export function scenariosChanged(
-  state: StoredPlan,
+export function applyScenarioAction(
+  storedPlan: StoredPlan,
   action: ScenarioAction,
 ): StoredPlan {
-  const { scenarios } = state.plan;
+  const { scenarios } = storedPlan.plan;
   const withScenarios = (next: SavedScenario[]): StoredPlan => ({
-    ...state,
-    plan: { ...state.plan, scenarios: next },
+    ...storedPlan,
+    plan: { ...storedPlan.plan, scenarios: next },
   });
   switch (action.type) {
     case "scenarioEdited":
@@ -35,7 +35,7 @@ export function scenariosChanged(
     }
     case "scenarioRenamed": {
       const name = action.name.trim();
-      if (!name) return state;
+      if (!name) return storedPlan;
       return withScenarios(
         scenarios.map((scenario) =>
           scenario.id === action.id ? { ...scenario, name } : scenario,
@@ -45,7 +45,7 @@ export function scenariosChanged(
     case "scenarioDuplicated": {
       const i = scenarios.findIndex(({ id }) => id === action.id);
       const original = scenarios[i];
-      if (!original) return state;
+      if (!original) return storedPlan;
       const copy = {
         ...original,
         id: action.copyId,
@@ -54,7 +54,7 @@ export function scenariosChanged(
       return withScenarios(scenarios.toSpliced(i + 1, 0, copy));
     }
     case "scenarioDeleted":
-      if (scenarios.length === 1) return state;
+      if (scenarios.length === 1) return storedPlan;
       return withScenarios(scenarios.filter(({ id }) => id !== action.id));
   }
 }
