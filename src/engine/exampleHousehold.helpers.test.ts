@@ -1,13 +1,12 @@
+import { deathAgeToDieIn } from "@/engine/deathAge";
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
-import { newScenario } from "@/engine/newScenario";
 import {
-  deathAgeToDieIn,
   eachPartner,
   householdProfileSchema,
   type HouseholdProfile,
   type Mortgage,
-  type Scenario,
-} from "@/engine/schema";
+} from "@/engine/householdProfile";
+import { newScenario, type Scenario } from "@/engine/scenario";
 
 // Test helpers. A test names every fact its expectations depend on, by value or by a name such as `bothRetired`. The
 // example household's profile, and the new scenario for the profile a test builds, fill in the rest. The example
@@ -50,7 +49,7 @@ export const bothDyingIn =
   (profile: HouseholdProfile): DeepPartial<Scenario> => ({
     assumptions: {
       deathAges: eachPartner((partner) =>
-        deathAgeToDieIn(profile.people[partner], year),
+        deathAgeToDieIn(profile.people[partner].born, year),
       ),
     },
   });

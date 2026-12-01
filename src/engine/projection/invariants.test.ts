@@ -1,9 +1,9 @@
 import { describe, expect, test } from "vitest";
 import { exampleScenario } from "@/engine/exampleHousehold";
 import { testHouseholds } from "@/engine/exampleHousehold.helpers.test";
-import { newScenario } from "@/engine/newScenario";
+import { newScenario } from "@/engine/scenario";
 import { runScenario } from "@/engine/projection/runScenario";
-import { partners } from "@/engine/schema";
+import { partners } from "@/engine/householdProfile";
 
 // What holds in every year of every test household's projection. toBeCloseTo checks to the cent by default.
 describe.each(Object.entries(testHouseholds))(

@@ -1,4 +1,4 @@
-import type { HouseholdProfile, Partner } from "@/engine/schema";
+import type { HouseholdProfile, Partner } from "@/engine/householdProfile";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
 /** A person's career pay, which rises with wages until their retirement date. */

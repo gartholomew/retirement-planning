@@ -1,4 +1,4 @@
-import { eachPartner, type PerPartner } from "@/engine/schema";
+import { eachPartner, type PerPartner } from "@/engine/householdProfile";
 
 export type AccountKind = "rrsp" | "tfsa" | "nonRegistered";
 export type PerAccount<T> = Record<AccountKind, T>;

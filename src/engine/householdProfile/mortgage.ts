@@ -1,4 +1,5 @@
-import type { Mortgage, YearMonth } from "@/engine/schema";
+import type { YearMonth } from "@/engine/dates";
+import type { Mortgage } from "@/engine/householdProfile/householdProfile";
 
 export function interestPerPayment({
   balance,

@@ -1,13 +1,13 @@
-import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import type { Scenario } from "@/engine/schema/scenario";
-import { assumptionsInsideLimits } from "@/engine/schema/scenarioCheck/assumptions";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario/scenario";
+import { assumptionsInsideLimits } from "@/engine/scenario/scenarioCheck/assumptions";
 import {
   knockOnChangesBetween,
   type KnockOnChange,
-} from "@/engine/schema/scenarioCheck/knockOnChanges";
-import { leversInsideLimits } from "@/engine/schema/scenarioCheck/levers";
-import { oneTimeEventsInsideLimits } from "@/engine/schema/scenarioCheck/oneTimeEvents";
-import { scenarioLimits } from "@/engine/schema/scenarioCheck/scenarioLimits";
+} from "@/engine/scenario/scenarioCheck/knockOnChanges";
+import { leversInsideLimits } from "@/engine/scenario/scenarioCheck/levers";
+import { oneTimeEventsInsideLimits } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
+import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
 
 /**
  * The scenario with no value outside its scenario limits, and the knock-on changes that took. A saved scenario comes

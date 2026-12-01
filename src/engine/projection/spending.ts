@@ -1,4 +1,5 @@
-import type { HouseholdProfile, Scenario } from "@/engine/schema";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
 /** The household's living spending: spending while working, then retirement spending from the first retirement date. */

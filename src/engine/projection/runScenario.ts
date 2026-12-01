@@ -1,4 +1,5 @@
-import type { HouseholdProfile, Scenario } from "@/engine/schema";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario";
 import { openingInvestments } from "@/engine/projection/investments";
 import {
   lowestPoint,

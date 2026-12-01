@@ -1,4 +1,4 @@
-import { partners } from "@/engine/schema/partners";
+import { partners } from "@/engine/householdProfile";
 import type {
   Headline,
   Levers,
@@ -7,9 +7,9 @@ import type {
   OneTimeEvent,
   OneTimeEvents,
   Scenario,
-} from "@/engine/schema/scenario";
-import { keysOf } from "@/engine/schema/scenarioCheck/keysOf";
-import type { Path } from "@/engine/schema/scenarioCheck/limits";
+} from "@/engine/scenario/scenario";
+import { keysOf } from "@/engine/scenario/scenarioCheck/keysOf";
+import type { Path } from "@/engine/scenario/scenarioCheck/limits";
 
 /** Its path is in the scenario as given. */
 export type KnockOnChange =

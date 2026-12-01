@@ -6,13 +6,13 @@ import {
   newScenarioWith,
   withFacts,
 } from "@/engine/exampleHousehold.helpers.test";
-import type { HouseholdProfile } from "@/engine/schema/householdProfile";
-import type { Scenario } from "@/engine/schema/scenario";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario/scenario";
 import {
   scenarioInsideLimits,
   scenarioRefusals,
   type KnockOnChange,
-} from "@/engine/schema/scenarioCheck";
+} from "@/engine/scenario/scenarioCheck";
 
 const september2026 = { year: 2026, month: 9 };
 // Born in 1985, the first turns 65 in 2050 and 70 in 2055.

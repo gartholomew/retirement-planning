@@ -3,7 +3,7 @@ import {
   exampleProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
-import { newScenario } from "@/engine/newScenario";
+import { newScenario } from "@/engine/scenario";
 import { runScenario } from "@/engine/projection/runScenario";
 
 describe("the opening year", () => {

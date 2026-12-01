@@ -2,8 +2,8 @@ import {
   eachPartner,
   type HouseholdProfile,
   type PerPartner,
-  type Scenario,
-} from "@/engine/schema";
+} from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario";
 import {
   investmentsYear,
   type AccountYear,

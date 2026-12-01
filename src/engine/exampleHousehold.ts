@@ -1,4 +1,5 @@
-import type { HouseholdProfile, Scenario } from "@/engine/schema";
+import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Scenario } from "@/engine/scenario";
 
 // A fictional household, built in so the planner can be explored before anything real is entered. Every figure is
 // invented.
