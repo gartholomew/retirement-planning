@@ -18,9 +18,9 @@ export function scenarioRefusals(
     return result.error.issues.map(({ path, message }) => ({ path, message }));
   const limits = scenarioLimits(profile, scenario);
   return [
-    ...leverRefusals(scenario.levers, limits),
+    ...leverRefusals(scenario.levers, limits.levers),
     ...assumptionRefusals(scenario.assumptions, limits.assumptions),
-    ...oneTimeEventRefusals(scenario.oneTimeEvents, limits),
+    ...oneTimeEventRefusals(scenario.oneTimeEvents, limits.oneTimeEvents),
   ];
 }
 
