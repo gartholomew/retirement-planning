@@ -4,9 +4,9 @@ import {
   withFacts,
 } from "@/engine/exampleHousehold.helpers.test";
 import {
-  examplePlanWith,
+  exampleStoredPlanWith,
   savedScenarioWith,
-} from "@/plan/examplePlan.helpers.test";
+} from "@/plan/exampleStoredPlan.helpers.test";
 import {
   applyHouseholdAction,
   type HouseholdAction,
@@ -19,7 +19,7 @@ const november = { year: 2026, month: 11 };
 describe("a household action", () => {
   test("sets the balance date to the latest of the balances last updated, not the clock's month", () => {
     // The mortgage balance's October is the latest of the balances last updated.
-    const before = examplePlanWith({
+    const before = exampleStoredPlanWith({
       plan: {
         householdProfile: {
           mortgage: fcacExampleMortgage,
@@ -72,7 +72,7 @@ describe("a household action that leaves saved scenarios outside their scenario 
       },
     },
   });
-  const twoScenarios = examplePlanWith({
+  const twoScenarios = exampleStoredPlanWith({
     plan: {
       householdProfile: {
         people: {

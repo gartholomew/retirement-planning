@@ -12,7 +12,7 @@ import {
   markBalancesUpdatedAtBalanceDate,
   markBalancesUpdated,
 } from "@/plan/balancesLastUpdated";
-import { examplePlanWith } from "@/plan/examplePlan.helpers.test";
+import { exampleStoredPlanWith } from "@/plan/exampleStoredPlan.helpers.test";
 import type { HouseholdAction } from "@/plan/householdAction";
 
 const july = { year: 2026, month: 7 };
@@ -27,7 +27,7 @@ const accountsAboveZero = {
   nonRegistered: { balance: 20_000, bookValue: 15_000 },
 };
 // The first person's balances and the mortgage balance were updated in September, the second's in July.
-const before = examplePlanWith({
+const before = exampleStoredPlanWith({
   plan: {
     householdProfile: {
       people: { first: accountsAboveZero, second: accountsAboveZero },
@@ -137,7 +137,7 @@ describe("a balance update", () => {
   });
 });
 
-describe("the balances last updated a plan starts with", () => {
+describe("the balances last updated a stored plan starts with", () => {
   test("are all in the balance date's month", () => {
     const profile = exampleProfileWith({
       balanceDate: november,

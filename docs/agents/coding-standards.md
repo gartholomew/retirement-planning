@@ -40,7 +40,7 @@ A test sets every fact its expected values depend on, says in a short comment wh
 
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
 
-A rule is tested once, at the deepest seam that owns it. An outer seam, such as the plan's reducer, tests only what it adds, such as applying a rule to every saved scenario in one save.
+A rule is tested once, at the deepest seam that owns it. An outer seam, such as the stored plan's reducer, tests only what it adds, such as applying a rule to every saved scenario in one save.
 
 A value a screen reads, such as a scenario limit, is tested where the interface returns it, not read back out of a refusal.
 

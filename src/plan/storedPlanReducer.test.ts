@@ -2,47 +2,59 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { exampleScenario } from "@/engine";
 import { withFacts } from "@/engine/exampleHousehold.helpers.test";
 import {
-  examplePlanWith,
+  exampleStoredPlanWith,
   savedScenarioWith,
-} from "@/plan/examplePlan.helpers.test";
-import { planReducer, type PlanAction } from "@/plan/planReducer";
+} from "@/plan/exampleStoredPlan.helpers.test";
+import {
+  storedPlanReducer,
+  type StoredPlanAction,
+} from "@/plan/storedPlanReducer";
 import type { StoredPlan } from "@/plan/storedPlanSchema";
 
 const first = savedScenarioWith({ id: "a", name: "Retire at 65" });
 const second = savedScenarioWith({ id: "b", name: "Scenario 2" });
 const third = savedScenarioWith({ id: "c", name: "Part-time" });
-const plan = examplePlanWith({ plan: { scenarios: [first, second, third] } });
+const storedPlan = exampleStoredPlanWith({
+  plan: { scenarios: [first, second, third] },
+});
 
 const november = { year: 2026, month: 11 };
 
 describe("an edited scenario", () => {
-  test("is saved in its place, leaving the rest of the plan alone", () => {
+  test("is saved in its place, leaving the rest of the stored plan alone", () => {
     const edited = withFacts(second, {
       levers: { retirementSpending: 72_000 },
     });
     expect(
-      planReducer(plan, { type: "scenarioEdited", scenario: edited }),
-    ).toEqual(examplePlanWith({ plan: { scenarios: [first, edited, third] } }));
+      storedPlanReducer(storedPlan, {
+        type: "scenarioEdited",
+        scenario: edited,
+      }),
+    ).toEqual(
+      exampleStoredPlanWith({ plan: { scenarios: [first, edited, third] } }),
+    );
   });
 });
 
 describe("a new scenario", () => {
-  const adding: PlanAction = {
+  const adding: StoredPlanAction = {
     type: "scenarioAdded",
     id: "d",
     scenario: exampleScenario,
   };
 
   test('goes last, named "Scenario N" when it\'s the Nth', () => {
-    expect(planReducer(plan, adding).plan.scenarios.at(-1)).toEqual({
-      ...exampleScenario,
-      id: "d",
-      name: "Scenario 4",
-    });
+    expect(storedPlanReducer(storedPlan, adding).plan.scenarios.at(-1)).toEqual(
+      {
+        ...exampleScenario,
+        id: "d",
+        name: "Scenario 4",
+      },
+    );
   });
 
   test("counts up past a taken name to the first free one", () => {
-    const taken = examplePlanWith({
+    const taken = exampleStoredPlanWith({
       plan: {
         scenarios: [
           first,
@@ -51,7 +63,7 @@ describe("a new scenario", () => {
         ],
       },
     });
-    expect(names(planReducer(taken, adding))).toEqual([
+    expect(names(storedPlanReducer(taken, adding))).toEqual([
       "Retire at 65",
       "Scenario 2",
       "Scenario 4",
@@ -62,7 +74,9 @@ describe("a new scenario", () => {
 
 describe("a rename", () => {
   const namesAfterRenaming = (name: string) =>
-    names(planReducer(plan, { type: "scenarioRenamed", id: "b", name }));
+    names(
+      storedPlanReducer(storedPlan, { type: "scenarioRenamed", id: "b", name }),
+    );
 
   test("is trimmed", () => {
     expect(namesAfterRenaming("  Retire early ")).toEqual([
@@ -73,36 +87,38 @@ describe("a rename", () => {
   });
 
   test("to a blank name keeps the old one", () => {
-    expect(namesAfterRenaming("   ")).toEqual(names(plan));
+    expect(namesAfterRenaming("   ")).toEqual(names(storedPlan));
   });
 });
 
 describe("a duplicate", () => {
   test("goes right after its original as its copy", () => {
-    const duplicated = planReducer(plan, {
+    const duplicated = storedPlanReducer(storedPlan, {
       type: "scenarioDuplicated",
       id: "b",
       copyId: "d",
     });
     const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
     expect(duplicated).toEqual(
-      examplePlanWith({ plan: { scenarios: [first, second, copy, third] } }),
+      exampleStoredPlanWith({
+        plan: { scenarios: [first, second, copy, third] },
+      }),
     );
   });
 });
 
 describe("deleting a scenario", () => {
   test("removes it from the plan", () => {
-    expect(planReducer(plan, { type: "scenarioDeleted", id: "b" })).toEqual(
-      examplePlanWith({ plan: { scenarios: [first, third] } }),
-    );
+    expect(
+      storedPlanReducer(storedPlan, { type: "scenarioDeleted", id: "b" }),
+    ).toEqual(exampleStoredPlanWith({ plan: { scenarios: [first, third] } }));
   });
 
   test("leaves the only scenario in place", () => {
-    const onlyOne = examplePlanWith({ plan: { scenarios: [first] } });
-    expect(planReducer(onlyOne, { type: "scenarioDeleted", id: "a" })).toBe(
-      onlyOne,
-    );
+    const onlyOne = exampleStoredPlanWith({ plan: { scenarios: [first] } });
+    expect(
+      storedPlanReducer(onlyOne, { type: "scenarioDeleted", id: "a" }),
+    ).toBe(onlyOne);
   });
 });
 
@@ -113,12 +129,12 @@ describe("an action the stored plan would refuse", () => {
 
   // The scenario limits cap retirement spending at $150,000. The plan's first scenario already has id "a". A name
   // needs a letter, and a balance can't be below zero.
-  test.each<[string, PlanAction, (string | number)[]]>([
+  test.each<[string, StoredPlanAction, (string | number)[]]>([
     [
       "an edited household's name",
       {
         type: "householdEdited",
-        householdProfile: withFacts(plan.plan.householdProfile, {
+        householdProfile: withFacts(storedPlan.plan.householdProfile, {
           people: { first: { name: " " } },
         }),
         clockMonth: november,
@@ -129,7 +145,7 @@ describe("an action the stored plan would refuse", () => {
       "an updated balance",
       {
         type: "balancesUpdated",
-        householdProfile: withFacts(plan.plan.householdProfile, {
+        householdProfile: withFacts(storedPlan.plan.householdProfile, {
           people: { first: { tfsa: { balance: -1 } } },
         }),
         clockMonth: november,
@@ -168,14 +184,14 @@ describe("an action the stored plan would refuse", () => {
       ["plan", "scenarios", 2, "id"],
     ],
   ])(
-    "leaves the plan as it was, and logs the refusal of %s",
+    "leaves the stored plan as it was, and logs the refusal of %s",
     (_, action, refusedPath) => {
       const consoleError = vi
         .spyOn(console, "error")
         .mockImplementation(() => undefined);
-      expect(planReducer(plan, action)).toBe(plan);
+      expect(storedPlanReducer(storedPlan, action)).toBe(storedPlan);
       expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-        `planReducer ignored a ${action.type} the stored plan refuses:`,
+        `storedPlanReducer ignored a ${action.type} the stored plan refuses:`,
         [expect.objectContaining({ path: refusedPath })],
       );
     },

@@ -25,7 +25,7 @@ export const balancesLastUpdatedSchema = z.strictObject({
   mortgage: yearMonthSchema.nullable(),
 });
 
-/** Where a plan starts, in setup and the example plan: every balance is as at the profile's balance date. */
+/** The balances last updated a new stored plan starts with. */
 export function markBalancesUpdatedAtBalanceDate({
   balanceDate,
   mortgage,

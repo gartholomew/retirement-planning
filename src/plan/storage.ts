@@ -2,8 +2,8 @@ import { z } from "@/engine";
 import { SCHEMA_VERSION, upgrade } from "@/plan/migrations";
 import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
 
-/** What a load finds: no copy of the plan, or one that opened, is from a newer version, or was refused. */
-export type PlanCopy =
+/** What a load finds: no stored plan, or one that opened, is from a newer version, or was refused. */
+export type StoredPlanCopy =
   | { status: "none" }
   | { status: "opened"; storedPlan: StoredPlan }
   | { status: "newer" }
@@ -12,7 +12,7 @@ export type PlanCopy =
 /** The load boundary: the wrapper and version, then each upgrade in turn, then the current schema. */
 export function openStoredPlan(
   data: unknown,
-): Exclude<PlanCopy, { status: "none" }> {
+): Exclude<StoredPlanCopy, { status: "none" }> {
   const wrapper = z
     .looseObject({ schemaVersion: z.int().min(1) })
     .safeParse(data);
@@ -25,8 +25,10 @@ export function openStoredPlan(
     : { status: "refused" };
 }
 
-/** Opens the plan this browser keeps. A refused copy is left as it was. */
-export function loadPlan(storage: Pick<Storage, "getItem">): PlanCopy {
+/** Opens this browser's stored plan. A refused copy is left as it was. */
+export function loadStoredPlan(
+  storage: Pick<Storage, "getItem">,
+): StoredPlanCopy {
   const text = storage.getItem(STORAGE_KEY);
   if (text === null) return { status: "none" };
   let data: unknown;
@@ -38,8 +40,8 @@ export function loadPlan(storage: Pick<Storage, "getItem">): PlanCopy {
   return openStoredPlan(data);
 }
 
-/** Throws rather than write a plan the next load would refuse. */
-export function savePlan(
+/** Throws rather than write a stored plan the next load would refuse. */
+export function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
 ) {
@@ -49,4 +51,5 @@ export function savePlan(
   );
 }
 
+// Still "plan": a new key would lose the stored plan every browser already keeps.
 const STORAGE_KEY = "plan";

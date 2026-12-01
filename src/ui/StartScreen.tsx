@@ -4,17 +4,17 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import type { PlanCopy } from "@/plan";
+import type { StoredPlanCopy } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import photo from "@/ui/startScreenPhoto.webp";
 
-/** What the planner shows while this browser has no plan open. */
+/** What the planner shows while this browser has no stored plan open. */
 export function StartScreen({
   browserCopy,
   onSetUp,
   onExploreExample,
 }: {
-  browserCopy: Exclude<PlanCopy, { status: "opened" }>;
+  browserCopy: Exclude<StoredPlanCopy, { status: "opened" }>;
   onSetUp: () => void;
   onExploreExample: () => void;
 }) {
