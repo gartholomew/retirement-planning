@@ -1,11 +1,18 @@
-import type { HouseholdProfile } from "@/engine/householdProfile";
+import { deathAgeToDieIn } from "@/engine/deathAge";
+import { eachPartner, type HouseholdProfile } from "@/engine/householdProfile";
 import type { Scenario } from "@/engine/scenario/scenario";
-import { assumptionsInsideLimits } from "@/engine/scenario/scenarioCheck/assumptions";
+import {
+  assumptionLimits,
+  assumptionsInsideLimits,
+} from "@/engine/scenario/scenarioCheck/assumptions";
 import {
   knockOnChangesBetween,
   type KnockOnChange,
 } from "@/engine/scenario/scenarioCheck/knockOnChanges";
-import { leversInsideLimits } from "@/engine/scenario/scenarioCheck/levers";
+import {
+  leverLimits,
+  leversInsideLimits,
+} from "@/engine/scenario/scenarioCheck/levers";
 import { oneTimeEventsInsideLimits } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
 import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
 
@@ -29,30 +36,18 @@ function plainScenarioInsideLimits(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): Scenario {
-  // So that a one-time event past a new death year has its year changed rather than raising the death age, the levers
-  // and assumptions come inside the scenario limits of the scenario without its one-time events.
-  const withoutOneTimeEvents = {
-    ...scenario,
-    oneTimeEvents: {
-      equityPayout: null,
-      mortgagePrepayments: [],
-      oneTimeCosts: [],
-    },
-  };
-  const limitsWithoutOneTimeEvents = scenarioLimits(
-    profile,
-    withoutOneTimeEvents,
+  const { people, balanceDate } = profile;
+  // So that a one-time event past a new death year has its year changed rather than raising the death age, the death
+  // ages first come inside limits that count no one-time event.
+  const ageInBalanceDateYearByPerson = eachPartner((partner) =>
+    deathAgeToDieIn(people[partner].born, balanceDate.year),
   );
   const withLeversAndAssumptionsInside = {
     ...scenario,
-    levers: leversInsideLimits(
-      profile,
-      scenario.levers,
-      limitsWithoutOneTimeEvents.levers,
-    ),
+    levers: leversInsideLimits(profile, scenario.levers, leverLimits(profile)),
     assumptions: assumptionsInsideLimits(
       scenario.assumptions,
-      limitsWithoutOneTimeEvents.assumptions,
+      assumptionLimits(profile, ageInBalanceDateYearByPerson),
     ),
   };
   // Each one-time event's latest year comes from the death ages, once they're inside their limits.

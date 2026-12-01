@@ -1,14 +1,11 @@
-import type { YearMonth } from "@/engine/dates";
-import { deathAgeToDieIn, maxDeathAge } from "@/engine/deathAge";
+import { maxDeathAge } from "@/engine/deathAge";
 import {
   eachPartner,
   partners,
   type HouseholdProfile,
-  type Partner,
   type PerPartner,
 } from "@/engine/householdProfile";
-import type { Deaths } from "@/engine/scenario/deaths";
-import type { Assumptions, OneTimeEvents } from "@/engine/scenario/scenario";
+import type { Assumptions } from "@/engine/scenario/scenario";
 import {
   clamp,
   refusalsUnlessEachInsideLimits,
@@ -33,24 +30,15 @@ export type AssumptionLimits = Record<
 };
 
 export function assumptionLimits(
-  { people, mortgage, balanceDate }: HouseholdProfile,
-  oneTimeEvents: OneTimeEvents,
-  deaths: Deaths,
+  { mortgage }: HouseholdProfile,
+  lowestDeathAgeByPerson: PerPartner<number>,
 ): AssumptionLimits {
   return {
     ...fixedLimits.assumptions,
-    deathAges: eachPartner((partner) => {
-      const lastYear = lastYearAlive(
-        partner,
-        balanceDate,
-        oneTimeEvents,
-        deaths.yearByPerson,
-      );
-      return {
-        min: deathAgeToDieIn(people[partner].born, lastYear),
-        max: maxDeathAge,
-      };
-    }),
+    deathAges: eachPartner((partner) => ({
+      min: lowestDeathAgeByPerson[partner],
+      max: maxDeathAge,
+    })),
     mortgageRenewalRate: mortgage && fixedLimits.mortgageRenewalRate,
     mortgagePrepaymentPrivilege:
       mortgage && fixedLimits.mortgagePrepaymentPrivilege,
@@ -86,26 +74,6 @@ export function assumptionsInsideLimits(
     ),
   };
 }
-
-function lastYearAlive(
-  partner: Partner,
-  balanceDate: YearMonth,
-  { equityPayout, oneTimeCosts }: OneTimeEvents,
-  deathYears: PerPartner<number>,
-): number {
-  let year = balanceDate.year;
-  // Their payout needs them alive.
-  if (equityPayout?.holder === partner)
-    year = Math.max(year, equityPayout.year);
-  // A one-time cost after the other partner's death needs them alive too.
-  for (const cost of oneTimeCosts)
-    if (deathYears[otherPartner(partner)] < cost.year)
-      year = Math.max(year, cost.year);
-  return year;
-}
-
-const otherPartner = (partner: Partner): Partner =>
-  partner === "first" ? "second" : "first";
 
 // The same for every household.
 const fixedLimits = {

@@ -1,8 +1,11 @@
-import { openingYearOf } from "@/engine/dates";
+import { openingYearOf, type YearMonth } from "@/engine/dates";
+import { deathAgeToDieIn } from "@/engine/deathAge";
 import {
   eachPartner,
+  otherPartner,
   payoffMonth,
   type HouseholdProfile,
+  type Partner,
   type PerPartner,
 } from "@/engine/householdProfile";
 import type { Deaths } from "@/engine/scenario/deaths";
@@ -54,6 +57,28 @@ export function oneTimeEventLimits(
   };
 }
 
+/**
+ * At least the age reached in the balance date's year. A payout needs its holder alive in its year, and a one-time cost
+ * needs one partner alive in its year.
+ */
+export function lowestDeathAgeByPerson(
+  { people, balanceDate }: HouseholdProfile,
+  oneTimeEvents: OneTimeEvents,
+  deaths: Deaths,
+): PerPartner<number> {
+  return eachPartner((partner) =>
+    deathAgeToDieIn(
+      people[partner].born,
+      latestYearNeedingThemAlive(
+        partner,
+        balanceDate,
+        oneTimeEvents,
+        deaths.yearByPerson,
+      ),
+    ),
+  );
+}
+
 export function oneTimeEventRefusals(
   { equityPayout, mortgagePrepayments, oneTimeCosts }: OneTimeEvents,
   limits: OneTimeEventLimits,
@@ -93,6 +118,21 @@ export function oneTimeEventsInsideLimits(
       return year === null ? [] : [{ ...cost, year }];
     }),
   };
+}
+
+function latestYearNeedingThemAlive(
+  partner: Partner,
+  balanceDate: YearMonth,
+  { equityPayout, oneTimeCosts }: OneTimeEvents,
+  deathYearByPerson: PerPartner<number>,
+): number {
+  let year = balanceDate.year;
+  if (equityPayout?.holder === partner)
+    year = Math.max(year, equityPayout.year);
+  for (const cost of oneTimeCosts)
+    if (deathYearByPerson[otherPartner(partner)] < cost.year)
+      year = Math.max(year, cost.year);
+  return year;
 }
 
 /** The payout's holder holds employer shares, and its year is inside its limits. */

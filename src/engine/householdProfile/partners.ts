@@ -13,6 +13,9 @@ export const eachPartner = <T>(
   second: value("second"),
 });
 
+export const otherPartner = (partner: Partner): Partner =>
+  partner === "first" ? "second" : "first";
+
 /** A schema holding one value for each partner, no more and no fewer. */
 export const perPartner = <T extends z.ZodType>(schema: T) =>
   z.record(z.enum(partners), schema);
