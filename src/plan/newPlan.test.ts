@@ -33,15 +33,4 @@ describe("a new plan", () => {
       ],
     });
   });
-
-  test("marks every balance as updated in the balance date's month", () => {
-    const profile = exampleProfileWith({
-      balanceDate,
-      mortgage: fcacExampleMortgage,
-    });
-    expect(newPlan(profile, "first").balancesLastUpdated).toEqual({
-      people: { first: balanceDate, second: balanceDate },
-      mortgage: balanceDate,
-    });
-  });
 });

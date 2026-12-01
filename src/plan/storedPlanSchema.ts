@@ -1,16 +1,16 @@
 import {
   householdProfileSchema,
-  monthsSinceYearZero,
-  perPartner,
   scenarioRefusals,
   scenarioSchema,
-  yearMonthSchema,
   z,
   type HouseholdProfile,
-  type PerPartner,
   type Scenario,
-  type YearMonth,
 } from "@/engine";
+import {
+  balancesLastUpdatedRefusals,
+  balancesLastUpdatedSchema,
+  type BalancesLastUpdated,
+} from "@/plan/balancesLastUpdated";
 import { SCHEMA_VERSION } from "@/plan/migrations";
 
 /** Everything this browser keeps for the household, as it's stored. */
@@ -36,13 +36,6 @@ export interface SavedScenario extends Scenario {
   name: string;
 }
 
-/** The month each person's balances, and the mortgage balance, were last updated. The latest is the balance date. */
-export interface BalancesLastUpdated {
-  people: PerPartner<YearMonth>;
-  /** null when there's no mortgage. */
-  mortgage: YearMonth | null;
-}
-
 export interface LastShare {
   /** Milliseconds since 1970. */
   at: number;
@@ -54,14 +47,6 @@ export interface LastShare {
 export interface PassphraseKey {
   key: string;
   salt: string;
-}
-
-export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
-  return [people.first, people.second, mortgage]
-    .filter((month) => month !== null)
-    .reduce((latest, month) =>
-      monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,
-    );
 }
 
 const savedScenarioSchema = scenarioSchema.extend({
@@ -98,10 +83,7 @@ export const storedPlanSchema = z
   .strictObject({
     schemaVersion: z.literal(SCHEMA_VERSION),
     plan: planSchema,
-    balancesLastUpdated: z.strictObject({
-      people: perPartner(yearMonthSchema),
-      mortgage: yearMonthSchema.nullable(),
-    }),
+    balancesLastUpdated: balancesLastUpdatedSchema,
     lastShare: z
       .strictObject({ at: z.int().nonnegative(), plan: planSchema })
       .nullable(),
@@ -109,21 +91,10 @@ export const storedPlanSchema = z
       .strictObject({ key: z.base64url(), salt: z.base64url() })
       .nullable(),
   })
-  .refine(
-    ({ plan, balancesLastUpdated }) =>
-      (plan.householdProfile.mortgage === null) ===
-      (balancesLastUpdated.mortgage === null),
-    {
-      path: ["balancesLastUpdated", "mortgage"],
-      message: "Only with a mortgage",
-    },
-  )
-  .refine(
-    ({ plan, balancesLastUpdated }) =>
-      monthsSinceYearZero(plan.householdProfile.balanceDate) ===
-      monthsSinceYearZero(balanceDateOf(balancesLastUpdated)),
-    {
-      path: ["plan", "householdProfile", "balanceDate"],
-      message: "Must be the latest of the balances last updated",
-    },
-  );
+  .superRefine(({ plan, balancesLastUpdated }, ctx) => {
+    for (const { path, message } of balancesLastUpdatedRefusals(
+      plan.householdProfile,
+      balancesLastUpdated,
+    ))
+      ctx.addIssue({ code: "custom", path, message });
+  });

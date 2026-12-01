@@ -1,0 +1,118 @@
+import {
+  eachPartner,
+  monthsSinceYearZero,
+  perPartner,
+  yearMonthSchema,
+  z,
+  type HouseholdProfile,
+  type PerPartner,
+  type Person,
+  type Refusal,
+  type YearMonth,
+} from "@/engine";
+import type { HouseholdAction } from "@/plan/householdChange";
+import type { StoredPlan } from "@/plan/storedPlanSchema";
+
+/** The month each person's balances, and the mortgage balance, were last updated. The latest is the balance date. */
+export interface BalancesLastUpdated {
+  people: PerPartner<YearMonth>;
+  /** null when there's no mortgage. */
+  mortgage: YearMonth | null;
+}
+
+export const balancesLastUpdatedSchema = z.strictObject({
+  people: perPartner(yearMonthSchema),
+  mortgage: yearMonthSchema.nullable(),
+});
+
+/** Where a plan starts, in setup and the example plan: every balance is as at the profile's balance date. */
+export function markBalancesUpdatedAtBalanceDate({
+  balanceDate,
+  mortgage,
+}: HouseholdProfile): BalancesLastUpdated {
+  return {
+    people: eachPartner(() => balanceDate),
+    mortgage: mortgage && balanceDate,
+  };
+}
+
+/** The stored plan's balances last updated, with each balance the action updates marked as updated in the clock's month. */
+export function markBalancesUpdated(
+  { plan, balancesLastUpdated }: StoredPlan,
+  { type, householdProfile, clockMonth }: HouseholdAction,
+): BalancesLastUpdated {
+  const { people, mortgage } = plan.householdProfile;
+  const lastUpdatedOnceMarked = <Month extends YearMonth | null>(
+    changed: boolean,
+    lastUpdated: Month,
+  ) => (type === "balancesUpdated" || changed ? clockMonth : lastUpdated);
+  return {
+    people: eachPartner((partner) =>
+      lastUpdatedOnceMarked(
+        balancesChanged(people[partner], householdProfile.people[partner]),
+        balancesLastUpdated.people[partner],
+      ),
+    ),
+    // A removed mortgage has no balance to mark as updated. An added mortgage's balance counts as changed.
+    mortgage:
+      householdProfile.mortgage &&
+      lastUpdatedOnceMarked(
+        householdProfile.mortgage.balance !== mortgage?.balance,
+        balancesLastUpdated.mortgage,
+      ),
+  };
+}
+
+export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
+  return [people.first, people.second, mortgage]
+    .filter((month) => month !== null)
+    .reduce((latest, month) =>
+      monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,
+    );
+}
+
+/**
+ * A month for the mortgage balance without a mortgage, or none with one, and a balance date that isn't the latest of the
+ * balances last updated. Each refusal's path starts at the stored plan, which holds the household profile and the
+ * balances last updated.
+ */
+export function balancesLastUpdatedRefusals(
+  householdProfile: HouseholdProfile,
+  balancesLastUpdated: BalancesLastUpdated,
+): Refusal[] {
+  return [
+    ...((householdProfile.mortgage === null) !==
+    (balancesLastUpdated.mortgage === null)
+      ? [
+          {
+            path: ["balancesLastUpdated", "mortgage"],
+            message: "Only with a mortgage",
+          },
+        ]
+      : []),
+    ...(monthsSinceYearZero(householdProfile.balanceDate) !==
+    monthsSinceYearZero(balanceDateOf(balancesLastUpdated))
+      ? [
+          {
+            path: ["plan", "householdProfile", "balanceDate"],
+            message: "Must be the latest of the balances last updated",
+          },
+        ]
+      : []),
+  ];
+}
+
+/** Whether any of a person's balances, room left or book value differ. */
+function balancesChanged(before: Person, after: Person) {
+  const afterBalances = balancesOf(after);
+  return balancesOf(before).some((balance, i) => balance !== afterBalances[i]);
+}
+
+const balancesOf = ({ rrsp, tfsa, nonRegistered }: Person) => [
+  rrsp.balance,
+  rrsp.roomLeft,
+  tfsa.balance,
+  tfsa.roomLeft,
+  nonRegistered.balance,
+  nonRegistered.bookValue,
+];

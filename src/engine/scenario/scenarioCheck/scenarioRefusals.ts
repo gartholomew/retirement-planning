@@ -1,4 +1,5 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
+import type { Refusal } from "@/engine/refusal";
 import { scenarioSchema, type Scenario } from "@/engine/scenario/scenario";
 import { assumptionsCheck } from "@/engine/scenario/scenarioCheck/assumptions";
 import { leversCheck } from "@/engine/scenario/scenarioCheck/levers";
@@ -6,7 +7,6 @@ import {
   idAndAmountRefusals,
   oneTimeEventsCheck,
 } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
-import type { Refusal } from "@/engine/scenario/scenarioCheck/limits";
 import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
 import { z } from "@/engine/zod";
 
