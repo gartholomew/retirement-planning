@@ -29,6 +29,12 @@ const uiLibraries = {
   message:
     "The engine is plain TypeScript; the UI imports it, never the reverse.",
 };
+// Each of the engine's modules imports only the ones before it here.
+const engineModulesInImportOrder = [
+  "householdProfile",
+  "scenario",
+  "projection",
+];
 const zodConfigCall = {
   selector:
     "CallExpression[callee.object.name='z'][callee.property.name='config']",
@@ -222,6 +228,28 @@ export default defineConfig([
       ],
     },
   },
+  // After the engine's block, because ESLint takes the options of the last block that matches.
+  ...engineModulesInImportOrder.slice(0, -1).map((module, index) => ({
+    files: [`src/engine/${module}/**/*.{ts,tsx}`],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [zodImport],
+          patterns: [
+            relativeImport,
+            uiLibraries,
+            {
+              // @/engine itself passes on every module.
+              regex: `^@/engine(/(${engineModulesInImportOrder.slice(index + 1).join("|")})(/.*)?)?$`,
+              message:
+                "The engine's modules import one way: the scenario uses the household profile, and the projection uses both.",
+            },
+          ],
+        },
+      ],
+    },
+  })),
   {
     // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test, and every test
     // sits in a describe block named for what it tests.
