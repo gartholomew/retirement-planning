@@ -22,7 +22,7 @@ An issue is done when its pull request is open. Rebase onto `origin/main` and ru
 
 When an issue will run past about 400 lines, count its ideas before writing code: a rule with its tests is one idea, and so is a rename across many files. Work with more than one goes up as a `gh stack`: build one layer per idea, in order, each passing `npm run check`, and run the `code-review` skill on each layer against the one below it.
 
-Act on every finding the `code-review` skill reports before opening the pull request. A finding you'd decline goes to the owner first. So does a name the reviewer couldn't improve, since that's a design question, not a naming one.
+Act on every finding the `code-review` skill reports, judgement calls included, before opening the pull request. A finding you'd decline, one that disputes a choice the issue made, or a name the reviewer couldn't improve goes to the owner first. A name nobody can improve is a design question, not a naming one.
 
 Answer a review in one round: act on or reply to every comment, then run the `code-review` skill's Standards axis on the new commits before pushing them.
 
