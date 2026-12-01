@@ -39,7 +39,7 @@ function plainScenarioInsideLimits(
       oneTimeCosts: [],
     },
   };
-  const leverAndAssumptionLimits = scenarioLimits(
+  const limitsWithoutOneTimeEvents = scenarioLimits(
     profile,
     withoutOneTimeEvents,
   );
@@ -48,11 +48,11 @@ function plainScenarioInsideLimits(
     levers: leversInsideLimits(
       profile,
       scenario.levers,
-      leverAndAssumptionLimits,
+      limitsWithoutOneTimeEvents.levers,
     ),
     assumptions: assumptionsInsideLimits(
       scenario.assumptions,
-      leverAndAssumptionLimits.assumptions,
+      limitsWithoutOneTimeEvents.assumptions,
     ),
   };
   // Each one-time event's latest year comes from the death ages, once they're inside their limits.
@@ -60,7 +60,7 @@ function plainScenarioInsideLimits(
     ...withLeversAndAssumptionsInside,
     oneTimeEvents: oneTimeEventsInsideLimits(
       withLeversAndAssumptionsInside.oneTimeEvents,
-      scenarioLimits(profile, withLeversAndAssumptionsInside),
+      scenarioLimits(profile, withLeversAndAssumptionsInside).oneTimeEvents,
     ),
   };
 }

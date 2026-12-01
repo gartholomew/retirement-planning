@@ -18,27 +18,27 @@ describe("a fixed limit", () => {
   // Each of these limits is the same for every household. The renewal rate's and prepayment privilege's need a mortgage.
   test.each<{
     name: string;
-    limitsOf: (scenarioLimits: ScenarioLimits) => Limits | null;
+    limitsOf: (limits: ScenarioLimits) => Limits | null;
     limits: Limits;
   }>([
     {
       name: "retirement spending",
-      limitsOf: ({ retirementSpending }) => retirementSpending,
+      limitsOf: ({ levers }) => levers.retirementSpending,
       limits: { min: 30_000, max: 150_000 },
     },
     {
       name: "part-time years",
-      limitsOf: ({ people }) => people.first.partTimeYears,
+      limitsOf: ({ levers }) => levers.people.first.partTimeYears,
       limits: { min: 0, max: 10 },
     },
     {
       name: "the CPP start age",
-      limitsOf: ({ people }) => people.first.cppStartAge,
+      limitsOf: ({ levers }) => levers.people.first.cppStartAge,
       limits: { min: 60, max: 70 },
     },
     {
       name: "the OAS start age",
-      limitsOf: ({ people }) => people.first.oasStartAge,
+      limitsOf: ({ levers }) => levers.people.first.oasStartAge,
       limits: { min: 65, max: 70 },
     },
     {
@@ -92,7 +92,7 @@ describe("a planned retirement year", () => {
     });
     // The balance date is in 2026. Born 1985, they turn 70 in 2055.
     expect(
-      scenarioLimits(profile, newScenario(profile)).people.first
+      scenarioLimits(profile, newScenario(profile)).levers.people.first
         .plannedRetirementYear,
     ).toEqual({ min: 2027, max: 2055 });
   });
@@ -102,7 +102,7 @@ describe("a planned retirement year", () => {
       people: { first: { retired: true } },
     });
     expect(
-      scenarioLimits(profile, newScenario(profile)).people.first
+      scenarioLimits(profile, newScenario(profile)).levers.people.first
         .plannedRetirementYear,
     ).toBeNull();
   });
@@ -114,7 +114,8 @@ describe("part-time pay", () => {
       people: { first: { retired: false, pay: 72_500 } },
     });
     expect(
-      scenarioLimits(profile, newScenario(profile)).people.first.partTimePay,
+      scenarioLimits(profile, newScenario(profile)).levers.people.first
+        .partTimePay,
     ).toEqual({ min: 0, max: 72_500 });
   });
 
@@ -123,7 +124,8 @@ describe("part-time pay", () => {
       people: { first: { retired: true } },
     });
     expect(
-      scenarioLimits(profile, newScenario(profile)).people.first.partTimePay,
+      scenarioLimits(profile, newScenario(profile)).levers.people.first
+        .partTimePay,
     ).toBeNull();
   });
 });
@@ -216,7 +218,9 @@ describe("an equity payout's year", () => {
       assumptions: { deathAges: { first: 95 } },
     });
     // A September 2026 balance date's opening year is 2026. Born 1985, they die at 95 in 2080.
-    expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
+    expect(
+      scenarioLimits(profile, scenario).oneTimeEvents.equityPayoutYear.first,
+    ).toEqual({
       min: 2026,
       max: 2080,
     });
@@ -231,7 +235,9 @@ describe("an equity payout's year", () => {
       assumptions: { deathAges: { first: 95 } },
     });
     // A December 2026 balance date's opening year is 2027. Born 1985, they die at 95 in 2080.
-    expect(scenarioLimits(profile, scenario).equityPayoutYear.first).toEqual({
+    expect(
+      scenarioLimits(profile, scenario).oneTimeEvents.equityPayoutYear.first,
+    ).toEqual({
       min: 2027,
       max: 2080,
     });
@@ -242,7 +248,8 @@ describe("an equity payout's year", () => {
       people: { second: { employerShares: null } },
     });
     expect(
-      scenarioLimits(profile, newScenario(profile)).equityPayoutYear.second,
+      scenarioLimits(profile, newScenario(profile)).oneTimeEvents
+        .equityPayoutYear.second,
     ).toBeNull();
   });
 });
@@ -251,7 +258,8 @@ describe("a prepayment's year", () => {
   test("is none without a mortgage", () => {
     const profile = exampleProfileWith({ mortgage: null });
     expect(
-      scenarioLimits(profile, newScenario(profile)).mortgagePrepaymentYear,
+      scenarioLimits(profile, newScenario(profile)).oneTimeEvents
+        .mortgagePrepaymentYear,
     ).toBeNull();
   });
 
@@ -263,7 +271,8 @@ describe("a prepayment's year", () => {
     // The balance date is in 2026. FCAC's example's 300th monthly payment, counting from September 2026, falls in
     // September 2051.
     expect(
-      scenarioLimits(profile, newScenario(profile)).mortgagePrepaymentYear,
+      scenarioLimits(profile, newScenario(profile)).oneTimeEvents
+        .mortgagePrepaymentYear,
     ).toEqual({ min: 2027, max: 2051 });
   });
 });
@@ -279,7 +288,9 @@ describe("a one-time cost's year", () => {
       assumptions: { deathAges: { first: 95, second: 97 } },
     });
     // A September 2026 balance date's opening year is 2026. The second, born 1987, dies last, at 97 in 2084.
-    expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({
+    expect(
+      scenarioLimits(profile, scenario).oneTimeEvents.oneTimeCostYear,
+    ).toEqual({
       min: 2026,
       max: 2084,
     });
@@ -294,7 +305,9 @@ describe("a one-time cost's year", () => {
       assumptions: { deathAges: { first: 95, second: 97 } },
     });
     // A December 2026 balance date's opening year is 2027. The second, born 1987, dies last, at 97 in 2084.
-    expect(scenarioLimits(profile, scenario).oneTimeCostYear).toEqual({
+    expect(
+      scenarioLimits(profile, scenario).oneTimeEvents.oneTimeCostYear,
+    ).toEqual({
       min: 2027,
       max: 2084,
     });
