@@ -6,7 +6,6 @@ import {
 } from "@/engine/householdProfile";
 import type { Scenario } from "@/engine/scenario/scenario";
 
-/** When each person dies. */
 export interface Deaths {
   yearByPerson: PerPartner<number>;
   /** The year of the last death, whoever's it is. */
