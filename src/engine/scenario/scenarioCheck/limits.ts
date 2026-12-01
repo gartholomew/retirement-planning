@@ -14,15 +14,57 @@ export interface Refusal {
   message: string;
 }
 
-export function refusalsUnlessEachInsideLimits<Key extends string>(
+/**
+ * What checking a value against its limits gives: the refusals of any part of it, and the value brought back inside
+ * them.
+ */
+export interface LimitCheckResult<T> {
+  refusals: Refusal[];
+  insideLimits: T;
+}
+
+/** A value outside its limits is refused, and changes to its nearest limit. */
+export function valueCheck(
+  limits: Limits,
+  value: number,
+  path: Path,
+): LimitCheckResult<number> {
+  return {
+    refusals: refusalsUnlessInsideLimits(limits, value, path),
+    insideLimits: clamp(value, limits),
+  };
+}
+
+/** Each value with limits, checked. A value whose limits are null passes as it is. */
+export function valueCheckByKey<Key extends string>(
   values: NoInfer<Record<Key, number>>,
   limitsByKey: Record<Key, Limits | null>,
   path: Path,
-): Refusal[] {
-  return valuesWithLimits(values, limitsByKey, path).flatMap(
-    ({ limits, value, path: valuePath }) =>
-      refusalsUnlessInsideLimits(limits, value, valuePath),
-  );
+): Record<Key, LimitCheckResult<number>> {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.fromEntries types its keys as strings, but they're the limits' own.
+  return Object.fromEntries(
+    keysOf(limitsByKey).map((key) => {
+      const limits = limitsByKey[key];
+      const result = limits
+        ? valueCheck(limits, values[key], [...path, key])
+        : { refusals: [], insideLimits: values[key] };
+      return [key, result];
+    }),
+  ) as Record<Key, LimitCheckResult<number>>;
+}
+
+/** The record of each value inside its limits, and every value's refusals, in the order of the record's keys. */
+export function recordCheck<T extends object>(resultByKey: {
+  [Key in keyof T]: LimitCheckResult<T[Key]>;
+}): LimitCheckResult<T> {
+  const keys = keysOf(resultByKey);
+  return {
+    refusals: keys.flatMap((key) => resultByKey[key].refusals),
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.fromEntries types its keys as strings, but they're T's own.
+    insideLimits: Object.fromEntries(
+      keys.map((key) => [key, resultByKey[key].insideLimits]),
+    ) as T,
+  };
 }
 
 /** A null value is refused too. */
@@ -36,30 +78,5 @@ export function refusalsUnlessInsideLimits(
     : [];
 }
 
-/** A copy of `values`, in which each value with limits is changed to its nearest limit. */
-export function valuesInsideLimits<Key extends string>(
-  values: NoInfer<Record<Key, number>>,
-  limitsByKey: Record<Key, Limits | null>,
-): Record<Key, number> {
-  const inside = { ...values };
-  for (const key of keysOf(limitsByKey)) {
-    const limits = limitsByKey[key];
-    if (limits) inside[key] = clamp(values[key], limits);
-  }
-  return inside;
-}
-
 export const clamp = (value: number, { min, max }: Limits) =>
   Math.min(Math.max(value, min), max);
-
-/** Each value whose limits aren't null, with those limits and the value's path. */
-function valuesWithLimits<Key extends string>(
-  values: NoInfer<Record<Key, number>>,
-  limitsByKey: Record<Key, Limits | null>,
-  path: Path,
-): { value: number; limits: Limits; path: Path }[] {
-  return keysOf(limitsByKey).flatMap((key) => {
-    const limits = limitsByKey[key];
-    return limits ? [{ value: values[key], limits, path: [...path, key] }] : [];
-  });
-}

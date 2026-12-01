@@ -13,11 +13,13 @@ import type {
   EquityPayout,
   MortgagePrepayment,
   OneTimeCost,
+  OneTimeEvent,
   OneTimeEvents,
 } from "@/engine/scenario/scenario";
 import {
-  clamp,
-  refusalsUnlessInsideLimits,
+  recordCheck,
+  valueCheck,
+  type LimitCheckResult,
   type Limits,
   type Path,
   type Refusal,
@@ -79,45 +81,55 @@ export function lowestDeathAgeByPerson(
   );
 }
 
-export function oneTimeEventRefusals(
+/** A dropped prepayment or one-time cost is left out of its list, and a dropped payout is null. */
+export function oneTimeEventsCheck(
   { equityPayout, mortgagePrepayments, oneTimeCosts }: OneTimeEvents,
   limits: OneTimeEventLimits,
-): Refusal[] {
+): LimitCheckResult<OneTimeEvents> {
+  return recordCheck({
+    equityPayout: equityPayoutCheck(equityPayout, limits.equityPayoutYear),
+    mortgagePrepayments: prepaymentsCheck(
+      mortgagePrepayments,
+      limits.mortgagePrepaymentYear,
+    ),
+    oneTimeCosts: listCheck(
+      oneTimeCosts.map((cost, i) =>
+        oneTimeEventCheck(cost, limits.oneTimeCostYear, [
+          "oneTimeEvents",
+          "oneTimeCosts",
+          i,
+        ]),
+      ),
+    ),
+  });
+}
+
+/**
+ * A prepayment below the minimum, and an id an earlier prepayment or one-time cost in its list has. No household change
+ * can break these rules, so they need no knock-on change.
+ */
+export function idAndAmountRefusals({
+  mortgagePrepayments,
+  oneTimeCosts,
+}: OneTimeEvents): Refusal[] {
   return [
-    ...equityPayoutRefusals(equityPayout, limits.equityPayoutYear),
-    ...prepaymentRefusals(mortgagePrepayments, limits.mortgagePrepaymentYear),
+    // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.
+    ...mortgagePrepayments.flatMap(({ amount }, i) =>
+      amount < MINIMUM_PREPAYMENT
+        ? [
+            {
+              path: ["oneTimeEvents", "mortgagePrepayments", i, "amount"],
+              message: `At least ${String(MINIMUM_PREPAYMENT)}`,
+            },
+          ]
+        : [],
+    ),
     ...repeatedIdRefusals(mortgagePrepayments, [
       "oneTimeEvents",
       "mortgagePrepayments",
     ]),
-    ...oneTimeCosts.flatMap(({ year }, i) =>
-      refusalsUnlessInsideLimits(limits.oneTimeCostYear, year, [
-        "oneTimeEvents",
-        "oneTimeCosts",
-        i,
-        "year",
-      ]),
-    ),
     ...repeatedIdRefusals(oneTimeCosts, ["oneTimeEvents", "oneTimeCosts"]),
   ];
-}
-
-/** A dropped prepayment or one-time cost is left out of its list, and a dropped payout is null. */
-export function oneTimeEventsInsideLimits(
-  { equityPayout, mortgagePrepayments, oneTimeCosts }: OneTimeEvents,
-  limits: OneTimeEventLimits,
-): OneTimeEvents {
-  return {
-    equityPayout: payoutInsideLimits(equityPayout, limits.equityPayoutYear),
-    mortgagePrepayments: prepaymentsInsideLimits(
-      mortgagePrepayments,
-      limits.mortgagePrepaymentYear,
-    ),
-    oneTimeCosts: oneTimeCosts.flatMap((cost) => {
-      const year = yearInsideLimits(limits.oneTimeCostYear, cost.year);
-      return year === null ? [] : [{ ...cost, year }];
-    }),
-  };
 }
 
 function latestYearNeedingThemAlive(
@@ -136,81 +148,126 @@ function latestYearNeedingThemAlive(
 }
 
 /** The payout's holder holds employer shares, and its year is inside its limits. */
-function equityPayoutRefusals(
+function equityPayoutCheck(
   payout: EquityPayout | null,
   yearLimitsByHolder: PerPartner<Limits | null>,
-): Refusal[] {
-  if (!payout) return [];
+): LimitCheckResult<EquityPayout | null> {
+  if (!payout) return { refusals: [], insideLimits: null };
   const yearLimits = yearLimitsByHolder[payout.holder];
   if (!yearLimits)
-    return [
-      {
-        path: ["oneTimeEvents", "equityPayout", "holder"],
-        message: "Holds no employer shares",
-      },
-    ];
-  return refusalsUnlessInsideLimits(yearLimits, payout.year, [
+    return {
+      refusals: [
+        {
+          path: ["oneTimeEvents", "equityPayout", "holder"],
+          message: "Holds no employer shares",
+        },
+      ],
+      insideLimits: null,
+    };
+  return oneTimeEventCheck(payout, yearLimits, [
     "oneTimeEvents",
     "equityPayout",
-    "year",
   ]);
 }
 
-function payoutInsideLimits(
-  payout: EquityPayout | null,
-  yearLimitsByHolder: PerPartner<Limits | null>,
-): EquityPayout | null {
-  if (!payout) return null;
-  const year = yearInsideLimits(yearLimitsByHolder[payout.holder], payout.year);
-  return year === null ? null : { ...payout, year };
-}
-
-/** Prepayments need a mortgage. Each is inside its year limits, at most one a year, and at least the minimum. */
-function prepaymentRefusals(
+/** Prepayments need a mortgage, and come at most one a year. */
+function prepaymentsCheck(
   prepayments: MortgagePrepayment[],
   yearLimits: Limits | null,
-): Refusal[] {
-  if (!prepayments.length) return [];
+): LimitCheckResult<MortgagePrepayment[]> {
+  const path = ["oneTimeEvents", "mortgagePrepayments"];
   if (!yearLimits)
-    return [
-      {
-        path: ["oneTimeEvents", "mortgagePrepayments"],
-        message: "Needs a mortgage",
-      },
-    ];
-  return prepayments.flatMap(({ year, amount }, i) => {
-    const path = ["oneTimeEvents", "mortgagePrepayments", i];
-    const refusals = refusalsUnlessInsideLimits(yearLimits, year, [
-      ...path,
-      "year",
-    ]);
-    if (prepayments.findIndex((other) => other.year === year) !== i)
-      refusals.push({ path: [...path, "year"], message: "One a year" });
-    // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.
-    if (amount < MINIMUM_PREPAYMENT)
-      refusals.push({
-        path: [...path, "amount"],
-        message: `At least ${String(MINIMUM_PREPAYMENT)}`,
-      });
-    return refusals;
-  });
+    return {
+      refusals: prepayments.length
+        ? [{ path, message: "Needs a mortgage" }]
+        : [],
+      insideLimits: [],
+    };
+  return listCheck(
+    prepayments.map((prepayment, i) => {
+      const { refusals, insideLimits } = oneTimeEventCheck(
+        prepayment,
+        yearLimits,
+        [...path, i],
+      );
+      return {
+        refusals: [
+          ...refusals,
+          ...oneAYearRefusals(prepayment, i, prepayments, path),
+        ],
+        insideLimits: changesToHeldYear(prepayment, i, prepayments, yearLimits)
+          ? null
+          : insideLimits,
+      };
+    }),
+  );
 }
 
-/** A prepayment whose year changes to one another prepayment holds is dropped, since there's at most one a year. */
-function prepaymentsInsideLimits(
+/**
+ * A year after its limits changes to the latest year they allow. Its one-time event is dropped, as null, when dated
+ * before its limits or when they hold no year.
+ */
+function oneTimeEventCheck<T extends OneTimeEvent>(
+  oneTimeEvent: T,
+  yearLimits: Limits,
+  path: Path,
+): LimitCheckResult<T | null> {
+  const { refusals, insideLimits: year } = valueCheck(
+    yearLimits,
+    oneTimeEvent.year,
+    [...path, "year"],
+  );
+  // A one-time event dated before its limits is past. The balances already hold one that happened.
+  // Limits hold no year when the latest year they allow is before the earliest, such as the prepayment limits of a
+  // mortgage paid off in the balance date's year.
+  const dropped =
+    oneTimeEvent.year < yearLimits.min || yearLimits.max < yearLimits.min;
+  return { refusals, insideLimits: dropped ? null : { ...oneTimeEvent, year } };
+}
+
+/**
+ * Each one-time event's refusals, in order, and the one-time events inside their limits, leaving out each one
+ * dropped.
+ */
+function listCheck<T extends OneTimeEvent>(
+  results: LimitCheckResult<T | null>[],
+): LimitCheckResult<T[]> {
+  return {
+    refusals: results.flatMap(({ refusals }) => refusals),
+    insideLimits: results.flatMap(({ insideLimits }) =>
+      insideLimits === null ? [] : [insideLimits],
+    ),
+  };
+}
+
+/** A prepayment in the same year as an earlier one is refused. */
+function oneAYearRefusals(
+  { year }: MortgagePrepayment,
+  i: number,
   prepayments: MortgagePrepayment[],
-  yearLimits: Limits | null,
-): MortgagePrepayment[] {
-  const prepaymentYears = new Set(prepayments.map(({ year }) => year));
-  return prepayments.flatMap((prepayment) => {
-    // A prepayment dated after its limits changes to the latest year they allow.
-    if (yearLimits && prepayment.year > yearLimits.max) {
-      if (prepaymentYears.has(yearLimits.max)) return [];
-      prepaymentYears.add(yearLimits.max);
-    }
-    const year = yearInsideLimits(yearLimits, prepayment.year);
-    return year === null ? [] : [{ ...prepayment, year }];
-  });
+  path: Path,
+): Refusal[] {
+  return prepayments.findIndex((other) => other.year === year) === i
+    ? []
+    : [{ path: [...path, i, "year"], message: "One a year" }];
+}
+
+/**
+ * Whether a prepayment dated after its limits would change to a year another holds: one dated in the latest year they
+ * allow, or an earlier one also dated after them. There's at most one prepayment a year, so this one is dropped.
+ */
+function changesToHeldYear(
+  { year }: MortgagePrepayment,
+  i: number,
+  prepayments: MortgagePrepayment[],
+  { max }: Limits,
+): boolean {
+  return (
+    year > max &&
+    prepayments.some(
+      (other, j) => other.year === max || (j < i && other.year > max),
+    )
+  );
 }
 
 /** A knock-on change finds a prepayment or one-time cost by its id, so no two in one list can share one. */
@@ -223,22 +280,6 @@ function repeatedIdRefusals(
       ? []
       : [{ path: [...path, i, "id"], message: "Already used" }],
   );
-}
-
-/**
- * A year after its limits changes to the latest year they allow. It's null when its one-time event is dropped: dated
- * before its limits, or with no limits or limits that hold no year.
- */
-function yearInsideLimits(
-  yearLimits: Limits | null,
-  year: number,
-): number | null {
-  // A one-time event dated before its limits is past. The balances already hold one that happened.
-  // Limits hold no year when the latest year they allow is before the earliest, such as the prepayment limits of a
-  // mortgage paid off in the balance date's year.
-  if (!yearLimits || year < yearLimits.min || yearLimits.max < yearLimits.min)
-    return null;
-  return clamp(year, yearLimits);
 }
 
 const MINIMUM_PREPAYMENT = 100;

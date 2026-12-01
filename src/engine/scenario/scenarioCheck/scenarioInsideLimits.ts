@@ -3,7 +3,7 @@ import { eachPartner, type HouseholdProfile } from "@/engine/householdProfile";
 import type { Scenario } from "@/engine/scenario/scenario";
 import {
   assumptionLimits,
-  assumptionsInsideLimits,
+  assumptionsCheck,
 } from "@/engine/scenario/scenarioCheck/assumptions";
 import {
   knockOnChangesBetween,
@@ -11,9 +11,9 @@ import {
 } from "@/engine/scenario/scenarioCheck/knockOnChanges";
 import {
   leverLimits,
-  leversInsideLimits,
+  leversCheck,
 } from "@/engine/scenario/scenarioCheck/levers";
-import { oneTimeEventsInsideLimits } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
+import { oneTimeEventsCheck } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
 import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
 
 /**
@@ -44,18 +44,19 @@ function plainScenarioInsideLimits(
   );
   const withLeversAndAssumptionsInside = {
     ...scenario,
-    levers: leversInsideLimits(profile, scenario.levers, leverLimits(profile)),
-    assumptions: assumptionsInsideLimits(
+    levers: leversCheck(profile, scenario.levers, leverLimits(profile))
+      .insideLimits,
+    assumptions: assumptionsCheck(
       scenario.assumptions,
       assumptionLimits(profile, ageInBalanceDateYearByPerson),
-    ),
+    ).insideLimits,
   };
   // Each one-time event's latest year comes from the death ages, once they're inside their limits.
   return {
     ...withLeversAndAssumptionsInside,
-    oneTimeEvents: oneTimeEventsInsideLimits(
+    oneTimeEvents: oneTimeEventsCheck(
       withLeversAndAssumptionsInside.oneTimeEvents,
       scenarioLimits(profile, withLeversAndAssumptionsInside).oneTimeEvents,
-    ),
+    ).insideLimits,
   };
 }
