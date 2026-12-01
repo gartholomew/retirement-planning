@@ -13,7 +13,7 @@
     "serve": "docker run --rm -p 127.0.0.1:8080:80 \"$(cat .image-id)\"",
     "e2e": "npm run image && npm run e2e:no-build",
     "e2e:no-build": "playwright test",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build --logLevel warn",
     "check": "prettier --check . && eslint --max-warnings 0 . && npm run build && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
   },
   "dependencies": {
