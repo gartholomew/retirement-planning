@@ -21,7 +21,8 @@ export function Workspace({
   isExample: boolean;
 }) {
   const [leversOpen, setLeversOpen] = useState(false);
-  // shortcut: the first tab is always selected; keep the selected tab in state once the tabs can be switched.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/71): shortcut: the first tab is always selected;
+  // keep the selected tab in state.
   const selectedTab = 0;
   const selectedScenario = scenarios[selectedTab];
   const levers = <Box sx={{ p: 2 }} />;

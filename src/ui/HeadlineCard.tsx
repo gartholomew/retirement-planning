@@ -29,8 +29,9 @@ export function HeadlineCard({
         <Typography variant="overline" component="h2">
           Does the money last?
         </Typography>
-        {/* shortcut: every scenario shows as a plain projection; show a solved scenario's headline in place of "Yup." or
-            "Nope.", without "Lowest" and "Left at end", once runScenario solves for it. */}
+        {/* TODO(https://github.com/gartholomew/retirement-planning/issues/84): shortcut: every scenario shows as a
+            plain projection; show a solved scenario's headline in place of "Yup." or "Nope.", without "Lowest" and
+            "Left at end". */}
         <Typography variant="h3" component="p" gutterBottom>
           {yearMoneyRunsOut === null ? "Yup." : "Nope."}
         </Typography>

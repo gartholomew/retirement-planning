@@ -10,9 +10,9 @@ export function useProjection(
 ) {
   const [projection, setProjection] = useState<Projection | null>(null);
   useEffect(() => {
-    // shortcut: each new household profile or scenario ends the worker, with any projection it hasn't sent, and starts
-    // another; keep one worker, with one request in flight and only the latest scenario waiting, once the levers change
-    // the scenario.
+    // TODO(https://github.com/gartholomew/retirement-planning/issues/148): shortcut: each new household profile or
+    // scenario ends the worker, with any projection it hasn't sent, and starts another; keep one worker, with one
+    // request in flight and only the latest household profile and scenario waiting.
     const worker = new ProjectionWorker();
     worker.onmessage = ({ data }: MessageEvent<Projection>) => {
       setProjection(data);

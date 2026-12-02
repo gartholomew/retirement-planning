@@ -22,8 +22,8 @@ export function newScenario(profile: HouseholdProfile): Scenario {
       retirementSpending: profile.spendingWhileWorking,
       people: { first: { ...personLevers }, second: { ...personLevers } },
     },
-    // shortcut: default assumptions without their source; take them from the PAG 2026 defaults, with their source, once
-    // the yearly figures are in the engine.
+    // TODO(https://github.com/gartholomew/retirement-planning/issues/56): shortcut: default assumptions without source
+    // labels; take every assumption but the death ages, each with its source label, from the engine's rules module.
     assumptions: {
       investmentReturn: 0.048,
       inflation: 0.021,
@@ -43,5 +43,6 @@ export function newScenario(profile: HouseholdProfile): Scenario {
   return scenarioInsideLimits(profile, defaults).scenario;
 }
 
-// shortcut: one invented death age for both; take each from the planning-age table once it's in the engine.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: one death age for both; give each
+// person their default death age from the planning-age table.
 const DEATH_AGE = 95;

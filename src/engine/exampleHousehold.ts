@@ -30,7 +30,8 @@ export const exampleScenario: Scenario = {
     wageGrowth: 0.031,
     survivorSpending: 0.7,
     nonRegisteredInterestShare: 0.55,
-    // shortcut: invented death ages; use the planning-age table's defaults once the rules module holds it.
+    // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: death ages set by hand, where
+    // every other assumption here is a default; use the default death ages from the planning-age table.
     deathAges: { first: 95, second: 97 },
     mortgageRenewalRate: 0.044,
     mortgagePrepaymentPrivilege: 0.15,
