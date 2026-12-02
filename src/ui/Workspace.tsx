@@ -12,14 +12,16 @@ import { HeadlineCard } from "@/ui/HeadlineCard";
 
 /** The scenario tabs over the levers panel and the results. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
-  storedPlan,
+  storedPlan: {
+    plan: { householdProfile, scenarios },
+  },
   isExample,
 }: {
   storedPlan: StoredPlan;
   isExample: boolean;
 }) {
   const [leversOpen, setLeversOpen] = useState(false);
-  const { householdProfile, scenarios } = storedPlan.plan;
+  // shortcut: the first tab is always selected; keep the selected tab in state once the tabs can be switched.
   const selectedTab = 0;
   const selectedScenario = scenarios[selectedTab];
   const levers = <Box sx={{ p: 2 }} />;

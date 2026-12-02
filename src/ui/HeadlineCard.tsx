@@ -16,6 +16,7 @@ export function HeadlineCard({
   const projection = useProjection(householdProfile, scenario);
   if (!projection) return null;
   const { yearMoneyRunsOut, lowestPoint, whatsLeft } = projection;
+  // "Lasts to" shows the year of the last death, the projection's last year.
   const { lastDeathYear } = deathsOf(householdProfile, scenario);
   return (
     // The one filled card on the page.
@@ -28,23 +29,32 @@ export function HeadlineCard({
         <Typography variant="overline" component="h2">
           Does the money last?
         </Typography>
+        {/* shortcut: every scenario shows as a plain projection; show a solved scenario's headline in place of "Yup." or
+            "Nope.", without "Lowest" and "Left at end", once runScenario solves for it. */}
         <Typography variant="h3" component="p" gutterBottom>
           {yearMoneyRunsOut === null ? "Yup." : "Nope."}
         </Typography>
         <Typography>
-          {yearMoneyRunsOut === null
-            ? `Lasts to ${String(lastDeathYear)}`
-            : `Runs out: ${String(yearMoneyRunsOut)}`}
+          {yearMoneyRunsOut === null ? (
+            <>
+              Lasts to <b>{lastDeathYear}</b>
+            </>
+          ) : (
+            <>
+              Runs out: <b>{yearMoneyRunsOut}</b>
+            </>
+          )}
         </Typography>
         {lowestPoint && (
           <Typography>
-            Lowest: {dollars.format(lowestPoint.amount)} in {lowestPoint.year}
+            Lowest: <b>{dollars.format(lowestPoint.amount)}</b> in{" "}
+            <b>{lowestPoint.year}</b>
           </Typography>
         )}
         <Typography>
-          Left at end: {dollars.format(whatsLeft.amount)} (
-          {dollars.format(whatsLeft.rrsp)} untaxed RRSP/RRIF), before estate
-          costs
+          Left at end: <b>{dollars.format(whatsLeft.amount)}</b> (
+          <b>{dollars.format(whatsLeft.rrsp)}</b> untaxed RRSP/RRIF), before
+          estate costs
         </Typography>
       </CardContent>
     </Card>
