@@ -43,7 +43,7 @@ The lowest and highest value each lever, assumption and one-time event in a scen
 _Avoid_: Valid ranges, bounds, constraints
 
 **Refusal**:
-A value the planner won't accept, with where it is and why, such as a retirement date after the year a person turns 70. A plan with one is never saved or projected.
+A value the planner won't accept, with where it is and why, such as a retirement date after the year a person turns 70. A stored plan with one is never saved or projected.
 _Avoid_: Validation error, error, invalid value
 
 **Knock-on change**:
