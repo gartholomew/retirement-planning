@@ -22,7 +22,7 @@ export function newScenario(profile: HouseholdProfile): Scenario {
       retirementSpending: profile.spendingWhileWorking,
       people: { first: { ...personLevers }, second: { ...personLevers } },
     },
-    // TODO(https://github.com/gartholomew/retirement-planning/issues/56): shortcut: default assumptions without source
+    // TODO(https://github.com/gartholomew/retirement-planning/issues/248): shortcut: default assumptions without source
     // labels; take every assumption but the death ages, each with its source label, from the engine's rules module.
     assumptions: {
       investmentReturn: 0.048,
