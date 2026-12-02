@@ -10,6 +10,8 @@ Types and helpers, test code's included, are named with a glossary term or a sta
 
 A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Narrowing a glossary entry retires the meaning it drops: once the glossary's "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo, docs included, for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
+A function that carries out a step, such as applying an action or marking balances as updated, is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`, `markBalancesUpdatedAtBalanceDate`. Any other function is named with a noun for the value it returns: `deathsOf`, `balanceDateOf`, `storedPlanOf`.
+
 A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
 A type's parts follow the glossary's. A glossary concept cut out of a bigger type is a part that type is missing, so the type gets it as a field: `Levers` began as a `Pick` of three `Scenario` fields, and is now `Scenario`'s `levers`.
