@@ -30,8 +30,10 @@ export interface Projection {
 }
 
 /** Projects a scenario from the end of the balance date's month to the last death. */
-// shortcut: a plain projection whatever the headline, with no tax; solve for the headline and add tax once the solvers
-// and the tax rules exist.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/84): shortcut: runs every scenario as a plain
+// projection, whatever headline it's solved for; solve for the headline.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: projects without tax; work out and pay
+// each person's tax every year.
 export function runScenario(
   profile: HouseholdProfile,
   scenario: Scenario,

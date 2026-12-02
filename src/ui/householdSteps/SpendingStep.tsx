@@ -1,6 +1,6 @@
 import Paper from "@mui/material/Paper";
+import { dollarFormat } from "@/ui/dollarFormat";
 import type { StepProps } from "@/ui/householdSteps/topics";
-import { dollarFormat } from "@/ui/householdSteps/householdDraft";
 import { NumberField } from "@/ui/NumberField";
 
 /** The household's spending while working. */

@@ -166,6 +166,10 @@ _Avoid_: FIRE date, FI date, freedom date
 The answer a scenario is solved for: its sustainable spending or its earliest retirement date.
 _Avoid_: Result, answer, FI number
 
+**Plain projection**:
+A scenario solved for neither headline, so its levers set the retirement spending and every retirement date.
+_Avoid_: Unsolved scenario, fixed projection
+
 **Lowest point**:
 The smallest the household's investments get, in today's dollars, between the first retirement date and the last death. It is $0 when the money runs out.
 _Avoid_: Low point, trough, minimum balance

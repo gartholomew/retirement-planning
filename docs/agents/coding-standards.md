@@ -78,7 +78,9 @@ A comment's claim holds for every input the code beside it accepts. In a stack, 
 
 A comment quotes the on-screen text it names, such as "Next" or "Review", so the label reads as a label and not as a word in the sentence.
 
-A comment never cites an issue or pull request number, which means nothing to someone reading the file. It states the reason itself, and a reason too long to repeat names its ADR file in `docs/adr/`.
+Apart from a shortcut's TODO, a comment never cites an issue or pull request number, which means nothing to someone reading the file. It states the reason itself, and a reason too long to repeat names its ADR file in `docs/adr/`.
+
+A shortcut, code that stands in for what the spec asks, is marked with a TODO. The TODO starts `TODO(<issue URL>): shortcut:`. Its URL links the open issue whose work replaces the shortcut. The TODO then says what the shortcut does and what replaces it: `// TODO(https://github.com/gartholomew/retirement-planning/issues/84): shortcut: runs every scenario as a plain projection, whatever headline it's solved for; solve for the headline.` A shortcut that waits on more than one issue gets one TODO per issue.
 
 An `as` cast or a `@ts-expect-error` carries its reason. For a cast, the reason is the description on its disable comment: `// eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- <why the types can't say this>`.
 

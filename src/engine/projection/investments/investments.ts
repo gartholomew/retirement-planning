@@ -82,7 +82,8 @@ function contributionsFor(
   pay: PerPartner<number>,
 ): PerPartner<PerAccount<number>> {
   const totalPay = pay.first + pay.second;
-  // shortcut: a surplus goes to non-registered, split by pay; replace with the saving order once room is tracked.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: a surplus goes to non-registered,
+  // split by pay; replace with the saving order.
   return eachPartner((partner) => ({
     rrsp: 0,
     tfsa: 0,
@@ -95,6 +96,8 @@ function contributionsFor(
  * partners in proportion to their balances. It also returns how much of the shortfall the investments can't pay.
  * A withdrawal can take what an account holds by mid-year.
  */
+// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: withdraws only the shortfall, with no
+// tax; make each withdrawal big enough to cover its own tax.
 function withdrawalsFor(
   shortfall: number,
   investments: Investments,
@@ -124,7 +127,8 @@ function withdrawalsFor(
   return { withdrawals, shortfallLeft: leftToWithdraw };
 }
 
-// shortcut: no RRIF minimums and no tax on withdrawals; replace with the drawdown strategy once both are modelled.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: draws down without RRIF minimums; take
+// each RRIF minimum before this order.
 const drawdownOrder: AccountKind[] = ["nonRegistered", "rrsp", "tfsa"];
 
 const total = (amounts: number[]) =>
