@@ -236,6 +236,22 @@ _Avoid_: Rule data, parameter, constant
 The yearly increase the law applies to a yearly figure, in line with prices or wages.
 _Avoid_: Inflation adjustment, escalation
 
+**Rule book**:
+Every year's yearly figures under the inflation and wage growth assumed for each year: as published up to their last published year, and estimated after it.
+_Avoid_: Rule set, tax tables
+
+**Last published tax year**:
+The last tax year whose yearly figures are all published. Later years' figures are estimated.
+_Avoid_: Current tax year, latest year
+
+**RRSP dollar limit**:
+The most a year adds to a person's RRSP room, whatever their earned income the year before.
+_Avoid_: RRSP limit, contribution limit
+
+**RRIF factor**:
+The share of a RRIF's value at the start of a year that its owner must withdraw during the year, set by their age then.
+_Avoid_: RRIF rate, withdrawal rate
+
 ### Tax
 
 **OAS recovery tax**:
