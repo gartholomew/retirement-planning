@@ -48,7 +48,7 @@ A value a screen reads, such as a scenario limit, is tested where the interface 
 
 Test data stays in the file that uses it until a second file needs it. Shared test data that must be valid is built through the check the app uses, such as `householdProfileSchema.parse`, and never gets a test of its own.
 
-A test helper's name says what it gives back: `refusalsDyingAt` returns refusals, and `scenarioPayingOut` builds a scenario.
+A test helper's name says what it gives back: `exampleStoredPlanWith` returns a stored plan, and `savedScenarioWith` builds a saved scenario.
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. Lint enforces the grouping, and review checks the names.
 
