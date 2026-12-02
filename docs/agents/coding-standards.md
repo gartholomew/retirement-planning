@@ -8,7 +8,7 @@ Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceD
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
-A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Review searches the whole change for the old word.
+A name says what its value is, in words a reader already knows: `householdBalance`, not `held`, and `shortfallLeft`, not `uncovered`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired. A rename retires the old word: once `AccountFlows` became `AccountYear`, no name kept "flows". Narrowing a glossary entry retires the meaning it drops: once the glossary's "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo, docs included, for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
 A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
@@ -86,6 +86,6 @@ Ranges are caret (`^`), except these, which `package.json` can't explain itself:
 
 - **`typescript` and `@typescript/native`**: two npm aliases. `@typescript/native` is TypeScript 7, which runs `tsc -b` and the editor. `typescript` is TypeScript 6 (`~6.0`), there only because typescript-eslint's type-aware rules need its API. Remove the 6 alias, and rename the 7 one to `typescript`, once typescript-eslint supports TypeScript 7.
 - **`@eslint-react/eslint-plugin`**: exact. It renames and removes rules in minor releases.
-- **`zod`**: exact, as [#13](https://github.com/gartholomew/retirement-planning/issues/13) decided. It guards the plan's load boundary, so upgrades are deliberate.
+- **`zod`**: exact, as [#13](https://github.com/gartholomew/retirement-planning/issues/13) decided. It guards the stored plan's load boundary, so upgrades are deliberate.
 
 A new runtime dependency needs the owner's approval in its issue first.
