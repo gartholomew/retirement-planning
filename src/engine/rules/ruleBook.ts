@@ -29,9 +29,11 @@ export interface RuleBook {
  */
 export const lastPublishedTaxYear = lastPublishedTaxYearOfAccountFigures;
 
-export const ruleBook = (assumptions: IndexationAssumptions): RuleBook => ({
+export const ruleBook = (
+  indexationAssumptions: IndexationAssumptions,
+): RuleBook => ({
   yearlyFiguresIn: (year) => ({
-    rrspDollarLimit: rrspDollarLimitIn(year, assumptions.wageGrowth),
+    rrspDollarLimit: rrspDollarLimitIn(year, indexationAssumptions.wageGrowth),
     rrifFactor: rrifFactorIn(year),
   }),
 });

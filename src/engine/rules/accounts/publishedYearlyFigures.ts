@@ -1,6 +1,23 @@
 /** The yearly figures of one kind, such as the RRSP dollar limits, for each tax year they're published for. */
 export type PublishedYearlyFigures<T> = ReadonlyMap<number, T>;
 
+export function lastPublishedTaxYearOf(
+  publishedYearlyFigures: PublishedYearlyFigures<unknown>,
+) {
+  return Math.max(...publishedYearlyFigures.keys());
+}
+
+/** The yearly figure published for `year`. It throws for a year with none. */
+export function publishedYearlyFigureIn<T>(
+  publishedYearlyFigures: PublishedYearlyFigures<T>,
+  year: number,
+): T {
+  const yearlyFigure = publishedYearlyFigures.get(year);
+  if (yearlyFigure === undefined)
+    throw new RangeError(`No yearly figure is published for ${String(year)}`);
+  return yearlyFigure;
+}
+
 /** Each tax year's RRSP dollar limit: the money purchase limit for the year before. */
 export const rrspDollarLimits: PublishedYearlyFigures<number> = new Map([
   // ITA s.146(1) "RRSP dollar limit", 2026 to 2028: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
@@ -16,18 +33,18 @@ export const rrifFactors: PublishedYearlyFigures<
 > = new Map([[2026, prescribedRrifFactor]]);
 
 // Income Tax Regulations s.7308(4), 2026: https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.%2C_c._945/section-7308.html
-// CRA's chart shows the same factors: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/chart-prescribed-factors.html
+// CRA's chart shows the same RRIF factors: https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/t4rsp-t4rif-information-returns/payments/chart-prescribed-factors.html
 function prescribedRrifFactor(ageAtStartOfYear: number) {
   if (ageAtStartOfYear < 71) return 1 / (90 - ageAtStartOfYear);
-  // The regulation's last factor is for 95 or older.
-  const factor = prescribedRrifFactorsFrom71.get(
+  // The regulation's last RRIF factor is for 95 or older.
+  const rrifFactor = prescribedRrifFactorsFrom71.get(
     Math.min(ageAtStartOfYear, 95),
   );
-  if (factor === undefined)
+  if (rrifFactor === undefined)
     throw new RangeError(
       `No RRIF factor is prescribed for age ${String(ageAtStartOfYear)}`,
     );
-  return factor;
+  return rrifFactor;
 }
 
 const prescribedRrifFactorsFrom71 = new Map([
