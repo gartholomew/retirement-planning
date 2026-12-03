@@ -4,3 +4,6 @@ export const dollarFormat: Intl.NumberFormatOptions = {
   currency: "CAD",
   maximumFractionDigits: 0,
 };
+
+/** Writes an amount in whole dollars, for text outside a number field. */
+export const dollars = new Intl.NumberFormat("en-CA", dollarFormat);

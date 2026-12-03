@@ -32,10 +32,11 @@ export {
   type Projection,
 } from "@/engine/projection";
 export type { Refusal } from "@/engine/refusal";
-export { defaultAssumptions } from "@/engine/rules";
+export { defaultAssumptions, minimumPrepayment } from "@/engine/rules";
 export {
   deathsOf,
   newScenario,
+  realReturn,
   scenarioInsideLimits,
   scenarioLimits,
   scenarioRefusals,

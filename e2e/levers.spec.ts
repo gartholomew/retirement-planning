@@ -7,7 +7,7 @@ import {
   waitForAnimations,
 } from "@e2e/fixtures";
 
-test.describe("the levers, in the example household,", () => {
+test.describe("the levers panel, in the example household,", () => {
   test("change whether the money lasts as retirement spending is dragged", async ({
     page,
   }) => {
@@ -111,6 +111,45 @@ test.describe("the levers, in the example household,", () => {
     await alex.click();
     await expect(retirementDate).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test("show the real return beside the investment return as it changes", async ({
+    page,
+  }) => {
+    const levers = await exampleHouseholdLevers(page);
+    const investmentReturn = levers.getByRole("group", {
+      name: "Investment return",
+    });
+    // The example has the default 4.8% return and 2.1% inflation: 1.048 ÷ 1.021 − 1 is 2.6%.
+    await expect(investmentReturn.getByText("Real return: 2.6%")).toBeVisible();
+    await investmentReturn.getByRole("textbox").fill("6");
+    // 1.06 ÷ 1.021 − 1 is 3.8%.
+    await expect(investmentReturn.getByText("Real return: 3.8%")).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("change whether the money lasts as the investment return changes", async ({
+    page,
+  }) => {
+    const levers = await exampleHouseholdLevers(page);
+    await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
+    // With no return, the example's money runs out.
+    await levers
+      .getByRole("group", { name: "Investment return" })
+      .getByRole("textbox")
+      .fill("0");
+    await expect(page.getByText("Nope.", { exact: true })).toBeVisible();
+  });
+
+  test('open the guidelines labelled "PAG 2026" in a new tab', async ({
+    page,
+  }) => {
+    const levers = await exampleHouseholdLevers(page);
+    await expect(
+      levers
+        .getByRole("group", { name: "Investment return" })
+        .getByRole("link", { name: "PAG 2026" }),
+    ).toHaveAttribute("target", "_blank");
   });
 
   test("keep their changes out of local storage", async ({ page }) => {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { partners, type Partner } from "@/engine";
-import { dollarFormat } from "@/ui/dollarFormat";
+import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
 import {
   personLabel,
@@ -79,7 +79,6 @@ export const topics: Topic[] = [
   },
 ];
 
-const dollars = new Intl.NumberFormat("en-CA", dollarFormat);
 const monthYear = new Intl.DateTimeFormat("en-CA", {
   month: "long",
   year: "numeric",

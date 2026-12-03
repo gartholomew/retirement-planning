@@ -23,7 +23,7 @@ import {
   type PersonYear,
   type Projection,
 } from "@/engine";
-import { dollarFormat } from "@/ui/dollarFormat";
+import { dollars } from "@/ui/dollarFormat";
 
 /** A projection's audit view, in a pop-up titled "Year by year". Full screen on a phone. */
 export function AuditView({
@@ -144,7 +144,7 @@ export function AuditView({
                 </TableCell>
                 {columns.map(({ key, amount, sx }) => (
                   <TableCell key={key} align="right" sx={sx}>
-                    {wholeDollars.format(
+                    {dollars.format(
                       amountIn(
                         dollarsShown,
                         amount(householdYear),
@@ -247,8 +247,6 @@ const householdColumns: Column<HouseholdYear>[] = [
   { label: "Spending", amount: ({ spending }) => spending },
   { label: "Shortfall left", amount: ({ shortfallLeft }) => shortfallLeft },
 ];
-
-const wholeDollars = new Intl.NumberFormat("en-CA", dollarFormat);
 
 // A line after the year's column and after each heading's columns.
 const lineAfterGroup = {

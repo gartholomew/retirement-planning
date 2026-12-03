@@ -62,6 +62,8 @@ Every engine rule, every yearly figure and every reference value a test checks a
 // ITA s.117.1(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
 ```
 
+Arithmetic that follows from the glossary's definitions, such as compounding a return or working out the real return, needs no source, and neither does a worked example of it.
+
 ## On-screen text
 
 Text a change adds or edits on screen follows `docs/agents/ui-copy.md`.

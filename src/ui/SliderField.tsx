@@ -1,16 +1,16 @@
 import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Limits, ScenarioRefusalReason } from "@/engine";
 import { NumberField } from "@/ui/NumberField";
 
 /**
- * A lever's control: a number field with its unit, and a slider. Its up and down buttons, the arrow keys and the
- * slider move to the next whole step, and stop at the lever's limits. A typed value the planner refuses stays in the
- * field, with its refusal under it, and changes nothing.
+ * A number field with its unit, and a slider, for a lever or an assumption. Its up and down buttons, the arrow keys and
+ * the slider move to the next whole step, and stop at the value's limits. A typed value the planner refuses stays in
+ * the field, with its refusal under it, and changes nothing.
  */
-export function Lever({
+export function SliderField({
   label,
   helperText,
   format,
@@ -23,7 +23,7 @@ export function Lever({
 }: {
   label: string;
   /** Shown under the field while it holds no refusal. */
-  helperText: string;
+  helperText: ReactNode;
   /** How the field shows the value, with its unit. */
   format: Intl.NumberFormatOptions;
   step: number;
@@ -94,7 +94,7 @@ export function Lever({
   );
 }
 
-/** The planner's words for why it refuses a lever's value, with any figure in the lever's format. */
+/** The planner's words for why it refuses the field's value, with any figure in the field's format. */
 function refusalText(
   reason: ScenarioRefusalReason,
   { min, max }: Limits,
@@ -105,8 +105,8 @@ function refusalText(
       return "Enter a number";
     case "notWhole":
       return "Enter a whole number";
-    // A lever's value refused for its size, such as one below zero or too big to hold, reads as the lever's limits,
-    // which are what the field needs.
+    // A value refused for its size, such as one below zero or too big to hold, reads as the field's limits, which are
+    // what the field needs.
     case "outsideLimits":
     case "notAboveZero":
     case "belowMinimum":
