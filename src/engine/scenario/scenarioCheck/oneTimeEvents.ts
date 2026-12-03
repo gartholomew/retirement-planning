@@ -9,6 +9,7 @@ import {
   type PerPartner,
 } from "@/engine/householdProfile";
 import type { Refusal } from "@/engine/refusal";
+import { minimumPrepayment } from "@/engine/rules";
 import type { Deaths } from "@/engine/scenario/deaths";
 import type {
   EquityPayout,
@@ -115,11 +116,11 @@ export function idAndAmountRefusals({
   return [
     // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.
     ...mortgagePrepayments.flatMap(({ amount }, i) =>
-      amount < MINIMUM_PREPAYMENT
+      amount < minimumPrepayment
         ? [
             {
               path: ["oneTimeEvents", "mortgagePrepayments", i, "amount"],
-              message: `At least ${String(MINIMUM_PREPAYMENT)}`,
+              message: `At least ${String(minimumPrepayment)}`,
             },
           ]
         : [],
@@ -281,5 +282,3 @@ function repeatedIdRefusals(
       : [{ path: [...path, i, "id"], message: "Already used" }],
   );
 }
-
-const MINIMUM_PREPAYMENT = 100;

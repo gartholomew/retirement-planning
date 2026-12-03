@@ -31,6 +31,7 @@ export {
   type Projection,
 } from "@/engine/projection";
 export type { Refusal } from "@/engine/refusal";
+export { defaultAssumptions } from "@/engine/rules";
 export {
   deathsOf,
   newScenario,

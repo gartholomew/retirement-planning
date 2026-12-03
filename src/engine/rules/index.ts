@@ -1,4 +1,9 @@
 export {
+  defaultAssumptionValues,
+  defaultAssumptions,
+  minimumPrepayment,
+} from "@/engine/rules/defaultAssumptions";
+export {
   lastPublishedTaxYear,
   ruleBook,
   type IndexationAssumptions,
