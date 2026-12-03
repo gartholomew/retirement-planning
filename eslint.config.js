@@ -263,13 +263,15 @@ export default defineConfig([
     },
   })),
   {
-    // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test, and every test
-    // sits in a describe block named for what it tests.
+    // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test, every test
+    // sits in a describe block named for what it tests, and a toThrow names the error it expects, since a bare one
+    // passes on any error.
     files: ["src/**/*.test.ts"],
     plugins: { vitest },
     rules: {
       "vitest/prefer-each": "error",
       "vitest/require-top-level-describe": "error",
+      "vitest/require-to-throw-message": "error",
     },
   },
   {
