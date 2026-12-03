@@ -7,6 +7,7 @@ export {
 export {
   changeStoredPlan,
   loadStoredPlan,
+  memoryStorage,
   startStoredPlan,
   type StoredPlanCopy,
 } from "@/plan/storage";

@@ -26,6 +26,9 @@ export const theme = createTheme({
         text: { primary: "#141a24", secondary: "#4f5868" },
         divider: "#d9dee7",
         headline: { main: "#1f4b8f", contrastText: "#ffffff" },
+        // MUI's default red, #d32f2f, falls below 4.5:1 contrast on the page's background. MUI's own darker red,
+        // #c62828, passes.
+        error: { main: "#c62828" },
       },
     },
     dark: {
