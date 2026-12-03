@@ -8,17 +8,18 @@ import {
 import { ruleBook, type RuleBook } from "@/engine/rules/ruleBook";
 
 describe("the RRSP dollar limit", () => {
-  const lastPublishedYear = lastPublishedTaxYearOf(rrspDollarLimits);
+  const lastPublishedRrspDollarLimitYear =
+    lastPublishedTaxYearOf(rrspDollarLimits);
   const lastPublishedRrspDollarLimit = publishedYearlyFigureIn(
     rrspDollarLimits,
-    lastPublishedYear,
+    lastPublishedRrspDollarLimitYear,
   );
   const rrspDollarLimitAfter = (
     ruleBookUnderTest: RuleBook,
     yearsAfterLastPublishedYear: number,
   ) =>
     ruleBookUnderTest.yearlyFiguresIn(
-      lastPublishedYear + yearsAfterLastPublishedYear,
+      lastPublishedRrspDollarLimitYear + yearsAfterLastPublishedYear,
     ).rrspDollarLimit;
 
   test.each([...rrspDollarLimits])(
@@ -52,7 +53,8 @@ describe("the RRSP dollar limit", () => {
     // years before.
     const wagesDoubleOnlyTwoYearsBeforeTheFirstEstimate = ruleBook({
       inflation: () => 0,
-      wageGrowth: (year) => (year === lastPublishedYear - 1 ? 1 : 0),
+      wageGrowth: (year) =>
+        year === lastPublishedRrspDollarLimitYear - 1 ? 1 : 0,
     });
     expect(
       rrspDollarLimitAfter(wagesDoubleOnlyTwoYearsBeforeTheFirstEstimate, 1),
@@ -113,7 +115,8 @@ describe("the RRSP dollar limit", () => {
     // the wage growth of two years before it.
     const wagesFallThenRise = ruleBook({
       inflation: () => 0,
-      wageGrowth: (year) => (year === lastPublishedYear - 1 ? -0.1 : 0.05),
+      wageGrowth: (year) =>
+        year === lastPublishedRrspDollarLimitYear - 1 ? -0.1 : 0.05,
     });
     expect(rrspDollarLimitAfter(wagesFallThenRise, 1)).toBe(
       lastPublishedRrspDollarLimit,
@@ -126,9 +129,9 @@ describe("the RRSP dollar limit", () => {
 
 // Income Tax Regulations s.7308(4), 2026: https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.%2C_c._945/section-7308.html
 describe("the RRIF factor", () => {
-  const lastPublishedYear = lastPublishedTaxYearOf(rrifFactors);
+  const lastPublishedRrifFactorYear = lastPublishedTaxYearOf(rrifFactors);
   const noGrowth = ruleBook({ inflation: () => 0, wageGrowth: () => 0 });
-  const { rrifFactor } = noGrowth.yearlyFiguresIn(lastPublishedYear);
+  const { rrifFactor } = noGrowth.yearlyFiguresIn(lastPublishedRrifFactorYear);
 
   // s.7308(4): 1 ÷ (90 − age) under 71, so 1 ÷ 25 at 65 and 1 ÷ 20 at 70.
   test.each([
@@ -155,7 +158,7 @@ describe("the RRIF factor", () => {
       wageGrowth: () => 0.1,
     });
     const { rrifFactor: laterRrifFactor } = tenPercentGrowth.yearlyFiguresIn(
-      lastPublishedYear + 30,
+      lastPublishedRrifFactorYear + 30,
     );
     expect(laterRrifFactor(65)).toBe(rrifFactor(65));
     expect(laterRrifFactor(80)).toBe(rrifFactor(80));
