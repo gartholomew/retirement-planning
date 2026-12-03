@@ -6,26 +6,43 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import type { StoredPlan } from "@/plan";
+import { changeStoredPlan, type StoredPlan } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { HeadlineCard } from "@/ui/HeadlineCard";
+import { LeversPanel } from "@/ui/LeversPanel";
 
 /** The scenario tabs over the levers panel and the results. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
-  storedPlan: {
-    plan: { householdProfile, scenarios },
-  },
+  openedStoredPlan,
+  storage,
   isExample,
 }: {
-  storedPlan: StoredPlan;
+  /** The workspace keeps it from then on, and saves each change to storage. */
+  openedStoredPlan: StoredPlan;
+  storage: Pick<Storage, "setItem">;
   isExample: boolean;
 }) {
+  const [storedPlan, setStoredPlan] = useState(openedStoredPlan);
+  const { householdProfile, scenarios } = storedPlan.plan;
   const [leversOpen, setLeversOpen] = useState(false);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/71): shortcut: the first tab is always selected;
   // keep the selected tab in state.
   const selectedTab = 0;
   const selectedScenario = scenarios[selectedTab];
-  const levers = <Box sx={{ p: 2 }} />;
+  const leversPanel = selectedScenario && (
+    <LeversPanel
+      householdProfile={householdProfile}
+      scenario={selectedScenario}
+      onScenarioChange={(scenario) => {
+        setStoredPlan(
+          changeStoredPlan(storage, storedPlan, {
+            type: "scenarioEdited",
+            scenario,
+          }),
+        );
+      }}
+    />
+  );
   return (
     <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
       <Box component="header" sx={{ borderBottom: 1, borderColor: "divider" }}>
@@ -69,7 +86,7 @@ export function Workspace({
             borderColor: "divider",
           }}
         >
-          {levers}
+          {leversPanel}
         </Box>
         <Box component="main" sx={{ p: 2, minWidth: 0 }}>
           {selectedScenario && (
@@ -110,7 +127,7 @@ export function Workspace({
           },
         }}
       >
-        {levers}
+        {leversPanel}
       </Drawer>
     </Box>
   );

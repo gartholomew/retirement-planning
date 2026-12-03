@@ -20,15 +20,8 @@ export const test = base.extend({
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 // In Firefox, this crashes the page after a test locates a named region with `getByRole("region", { name })`.
 export async function expectAccessible(page: Page) {
-  // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check. A
-  // looping animation never ends, so it doesn't hold the check up.
-  await page.waitForFunction(() =>
-    document
-      .getAnimations()
-      .every(
-        (animation) => animation.effect?.getTiming().iterations === Infinity,
-      ),
-  );
+  // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
+  await waitForAnimations(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   // Each rule broken, and for each element where it is and what to fix. axe's full report runs to
   // about 80 lines an element.
@@ -41,4 +34,15 @@ export async function expectAccessible(page: Page) {
       })),
     })),
   ).toEqual([]);
+}
+
+// Waits until every animation but a looping one has finished. A looping animation never ends.
+export async function waitForAnimations(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (animation) => animation.effect?.getTiming().iterations === Infinity,
+      ),
+  );
 }

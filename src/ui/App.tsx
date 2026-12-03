@@ -1,7 +1,12 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
-import { exampleStoredPlan, loadStoredPlan, startStoredPlan } from "@/plan";
+import {
+  exampleStoredPlan,
+  loadStoredPlan,
+  memoryStorage,
+  startStoredPlan,
+} from "@/plan";
 import { HouseholdSteps } from "@/ui/householdSteps";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
@@ -25,10 +30,23 @@ function CurrentScreen() {
   );
   const [chosen, setChosen] = useState<"setup" | "example" | null>(null);
   if (browserCopy.status === "opened") {
-    return <Workspace storedPlan={browserCopy.storedPlan} isExample={false} />;
+    return (
+      <Workspace
+        openedStoredPlan={browserCopy.storedPlan}
+        storage={localStorage}
+        isExample={false}
+      />
+    );
   }
   if (chosen === "example") {
-    return <Workspace storedPlan={exampleStoredPlan} isExample />;
+    // The example household's edits last only as long as the page.
+    return (
+      <Workspace
+        openedStoredPlan={exampleStoredPlan}
+        storage={memoryStorage()}
+        isExample
+      />
+    );
   }
   if (chosen === "setup") {
     return (
