@@ -12,7 +12,7 @@ Write commit messages as Conventional Commits: `type(scope): summary`, the summa
 
 ## Coding standards
 
-Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, order within a file, tests, source citations, on-screen text, comments and dependency versions.
+Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, modules and imports, order within a file, tests, source citations, on-screen text, styling, comments and dependency versions.
 
 ## Pull requests
 

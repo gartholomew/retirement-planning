@@ -66,6 +66,10 @@ Every engine rule, every yearly figure and every reference value a test checks a
 
 Text a change adds or edits on screen follows `docs/agents/ui-copy.md`.
 
+## Styling
+
+Styling and theming follow MUI's guides for Material UI 9: `.claude/skills/material-ui-styling/AGENTS.md` and `.claude/skills/material-ui-theming/AGENTS.md`. Where a guide and this file disagree, this file wins.
+
 ## Comments
 
 Comments say why: the rule, the constraint, the surprise. A doc comment adds what its name can't say.

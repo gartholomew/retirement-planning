@@ -54,7 +54,7 @@ jobs:
         run: |
           files=$(git diff --name-only --no-renames HEAD^ HEAD)
           if [ "$GITHUB_EVENT_NAME" = push ] ||
-            grep -qvE '^(docs/|scripts/|\.claude/|AGENTS\.md$|GLOSSARY\.md$|LICENSE$)' <<< "$files"
+            grep -qvE '^(docs/|scripts/|\.claude/|AGENTS\.md$|GLOSSARY\.md$|LICENSE$|skills-lock\.json$)' <<< "$files"
           then echo image=true; else echo image=false; fi >> "$GITHUB_OUTPUT"
 
   image:
