@@ -24,9 +24,9 @@ A helper stays in the file that uses it until a second file needs it. A one-line
 
 Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative path.
 
-The engine's modules import one way: the scenario uses the household profile, and the projection uses both.
+The engine's modules import one way: each imports only the ones before it in `engineModulesInImportOrder`, in `eslint.config.js`.
 
-Lint enforces these rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it, unless it joins the engine's import order.
+Lint enforces these rules, with `eslint-plugin-boundaries` and `no-restricted-imports`. Its configuration finds modules by their `index.ts`, so a new module needs no change to it, except one directly in `src/engine`: lint fails until it joins the import order.
 
 The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps.
 
