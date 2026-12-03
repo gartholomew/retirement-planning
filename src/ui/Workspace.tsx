@@ -8,10 +8,10 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import { changeStoredPlan, type StoredPlan } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
-import { HeadlineCard } from "@/ui/HeadlineCard";
 import { LeversPanel } from "@/ui/LeversPanel";
+import { ProjectionPanel } from "@/ui/ProjectionPanel";
 
-/** The scenario tabs over the levers panel and the results. On a phone, the levers open in a bottom sheet. */
+/** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
   openedStoredPlan,
   storage,
@@ -90,7 +90,7 @@ export function Workspace({
         </Box>
         <Box component="main" sx={{ p: 2, minWidth: 0 }}>
           {selectedScenario && (
-            <HeadlineCard
+            <ProjectionPanel
               householdProfile={householdProfile}
               scenario={selectedScenario}
             />

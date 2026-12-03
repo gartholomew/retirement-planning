@@ -1,21 +1,24 @@
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
-import { deathsOf, type HouseholdProfile, type Scenario } from "@/engine";
+import {
+  deathsOf,
+  type HouseholdProfile,
+  type Projection,
+  type Scenario,
+} from "@/engine";
 import { dollarFormat } from "@/ui/dollarFormat";
-import { useProjection } from "@/ui/useProjection";
 
-/** Whether a scenario's money lasts, from its projection. Shows nothing until the projection arrives. */
+/** Whether a scenario's money lasts, from its projection. */
 export function HeadlineCard({
   householdProfile,
   scenario,
+  projection: { yearMoneyRunsOut, lowestPoint, whatsLeft },
 }: {
   householdProfile: HouseholdProfile;
   scenario: Scenario;
+  projection: Projection;
 }) {
-  const projection = useProjection(householdProfile, scenario);
-  if (!projection) return null;
-  const { yearMoneyRunsOut, lowestPoint, whatsLeft } = projection;
   // "Lasts to" shows the year of the last death, the projection's last year.
   const { lastDeathYear } = deathsOf(householdProfile, scenario);
   return (

@@ -70,6 +70,10 @@ _Avoid_: Period, projection period
 A projection's first year, from the end of the balance date's month to the next 31 December: 1 to 12 months.
 _Avoid_: First period, first year, partial year, stub year
 
+**Audit view**:
+A scenario's projection laid out as a table, one row per projection year, for the household to check its figures.
+_Avoid_: Ledger, cash-flow table, detail view
+
 **Employer shares**:
 The shares a person holds in a company they work or worked for.
 _Avoid_: Equity, stock, holdings, lot
@@ -115,6 +119,10 @@ _Avoid_: Savings, excess
 **Shortfall**:
 The part of a year's spending that its income doesn't cover.
 _Avoid_: Deficit, gap
+
+**Shortfall left**:
+The part of a year's shortfall the investments can't pay, because they have run out.
+_Avoid_: Unpaid spending, unfunded spending
 
 **Drawdown strategy**:
 The rule for which accounts fund a year's shortfall, and in what order.
