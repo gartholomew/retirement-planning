@@ -63,6 +63,13 @@ describe("the renewal rate and prepayment privilege", () => {
     expect(assumptions.mortgageRenewalRate).toBeNull();
     expect(assumptions.mortgagePrepaymentPrivilege).toBeNull();
   });
+
+  test("are set with a mortgage", () => {
+    const profile = exampleProfileWith({ mortgage: fcacExampleMortgage });
+    const { assumptions } = scenarioLimits(profile, newScenario(profile));
+    expect(assumptions.mortgageRenewalRate).not.toBeNull();
+    expect(assumptions.mortgagePrepaymentPrivilege).not.toBeNull();
+  });
 });
 
 describe("a death age", () => {
