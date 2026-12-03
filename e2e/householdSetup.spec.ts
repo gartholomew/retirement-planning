@@ -1,15 +1,14 @@
-import { expect, expectAccessible, test } from "@e2e/fixtures";
+import { expect, expectAccessible, isPhone, test } from "@e2e/fixtures";
 
 test.describe("setting up the household", () => {
   test("opens the workspace on the stored plan, after a reload too", async ({
     page,
   }) => {
-    // Below MUI's md breakpoint, 900px, a line names the step in place of the stepper.
-    const isPhone = (page.viewportSize()?.width ?? 0) < 900;
     await page.goto("/");
     await page.getByRole("button", { name: "Set up the household" }).click();
+    // On a phone, a line names the step in place of the stepper.
     await expect(page.getByText("Step 1 of 3: Ages and pay")).toBeVisible({
-      visible: isPhone,
+      visible: isPhone(page),
     });
 
     await page.getByRole("button", { name: "Next" }).click();
@@ -54,7 +53,7 @@ test.describe("setting up the household", () => {
     await spendingField.press("Enter");
 
     await expect(page.getByText("Step 3 of 3: Review")).toBeVisible({
-      visible: isPhone,
+      visible: isPhone(page),
     });
     for (const line of [
       "Alex: born March 1985, working, $72,000 a year",

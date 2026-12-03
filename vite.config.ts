@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   // In kB. It was set just above the bundle's size, so growth shows. The date picker is used on one setup step only,
   // so it's the first candidate to load on demand.
-  build: { chunkSizeWarningLimit: 920 },
+  build: { chunkSizeWarningLimit: 940 },
   test: {
     // Only this checkout's tests, never those of agent worktrees nested in .claude/worktrees.
     dir: "src",

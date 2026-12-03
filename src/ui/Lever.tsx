@@ -1,3 +1,4 @@
+import Box from "@mui/material/Box";
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
@@ -14,6 +15,7 @@ export function Lever({
   helperText,
   format,
   step,
+  narrow = false,
   limits,
   value,
   refusalReasonOf,
@@ -25,6 +27,8 @@ export function Lever({
   /** How the field shows the value, with its unit. */
   format: Intl.NumberFormatOptions;
   step: number;
+  /** For a two-digit age or number of years, or a calendar year: a narrow field. */
+  narrow?: boolean;
   limits: Limits;
   value: number;
   /** Why the planner refuses a value, or undefined if it takes it. */
@@ -53,22 +57,25 @@ export function Lever({
   const largeStep = 10 * step;
   return (
     <Stack role="group" aria-label={label}>
-      <NumberField
-        label={label}
-        value={refused ? refused.value : value}
-        onValueChange={change}
-        format={format}
-        min={limits.min}
-        max={limits.max}
-        // The planner, not the field, refuses a typed value outside the limits.
-        allowOutOfRange
-        step={step}
-        largeStep={largeStep}
-        smallStep={step}
-        snapOnStep
-        error={refused !== null}
-        helperText={refused?.text ?? helperText}
-      />
+      {/* A grid stretches the field to the box's width. */}
+      <Box sx={{ display: "grid", width: narrow ? "7.5rem" : undefined }}>
+        <NumberField
+          label={label}
+          value={refused ? refused.value : value}
+          onValueChange={change}
+          format={format}
+          min={limits.min}
+          max={limits.max}
+          // The planner, not the field, refuses a typed value outside the limits.
+          allowOutOfRange
+          step={step}
+          largeStep={largeStep}
+          smallStep={step}
+          snapOnStep
+          error={refused !== null}
+          helperText={refused?.text ?? helperText}
+        />
+      </Box>
       <Slider
         aria-label={label}
         getAriaValueText={(sliderValue) => valueFormat.format(sliderValue)}

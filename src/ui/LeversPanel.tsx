@@ -1,5 +1,10 @@
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { useId, type ReactNode } from "react";
 import {
   partners,
   scenarioLimits,
@@ -62,44 +67,80 @@ export function LeversPanel({
           levers: { ...levers, retirementSpending },
         }))}
       />
-      {/* TODO(https://github.com/gartholomew/retirement-planning/issues/61): shortcut: each person's name starts the
-          labels of their levers and their retired line; put each person's levers in their own folding group, with
-          "Retirement date" and "Retired from career job: no retirement date to choose" left without the name. */}
+      {/* TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: no "One-time events" group,
+          since no one-time event has a lever yet; add it after the people's groups, folding and open at first. */}
       {partners.map((partner) => {
         const { name, born } = householdProfile.people[partner];
         const personLevers = levers.people[partner];
         const retirementYearLimits =
           leverLimits.people[partner].plannedRetirementYear;
-        // Someone already retired has no retirement date, and no limits on it.
-        if (
-          personLevers.plannedRetirementYear === null ||
-          retirementYearLimits === null
-        )
-          return (
-            <Typography key={partner}>
-              {name}: retired from career job, no retirement date to choose
-            </Typography>
-          );
         return (
-          <Lever
-            key={partner}
-            label={`${name}'s retirement date`}
-            helperText={`Turns ${String(personLevers.plannedRetirementYear - born.year)} that year`}
-            format={calendarYearFormat}
-            step={1}
-            limits={retirementYearLimits}
-            value={personLevers.plannedRetirementYear}
-            {...leverHandlers((plannedRetirementYear) =>
-              scenarioWithPersonLever(
-                partner,
-                "plannedRetirementYear",
-                plannedRetirementYear,
-              ),
+          <FoldingGroup key={partner} title={name}>
+            {/* Someone already retired has no retirement date, and no limits on it. */}
+            {personLevers.plannedRetirementYear === null ||
+            retirementYearLimits === null ? (
+              <Typography>
+                Retired from career job: no retirement date to choose
+              </Typography>
+            ) : (
+              <Lever
+                label="Retirement date"
+                helperText={`Turns ${String(personLevers.plannedRetirementYear - born.year)} that year`}
+                format={calendarYearFormat}
+                step={1}
+                narrow
+                limits={retirementYearLimits}
+                value={personLevers.plannedRetirementYear}
+                {...leverHandlers((plannedRetirementYear) =>
+                  scenarioWithPersonLever(
+                    partner,
+                    "plannedRetirementYear",
+                    plannedRetirementYear,
+                  ),
+                )}
+              />
             )}
-          />
+          </FoldingGroup>
         );
       })}
     </Stack>
+  );
+}
+
+/** A folding group in the panel, open at first. */
+function FoldingGroup({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  // The summary names the group's levers by their id. The panel can be on the page twice, beside the results and in the
+  // bottom sheet, so the id comes from useId.
+  const id = useId();
+  return (
+    <Accordion
+      defaultExpanded
+      disableGutters
+      variant="outlined"
+      slotProps={{
+        // One level under the page's level-one title.
+        heading: { component: "h2" },
+        // The WAI-ARIA accordion pattern makes the region role optional. With it, axe crashes the page in Firefox, as
+        // e2e/fixtures.ts describes.
+        region: { role: undefined },
+      }}
+    >
+      <AccordionSummary
+        aria-controls={`${id}-levers`}
+        expandIcon={<ExpandMoreIcon />}
+      >
+        <Typography component="span">{title}</Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <Stack spacing={3}>{children}</Stack>
+      </AccordionDetails>
+    </Accordion>
   );
 }
 

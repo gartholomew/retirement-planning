@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, test } from "@e2e/fixtures";
+import { expect, expectAccessible, isPhone, test } from "@e2e/fixtures";
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`the example household, with the system in ${colorScheme} mode,`, () => {
@@ -34,8 +34,8 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible();
       await expectAccessible(page);
 
-      // Below MUI's md breakpoint, 900px, the levers move from the left panel to a bottom sheet.
-      if ((page.viewportSize()?.width ?? 0) < 900) {
+      // On a phone, the levers move from the left panel to a bottom sheet.
+      if (isPhone(page)) {
         await expect(
           page.getByRole("complementary", { name: "Levers" }),
         ).toBeHidden();
@@ -48,7 +48,10 @@ for (const colorScheme of ["light", "dark"] as const) {
         await expect(
           page.getByRole("complementary", { name: "Levers" }),
         ).toBeVisible();
-        await expect(page.getByRole("button", { name: "Levers" })).toBeHidden();
+        // Exactly, since "Hide levers" contains it.
+        await expect(
+          page.getByRole("button", { name: "Levers", exact: true }),
+        ).toBeHidden();
       }
 
       expect(await page.evaluate(() => localStorage.length)).toBe(0);

@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   expectAccessible,
+  isPhone,
   test,
   waitForAnimations,
 } from "@e2e/fixtures";
@@ -13,8 +14,10 @@ test.describe("the levers, in the example household,", () => {
     const levers = await exampleHouseholdLevers(page);
     // Retiring in 2030, Alex leaves enough to last on the example's $60,000 of retirement spending, but not on the
     // most the planner allows, $150,000.
+    // Alex, the first person, has the first retirement date.
     await levers
-      .getByRole("textbox", { name: "Alex's retirement date" })
+      .getByRole("textbox", { name: "Retirement date" })
+      .first()
       .fill("2030");
     await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
 
@@ -40,9 +43,10 @@ test.describe("the levers, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    const retirementDate = levers.getByRole("group", {
-      name: "Alex's retirement date",
-    });
+    // Alex, the first person, has the first retirement date.
+    const retirementDate = levers
+      .getByRole("group", { name: "Retirement date" })
+      .first();
     const increase = retirementDate.getByRole("button", { name: "Increase" });
     // The example has Alex, born in 1985, retire in 2050.
     for (let year = 2050; year < 2055; year++) await increase.click();
@@ -53,9 +57,10 @@ test.describe("the levers, in the example household,", () => {
 
   test("refuse a typed retirement date past its limits", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
-    const retirementDate = levers.getByRole("group", {
-      name: "Alex's retirement date",
-    });
+    // Alex, the first person, has the first retirement date.
+    const retirementDate = levers
+      .getByRole("group", { name: "Retirement date" })
+      .first();
     await retirementDate.getByRole("textbox").fill("2056");
     // The earliest is 2027, the year after the example's balance date in 2026. The latest is 2055, the year Alex, born
     // in 1985, turns 70.
@@ -77,6 +82,37 @@ test.describe("the levers, in the example household,", () => {
     await expectAccessible(page);
   });
 
+  test('fold away with "Hide levers" and come back with "Show levers"', async ({
+    page,
+  }) => {
+    test.skip(
+      isPhone(page),
+      "On a phone, the levers open in a bottom sheet instead.",
+    );
+    const levers = await exampleHouseholdLevers(page);
+    const spending = levers.getByRole("group", { name: "Retirement spending" });
+    await levers.getByRole("button", { name: "Hide levers" }).click();
+    await expect(spending).toBeHidden();
+    await expectAccessible(page);
+    await levers.getByRole("button", { name: "Show levers" }).click();
+    await expect(spending).toBeVisible();
+  });
+
+  test("fold a person's group away and back", async ({ page }) => {
+    const levers = await exampleHouseholdLevers(page);
+    const alex = levers.getByRole("button", { name: "Alex" });
+    // Alex, the first person, has the first retirement date, hidden or not.
+    const retirementDate = levers
+      .getByRole("group", { name: "Retirement date", includeHidden: true })
+      .first();
+    await expect(retirementDate).toBeVisible();
+    await alex.click();
+    await expect(retirementDate).toBeHidden();
+    await alex.click();
+    await expect(retirementDate).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test("keep their changes out of local storage", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
     const spending = levers.getByRole("group", { name: "Retirement spending" });
@@ -87,14 +123,13 @@ test.describe("the levers, in the example household,", () => {
   });
 });
 
-// Opens the example household and gives back its levers: the left panel, or below MUI's md breakpoint, 900px, the
-// bottom sheet.
+// Opens the example household and gives back its levers: the left panel, or on a phone, the bottom sheet.
 async function exampleHouseholdLevers(page: Page) {
   await page.goto("/");
   await page
     .getByRole("button", { name: "Explore the example household" })
     .click();
-  if ((page.viewportSize()?.width ?? 0) >= 900)
+  if (!isPhone(page))
     return page.getByRole("complementary", { name: "Levers" });
   await page.getByRole("button", { name: "Levers" }).click();
   // The sheet slides up, so a lever is where it stays only once the sheet stops.
