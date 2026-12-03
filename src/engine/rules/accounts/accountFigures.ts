@@ -32,16 +32,17 @@ function estimatedRrspDollarLimitIn(
   year: number,
   wageGrowth: (year: number) => number,
 ) {
-  const lastPublishedYear = lastPublishedTaxYearOf(rrspDollarLimits);
+  const lastPublishedRrspDollarLimitYear =
+    lastPublishedTaxYearOf(rrspDollarLimits);
   // Each year rounds the unrounded RRSP dollar limit grown so far, so rounding never builds up. The last published
   // year's unrounded RRSP dollar limit isn't published, so its RRSP dollar limit, within $5 of it, stands in.
   let unroundedRrspDollarLimit = publishedYearlyFigureIn(
     rrspDollarLimits,
-    lastPublishedYear,
+    lastPublishedRrspDollarLimitYear,
   );
   let rrspDollarLimit = unroundedRrspDollarLimit;
   for (
-    let estimatedYear = lastPublishedYear + 1;
+    let estimatedYear = lastPublishedRrspDollarLimitYear + 1;
     estimatedYear <= year;
     estimatedYear++
   ) {

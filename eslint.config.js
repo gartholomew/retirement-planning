@@ -9,7 +9,7 @@ import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
 import boundaries from "eslint-plugin-boundaries";
 import vitest from "@vitest/eslint-plugin";
 import { globSync } from "node:fs";
-import { dirname } from "node:path";
+import { basename, dirname } from "node:path";
 import tseslint from "typescript-eslint";
 
 // ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports or
@@ -31,6 +31,7 @@ const uiLibraries = {
 };
 // Each of the engine's modules imports only the ones before it here.
 const engineModulesInImportOrder = [
+  "rules",
   "householdProfile",
   "scenario",
   "projection",
@@ -50,15 +51,27 @@ const modules = [
 // The plugin finds a module's parents by matching the path between it and the next one up, so each module is
 // declared by its path inside the nearest module around it, anchored there by basePattern.
 const moduleElements = modules.map((path) => {
-  const around = modules.findLast((other) => path.startsWith(`${other}/`));
-  return around
+  const moduleAround = modules.findLast((other) =>
+    path.startsWith(`${other}/`),
+  );
+  return moduleAround
     ? {
         type: "module",
-        pattern: path.slice(around.length + 1),
-        basePattern: around,
+        pattern: path.slice(moduleAround.length + 1),
+        basePattern: moduleAround,
       }
     : { type: "module", pattern: path };
 });
+
+// An engine module left off the import order could import any other, and be imported by any, with no check.
+const engineModulesMissingFromImportOrder = modules
+  .filter((path) => dirname(path) === "src/engine")
+  .map((path) => basename(path))
+  .filter((module) => !engineModulesInImportOrder.includes(module));
+if (engineModulesMissingFromImportOrder.length > 0)
+  throw new Error(
+    `Add ${engineModulesMissingFromImportOrder.join(", ")} to engineModulesInImportOrder in eslint.config.js.`,
+  );
 
 export default defineConfig([
   // Agent worktrees are other checkouts nested inside the main one.
@@ -242,8 +255,7 @@ export default defineConfig([
             {
               // @/engine itself passes on every module.
               regex: `^@/engine(/(${engineModulesInImportOrder.slice(index + 1).join("|")})(/.*)?)?$`,
-              message:
-                "The engine's modules import one way: the scenario uses the household profile, and the projection uses both.",
+              message: `The engine's modules import one way: each imports only the ones before it in ${engineModulesInImportOrder.join(", ")}.`,
             },
           ],
         },
