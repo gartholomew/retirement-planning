@@ -1,0 +1,268 @@
+import CloseIcon from "@mui/icons-material/Close";
+import Box from "@mui/material/Box";
+import Dialog from "@mui/material/Dialog";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
+import IconButton from "@mui/material/IconButton";
+import type { Theme } from "@mui/material/styles";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell from "@mui/material/TableCell";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import ToggleButton from "@mui/material/ToggleButton";
+import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import useMediaQuery from "@mui/material/useMediaQuery";
+import { useId, useState } from "react";
+import {
+  partners,
+  type AccountKind,
+  type AccountYear,
+  type HouseholdProfile,
+  type HouseholdYear,
+  type PersonYear,
+  type Projection,
+} from "@/engine";
+import { dollarFormat } from "@/ui/dollarFormat";
+
+/** A projection's audit view, in a pop-up titled "Year by year". Full screen on a phone. */
+export function AuditView({
+  householdProfile,
+  projection,
+  open,
+  onClose,
+}: {
+  householdProfile: HouseholdProfile;
+  projection: Projection;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [dollarsShown, setDollarsShown] = useState<DollarsShown>("future");
+  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
+  const titleId = useId();
+  const groups = columnGroupsOf(householdProfile);
+  const columns = groups.flatMap(({ key, columns }) =>
+    columns.map((column, index) => ({
+      ...column,
+      key: `${key} ${column.label}`,
+      sx: index === columns.length - 1 ? lineAfterGroup : undefined,
+    })),
+  );
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullScreen={isPhone}
+      fullWidth
+      maxWidth="xl"
+      aria-labelledby={titleId}
+    >
+      <DialogTitle id={titleId}>Year by year</DialogTitle>
+      <IconButton
+        aria-label="Close"
+        onClick={onClose}
+        sx={{ position: "absolute", top: 8, right: 8 }}
+      >
+        <CloseIcon />
+      </IconButton>
+      <Box sx={{ px: 3, pb: 2 }}>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          aria-label="Dollars"
+          value={dollarsShown}
+          onChange={(_, value: DollarsShown | null) => {
+            // Pressing the pressed button again gives null. Ignoring it keeps one of the two buttons pressed.
+            if (value) setDollarsShown(value);
+          }}
+        >
+          <ToggleButton value="future">Future dollars</ToggleButton>
+          <ToggleButton value="today">Today's dollars</ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+      {/* The table scrolls inside this box. The box takes focus, so the arrow keys can scroll the table. The box has
+          no padding, so no figures show between the box's edge and the headings or years that stay in view. */}
+      <DialogContent
+        tabIndex={0}
+        role="group"
+        aria-labelledby={titleId}
+        sx={{ p: 0 }}
+      >
+        <Table
+          size="small"
+          sx={{
+            "& th, & td": { whiteSpace: "nowrap" },
+            // Separate borders move with the headings and years that stay in view. Collapsed borders, MUI's default,
+            // stay where the table first drew them when cells stick.
+            borderCollapse: "separate",
+            // The headings stay in view as the table scrolls down, over the rows and the year column that pass under
+            // them.
+            "& thead": { position: "sticky", top: 0, zIndex: 2 },
+            "& thead th": {
+              bgcolor: "background.paper",
+              // The same colour as the line after each group.
+              borderBottomColor: "divider",
+            },
+          }}
+        >
+          {/* Column groups for the headings' scope="colgroup": the year's column, then one under each heading in the
+              first row. */}
+          <colgroup />
+          {groups.map(({ key, columns }) => (
+            <colgroup key={key} span={columns.length} />
+          ))}
+          <TableHead>
+            <TableRow>
+              <TableCell rowSpan={2} sx={yearColumn}>
+                Year
+              </TableCell>
+              {groups.map(({ key, label, columns }) => (
+                <TableCell
+                  key={key}
+                  colSpan={columns.length}
+                  scope="colgroup"
+                  align="center"
+                  sx={lineAfterGroup}
+                >
+                  {label}
+                </TableCell>
+              ))}
+            </TableRow>
+            <TableRow>
+              {columns.map(({ key, label, sx }) => (
+                <TableCell key={key} align="right" sx={sx}>
+                  {label}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {projection.years.map((householdYear) => (
+              <TableRow key={householdYear.year}>
+                <TableCell component="th" scope="row" sx={yearColumn}>
+                  {householdYear.year}
+                </TableCell>
+                {columns.map(({ key, amount, sx }) => (
+                  <TableCell key={key} align="right" sx={sx}>
+                    {wholeDollars.format(
+                      amountIn(
+                        dollarsShown,
+                        amount(householdYear),
+                        householdYear,
+                      ),
+                    )}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type DollarsShown = "future" | "today";
+
+/** A heading in the table's first row, over one person's columns, one account's or the household's. */
+interface ColumnGroup {
+  key: string;
+  label: string;
+  columns: Column<HouseholdYear>[];
+}
+
+/** A column of amounts in future dollars, from a household year or a person's or an account's part of it. */
+interface Column<Year> {
+  label: string;
+  amount: (year: Year) => number;
+}
+
+/** Each person's columns and each of their accounts', then the household's. */
+function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
+  const personGroups = partners.flatMap((partner) => {
+    const { name } = people[partner];
+    const personYearOf = (householdYear: HouseholdYear) =>
+      householdYear.people[partner];
+    return [
+      {
+        key: partner,
+        label: name,
+        columns: householdYearColumns(personColumns, personYearOf),
+      },
+      ...accountKinds.map(({ kind, label }) => ({
+        key: `${partner} ${kind}`,
+        label: `${name}'s ${label}`,
+        columns: householdYearColumns(
+          accountColumns,
+          (householdYear) => personYearOf(householdYear)[kind],
+        ),
+      })),
+    ];
+  });
+  return [
+    ...personGroups,
+    { key: "household", label: "The household", columns: householdColumns },
+  ];
+}
+
+/** Columns of a part of the household year, such as a person's year, as columns of the whole household year. */
+const householdYearColumns = <Year,>(
+  columns: Column<Year>[],
+  yearOf: (householdYear: HouseholdYear) => Year,
+): Column<HouseholdYear>[] =>
+  columns.map(({ label, amount }) => ({
+    label,
+    amount: (householdYear) => amount(yearOf(householdYear)),
+  }));
+
+/** An amount from a household year in the dollars shown. Dividing by the year's price index gives today's dollars. */
+const amountIn = (
+  dollarsShown: DollarsShown,
+  amount: number,
+  { priceIndex }: HouseholdYear,
+) => (dollarsShown === "today" ? amount / priceIndex : amount);
+
+const personColumns: Column<PersonYear>[] = [
+  { label: "Career pay", amount: ({ pay }) => pay },
+];
+
+const accountKinds: { kind: AccountKind; label: string }[] = [
+  { kind: "rrsp", label: "RRSP/RRIF" },
+  { kind: "tfsa", label: "TFSA" },
+  { kind: "nonRegistered", label: "non-registered account" },
+];
+
+const accountColumns: Column<AccountYear>[] = [
+  { label: "Start", amount: (accountYear) => accountYear.start },
+  {
+    label: "Contributions",
+    amount: (accountYear) => accountYear.contributions,
+  },
+  { label: "Return", amount: (accountYear) => accountYear.return },
+  { label: "Withdrawals", amount: (accountYear) => accountYear.withdrawals },
+  { label: "End", amount: (accountYear) => accountYear.end },
+];
+
+const householdColumns: Column<HouseholdYear>[] = [
+  { label: "Spending", amount: ({ spending }) => spending },
+  { label: "Shortfall left", amount: ({ shortfallLeft }) => shortfallLeft },
+];
+
+const wholeDollars = new Intl.NumberFormat("en-CA", dollarFormat);
+
+// A line after the year's column and after each heading's columns.
+const lineAfterGroup = {
+  borderRight: 1,
+  borderRightColor: "divider",
+} as const;
+
+// The year stays in view as the table scrolls sideways, over the figures that pass under it. The year's padding lines
+// it up with the title.
+const yearColumn = {
+  ...lineAfterGroup,
+  position: "sticky",
+  left: 0,
+  zIndex: 1,
+  bgcolor: "background.paper",
+  pl: 3,
+} as const;

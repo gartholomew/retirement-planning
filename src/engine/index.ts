@@ -25,6 +25,7 @@ export {
 } from "@/engine/householdProfile";
 export {
   runScenario,
+  type AccountKind,
   type AccountYear,
   type HouseholdYear,
   type PersonYear,
