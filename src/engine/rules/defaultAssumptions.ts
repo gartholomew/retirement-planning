@@ -1,23 +1,21 @@
-const guidelinesSourceLabel = "PAG 2026";
-
 /** Every assumption's default but each person's death age, with the label naming its source. */
 export const defaultAssumptions = {
   // FP Canada Standards Council and Institute of Financial Planning, Projection Assumption Guidelines 2026:
   // https://institutpf.org/assets/Documents/Normes-projection/InstituteFP-PAG2026.pdf
   // The illustrative portfolio's return before fees, p.27. The planner subtracts no fees.
-  investmentReturn: { value: 0.048, sourceLabel: guidelinesSourceLabel },
+  investmentReturn: { value: 0.048, sourceLabel: "PAG 2026" },
   // The guidelines' inflation, p.26.
-  inflation: { value: 0.021, sourceLabel: guidelinesSourceLabel },
+  inflation: { value: 0.021, sourceLabel: "PAG 2026" },
   // Inflation plus 1 point, p.26.
-  wageGrowth: { value: 0.031, sourceLabel: guidelinesSourceLabel },
+  wageGrowth: { value: 0.031, sourceLabel: "PAG 2026" },
   // The guidelines' borrowing rate, p.26.
-  mortgageRenewalRate: { value: 0.044, sourceLabel: guidelinesSourceLabel },
+  mortgageRenewalRate: { value: 0.044, sourceLabel: "PAG 2026" },
   // The illustrative portfolio earns 1.56 points of interest and 3.2 points of equity return, of its 4.76% return, p.27.
   // A third of equity return is taken as dividends, p.19, which the planner taxes as interest. (1.56 + 3.2 / 3) / 4.76
   // is 55%.
   nonRegisteredInterestShare: {
     value: 0.55,
-    sourceLabel: `Worked out from ${guidelinesSourceLabel}`,
+    sourceLabel: "Worked out from PAG 2026",
   },
   // TD's closed mortgages let 15% of the amount first borrowed be prepaid each year, 2026:
   // https://www.td.com/ca/en/personal-banking/products/mortgages/pay-off-mortgage-faster
