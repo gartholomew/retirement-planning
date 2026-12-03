@@ -5,84 +5,10 @@ import {
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
 import { newScenario } from "@/engine/scenario/newScenario";
-import {
-  scenarioLimits,
-  type Limits,
-  type ScenarioLimits,
-} from "@/engine/scenario/scenarioCheck";
+import { scenarioLimits } from "@/engine/scenario/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 const decemberBalanceDate = { year: 2026, month: 12 };
-
-describe("a fixed limit", () => {
-  // Each of these limits is the same for every household. The renewal rate's and prepayment privilege's need a mortgage.
-  test.each<{
-    name: string;
-    limitsOf: (limits: ScenarioLimits) => Limits | null;
-    limits: Limits;
-  }>([
-    {
-      name: "retirement spending",
-      limitsOf: ({ levers }) => levers.retirementSpending,
-      limits: { min: 30_000, max: 150_000 },
-    },
-    {
-      name: "part-time years",
-      limitsOf: ({ levers }) => levers.people.first.partTimeYears,
-      limits: { min: 0, max: 10 },
-    },
-    {
-      name: "the CPP start age",
-      limitsOf: ({ levers }) => levers.people.first.cppStartAge,
-      limits: { min: 60, max: 70 },
-    },
-    {
-      name: "the OAS start age",
-      limitsOf: ({ levers }) => levers.people.first.oasStartAge,
-      limits: { min: 65, max: 70 },
-    },
-    {
-      name: "the investment return",
-      limitsOf: ({ assumptions }) => assumptions.investmentReturn,
-      limits: { min: 0, max: 0.15 },
-    },
-    {
-      name: "inflation",
-      limitsOf: ({ assumptions }) => assumptions.inflation,
-      limits: { min: 0, max: 0.06 },
-    },
-    {
-      name: "wage growth",
-      limitsOf: ({ assumptions }) => assumptions.wageGrowth,
-      limits: { min: 0, max: 0.06 },
-    },
-    {
-      name: "survivor spending",
-      limitsOf: ({ assumptions }) => assumptions.survivorSpending,
-      limits: { min: 0.5, max: 1 },
-    },
-    {
-      name: "the non-registered interest share",
-      limitsOf: ({ assumptions }) => assumptions.nonRegisteredInterestShare,
-      limits: { min: 0, max: 1 },
-    },
-    {
-      name: "the renewal rate",
-      limitsOf: ({ assumptions }) => assumptions.mortgageRenewalRate,
-      limits: { min: 0.01, max: 0.1 },
-    },
-    {
-      name: "the prepayment privilege",
-      limitsOf: ({ assumptions }) => assumptions.mortgagePrepaymentPrivilege,
-      limits: { min: 0, max: 0.25 },
-    },
-  ])("for $name is from $limits.min to $limits.max", ({ limitsOf, limits }) => {
-    const profile = exampleProfileWith({ mortgage: fcacExampleMortgage });
-    expect(limitsOf(scenarioLimits(profile, newScenario(profile)))).toEqual(
-      limits,
-    );
-  });
-});
 
 describe("a planned retirement year", () => {
   test("for someone working, is from the year after the balance date's to the year they turn 70", () => {

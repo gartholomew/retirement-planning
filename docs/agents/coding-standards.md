@@ -22,6 +22,8 @@ A module is a directory with an `index.ts`. The index exports the module's publi
 
 A helper stays in the file that uses it until a second file needs it. A one-line literal, such as `{ refusals: [], insideLimits: x }`, is written in place: a helper for it is one more way to do the same thing.
 
+Equal values share a constant only when they're the same thing. Different things that happen to match are each written out, so that changing one leaves the others alone: four default assumptions' source labels read "PAG 2026" today, but each labels a different assumption and can change on its own.
+
 Imports are absolute: `@/` for `src` and `@e2e/` for `e2e`, never a relative path.
 
 The engine's modules import one way: each imports only the ones before it in `engineModulesInImportOrder`, in `eslint.config.js`.
@@ -39,6 +41,8 @@ A function reads top-down too. A long body becomes a short list of named parts, 
 ## Tests
 
 A test sets every fact its expected values depend on, says in a short comment where a boundary value comes from, and asserts exactly what failed, such as which field was refused. Shared data, such as the example household, fills in only facts a test doesn't depend on. A test names every fact its expected values depend on, by value or by a name that says the fact, such as `noInvestments`, and never inherits one silently from the example household. A test's facts tell its rule apart from the likeliest wrong one: a test that the balance date comes from the balances last updated sets the clock to a month other than the balance date it expects.
+
+A test reads differently from the code it tests. A test that looks almost the same, such as a table of figures the code holds, typed out a second time, or an expected value computed with the code's own expression, is tautological: it passes whenever the two copies match, and fails only when someone edits one and not the other.
 
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
 
