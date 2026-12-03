@@ -1,4 +1,5 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
+import { defaultAssumptionValues } from "@/engine/rules";
 import type { Scenario } from "@/engine/scenario/scenario";
 import { scenarioInsideLimits } from "@/engine/scenario/scenarioCheck";
 
@@ -22,17 +23,9 @@ export function newScenario(profile: HouseholdProfile): Scenario {
       retirementSpending: profile.spendingWhileWorking,
       people: { first: { ...personLevers }, second: { ...personLevers } },
     },
-    // TODO(https://github.com/gartholomew/retirement-planning/issues/248): shortcut: default assumptions without source
-    // labels; take every assumption but the death ages, each with its source label, from the engine's rules module.
     assumptions: {
-      investmentReturn: 0.048,
-      inflation: 0.021,
-      wageGrowth: 0.031,
-      survivorSpending: 0.7,
-      nonRegisteredInterestShare: 0.55,
+      ...defaultAssumptionValues,
       deathAges: { first: DEATH_AGE, second: DEATH_AGE },
-      mortgageRenewalRate: 0.044,
-      mortgagePrepaymentPrivilege: 0.15,
     },
     oneTimeEvents: {
       equityPayout: null,

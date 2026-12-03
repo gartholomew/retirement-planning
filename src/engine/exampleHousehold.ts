@@ -1,8 +1,9 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
+import { defaultAssumptionValues } from "@/engine/rules";
 import type { Scenario } from "@/engine/scenario";
 
-// A fictional household, built in so the planner can be explored before anything real is entered. Every figure is
-// invented.
+// A fictional household, built in so the planner can be explored before anything real is entered. Every figure but the
+// default assumptions is invented.
 export const exampleScenario: Scenario = {
   levers: {
     solvedFor: "sustainableSpending",
@@ -25,16 +26,10 @@ export const exampleScenario: Scenario = {
     },
   },
   assumptions: {
-    investmentReturn: 0.048,
-    inflation: 0.021,
-    wageGrowth: 0.031,
-    survivorSpending: 0.7,
-    nonRegisteredInterestShare: 0.55,
+    ...defaultAssumptionValues,
     // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: death ages set by hand, where
     // every other assumption here is a default; use the default death ages from the planning-age table.
     deathAges: { first: 95, second: 97 },
-    mortgageRenewalRate: 0.044,
-    mortgagePrepaymentPrivilege: 0.15,
   },
   oneTimeEvents: {
     equityPayout: null,

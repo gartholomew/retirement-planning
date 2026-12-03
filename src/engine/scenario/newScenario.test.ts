@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
+import { defaultAssumptions } from "@/engine/rules";
 import {
   bothWorking,
   exampleProfileWith,
@@ -25,7 +27,7 @@ describe("a new scenario", () => {
       cppStartAge: 65,
       oasStartAge: 65,
     };
-    // The default assumptions' figures are left out: they'll be tested beside their PAG 2026 source.
+    // The assumptions have a test of their own.
     expect(newScenario(profile)).toMatchObject({
       levers: {
         solvedFor: "sustainableSpending",
@@ -43,6 +45,16 @@ describe("a new scenario", () => {
       },
     });
   });
+
+  test.each(Object.entries(defaultAssumptions))(
+    "takes %s from the default assumptions",
+    (assumption, { value }) => {
+      expect(newScenario(exampleHouseholdProfile).assumptions).toHaveProperty(
+        assumption,
+        value,
+      );
+    },
+  );
 
   test.each(Object.entries(testHouseholds))(
     "passes the scenario refusals with %s",

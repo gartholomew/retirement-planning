@@ -403,7 +403,7 @@ describe("mortgage prepayments", () => {
   });
 
   test("are at least $100 each", () => {
-    // The smallest prepayment the planner offers.
+    // The smallest prepayment TD takes, 2026: https://stories.td.com/ca/en/article/mortgage-renewal-101
     const refusalsPrepaying = (amount: number) =>
       scenarioRefusals(
         profile,

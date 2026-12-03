@@ -30,6 +30,10 @@ _Avoid_: Update month, as-of date, stamp
 A belief about the world that the household does not control, such as investment returns, inflation, or how long each person lives.
 _Avoid_: Parameter, setting
 
+**Default assumption**:
+The value an assumption takes in a new scenario, labelled with the source it comes from.
+_Avoid_: Preset, standard assumption
+
 **Lever**:
 A choice the household controls, such as which headline to solve for, each person's retirement date, spending level, drawdown strategy or benefit timing.
 _Avoid_: Dial, knob, option
