@@ -1,8 +1,16 @@
 import { describe, expect, test } from "vitest";
 import { exampleStoredPlan } from "@/plan/exampleStoredPlan";
-import { exampleStoredPlanWith } from "@/plan/exampleStoredPlan.helpers.test";
+import {
+  exampleStoredPlanWith,
+  savedScenarioWith,
+} from "@/plan/exampleStoredPlan.helpers.test";
 import { SCHEMA_VERSION } from "@/plan/migrations";
-import { loadStoredPlan, openStoredPlan, saveStoredPlan } from "@/plan/storage";
+import {
+  changeStoredPlan,
+  loadStoredPlan,
+  memoryStorage,
+  openStoredPlan,
+} from "@/plan/storage";
 
 // One fictional stored plan for each schema version.
 const fixtures = import.meta.glob<unknown>(
@@ -61,31 +69,29 @@ describe("the example household", () => {
   });
 });
 
-describe("saving a stored plan", () => {
-  test("and loading it gives it back unchanged", () => {
-    const storage = storageHolding(null);
-    saveStoredPlan(storage, exampleStoredPlan);
+describe("a change to the stored plan", () => {
+  test("is saved before it's returned", () => {
+    const storage = memoryStorage();
+    const storedPlan = exampleStoredPlanWith({
+      plan: {
+        scenarios: [savedScenarioWith({ id: "a", name: "Retire at 65" })],
+      },
+    });
+    const changedStoredPlan = changeStoredPlan(storage, storedPlan, {
+      type: "scenarioRenamed",
+      id: "a",
+      name: "Retire early",
+    });
     expect(loadStoredPlan(storage)).toEqual({
       status: "opened",
-      storedPlan: exampleStoredPlan,
+      storedPlan: changedStoredPlan,
     });
-  });
-
-  test("that fails validation throws, so storage keeps one the next load opens", () => {
-    const storage = storageHolding(JSON.stringify(exampleStoredPlan));
-    const broken = exampleStoredPlanWith({
-      plan: { householdProfile: { spendingWhileWorking: Number.NaN } },
-    });
-    expect(() => {
-      saveStoredPlan(storage, broken);
-    }).toThrow();
-    expect(storage.text).toBe(JSON.stringify(exampleStoredPlan));
   });
 });
 
 describe("loading a stored plan", () => {
   test("with nothing stored finds none", () => {
-    expect(loadStoredPlan(storageHolding(null))).toEqual({ status: "none" });
+    expect(loadStoredPlan(memoryStorage())).toEqual({ status: "none" });
   });
 
   test.each([
@@ -104,14 +110,7 @@ describe("loading a stored plan", () => {
   );
 });
 
-// A browser's local storage, holding one stored plan.
-function storageHolding(text: string | null) {
-  const storage = {
-    text,
-    getItem: () => storage.text,
-    setItem: (_key: string, value: string) => {
-      storage.text = value;
-    },
-  };
-  return storage;
+// A browser's local storage, holding text the planner would never save.
+function storageHolding(text: string) {
+  return { text, getItem: () => text };
 }

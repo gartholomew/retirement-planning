@@ -27,7 +27,7 @@ export interface ChangedScenario extends SavedScenario {
 /**
  * The stored plan with the action's profile, each balance it marks as updated in the clock's month, a balance date that's
  * the latest of the balances last updated, and each saved scenario back inside its scenario limits. The changed scenarios list each saved scenario the
- * action changes, for a screen to show before dispatching the action. The reducer checks the stored plan, and this
+ * action changes, for a screen to show before it makes the change. `applyStoredPlanAction` checks the stored plan, and this
  * function doesn't. A screen can trust the changed scenarios unchecked, since the household steps refuse an impossible
  * profile and knock-on changes leave no refusals.
  */

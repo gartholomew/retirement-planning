@@ -5,10 +5,8 @@ import {
   exampleStoredPlanWith,
   savedScenarioWith,
 } from "@/plan/exampleStoredPlan.helpers.test";
-import {
-  storedPlanReducer,
-  type StoredPlanAction,
-} from "@/plan/storedPlanReducer";
+import { changeStoredPlan, memoryStorage } from "@/plan/storage";
+import type { StoredPlanAction } from "@/plan/storedPlanAction";
 import type { StoredPlan } from "@/plan/storedPlanSchema";
 
 const first = savedScenarioWith({ id: "a", name: "Retire at 65" });
@@ -20,13 +18,16 @@ const storedPlan = exampleStoredPlanWith({
 
 const november = { year: 2026, month: 11 };
 
+// These tests check the stored plan a change returns. storage.test.ts checks that it's saved.
+const storage = memoryStorage();
+
 describe("an edited scenario", () => {
   test("is saved in its place, leaving the rest of the stored plan alone", () => {
     const edited = withFacts(second, {
       levers: { retirementSpending: 72_000 },
     });
     expect(
-      storedPlanReducer(storedPlan, {
+      changeStoredPlan(storage, storedPlan, {
         type: "scenarioEdited",
         scenario: edited,
       }),
@@ -44,13 +45,13 @@ describe("a new scenario", () => {
   };
 
   test('goes last, named "Scenario N" when it\'s the Nth', () => {
-    expect(storedPlanReducer(storedPlan, adding).plan.scenarios.at(-1)).toEqual(
-      {
-        ...exampleScenario,
-        id: "d",
-        name: "Scenario 4",
-      },
-    );
+    expect(
+      changeStoredPlan(storage, storedPlan, adding).plan.scenarios.at(-1),
+    ).toEqual({
+      ...exampleScenario,
+      id: "d",
+      name: "Scenario 4",
+    });
   });
 
   test("counts up past a taken name to the first free one", () => {
@@ -63,7 +64,7 @@ describe("a new scenario", () => {
         ],
       },
     });
-    expect(names(storedPlanReducer(taken, adding))).toEqual([
+    expect(names(changeStoredPlan(storage, taken, adding))).toEqual([
       "Retire at 65",
       "Scenario 2",
       "Scenario 4",
@@ -75,7 +76,11 @@ describe("a new scenario", () => {
 describe("a rename", () => {
   const namesAfterRenaming = (name: string) =>
     names(
-      storedPlanReducer(storedPlan, { type: "scenarioRenamed", id: "b", name }),
+      changeStoredPlan(storage, storedPlan, {
+        type: "scenarioRenamed",
+        id: "b",
+        name,
+      }),
     );
 
   test("is trimmed", () => {
@@ -93,7 +98,7 @@ describe("a rename", () => {
 
 describe("a duplicate", () => {
   test("goes right after its original as its copy", () => {
-    const duplicated = storedPlanReducer(storedPlan, {
+    const duplicated = changeStoredPlan(storage, storedPlan, {
       type: "scenarioDuplicated",
       id: "b",
       copyId: "d",
@@ -110,14 +115,17 @@ describe("a duplicate", () => {
 describe("deleting a scenario", () => {
   test("removes it from the plan", () => {
     expect(
-      storedPlanReducer(storedPlan, { type: "scenarioDeleted", id: "b" }),
+      changeStoredPlan(storage, storedPlan, {
+        type: "scenarioDeleted",
+        id: "b",
+      }),
     ).toEqual(exampleStoredPlanWith({ plan: { scenarios: [first, third] } }));
   });
 
   test("leaves the only scenario in place", () => {
     const onlyOne = exampleStoredPlanWith({ plan: { scenarios: [first] } });
     expect(
-      storedPlanReducer(onlyOne, { type: "scenarioDeleted", id: "a" }),
+      changeStoredPlan(storage, onlyOne, { type: "scenarioDeleted", id: "a" }),
     ).toBe(onlyOne);
   });
 });
@@ -189,9 +197,9 @@ describe("an action the stored plan would refuse", () => {
       const consoleError = vi
         .spyOn(console, "error")
         .mockImplementation(() => undefined);
-      expect(storedPlanReducer(storedPlan, action)).toBe(storedPlan);
+      expect(changeStoredPlan(storage, storedPlan, action)).toBe(storedPlan);
       expect(consoleError).toHaveBeenCalledExactlyOnceWith(
-        `storedPlanReducer ignored a ${action.type} the stored plan refuses:`,
+        `applyStoredPlanAction ignored a ${action.type} the stored plan refuses:`,
         [expect.objectContaining({ path: refusedPath })],
       );
     },

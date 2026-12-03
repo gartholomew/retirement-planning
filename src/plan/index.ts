@@ -4,14 +4,11 @@ export {
   type ChangedScenario,
   type HouseholdAction,
 } from "@/plan/householdAction";
-export { newStoredPlan } from "@/plan/newStoredPlan";
 export {
-  storedPlanReducer,
-  type StoredPlanAction,
-} from "@/plan/storedPlanReducer";
-export {
+  changeStoredPlan,
   loadStoredPlan,
-  saveStoredPlan,
+  startStoredPlan,
   type StoredPlanCopy,
 } from "@/plan/storage";
+export type { StoredPlanAction } from "@/plan/storedPlanAction";
 export type { Plan, SavedScenario, StoredPlan } from "@/plan/storedPlanSchema";

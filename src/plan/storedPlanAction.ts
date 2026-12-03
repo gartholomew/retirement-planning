@@ -1,0 +1,45 @@
+import {
+  applyHouseholdAction,
+  type HouseholdAction,
+} from "@/plan/householdAction";
+import {
+  applyScenarioAction,
+  type ScenarioAction,
+} from "@/plan/scenarioAction";
+import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
+
+// New ids and the clock's month come in the action, so the same action on the same stored plan always gives the same result.
+export type StoredPlanAction = HouseholdAction | ScenarioAction;
+
+/** The stored plan after an action. It ignores an action that would leave the stored plan refused, so the next load always opens it. */
+export function applyStoredPlanAction(
+  storedPlan: StoredPlan,
+  action: StoredPlanAction,
+): StoredPlan {
+  const changedStoredPlan = storedPlanAfter(storedPlan, action);
+  const result = storedPlanSchema.safeParse(changedStoredPlan);
+  if (result.success) return changedStoredPlan;
+  // A caller checks a change before making it. A refused action means a caller skipped that check.
+  console.error(
+    `applyStoredPlanAction ignored a ${action.type} the stored plan refuses:`,
+    result.error.issues,
+  );
+  return storedPlan;
+}
+
+function storedPlanAfter(
+  storedPlan: StoredPlan,
+  action: StoredPlanAction,
+): StoredPlan {
+  switch (action.type) {
+    case "householdEdited":
+    case "balancesUpdated":
+      return applyHouseholdAction(storedPlan, action).storedPlan;
+    case "scenarioEdited":
+    case "scenarioAdded":
+    case "scenarioRenamed":
+    case "scenarioDuplicated":
+    case "scenarioDeleted":
+      return applyScenarioAction(storedPlan, action);
+  }
+}
