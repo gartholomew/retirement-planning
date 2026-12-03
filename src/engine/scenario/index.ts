@@ -16,4 +16,5 @@ export {
   scenarioRefusals,
   type KnockOnChange,
   type Limits,
+  type ScenarioRefusalReason,
 } from "@/engine/scenario/scenarioCheck";

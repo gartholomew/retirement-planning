@@ -25,11 +25,9 @@ export function ReviewStep({
     <Stack spacing={2}>
       {topics.map((topic, step) => {
         const refusalLines = fieldsOf(topic).flatMap(({ path, partner }) => {
-          const message = refusals.get(path)?.message;
-          if (message === undefined) return [];
-          return partner
-            ? [`${personLabel(draft, partner)}: ${message}`]
-            : [message];
+          const text = refusals.get(path)?.text;
+          if (text === undefined) return [];
+          return partner ? [`${personLabel(draft, partner)}: ${text}`] : [text];
         });
         return (
           <Card key={topic.title}>

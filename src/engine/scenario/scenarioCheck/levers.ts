@@ -107,7 +107,7 @@ function solvedForCheck(
     refusals: [
       {
         path: ["levers", "solvedFor"],
-        message: "No retirement date to solve for",
+        reason: { kind: "noRetirementDateToSolveFor" },
       },
     ],
     insideLimits: "sustainableSpending",
@@ -150,7 +150,7 @@ function retirementYearCheck(
     refusals:
       retirementYear === null
         ? []
-        : [{ path, message: "None for someone already retired" }],
+        : [{ path, reason: { kind: "retirementDateOnceRetired" } }],
     insideLimits: null,
   };
 }

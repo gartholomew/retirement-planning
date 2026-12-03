@@ -18,6 +18,7 @@ import type {
   OneTimeEvent,
   OneTimeEvents,
 } from "@/engine/scenario/scenario";
+import type { ScenarioRefusalReason } from "@/engine/scenario/scenarioCheck/scenarioRefusalReason";
 import {
   recordCheck,
   valueCheck,
@@ -112,7 +113,7 @@ export function oneTimeEventsCheck(
 export function idAndAmountRefusals({
   mortgagePrepayments,
   oneTimeCosts,
-}: OneTimeEvents): Refusal[] {
+}: OneTimeEvents): Refusal<ScenarioRefusalReason>[] {
   return [
     // The amount has no scenario limit: the projection cuts it to what the prepayment privilege allows that year.
     ...mortgagePrepayments.flatMap(({ amount }, i) =>
@@ -120,7 +121,10 @@ export function idAndAmountRefusals({
         ? [
             {
               path: ["oneTimeEvents", "mortgagePrepayments", i, "amount"],
-              message: `At least ${String(minimumPrepayment)}`,
+              reason: {
+                kind: "belowMinimum",
+                minimum: minimumPrepayment,
+              } as const,
             },
           ]
         : [],
@@ -160,7 +164,7 @@ function equityPayoutCheck(
       refusals: [
         {
           path: ["oneTimeEvents", "equityPayout", "holder"],
-          message: "Holds no employer shares",
+          reason: { kind: "noEmployerShares" },
         },
       ],
       insideLimits: null,
@@ -180,7 +184,7 @@ function prepaymentsCheck(
   if (!yearLimits)
     return {
       refusals: prepayments.length
-        ? [{ path, message: "Needs a mortgage" }]
+        ? [{ path, reason: { kind: "noMortgage" } }]
         : [],
       insideLimits: [],
     };
@@ -247,10 +251,15 @@ function oneAYearRefusals(
   i: number,
   prepayments: MortgagePrepayment[],
   path: Path,
-): Refusal[] {
+): Refusal<ScenarioRefusalReason>[] {
   return prepayments.findIndex((other) => other.year === year) === i
     ? []
-    : [{ path: [...path, i, "year"], message: "One a year" }];
+    : [
+        {
+          path: [...path, i, "year"],
+          reason: { kind: "secondPrepaymentInAYear" },
+        },
+      ];
 }
 
 /**
@@ -275,10 +284,10 @@ function changesToHeldYear(
 function repeatedIdRefusals(
   prepaymentsOrCosts: (MortgagePrepayment | OneTimeCost)[],
   path: Path,
-): Refusal[] {
+): Refusal<ScenarioRefusalReason>[] {
   return prepaymentsOrCosts.flatMap(({ id }, i) =>
     prepaymentsOrCosts.findIndex((other) => other.id === id) === i
       ? []
-      : [{ path: [...path, i, "id"], message: "Already used" }],
+      : [{ path: [...path, i, "id"], reason: { kind: "repeatedId" } }],
   );
 }

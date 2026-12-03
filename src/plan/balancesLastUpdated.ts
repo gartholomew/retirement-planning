@@ -79,14 +79,16 @@ export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
 export function balancesLastUpdatedRefusals(
   householdProfile: HouseholdProfile,
   balancesLastUpdated: BalancesLastUpdated,
-): Refusal[] {
+): Refusal<
+  { kind: "mortgageMonthMismatch" } | { kind: "balanceDateNotLatest" }
+>[] {
   return [
     ...((householdProfile.mortgage === null) !==
     (balancesLastUpdated.mortgage === null)
       ? [
           {
             path: ["balancesLastUpdated", "mortgage"],
-            message: "Only with a mortgage",
+            reason: { kind: "mortgageMonthMismatch" } as const,
           },
         ]
       : []),
@@ -95,7 +97,7 @@ export function balancesLastUpdatedRefusals(
       ? [
           {
             path: ["plan", "householdProfile", "balanceDate"],
-            message: "Must be the latest of the balances last updated",
+            reason: { kind: "balanceDateNotLatest" } as const,
           },
         ]
       : []),

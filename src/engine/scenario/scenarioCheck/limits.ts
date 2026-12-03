@@ -1,5 +1,6 @@
 import type { Refusal } from "@/engine/refusal";
 import { keysOf } from "@/engine/scenario/scenarioCheck/keysOf";
+import type { ScenarioRefusalReason } from "@/engine/scenario/scenarioCheck/scenarioRefusalReason";
 
 /** The lowest and highest a value can take. */
 export interface Limits {
@@ -15,7 +16,7 @@ export type Path = PropertyKey[];
  * them on the side, as docs/adr/0005-scenario-check-rules-return-refusals-and-value.md explains.
  */
 export interface LimitCheckResult<T> {
-  refusals: Refusal[];
+  refusals: Refusal<ScenarioRefusalReason>[];
   insideLimits: T;
 }
 
@@ -68,9 +69,9 @@ export function refusalsUnlessInsideLimits(
   { min, max }: Limits,
   value: number | null,
   path: Path,
-): Refusal[] {
+): Refusal<ScenarioRefusalReason>[] {
   return value === null || value < min || value > max
-    ? [{ path, message: `From ${String(min)} to ${String(max)}` }]
+    ? [{ path, reason: { kind: "outsideLimits", limits: { min, max } } }]
     : [];
 }
 

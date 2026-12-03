@@ -63,6 +63,20 @@ test.describe("the levers, in the example household,", () => {
     await expectAccessible(page);
   });
 
+  test("refuse a blank retirement spending, and one below zero, in the planner's words", async ({
+    page,
+  }) => {
+    const levers = await exampleHouseholdLevers(page);
+    const spending = levers.getByRole("group", { name: "Retirement spending" });
+    await spending.getByRole("textbox").fill("");
+    await expect(spending.getByText("Enter a number")).toBeVisible();
+    // The scenario schema refuses spending below $0 before its limits are checked. The refusal still reads as the
+    // limits, which are the same for every household.
+    await spending.getByRole("textbox").fill("-1");
+    await expect(spending.getByText("From $30,000 to $150,000")).toBeVisible();
+    await expectAccessible(page);
+  });
+
   test("keep their changes out of local storage", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
     const spending = levers.getByRole("group", { name: "Retirement spending" });

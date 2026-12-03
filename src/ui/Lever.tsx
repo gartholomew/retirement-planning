@@ -1,7 +1,7 @@
 import Slider from "@mui/material/Slider";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
-import type { Limits } from "@/engine";
+import type { Limits, ScenarioRefusalReason } from "@/engine";
 import { NumberField } from "@/ui/NumberField";
 
 /**
@@ -16,7 +16,7 @@ export function Lever({
   step,
   limits,
   value,
-  refusalOf,
+  refusalReasonOf,
   onChange,
 }: {
   label: string;
@@ -27,23 +27,27 @@ export function Lever({
   step: number;
   limits: Limits;
   value: number;
-  /** The planner's refusal of a value, or undefined if it takes it. */
-  refusalOf: (value: number) => string | undefined;
+  /** Why the planner refuses a value, or undefined if it takes it. */
+  refusalReasonOf: (value: number) => ScenarioRefusalReason | undefined;
   /** Called only with a value the planner takes. */
   onChange: (value: number) => void;
 }) {
   const [refused, setRefused] = useState<{
     value: number | null;
-    refusal: string;
+    text: string;
   } | null>(null);
+  const valueFormat = new Intl.NumberFormat("en-CA", format);
   const change = (newValue: number | null) => {
     // A blank field holds no number. NaN stands in for it, which the planner refuses as it does any value that isn't one.
     const checkedValue = newValue ?? Number.NaN;
-    const refusal = refusalOf(checkedValue);
-    setRefused(refusal === undefined ? null : { value: newValue, refusal });
-    if (refusal === undefined) onChange(checkedValue);
+    const reason = refusalReasonOf(checkedValue);
+    setRefused(
+      reason === undefined
+        ? null
+        : { value: newValue, text: refusalText(reason, limits, valueFormat) },
+    );
+    if (reason === undefined) onChange(checkedValue);
   };
-  const valueFormat = new Intl.NumberFormat("en-CA", format);
   // Shift, Page Up and Page Down move ten whole steps, and Alt only one, where the controls' own defaults would leave a
   // value between steps.
   const largeStep = 10 * step;
@@ -63,7 +67,7 @@ export function Lever({
         smallStep={step}
         snapOnStep
         error={refused !== null}
-        helperText={refused?.refusal ?? helperText}
+        helperText={refused?.text ?? helperText}
       />
       <Slider
         aria-label={label}
@@ -81,4 +85,37 @@ export function Lever({
       />
     </Stack>
   );
+}
+
+/** The planner's words for why it refuses a lever's value, with any figure in the lever's format. */
+function refusalText(
+  reason: ScenarioRefusalReason,
+  { min, max }: Limits,
+  valueFormat: Intl.NumberFormat,
+): string {
+  switch (reason.kind) {
+    case "notANumber":
+      return "Enter a number";
+    case "notWhole":
+      return "Enter a whole number";
+    // A lever's value refused for its size, such as one below zero or too big to hold, reads as the lever's limits,
+    // which are what the field needs.
+    case "outsideLimits":
+    case "notAboveZero":
+    case "belowMinimum":
+    case "malformed":
+      return `From ${valueFormat.format(min)} to ${valueFormat.format(max)}`;
+    case "noRetirementDateToSolveFor":
+      return "No retirement date to solve for";
+    case "retirementDateOnceRetired":
+      return "None for someone already retired";
+    case "noEmployerShares":
+      return "Holds no employer shares";
+    case "noMortgage":
+      return "Needs a mortgage";
+    case "secondPrepaymentInAYear":
+      return "One a year";
+    case "repeatedId":
+      return "Already used";
+  }
 }

@@ -49,6 +49,7 @@ export {
   type OneTimeCost,
   type PersonLevers,
   type Scenario,
+  type ScenarioRefusalReason,
 } from "@/engine/scenario";
 // The Zod every schema in the app is built with, configured for the page's CSP.
 export { z } from "@/engine/zod";

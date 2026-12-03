@@ -169,7 +169,7 @@ describe("the month the mortgage balance was last updated", () => {
     const refused = [
       {
         path: ["balancesLastUpdated", "mortgage"],
-        message: "Only with a mortgage",
+        reason: { kind: "mortgageMonthMismatch" },
       },
     ];
     expect(refusalsWithMonth(true, september)).toEqual([]);
@@ -205,7 +205,7 @@ describe("the balance date", () => {
     const refused = [
       {
         path: ["plan", "householdProfile", "balanceDate"],
-        message: "Must be the latest of the balances last updated",
+        reason: { kind: "balanceDateNotLatest" },
       },
     ];
     // The mortgage balance's October is the latest.
