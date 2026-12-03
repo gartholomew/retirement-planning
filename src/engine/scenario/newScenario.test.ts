@@ -27,7 +27,8 @@ describe("a new scenario", () => {
       cppStartAge: 65,
       oasStartAge: 65,
     };
-    // The assumptions have a test of their own.
+    // Leaves out the assumptions. "Takes … from the default assumptions" checks each default, and the death ages are a
+    // shortcut until the planning-age table.
     expect(newScenario(profile)).toMatchObject({
       levers: {
         solvedFor: "sustainableSpending",
