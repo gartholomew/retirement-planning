@@ -9,7 +9,8 @@ test.describe("the audit view, for the example household,", () => {
       .getByRole("button", { name: "Explore the example household" })
       .click();
     await page.getByRole("button", { name: "Year by year" }).click();
-    // Found by its heading, not its name: see expectAccessible.
+    // TODO(https://github.com/gartholomew/retirement-planning/issues/274): shortcut: finds the audit view by its heading,
+    // as expectAccessible explains; find it by its name.
     const auditView = page.getByRole("dialog").filter({
       has: page.getByRole("heading", { name: "Year by year" }),
     });

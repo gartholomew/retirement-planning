@@ -21,9 +21,10 @@ export const test = base.extend({
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;
 
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
-// In Firefox, this crashes the page after a test locates a named region with `getByRole("region", { name })`, or a
-// dialog named by its title (`aria-labelledby`) with `getByRole("dialog", { name })`. It also crashed after a test
-// located a heading with `getByRole("heading", { name })` on a page with regions named by `aria-labelledby`.
+// In Firefox, the page can crash once this and a locator by name, such as `getByRole(…, { name })` or `getByLabel`,
+// have both run on a page with an element named by `aria-labelledby`. Firefox has crashed after a test found a region,
+// a dialog or a heading by name. MUI's `Dialog` always takes its name from `aria-labelledby`. Tests find a `Dialog` by
+// its heading.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
   await waitForAnimations(page);
