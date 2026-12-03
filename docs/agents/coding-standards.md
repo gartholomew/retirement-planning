@@ -28,7 +28,7 @@ A helper, or test data, stays in the file that uses it until a second file needs
 
 Values that only happen to match are each written out, and share a constant only when they're the same thing: four default assumptions' source labels read "PAG 2026" today, but each labels a different assumption and can change on its own.
 
-The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps.
+The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps. Screen code draws what a person can see, so the e2e tests reach it through the screen. Code a screen uses whose behaviour the screen can't show, such as `keepOneRequestInFlight`, goes in a module of its own, so its tests have an interface to go through.
 
 ## Order within a file
 

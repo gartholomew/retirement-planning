@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { keepOneRequestInFlight } from "@/ui/useProjection";
+import { keepOneRequestInFlight } from "@/projectionWorker/keepOneRequestInFlight";
 
 describe("a request to the worker", () => {
   test("is sent straight away while none is in flight", () => {
