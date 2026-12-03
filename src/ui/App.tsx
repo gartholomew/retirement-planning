@@ -1,12 +1,7 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
-import {
-  exampleStoredPlan,
-  loadStoredPlan,
-  newStoredPlan,
-  saveStoredPlan,
-} from "@/plan";
+import { exampleStoredPlan, loadStoredPlan, startStoredPlan } from "@/plan";
 import { HouseholdSteps } from "@/ui/householdSteps";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
@@ -39,11 +34,11 @@ function CurrentScreen() {
     return (
       <HouseholdSteps
         onFinish={(householdProfile) => {
-          const storedPlan = newStoredPlan(
+          const storedPlan = startStoredPlan(
+            localStorage,
             householdProfile,
             crypto.randomUUID(),
           );
-          saveStoredPlan(localStorage, storedPlan);
           setBrowserCopy({ status: "opened", storedPlan });
         }}
       />

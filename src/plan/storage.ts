@@ -1,5 +1,10 @@
-import { z } from "@/engine";
+import { z, type HouseholdProfile } from "@/engine";
 import { SCHEMA_VERSION, upgrade } from "@/plan/migrations";
+import { newStoredPlan } from "@/plan/newStoredPlan";
+import {
+  applyStoredPlanAction,
+  type StoredPlanAction,
+} from "@/plan/storedPlanAction";
 import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
 
 /** What a load finds: no stored plan, or one that opened, is from a newer version, or was refused. */
@@ -40,8 +45,41 @@ export function loadStoredPlan(
   return openStoredPlan(data);
 }
 
+/** Starts a new stored plan from a household profile, and saves it before returning it. */
+export function startStoredPlan(
+  storage: Pick<Storage, "setItem">,
+  householdProfile: HouseholdProfile,
+  scenarioId: string,
+): StoredPlan {
+  const storedPlan = newStoredPlan(householdProfile, scenarioId);
+  saveStoredPlan(storage, storedPlan);
+  return storedPlan;
+}
+
+/** Applies an action to the stored plan, and saves the result before returning it. */
+export function changeStoredPlan(
+  storage: Pick<Storage, "setItem">,
+  storedPlan: StoredPlan,
+  action: StoredPlanAction,
+): StoredPlan {
+  const changedStoredPlan = applyStoredPlanAction(storedPlan, action);
+  saveStoredPlan(storage, changedStoredPlan);
+  return changedStoredPlan;
+}
+
+/** Storage held in memory, for as long as the page is open. */
+export function memoryStorage(): Pick<Storage, "getItem" | "setItem"> {
+  const items = new Map<string, string>();
+  return {
+    getItem: (key) => items.get(key) ?? null,
+    setItem: (key, value) => {
+      items.set(key, value);
+    },
+  };
+}
+
 /** Throws rather than write a stored plan the next load would refuse. */
-export function saveStoredPlan(
+function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
 ) {
