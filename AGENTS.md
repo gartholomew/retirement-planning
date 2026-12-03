@@ -8,7 +8,7 @@ Everything this project publishes describes a **fictional household**: code, fix
 
 ## Commits
 
-Write commit messages as Conventional Commits: `type(scope): summary`, the summary imperative and starting lowercase, the scope optional and one word (`docs(glossary): add household link`).
+Write commit messages as Conventional Commits: `type(scope): summary`, the summary imperative and starting lowercase, the scope optional and one lowercase word (`docs(glossary): add household link`).
 
 ## Coding standards
 
