@@ -11,11 +11,11 @@ The last published tax year follows from the figures that grow: it's the last ye
 
 ## Default assumptions
 
-Each assumption's default, but each person's death age, is in `defaultAssumptions.ts`, beside its source label.
+Each assumption's default, but each person's death age, is in `defaultAssumptions.ts`, with the source the levers panel shows.
 
 | Default                                          | Source                                                                                                                                                                                                                                                 | Usually published    |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
-| Investment return                                | The illustrative portfolio's return, before fees, in the FP Canada Standards Council and Institute of Financial Planning's [Projection Assumption Guidelines](https://institutpf.org/assets/Documents/Normes-projection/InstituteFP-PAG2026.pdf) (PAG) | April                |
+| Investment return                                | The illustrative portfolio's return, before fees, in the Institute of Financial Planning and FP Canada Standards Council's [Projection Assumption Guidelines](https://institutpf.org/assets/Documents/Normes-projection/InstituteFP-PAG2026.pdf) (PAG) | April                |
 | Inflation                                        | The PAG's inflation                                                                                                                                                                                                                                    | April                |
 | Wage growth                                      | The PAG's growth in the YMPE                                                                                                                                                                                                                           | April                |
 | Renewal rate                                     | The PAG's borrowing rate                                                                                                                                                                                                                               | April                |

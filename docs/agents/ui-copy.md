@@ -14,6 +14,10 @@ Use the terms on the household's own documents, such as "available RRSP contribu
 
 Write plain sentences. A colon joining an explanation to a statement ("The price isn't asked: …") or a trailing ", and X happens" clause reads as machine-written.
 
+## Sources
+
+A default's source is a citation, not help text, so the Help text rules don't shorten it. It gives the reasoning that turns the source into the default, with its page numbers and arithmetic. It names each document the reasoning rests on by publisher, title and year, with a link. Nothing is cut to make a source shorter.
+
 ## Labels
 
 A label is as short as it can be: "Passphrase", not "Household passphrase". A screen carries only the sentences it needs, so cut lines like "Scan with the phone's camera" or one restating what a link does.
