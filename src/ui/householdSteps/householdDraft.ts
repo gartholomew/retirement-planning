@@ -84,6 +84,7 @@ export function refusalsOf(
       ],
     ),
   );
+  // A blank name is refused as malformed too, but it's missing, so it gets the missing field's text.
   for (const [path, text] of missingFields(draft))
     refusals.set(path, { text, isMissing: true });
   return refusals;
@@ -101,6 +102,16 @@ export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
 /** The planner's words for why it refuses a value in the household profile. */
 function refusalText(reason: HouseholdProfileRefusalReason): string {
   switch (reason.kind) {
+    case "notANumber":
+      return "Enter a number";
+    case "notWhole":
+      return "Enter a whole number";
+    case "notAboveZero":
+      return "Must be more than 0";
+    case "belowMinimum":
+      return `At least ${String(reason.minimum)}`;
+    case "malformed":
+      return "Check this value";
     case "under18":
       return "Must be 18 or older";
     case "noDeathAgeLeft":

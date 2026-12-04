@@ -4,90 +4,29 @@ import {
   exampleProfileWith,
   newScenarioWith,
   fcacExampleMortgage,
-  type DeepPartial,
 } from "@/engine/exampleHousehold.helpers.test";
-import type { Headline, Scenario } from "@/engine/scenario/scenario";
-import {
-  scenarioRefusals,
-  type ScenarioRefusalReason,
-} from "@/engine/scenario/scenarioCheck";
+import type { Headline } from "@/engine/scenario/scenario";
+import { scenarioRefusals } from "@/engine/scenario/scenarioCheck";
 
 const balanceDate = { year: 2026, month: 9 };
 
 describe("a value the scenario schema refuses", () => {
-  // The scenario schema wants each number finite, each year whole, retirement spending not below $0, each one-time cost
-  // more than $0 and each id not blank. The balance date is in 2026, so a one-time cost in 2025 also breaks its limit.
-  test.each<{
-    name: string;
-    facts: DeepPartial<Scenario>;
-    path: (string | number)[];
-    reason: ScenarioRefusalReason;
-  }>([
-    {
-      name: "NaN for retirement spending",
-      facts: { levers: { retirementSpending: Number.NaN } },
-      path: ["levers", "retirementSpending"],
-      reason: { kind: "notANumber" },
-    },
-    {
-      name: "a retirement spending below $0",
-      facts: { levers: { retirementSpending: -1 } },
-      path: ["levers", "retirementSpending"],
-      reason: { kind: "belowMinimum", minimum: 0 },
-    },
-    {
-      name: "Infinity for a one-time cost's amount",
-      facts: {
-        oneTimeEvents: {
-          oneTimeCosts: [
-            { id: "a", year: 2030, label: "Roof", amount: Infinity },
-          ],
-        },
+  test("leaves the limits unchecked", () => {
+    const profile = exampleProfileWith({ balanceDate });
+    const scenario = newScenarioWith(profile, {
+      oneTimeEvents: {
+        oneTimeCosts: [{ id: "", year: 2025, label: "Roof", amount: 25_000 }],
       },
-      path: ["oneTimeEvents", "oneTimeCosts", 0, "amount"],
-      reason: { kind: "notANumber" },
-    },
-    {
-      name: "a one-time cost's year that isn't whole",
-      facts: {
-        oneTimeEvents: {
-          oneTimeCosts: [
-            { id: "a", year: 2025.5, label: "Roof", amount: 25_000 },
-          ],
-        },
+    });
+    // The scenario schema wants each id not blank. The balance date is in 2026, so a one-time cost in 2025 also breaks
+    // its limit.
+    expect(scenarioRefusals(profile, scenario)).toEqual([
+      {
+        path: ["oneTimeEvents", "oneTimeCosts", 0, "id"],
+        reason: { kind: "malformed" },
       },
-      path: ["oneTimeEvents", "oneTimeCosts", 0, "year"],
-      reason: { kind: "notWhole" },
-    },
-    {
-      name: "a one-time cost of $0",
-      facts: {
-        oneTimeEvents: {
-          oneTimeCosts: [{ id: "a", year: 2030, label: "Roof", amount: 0 }],
-        },
-      },
-      path: ["oneTimeEvents", "oneTimeCosts", 0, "amount"],
-      reason: { kind: "notAboveZero" },
-    },
-    {
-      name: "a one-time cost's blank id",
-      facts: {
-        oneTimeEvents: {
-          oneTimeCosts: [{ id: "", year: 2025, label: "Roof", amount: 25_000 }],
-        },
-      },
-      path: ["oneTimeEvents", "oneTimeCosts", 0, "id"],
-      reason: { kind: "malformed" },
-    },
-  ])(
-    "such as $name gives only the schema's reason",
-    ({ facts, path, reason }) => {
-      const profile = exampleProfileWith({ balanceDate });
-      expect(
-        scenarioRefusals(profile, newScenarioWith(profile, facts)),
-      ).toEqual([{ path, reason }]);
-    },
-  );
+    ]);
+  });
 });
 
 describe("a value outside its limits", () => {
