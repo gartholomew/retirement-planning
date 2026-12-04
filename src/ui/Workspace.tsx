@@ -1,11 +1,14 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Drawer from "@mui/material/Drawer";
+import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
+import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
 import Fab from "@mui/material/Fab";
+import IconButton from "@mui/material/IconButton";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { changeStoredPlan, type StoredPlan } from "@/plan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { LeversPanel } from "@/ui/LeversPanel";
@@ -24,7 +27,7 @@ export function Workspace({
 }) {
   const [storedPlan, setStoredPlan] = useState(openedStoredPlan);
   const { householdProfile, scenarios } = storedPlan.plan;
-  const [leversOpen, setLeversOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/71): shortcut: the first tab is always selected;
   // keep the selected tab in state.
   const selectedTab = 0;
@@ -74,20 +77,10 @@ export function Workspace({
         sx={{
           flex: 1,
           display: "grid",
-          gridTemplateColumns: { md: "340px 1fr" },
+          gridTemplateColumns: { md: "auto 1fr" },
         }}
       >
-        <Box
-          component="aside"
-          aria-label="Levers"
-          sx={{
-            display: { xs: "none", md: "block" },
-            borderRight: 1,
-            borderColor: "divider",
-          }}
-        >
-          {leversPanel}
-        </Box>
+        <LeversAside>{leversPanel}</LeversAside>
         <Box component="main" sx={{ p: 2, minWidth: 0 }}>
           {selectedScenario && (
             <ProjectionPanel
@@ -99,7 +92,7 @@ export function Workspace({
             variant="extended"
             color="primary"
             onClick={() => {
-              setLeversOpen(true);
+              setSheetOpen(true);
             }}
             sx={{
               display: { md: "none" },
@@ -114,9 +107,9 @@ export function Workspace({
       </Box>
       <Drawer
         anchor="bottom"
-        open={leversOpen}
+        open={sheetOpen}
         onClose={() => {
-          setLeversOpen(false);
+          setSheetOpen(false);
         }}
         slotProps={{
           paper: {
@@ -129,6 +122,61 @@ export function Workspace({
       >
         {leversPanel}
       </Drawer>
+    </Box>
+  );
+}
+
+/**
+ * The levers beside the results, from MUI's md breakpoint up. "Hide levers" folds them away and "Show levers" brings
+ * them back. They move up with the page until their bottom shows, then stay put.
+ */
+function LeversAside({ children }: { children: ReactNode }) {
+  const [folded, setFolded] = useState(false);
+  const [stickyTop, setStickyTop] = useState(0);
+  // A box taller than the window sticks once its bottom shows, and a shorter one sticks at the window's top.
+  const stickyBoxRef = (box: HTMLElement | null) => {
+    if (!box) return;
+    const update = () => {
+      setStickyTop(Math.min(0, window.innerHeight - box.offsetHeight));
+    };
+    // The observer also calls update once as it starts.
+    const observer = new ResizeObserver(update);
+    observer.observe(box);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  };
+  return (
+    <Box
+      component="aside"
+      aria-label="Levers"
+      sx={{
+        display: { xs: "none", md: "block" },
+        width: folded ? "auto" : 340,
+        borderRight: 1,
+        borderColor: "divider",
+      }}
+    >
+      <Box ref={stickyBoxRef} sx={{ position: "sticky", top: stickyTop }}>
+        <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1, pb: 0 }}>
+          <IconButton
+            aria-label={folded ? "Show levers" : "Hide levers"}
+            onClick={() => {
+              setFolded(!folded);
+            }}
+          >
+            {folded ? (
+              <KeyboardDoubleArrowRightIcon />
+            ) : (
+              <KeyboardDoubleArrowLeftIcon />
+            )}
+          </IconButton>
+        </Box>
+        {/* Folded levers stay built, so they come back with their groups and any refused value as they were. */}
+        <Box sx={{ display: folded ? "none" : "block" }}>{children}</Box>
+      </Box>
     </Box>
   );
 }
