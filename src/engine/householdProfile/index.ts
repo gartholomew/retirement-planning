@@ -7,6 +7,10 @@ export {
   type Person,
   type RegisteredAccount,
 } from "@/engine/householdProfile/householdProfile";
+export {
+  householdProfileRefusals,
+  type HouseholdProfileRefusalReason,
+} from "@/engine/householdProfile/householdProfileRefusals";
 export { payoffMonth } from "@/engine/householdProfile/mortgage";
 export {
   eachPartner,
