@@ -21,18 +21,7 @@ import {
 import type { SavedScenario } from "@/plan";
 import { dollarFormat, dollars } from "@/ui/dollarFormat";
 import { SliderField } from "@/ui/SliderField";
-import { SourcedField, SourcesProvider } from "@/ui/assumptionSources.prototype";
-
-// PROTOTYPE: the labels the assumption fields show.
-const prototypeLabels = {
-  investmentReturn: "Investment return",
-  inflation: "Inflation",
-  wageGrowth: "Wage growth",
-  survivorSpending: "Survivor spending",
-  nonRegisteredInterestShare: "Non-registered growth taxed as interest",
-  mortgageRenewalRate: "Renewal rate",
-  mortgagePrepaymentPrivilege: "Prepayment privilege",
-};
+import { SourcedField } from "@/ui/assumptionSources.prototype";
 
 interface LeversPanelProps {
   householdProfile: HouseholdProfile;
@@ -133,13 +122,22 @@ function AssumptionsGroup(props: LeversPanelProps) {
   ) => {
     const limits = assumptionLimits[assumption];
     const { value: defaultValue } = defaultAssumptions[assumption];
+    const handlers = sliderFieldHandlers(props, (value) => ({
+      ...scenario,
+      assumptions: { ...assumptions, [assumption]: value },
+    }));
     return (
       limits && (
         <SourcedField
           assumption={assumption}
           label={label}
-          labels={labels}
-          field={(source) => (
+          value={assumptions[assumption]}
+          defaultValue={defaultValue}
+          format={(value) => percent.format(value)}
+          onReset={() => {
+            handlers.onChange(defaultValue);
+          }}
+          field={(defaultLine) => (
             <SliderField
               label={label}
               helperText={
@@ -150,34 +148,22 @@ function AssumptionsGroup(props: LeversPanelProps) {
                       <br />
                     </>
                   )}
-                  Default: {percent.format(defaultValue)}
-                  {source}
+                  {defaultLine}
                 </>
               }
               format={percentFormat}
               step={stepByAssumption[assumption]}
               limits={limits}
               value={assumptions[assumption]}
-              {...sliderFieldHandlers(props, (value) => ({
-                ...scenario,
-                assumptions: { ...assumptions, [assumption]: value },
-              }))}
+              {...handlers}
             />
           )}
         />
       )
     );
   };
-  // PROTOTYPE: each shown default's label, for the side panel and footnotes.
-  const labels = Object.fromEntries(
-    Object.entries(prototypeLabels).filter(
-      ([assumption]) =>
-        assumptionLimits[assumption as keyof typeof defaultAssumptions],
-    ),
-  );
   return (
     <FoldingGroup title="Assumptions">
-      <SourcesProvider labels={labels}>
       {assumptionField(
         "investmentReturn",
         "Investment return",
@@ -229,7 +215,6 @@ function AssumptionsGroup(props: LeversPanelProps) {
         "Prepayment privilege",
         `Of the amount first borrowed, each year. Each prepayment is at least ${dollars.format(minimumPrepayment)}.`,
       )}
-      </SourcesProvider>
     </FoldingGroup>
   );
 }

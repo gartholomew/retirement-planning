@@ -1,20 +1,21 @@
-// PROTOTYPE, throw away. Four ways to reach a default assumption's source in the levers panel, switchable with
-// ?variant=A|B|C|D on the app's one route (open the example household). Source data is inline here; titles of the TD,
-// FCAC and Statistics Canada pages aren't checked yet.
+// PROTOTYPE, throw away. Round 2: the pop-up box (round 1's A), reached from an icon, with a way to reset the value to
+// its default. Three variants, switchable with ?variant=A|B|C on the app's one route (open the example household).
+// Source data is inline here; titles of the TD, FCAC and Statistics Canada pages aren't checked yet.
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import MenuBookOutlinedIcon from "@mui/icons-material/MenuBookOutlined";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
+import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
-import Paper from "@mui/material/Paper";
 import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
 import {
-  createContext,
-  useContext,
   useEffect,
-  useId,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -94,25 +95,15 @@ const sources: Record<Assumption, Source> = {
     ],
   },
 };
-const order: Assumption[] = [
-  "investmentReturn",
-  "inflation",
-  "wageGrowth",
-  "survivorSpending",
-  "nonRegisteredInterestShare",
-  "mortgageRenewalRate",
-  "mortgagePrepaymentPrivilege",
-];
 
 // --- The variant, kept in ?variant= -------------------------------------------------------------------------------
 
-const variants = ["A", "B", "C", "D"] as const;
+const variants = ["A", "B", "C"] as const;
 type Variant = (typeof variants)[number];
 const variantNames: Record<Variant, string> = {
-  A: "Pop-up box under the field",
-  B: "Opens in place under the field",
-  C: "Sources side panel",
-  D: "Footnotes, sources at the foot",
+  A: "Info icon, reset icon beside it",
+  B: "Book icon, reset in the box",
+  C: "Page icon, \"Use default\" link",
 };
 const variantEvent = "prototype-variant";
 function readVariant(): Variant {
@@ -174,6 +165,7 @@ export function PrototypeSwitcher() {
         boxShadow: 6,
         fontFamily: "monospace",
         fontSize: 14,
+        whiteSpace: "nowrap",
       }}
     >
       <button type="button" onClick={() => step(-1)} style={barButton}>
@@ -196,11 +188,7 @@ const barButton = {
   cursor: "pointer",
 };
 
-// --- What each variant shares ---------------------------------------------------------------------------------------
-
-function citationText({ publisher, title, year }: Citation) {
-  return `${publisher}, ${title}, ${String(year)}`;
-}
+// --- The variants ---------------------------------------------------------------------------------------------------
 
 /** A source: its reasoning, then each citation as a link opening in a new tab. */
 function SourceText({ assumption }: { assumption: Assumption }) {
@@ -208,10 +196,10 @@ function SourceText({ assumption }: { assumption: Assumption }) {
   return (
     <Stack spacing={1}>
       <Typography variant="body2">{reasoning}</Typography>
-      {citations.map((citation) => (
-        <Typography key={citation.url} variant="body2">
-          <Link href={citation.url} target="_blank" rel="noreferrer">
-            {citationText(citation)}
+      {citations.map(({ publisher, title, year, url }) => (
+        <Typography key={url} variant="body2">
+          <Link href={url} target="_blank" rel="noreferrer">
+            {publisher}, {title}, {year}
           </Link>
         </Typography>
       ))}
@@ -219,282 +207,137 @@ function SourceText({ assumption }: { assumption: Assumption }) {
   );
 }
 
-interface SourcesContextValue {
-  idPrefix: string;
-  openSheet: (assumption: Assumption) => void;
-}
-const SourcesContext = createContext<SourcesContextValue>({
-  idPrefix: "",
-  openSheet: () => undefined,
-});
-
-/** Wraps the Assumptions group: the side panel (C) and the footnotes (D) belong to the group, not a field. */
-export function SourcesProvider({
-  labels,
-  children,
-}: {
-  labels: Partial<Record<Assumption, string>>;
-  children: ReactNode;
-}) {
-  const variant = useVariant();
-  const idPrefix = useId();
-  const [sheetFor, setSheetFor] = useState<Assumption | null>(null);
-  useEffect(() => {
-    if (sheetFor === null) return;
-    // Wait for the drawer to open, then bring the clicked default's source into view.
-    const timer = setTimeout(() => {
-      document
-        .getElementById(`${idPrefix}-sheet-${sheetFor}`)
-        ?.scrollIntoView({ block: "center" });
-    }, 50);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [sheetFor, idPrefix]);
-  return (
-    <SourcesContext.Provider value={{ idPrefix, openSheet: setSheetFor }}>
-      {children}
-      {variant === "D" && <Footnotes labels={labels} />}
-      {variant === "C" && (
-        <Drawer
-          anchor="right"
-          open={sheetFor !== null}
-          onClose={() => {
-            setSheetFor(null);
-          }}
-          slotProps={{
-            paper: {
-              sx: { width: { xs: "100%", sm: 420 } },
-              "aria-labelledby": `${idPrefix}-sheet-title`,
-            },
-          }}
-        >
-          <Stack spacing={2} sx={{ p: 2 }}>
-            <Stack direction="row" sx={{ alignItems: "center" }}>
-              <Typography
-                id={`${idPrefix}-sheet-title`}
-                variant="h6"
-                component="h2"
-                sx={{ flex: 1 }}
-              >
-                Where the defaults come from
-              </Typography>
-              <IconButton
-                aria-label="Close"
-                onClick={() => {
-                  setSheetFor(null);
-                }}
-              >
-                <CloseIcon />
-              </IconButton>
-            </Stack>
-            {order
-              .filter((assumption) => labels[assumption])
-              .map((assumption) => (
-                <Paper
-                  key={assumption}
-                  id={`${idPrefix}-sheet-${assumption}`}
-                  variant="outlined"
-                  sx={{
-                    p: 2,
-                    bgcolor:
-                      assumption === sheetFor ? "action.selected" : undefined,
-                  }}
-                >
-                  <Typography variant="subtitle2" component="h3" gutterBottom>
-                    {labels[assumption]}
-                  </Typography>
-                  <SourceText assumption={assumption} />
-                </Paper>
-              ))}
-          </Stack>
-        </Drawer>
-      )}
-    </SourcesContext.Provider>
-  );
-}
-
-/** D: the numbered sources at the foot of the Assumptions group. */
-function Footnotes({
-  labels,
-}: {
-  labels: Partial<Record<Assumption, string>>;
-}) {
-  const { idPrefix } = useContext(SourcesContext);
-  const shown = order.filter((assumption) => labels[assumption]);
-  return (
-    <Box component="section" aria-labelledby={`${idPrefix}-notes-title`}>
-      <Typography
-        id={`${idPrefix}-notes-title`}
-        variant="subtitle2"
-        component="h3"
-        gutterBottom
-      >
-        Sources
-      </Typography>
-      <Box component="ol" sx={{ pl: 3, m: 0 }}>
-        {shown.map((assumption) => (
-          <Box
-            component="li"
-            key={assumption}
-            id={`${idPrefix}-note-${assumption}`}
-            tabIndex={-1}
-            sx={{
-              mb: 1.5,
-              "&:target, &:focus": { bgcolor: "action.selected" },
-              outline: "none",
-            }}
-          >
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {labels[assumption]}
-            </Typography>
-            <SourceText assumption={assumption} />
-          </Box>
-        ))}
-      </Box>
-    </Box>
-  );
-}
+// A small icon button that fits the help text's line.
+const smallIconButton = { p: 0.25, ml: 0.25, color: "inherit" };
+const smallIcon = { fontSize: 16 };
 
 /**
- * One assumption's field with a way to its source. `field` draws the slider field, given what goes after "Default: 4.8%"
- * in its help text.
+ * One assumption's field, with its source behind an icon and a way back to its default. `field` draws the slider field,
+ * given the help text's "Default: …" line.
  */
 export function SourcedField({
   assumption,
   label,
-  labels,
+  value,
+  defaultValue,
+  format,
+  onReset,
   field,
 }: {
   assumption: Assumption;
   label: string;
-  labels: Partial<Record<Assumption, string>>;
-  field: (source: ReactNode) => ReactNode;
+  value: number;
+  defaultValue: number;
+  format: (value: number) => string;
+  onReset: () => void;
+  field: (defaultLine: ReactNode) => ReactNode;
 }) {
   const variant = useVariant();
-  const { idPrefix, openSheet } = useContext(SourcesContext);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [open, setOpen] = useState(false);
+  // The slider's steps can leave a rounding error.
+  const atDefault = Math.abs(value - defaultValue) < 1e-9;
   const heard = `Source of the ${label.toLowerCase()} default`;
-  const boxId = `${idPrefix}-${assumption}-source`;
+  const resetHeard = `Reset ${label.toLowerCase()} to ${format(defaultValue)}`;
+  const Icon = {
+    A: InfoOutlinedIcon,
+    B: MenuBookOutlinedIcon,
+    C: ArticleOutlinedIcon,
+  }[variant];
 
-  if (variant === "A")
-    return (
-      <>
-        {field(
-          <>
-            {" "}
-            (
-            <Link
-              component="button"
-              type="button"
-              variant="inherit"
-              aria-label={heard}
-              aria-haspopup="dialog"
-              onClick={(event) => {
-                setAnchor(event.currentTarget);
-              }}
-              sx={{ verticalAlign: "baseline" }}
-            >
-              Source
-            </Link>
-            )
-          </>,
-        )}
-        <Popover
-          open={anchor !== null}
-          anchorEl={anchor}
-          onClose={() => {
-            setAnchor(null);
-          }}
-          anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-          slotProps={{
-            paper: {
-              role: "dialog",
-              "aria-label": heard,
-              sx: { p: 2, maxWidth: 360 },
-            },
-          }}
-        >
-          <SourceText assumption={assumption} />
-        </Popover>
-      </>
-    );
-
-  if (variant === "B")
-    return (
-      <Stack spacing={1}>
-        {field(
-          <>
-            {" "}
-            (
-            <Link
-              component="button"
-              type="button"
-              variant="inherit"
-              aria-label={heard}
-              aria-expanded={open}
-              aria-controls={boxId}
-              onClick={() => {
-                setOpen(!open);
-              }}
-              sx={{ verticalAlign: "baseline" }}
-            >
-              {open ? "Hide source" : "Source"}
-            </Link>
-            )
-          </>,
-        )}
-        <Box
-          id={boxId}
-          hidden={!open}
-          sx={{ borderLeft: 3, borderColor: "divider", pl: 1.5 }}
-        >
-          <SourceText assumption={assumption} />
-        </Box>
-      </Stack>
-    );
-
-  if (variant === "C")
-    return field(
-      <>
-        {" "}
-        (
-        <Link
-          component="button"
-          type="button"
-          variant="inherit"
-          aria-label={heard}
-          aria-haspopup="dialog"
-          onClick={() => {
-            openSheet(assumption);
-          }}
-          sx={{ verticalAlign: "baseline" }}
-        >
-          Source
-        </Link>
-        )
-      </>,
-    );
-
-  // D: a footnote number, linked to its source at the foot of the group.
-  const number = order.filter((a) => labels[a]).indexOf(assumption) + 1;
-  return field(
-    <sup>
-      <Link
-        href={`#${idPrefix}-note-${assumption}`}
+  const sourceButton = (
+    <Tooltip title="Source">
+      <IconButton
+        size="small"
         aria-label={heard}
+        aria-haspopup="dialog"
         onClick={(event) => {
-          event.preventDefault();
-          const note = document.getElementById(
-            `${idPrefix}-note-${assumption}`,
-          );
-          note?.scrollIntoView({ block: "center", behavior: "smooth" });
-          note?.focus({ preventScroll: true });
+          setAnchor(event.currentTarget);
         }}
+        sx={smallIconButton}
       >
-        [{number}]
-      </Link>
-    </sup>,
+        <Icon sx={smallIcon} />
+      </IconButton>
+    </Tooltip>
+  );
+  const popover = (
+    <Popover
+      open={anchor !== null}
+      anchorEl={anchor}
+      onClose={() => {
+        setAnchor(null);
+      }}
+      anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+      slotProps={{
+        paper: {
+          role: "dialog",
+          "aria-label": heard,
+          sx: { p: 2, maxWidth: 360 },
+        },
+      }}
+    >
+      <SourceText assumption={assumption} />
+      {/* B: the way back to the default is in the box. */}
+      {variant === "B" && (
+        <>
+          <Divider sx={{ my: 1.5 }} />
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<RestartAltIcon />}
+            disabled={atDefault}
+            onClick={() => {
+              onReset();
+              setAnchor(null);
+            }}
+          >
+            {atDefault ? "Using the default" : `Reset to ${format(defaultValue)}`}
+          </Button>
+        </>
+      )}
+    </Popover>
+  );
+
+  const defaultLine = (
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center" }}>
+      Default: {format(defaultValue)}
+      {sourceButton}
+      {/* A: a reset icon beside the source's, while the value isn't the default. */}
+      {variant === "A" && !atDefault && (
+        <Tooltip title={`Reset to ${format(defaultValue)}`}>
+          <IconButton
+            size="small"
+            aria-label={resetHeard}
+            onClick={onReset}
+            sx={smallIconButton}
+          >
+            <RestartAltIcon sx={smallIcon} />
+          </IconButton>
+        </Tooltip>
+      )}
+      {/* C: a "Use default" link, while the value isn't the default. */}
+      {variant === "C" && !atDefault && (
+        <>
+          <Box component="span" sx={{ mx: 0.5 }}>
+            ·
+          </Box>
+          <Link
+            component="button"
+            type="button"
+            variant="inherit"
+            aria-label={resetHeard}
+            onClick={onReset}
+          >
+            Use default
+          </Link>
+        </>
+      )}
+    </Box>
+  );
+
+  return (
+    <>
+      {field(defaultLine)}
+      {popover}
+    </>
   );
 }
