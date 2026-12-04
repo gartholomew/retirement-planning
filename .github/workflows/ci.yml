@@ -34,6 +34,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      # Sizes are in kB of 1000 bytes, the unit of `chunkSizeWarningLimit` in vite.config.ts, rounded down to a tenth.
+      - name: Print each chunk's size
+        run: |
+          for file in dist/assets/*.js; do
+            bytes=$(wc -c < "$file")
+            echo "- \`${file#dist/assets/}\`: $((bytes / 1000)).$((bytes % 1000 / 100)) kB"
+          done | tee -a "$GITHUB_STEP_SUMMARY"
 
   # Says whether a pull request changes anything the image builds or the e2e tests read.
   # It always says true on pushes to main: a newer run on main replaces a queued one, and a
