@@ -30,6 +30,16 @@
             "timeout": 300
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$root/scripts/format-edited-file.sh\" ] && sh \"$root/scripts/format-edited-file.sh\" || true",
+            "timeout": 30
+          }
+        ]
       }
     ],
     "SessionStart": [
