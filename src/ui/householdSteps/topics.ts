@@ -14,7 +14,7 @@ import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
 export interface StepProps {
   draft: HouseholdDraft;
   onDraftChange: (draft: HouseholdDraft) => void;
-  /** The message to mark a field with, by its path in the household profile, or undefined to leave it unmarked. */
+  /** The refusal's text to mark a field with, by its path in the household profile, or undefined to leave it unmarked. */
   refusalAt: (path: string) => string | undefined;
 }
 

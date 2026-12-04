@@ -94,7 +94,7 @@ export function HouseholdSteps({
               refusalAt={(path) => {
                 const refusal = refusals.get(path);
                 return refusal && (!refusal.isMissing || missingMarked)
-                  ? refusal.message
+                  ? refusal.text
                   : undefined;
               }}
             />

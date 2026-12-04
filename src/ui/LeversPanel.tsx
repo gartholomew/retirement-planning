@@ -27,10 +27,8 @@ export function LeversPanel({
   // A lever's handlers, from how its value changes the scenario.
   const leverHandlers = (scenarioWith: (value: number) => SavedScenario) => ({
     // The saved scenario has no refusals, so any refusal of the changed one comes from the lever.
-    // TODO(https://github.com/gartholomew/retirement-planning/issues/61): shortcut: shows the scenario schema's
-    // refusals, such as a blank field's, in Zod's words; word them in the planner's voice.
-    refusalOf: (value: number) =>
-      scenarioRefusals(householdProfile, scenarioWith(value))[0]?.message,
+    refusalReasonOf: (value: number) =>
+      scenarioRefusals(householdProfile, scenarioWith(value))[0]?.reason,
     onChange: (value: number) => {
       onScenarioChange(scenarioWith(value));
     },

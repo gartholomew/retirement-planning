@@ -24,7 +24,7 @@ export interface PersonDraft {
 
 /** A value the household profile can't take yet. */
 export interface FieldRefusal {
-  message: string;
+  text: string;
   /** A missing field is marked only once "Next" is pressed. Any other refusal is marked as it's typed. */
   isMissing: boolean;
 }
@@ -82,12 +82,12 @@ export function refusalsOf(
   const refusals = new Map(
     issues.map(({ path, message }) => [
       path.join("."),
-      { message, isMissing: false },
+      { text: message, isMissing: false },
     ]),
   );
-  // A blank name is refused by the schema too, but it's missing, so it gets the missing field's message.
-  for (const [path, message] of missingFields(draft))
-    refusals.set(path, { message, isMissing: true });
+  // A blank name is refused by the schema too, but it's missing, so it gets the missing field's text.
+  for (const [path, text] of missingFields(draft))
+    refusals.set(path, { text, isMissing: true });
   return refusals;
 }
 
@@ -100,7 +100,7 @@ export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
   people[partner].name.trim() ||
   (partner === "first" ? "First person" : "Second person");
 
-/** Each field the planner needs that's still blank, by its path, with its message. */
+/** Each field the planner needs that's still blank, by its path, with its refusal's text. */
 function missingFields({
   people,
   spendingWhileWorking,

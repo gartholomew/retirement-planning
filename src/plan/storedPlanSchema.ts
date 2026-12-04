@@ -4,6 +4,7 @@ import {
   scenarioSchema,
   z,
   type HouseholdProfile,
+  type Refusal,
   type Scenario,
 } from "@/engine";
 import {
@@ -67,15 +68,8 @@ const planSchema = z
           path: ["scenarios", i, "id"],
           message: "Already used",
         });
-      for (const { path, message } of scenarioRefusals(
-        householdProfile,
-        scenario,
-      ))
-        ctx.addIssue({
-          code: "custom",
-          path: ["scenarios", i, ...path],
-          message,
-        });
+      for (const refusal of scenarioRefusals(householdProfile, scenario))
+        ctx.addIssue(refusalIssue(refusal, ["scenarios", i]));
     });
   });
 
@@ -92,9 +86,24 @@ export const storedPlanSchema = z
       .nullable(),
   })
   .superRefine(({ plan, balancesLastUpdated }, ctx) => {
-    for (const { path, message } of balancesLastUpdatedRefusals(
+    for (const refusal of balancesLastUpdatedRefusals(
       plan.householdProfile,
       balancesLastUpdated,
     ))
-      ctx.addIssue({ code: "custom", path, message });
+      ctx.addIssue(refusalIssue(refusal, []));
   });
+
+/**
+ * A refusal as a Zod issue, with its path under `pathAbove`. No screen words a stored plan's refusals, so the issue's
+ * message holds the reason as JSON, for the console.
+ */
+function refusalIssue(
+  { path, reason }: Refusal<unknown>,
+  pathAbove: PropertyKey[],
+) {
+  return {
+    code: "custom" as const,
+    path: [...pathAbove, ...path],
+    message: JSON.stringify(reason),
+  };
+}
