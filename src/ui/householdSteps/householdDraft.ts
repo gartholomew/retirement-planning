@@ -1,8 +1,9 @@
 import {
   eachPartner,
-  householdProfileSchema,
+  householdProfileRefusals,
   partners,
   type HouseholdProfile,
+  type HouseholdProfileRefusalReason,
   type Partner,
   type PerPartner,
   type YearMonth,
@@ -52,7 +53,6 @@ export function householdProfileOf(
       const { name, born, retired, pay } = people[partner];
       return {
         name,
-        // The schema skips its rules across fields, such as 18 or older, while any field is refused.
         // A blank birth month stands in as an age every rule accepts, so it's refused only as missing.
         born: born ?? { year: balanceDate.year - 40, month: 1 },
         retired,
@@ -76,16 +76,14 @@ export function refusalsOf(
   draft: HouseholdDraft,
   balanceDate: YearMonth,
 ): Map<string, FieldRefusal> {
-  const issues =
-    householdProfileSchema.safeParse(householdProfileOf(draft, balanceDate))
-      .error?.issues ?? [];
   const refusals = new Map(
-    issues.map(({ path, message }) => [
-      path.join("."),
-      { text: message, isMissing: false },
-    ]),
+    householdProfileRefusals(householdProfileOf(draft, balanceDate)).map(
+      ({ path, reason }) => [
+        path.join("."),
+        { text: refusalText(reason), isMissing: false },
+      ],
+    ),
   );
-  // A blank name is refused by the schema too, but it's missing, so it gets the missing field's text.
   for (const [path, text] of missingFields(draft))
     refusals.set(path, { text, isMissing: true });
   return refusals;
@@ -99,6 +97,30 @@ export const personPath = (partner: Partner, field: keyof PersonDraft) =>
 export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
   people[partner].name.trim() ||
   (partner === "first" ? "First person" : "Second person");
+
+/** The planner's words for why it refuses a value in the household profile. */
+function refusalText(reason: HouseholdProfileRefusalReason): string {
+  switch (reason.kind) {
+    case "under18":
+      return "Must be 18 or older";
+    case "noDeathAgeLeft":
+      return "Check the year";
+    case "tooManyYearsAbroad":
+      return `At most ${String(reason.yearsSince18)}`;
+    case "noRetirementDateLeft":
+      return "Must be retired by the year they turn 70";
+    case "purchasedAfterBalanceDate":
+      return "Can't be in the future";
+    case "interestNotCovered":
+      return "Doesn't cover a payment's interest";
+    case "termEnded":
+      return "This term has ended";
+    case "termOver10Years":
+      return "A term is at most 10 years";
+    case "firstBorrowedBelowBalance":
+      return "Can't be less than the balance owed";
+  }
+}
 
 /** Each field the planner needs that's still blank, by its path, with its refusal's text. */
 function missingFields({

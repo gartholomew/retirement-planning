@@ -11,11 +11,13 @@ export {
 } from "@/engine/exampleHousehold";
 export {
   eachPartner,
+  householdProfileRefusals,
   householdProfileSchema,
   partners,
   perPartner,
   type EmployerShares,
   type HouseholdProfile,
+  type HouseholdProfileRefusalReason,
   type Mortgage,
   type NonRegisteredAccount,
   type Partner,
@@ -31,7 +33,7 @@ export {
   type PersonYear,
   type Projection,
 } from "@/engine/projection";
-export type { Refusal } from "@/engine/refusal";
+export { refusalIssue, type Refusal } from "@/engine/refusal";
 export { defaultAssumptions, minimumPrepayment } from "@/engine/rules";
 export {
   deathsOf,

@@ -1,10 +1,10 @@
 import {
   householdProfileSchema,
+  refusalIssue,
   scenarioRefusals,
   scenarioSchema,
   z,
   type HouseholdProfile,
-  type Refusal,
   type Scenario,
 } from "@/engine";
 import {
@@ -92,18 +92,3 @@ export const storedPlanSchema = z
     ))
       ctx.addIssue(refusalIssue(refusal, []));
   });
-
-/**
- * A refusal as a Zod issue, with its path under `pathAbove`. No screen words a stored plan's refusals, so the issue's
- * message holds the reason as JSON, for the console.
- */
-function refusalIssue(
-  { path, reason }: Refusal<unknown>,
-  pathAbove: PropertyKey[],
-) {
-  return {
-    code: "custom" as const,
-    path: [...pathAbove, ...path],
-    message: JSON.stringify(reason),
-  };
-}
