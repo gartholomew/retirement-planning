@@ -26,7 +26,7 @@ Lint enforces these imports, absolute paths (`@/` and `@e2e/`) and the engine mo
 
 A helper, or test data, stays in the file that uses it until a second file needs it. A one-line literal, such as `{ refusals: [], insideLimits: x }`, is written in place: a helper for it is one more way to do the same thing.
 
-Values that only happen to match are each written out, and share a constant only when they're the same thing: four default assumptions' source labels read "PAG 2026" today, but each labels a different assumption and can change on its own.
+Values that only happen to match are each written out, and share a constant only when they're the same thing: inflation and wage growth both run from 0% to 6% today, but each is a different assumption's limit and can change on its own.
 
 The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps. Screen code draws what a person can see, so the e2e tests reach it through the screen. Code a screen uses whose behaviour the screen can't show, such as `keepOneRequestInFlight`, goes in a module of its own, so its tests have an interface to go through.
 
@@ -61,6 +61,10 @@ Every engine rule, every yearly figure and every reference value a test checks a
 ```ts
 // ITA s.117.1(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
 ```
+
+Arithmetic that follows from the glossary's definitions, such as compounding a return or working out the real return, needs no source, and neither does a worked example of it.
+
+A default assumption's source is data the screen shows, as `docs/agents/ui-copy.md` describes. It is the citation for the default and for each figure it names, such as the smallest prepayment, so no comment repeats it.
 
 ## On-screen text
 

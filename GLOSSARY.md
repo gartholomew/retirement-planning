@@ -31,8 +31,16 @@ A belief about the world that the household does not control, such as investment
 _Avoid_: Parameter, setting
 
 **Default assumption**:
-The value an assumption takes in a new scenario, labelled with the source it comes from.
+The value an assumption takes in a new scenario, shown with its source.
 _Avoid_: Preset, standard assumption
+
+**Source**:
+Why a default assumption has its value: the reasoning, with its page numbers and arithmetic, and the citations it rests on.
+_Avoid_: Source label
+
+**Citation**:
+A document a source rests on, named by its publisher, title and year, with a link.
+_Avoid_: Reference
 
 **Lever**:
 A choice the household controls, such as which headline to solve for, each person's retirement date, spending level, drawdown strategy or benefit timing.

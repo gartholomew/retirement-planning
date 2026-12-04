@@ -1,5 +1,6 @@
 export { deathsOf } from "@/engine/scenario/deaths";
 export { newScenario } from "@/engine/scenario/newScenario";
+export { realReturn } from "@/engine/scenario/realReturn";
 export {
   scenarioSchema,
   type Assumptions,
