@@ -159,6 +159,44 @@ test.describe("the levers panel, in the example household,", () => {
     await expectAccessible(page);
   });
 
+  test("put an assumption back to its default with its reset button", async ({
+    page,
+  }) => {
+    const levers = await exampleHouseholdLevers(page);
+    const investmentReturn = levers.getByRole("group", {
+      name: "Investment return",
+    });
+    await investmentReturn.getByRole("textbox").fill("6");
+    // The default return is 4.8%.
+    await investmentReturn
+      .getByRole("button", { name: "Reset investment return to 4.8%" })
+      .click();
+    await expect(investmentReturn.getByRole("textbox")).toHaveValue("4.8%");
+    // With the example's 2.1% inflation, 1.048 ÷ 1.021 − 1 is 2.6%.
+    await expect(investmentReturn.getByText("Real return: 2.6%")).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("hand the focus from the reset button, gone once the default is back, to the source button", async ({
+    page,
+  }) => {
+    const levers = await exampleHouseholdLevers(page);
+    const investmentReturn = levers.getByRole("group", {
+      name: "Investment return",
+    });
+    await investmentReturn.getByRole("textbox").fill("6");
+    const reset = investmentReturn.getByRole("button", {
+      name: "Reset investment return to 4.8%",
+    });
+    await reset.click();
+    await expect(reset).toBeHidden();
+    await expect(
+      investmentReturn.getByRole("button", {
+        name: "Source of the investment return default",
+      }),
+    ).toBeFocused();
+  });
+
   test("keep their changes out of local storage", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
     const spending = levers.getByRole("group", { name: "Retirement spending" });

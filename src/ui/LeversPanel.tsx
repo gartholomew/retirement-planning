@@ -1,5 +1,6 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
@@ -10,7 +11,7 @@ import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import {
   deathsOf,
   defaultAssumptions,
@@ -125,6 +126,10 @@ function AssumptionsGroup(props: LeversPanelProps) {
     note?: string,
   ) => {
     const limits = assumptionLimits[assumption];
+    const fieldHandlers = sliderFieldHandlers(props, (value) => ({
+      ...scenario,
+      assumptions: { ...assumptions, [assumption]: value },
+    }));
     return (
       limits && (
         <SliderField
@@ -137,17 +142,19 @@ function AssumptionsGroup(props: LeversPanelProps) {
                   <br />
                 </>
               )}
-              <AssumptionDefault assumption={assumption} label={label} />
+              <AssumptionDefault
+                assumption={assumption}
+                label={label}
+                value={assumptions[assumption]}
+                onReset={fieldHandlers.onChange}
+              />
             </>
           }
           format={percentFormat}
           step={stepByAssumption[assumption]}
           limits={limits}
           value={assumptions[assumption]}
-          {...sliderFieldHandlers(props, (value) => ({
-            ...scenario,
-            assumptions: { ...assumptions, [assumption]: value },
-          }))}
+          {...fieldHandlers}
         />
       )
     );
@@ -176,7 +183,7 @@ function AssumptionsGroup(props: LeversPanelProps) {
           key={partner}
           label={`${householdProfile.people[partner].name}'s death age`}
           // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: a death age shows no
-          // default; show it with its source, as the other assumptions do.
+          // default; show it with its source and a reset, as the other assumptions do.
           helperText={`Dies in ${String(deathsOf(householdProfile, scenario).yearByPerson[partner])}`}
           format={ageFormat}
           step={1}
@@ -206,45 +213,79 @@ function AssumptionsGroup(props: LeversPanelProps) {
   );
 }
 
-/** An assumption's default, with a button that shows its source in a box under it. */
+/**
+ * An assumption's default, with a button that shows its source in a box under it and, while the field holds another
+ * value, one that puts the default back.
+ */
 function AssumptionDefault({
   assumption,
   label,
+  value,
+  onReset,
 }: {
   assumption: keyof typeof defaultAssumptions;
   /** The label of the assumption's field. */
   label: string;
+  /** The field's value. */
+  value: number;
+  /** Called with the default, as the reset button is pressed. */
+  onReset: (defaultValue: number) => void;
 }) {
   const { value: defaultValue, source } = defaultAssumptions[assumption];
-  const [sourceButton, setSourceButton] = useState<HTMLElement | null>(null);
-  const sourceName = `Source of the ${label.toLowerCase()} default`;
+  const sourceButtonRef = useRef<HTMLButtonElement>(null);
+  // The element the source box hangs from while it's open, and null while it's closed.
+  const [sourceBoxAnchor, setSourceBoxAnchor] = useState<HTMLElement | null>(
+    null,
+  );
+  // The button's and the box's name, for a screen reader.
+  const sourceAccessibleName = `Source of the ${label.toLowerCase()} default`;
+  const defaultText = percent.format(defaultValue);
   return (
     <Box component="span" sx={{ display: "inline-flex", alignItems: "center" }}>
-      Default: {percent.format(defaultValue)}
+      Default: {defaultText}
       <Tooltip title="Source">
         <IconButton
+          ref={sourceButtonRef}
           size="small"
-          aria-label={sourceName}
+          aria-label={sourceAccessibleName}
           aria-haspopup="dialog"
           onClick={(event) => {
-            setSourceButton(event.currentTarget);
+            setSourceBoxAnchor(event.currentTarget);
           }}
-          sx={helperTextIconButton}
+          sx={helperTextIconButtonStyle}
         >
-          <InfoOutlinedIcon sx={helperTextIcon} />
+          <InfoOutlinedIcon sx={helperTextIconStyle} />
         </IconButton>
       </Tooltip>
+      {value !== defaultValue && (
+        <Tooltip title={`Reset to ${defaultText}`}>
+          <IconButton
+            size="small"
+            aria-label={`Reset ${label.toLowerCase()} to ${defaultText}`}
+            onClick={() => {
+              // A default is inside its assumption's limits, which are the same for every household, so the planner
+              // takes it.
+              onReset(defaultValue);
+              // The reset button goes once the default is back, so the focus moves to the button beside it.
+              sourceButtonRef.current?.focus();
+            }}
+            sx={helperTextIconButtonStyle}
+          >
+            <RestartAltIcon sx={helperTextIconStyle} />
+          </IconButton>
+        </Tooltip>
+      )}
       <Popover
-        open={sourceButton !== null}
-        anchorEl={sourceButton}
+        open={sourceBoxAnchor !== null}
+        anchorEl={sourceBoxAnchor}
         onClose={() => {
-          setSourceButton(null);
+          setSourceBoxAnchor(null);
         }}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         slotProps={{
           paper: {
             role: "dialog",
-            "aria-label": sourceName,
+            "aria-label": sourceAccessibleName,
             sx: { p: 2, maxWidth: 360 },
           },
         }}
@@ -340,6 +381,6 @@ const stepByAssumption: Record<keyof typeof defaultAssumptions, number> = {
   nonRegisteredInterestShare: shareStep,
   mortgagePrepaymentPrivilege: shareStep,
 };
-// An icon button that fits in a line of help text.
-const helperTextIconButton = { p: 0.25, ml: 0.25, color: "inherit" };
-const helperTextIcon = { fontSize: 16 };
+// The style of an icon button that fits in a line of help text, and of its icon.
+const helperTextIconButtonStyle = { p: 0.25, ml: 0.25, color: "inherit" };
+const helperTextIconStyle = { fontSize: 16 };
