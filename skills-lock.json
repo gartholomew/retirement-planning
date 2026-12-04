@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "material-ui-styling": {
+      "commit": "c513a5f9833cd9caa8f0f203e2e5cdfd776e0e71",
+      "computedHash": "de001e8b94d49dc4e733fecbaf48dd0755821d04821326a9c069af29df5b0495",
+      "ref": "v9.x",
+      "skillPath": "skills/material-ui-styling/SKILL.md",
+      "source": "mui/material-ui",
+      "sourceType": "github"
+    },
+    "material-ui-theming": {
+      "commit": "c513a5f9833cd9caa8f0f203e2e5cdfd776e0e71",
+      "computedHash": "2a469402c1c4b95866e4527eef5dc3389ab88bbc7f6585cac6698de91f2852a4",
+      "ref": "v9.x",
+      "skillPath": "skills/material-ui-theming/SKILL.md",
+      "source": "mui/material-ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
