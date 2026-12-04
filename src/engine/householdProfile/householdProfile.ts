@@ -1,5 +1,5 @@
 import { yearMonthSchema, type YearMonth } from "@/engine/dates";
-import { householdProfileRefusals } from "@/engine/householdProfile/householdProfileRefusals";
+import { crossFieldProfileRefusals } from "@/engine/householdProfile/crossFieldProfileRefusals";
 import {
   perPartner,
   type PerPartner,
@@ -110,6 +110,6 @@ export const householdProfileSchema = z
     balanceDate: yearMonthSchema,
   })
   .superRefine((profile, ctx) => {
-    for (const refusal of householdProfileRefusals(profile))
+    for (const refusal of crossFieldProfileRefusals(profile))
       ctx.addIssue(refusalIssue(refusal, []));
   });
