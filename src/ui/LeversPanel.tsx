@@ -1,11 +1,16 @@
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
 import Link from "@mui/material/Link";
+import Popover from "@mui/material/Popover";
 import Stack from "@mui/material/Stack";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   deathsOf,
   defaultAssumptions,
@@ -120,7 +125,6 @@ function AssumptionsGroup(props: LeversPanelProps) {
     note?: string,
   ) => {
     const limits = assumptionLimits[assumption];
-    const { value: defaultValue, sourceLabel } = defaultAssumptions[assumption];
     return (
       limits && (
         <SliderField
@@ -133,8 +137,7 @@ function AssumptionsGroup(props: LeversPanelProps) {
                   <br />
                 </>
               )}
-              Default: {percent.format(defaultValue)} ·{" "}
-              <SourceLabel label={sourceLabel} />
+              <AssumptionDefault assumption={assumption} label={label} />
             </>
           }
           format={percentFormat}
@@ -166,9 +169,6 @@ function AssumptionsGroup(props: LeversPanelProps) {
       {assumptionField(
         "nonRegisteredInterestShare",
         "Non-registered growth taxed as interest",
-        // The guidelines take a third of equity return as dividends, p.19, which the planner taxes as interest. FP Canada
-        // Standards Council and Institute of Financial Planning, Projection Assumption Guidelines 2026:
-        // https://institutpf.org/assets/Documents/Normes-projection/InstituteFP-PAG2026.pdf
         "About 33% for an all-stock account",
       )}
       {partners.map((partner) => (
@@ -176,7 +176,7 @@ function AssumptionsGroup(props: LeversPanelProps) {
           key={partner}
           label={`${householdProfile.people[partner].name}'s death age`}
           // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: a death age shows no
-          // default or source; label it with its default's source.
+          // default; show it with its source, as the other assumptions do.
           helperText={`Dies in ${String(deathsOf(householdProfile, scenario).yearByPerson[partner])}`}
           format={ageFormat}
           step={1}
@@ -206,22 +206,63 @@ function AssumptionsGroup(props: LeversPanelProps) {
   );
 }
 
-/** A default assumption's source label, with the guidelines it names, such as "PAG 2026", linked to their page. */
-function SourceLabel({ label }: { label: string }) {
-  // Splitting on a captured pattern keeps what it matched: "Worked out from PAG 2026" gives "Worked out from ",
-  // "PAG 2026" and "".
-  const [before, guidelines, after] = label.split(/(PAG \d{4})/);
-  if (guidelines === undefined) return label;
+/** An assumption's default, with a button that shows its source in a box under it. */
+function AssumptionDefault({
+  assumption,
+  label,
+}: {
+  assumption: keyof typeof defaultAssumptions;
+  /** The label of the assumption's field. */
+  label: string;
+}) {
+  const { value: defaultValue, source } = defaultAssumptions[assumption];
+  const [sourceButton, setSourceButton] = useState<HTMLElement | null>(null);
+  const sourceName = `Source of the ${label.toLowerCase()} default`;
   return (
-    <>
-      {before}
-      {/* A new tab leaves the planner open as it is, which matters most for the example household, whose edits
-          aren't saved. */}
-      <Link href={pagUrl} target="_blank" rel="noreferrer">
-        {guidelines}
-      </Link>
-      {after}
-    </>
+    <Box component="span" sx={{ display: "inline-flex", alignItems: "center" }}>
+      Default: {percent.format(defaultValue)}
+      <Tooltip title="Source">
+        <IconButton
+          size="small"
+          aria-label={sourceName}
+          aria-haspopup="dialog"
+          onClick={(event) => {
+            setSourceButton(event.currentTarget);
+          }}
+          sx={helperTextIconButton}
+        >
+          <InfoOutlinedIcon sx={helperTextIcon} />
+        </IconButton>
+      </Tooltip>
+      <Popover
+        open={sourceButton !== null}
+        anchorEl={sourceButton}
+        onClose={() => {
+          setSourceButton(null);
+        }}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        slotProps={{
+          paper: {
+            role: "dialog",
+            "aria-label": sourceName,
+            sx: { p: 2, maxWidth: 360 },
+          },
+        }}
+      >
+        <Stack spacing={1}>
+          <Typography variant="body2">{source.reasoning}</Typography>
+          {source.citations.map(({ publisher, title, year, url }) => (
+            <Typography key={url} variant="body2">
+              {/* A new tab leaves the planner open as it is, which matters most for the example household, whose
+                  edits aren't saved. */}
+              <Link href={url} target="_blank" rel="noreferrer">
+                {publisher}, {title}, {year}
+              </Link>
+            </Typography>
+          ))}
+        </Stack>
+      </Popover>
+    </Box>
   );
 }
 
@@ -299,5 +340,6 @@ const stepByAssumption: Record<keyof typeof defaultAssumptions, number> = {
   nonRegisteredInterestShare: shareStep,
   mortgagePrepaymentPrivilege: shareStep,
 };
-// The Projection Assumption Guidelines' page, which links each year's guidelines.
-const pagUrl = "https://institutpf.org/en/projection-assumption-guidelines";
+// An icon button that fits in a line of help text.
+const helperTextIconButton = { p: 0.25, ml: 0.25, color: "inherit" };
+const helperTextIcon = { fontSize: 16 };

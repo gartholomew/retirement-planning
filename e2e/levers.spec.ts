@@ -141,15 +141,22 @@ test.describe("the levers panel, in the example household,", () => {
     await expect(page.getByText("Nope.", { exact: true })).toBeVisible();
   });
 
-  test('open the guidelines labelled "PAG 2026" in a new tab', async ({
+  test("show a default's source, its link opening in a new tab", async ({
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
+    await levers
+      .getByRole("button", { name: "Source of the investment return default" })
+      .click();
+    // The investment return's source cites one document.
     await expect(
-      levers
-        .getByRole("group", { name: "Investment return" })
-        .getByRole("link", { name: "PAG 2026" }),
+      page
+        .getByRole("dialog", {
+          name: "Source of the investment return default",
+        })
+        .getByRole("link"),
     ).toHaveAttribute("target", "_blank");
+    await expectAccessible(page);
   });
 
   test("keep their changes out of local storage", async ({ page }) => {
