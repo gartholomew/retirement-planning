@@ -7,6 +7,33 @@ import { householdProfileRefusals } from "@/engine/householdProfile/householdPro
 
 const balanceDate = { year: 2026, month: 9 };
 
+describe("a value the household profile schema refuses", () => {
+  test("is among the household profile's refusals", () => {
+    const profile = exampleProfileWith({
+      people: { first: { tfsa: { balance: -1 } } },
+    });
+    // The schema wants each balance at $0 or more.
+    expect(householdProfileRefusals(profile)).toEqual([
+      {
+        path: ["people", "first", "tfsa", "balance"],
+        reason: { kind: "belowMinimum", minimum: 0 },
+      },
+    ]);
+  });
+
+  test("doesn't hide a value a cross-field rule refuses", () => {
+    const profile = exampleProfileWith({
+      balanceDate,
+      people: { first: { name: "", born: { year: 2008, month: 10 } } },
+    });
+    // The schema wants a name that isn't blank. Born October 2008, they turn 18 the month after the balance date's.
+    expect(householdProfileRefusals(profile)).toEqual([
+      { path: ["people", "first", "name"], reason: { kind: "malformed" } },
+      { path: ["people", "first", "born"], reason: { kind: "under18" } },
+    ]);
+  });
+});
+
 describe("each person", () => {
   test("is 18 or older at the balance date", () => {
     const bornIn = (month: number) =>

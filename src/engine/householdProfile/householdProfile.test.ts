@@ -14,7 +14,7 @@ describe("the household profile schema", () => {
     >().toEqualTypeOf<HouseholdProfile>();
   });
 
-  test("refuses what the household profile's rules across fields refuse", () => {
+  test("refuses what the household profile's cross-field rules refuse", () => {
     const profile = exampleProfileWith({
       mortgage: { balance: 385_000, amountFirstBorrowed: 384_999 },
     });
