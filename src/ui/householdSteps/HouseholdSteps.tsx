@@ -6,13 +6,13 @@ import StepLabel from "@mui/material/StepLabel";
 import Stepper from "@mui/material/Stepper";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
-import type { HouseholdProfile, YearMonth } from "@/engine";
-import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import {
-  blankDraft,
-  householdProfileOf,
-  refusalsOf,
-} from "@/ui/householdSteps/householdDraft";
+  householdDraftCheck,
+  type HouseholdProfile,
+  type YearMonth,
+} from "@/engine";
+import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
+import { blankDraft, refusalsOf } from "@/ui/householdSteps/householdDraft";
 import { ReviewStep } from "@/ui/householdSteps/ReviewStep";
 import { fieldsOf, topics } from "@/ui/householdSteps/topics";
 
@@ -48,8 +48,8 @@ export function HouseholdSteps({
     // such as someone working who turns 70 in a new year, "Review" lists it.
     const setupFinishMonth = clockMonth();
     setBalanceDate(setupFinishMonth);
-    if (refusalsOf(draft, setupFinishMonth).size === 0)
-      onFinish(householdProfileOf(draft, setupFinishMonth));
+    const { householdProfile } = householdDraftCheck(draft, setupFinishMonth);
+    if (householdProfile) onFinish(householdProfile);
   };
 
   return (

@@ -4,32 +4,113 @@ import {
   fcacExampleMortgage,
   withFacts,
 } from "@/engine/exampleHousehold.helpers.test";
-import { householdDraftRefusals } from "@/engine/householdProfile/householdDraftRefusals";
+import { householdDraftCheck } from "@/engine/householdProfile/householdDraftCheck";
 import type { HouseholdDraft } from "@/engine/householdProfile/householdProfile";
 
 const balanceDate = { year: 2026, month: 9 };
 
-/** The refusals of the example household's profile as a draft with these facts, at `balanceDate`. */
-const refusalsWith = (
-  facts: Parameters<typeof withFacts<HouseholdDraft>>[1],
-) => {
+type DraftFacts = Parameters<typeof withFacts<HouseholdDraft>>[1];
+
+/** The check of the example household's profile as a draft with these facts, at `balanceDate`. */
+const checkWith = (facts: DraftFacts) => {
   const { balanceDate: _, ...exampleDraft } = exampleProfileWith();
-  return householdDraftRefusals(
+  return householdDraftCheck(
     withFacts<HouseholdDraft>(exampleDraft, facts),
     balanceDate,
   );
 };
 
+const refusalsWith = (facts: DraftFacts) => checkWith(facts).refusals;
+
+const missingBirthMonth = {
+  path: "people.first.born",
+  reason: { kind: "missing", field: "born" },
+};
+
 describe("a blank field", () => {
-  test("isn't refused", () => {
+  test("counts as 0 if it's a balance, room or years abroad", () => {
+    const { refusals, householdProfile } = checkWith({
+      people: {
+        first: {
+          yearsAbroad: null,
+          rrsp: { roomLeft: null },
+          nonRegistered: { balance: null, bookValue: null },
+        },
+      },
+    });
+    expect(refusals).toEqual([]);
+    expect(householdProfile?.people.first).toMatchObject({
+      yearsAbroad: 0,
+      rrsp: { roomLeft: 0 },
+      nonRegistered: { balance: 0, bookValue: 0 },
+    });
+  });
+
+  test("is missing if the planner needs it before results", () => {
+    expect(checkWith({ people: { first: { born: null } } })).toEqual({
+      refusals: [missingBirthMonth],
+      householdProfile: null,
+    });
+  });
+
+  test("is missing as a name of only spaces", () => {
+    expect(refusalsWith({ people: { first: { name: " " } } })).toEqual([
+      {
+        path: "people.first.name",
+        reason: { kind: "missing", field: "name" },
+      },
+    ]);
+  });
+
+  test("is missing as pay only while working", () => {
+    const blankPay = (retired: boolean) =>
+      checkWith({ people: { first: { retired, pay: null } } });
+    expect(blankPay(false).refusals).toEqual([
+      {
+        path: "people.first.pay",
+        reason: { kind: "missing", field: "pay" },
+      },
+    ]);
+    // For someone retired, blank means no part-time pay.
+    expect(blankPay(true).refusals).toEqual([]);
+    expect(blankPay(true).householdProfile?.people.first.pay).toBe(0);
+  });
+
+  test("is missing as an employer shares purchase year", () => {
     expect(
       refusalsWith({
-        people: {
-          first: { name: "", born: null, pay: null, rrsp: { balance: null } },
-        },
-        spendingWhileWorking: null,
+        people: { first: { employerShares: { purchaseYear: null } } },
       }),
-    ).toEqual([]);
+    ).toEqual([
+      {
+        path: "people.first.employerShares.purchaseYear",
+        reason: { kind: "missing", field: "employerShares.purchaseYear" },
+      },
+    ]);
+  });
+
+  test.each([
+    "balance",
+    "rate",
+    "regularPayment",
+    "paymentsPerYear",
+    "termEnd",
+    "amountFirstBorrowed",
+  ] as const)("is missing as a mortgage's %s", (field) => {
+    expect(refusalsWith({ mortgage: { [field]: null } })).toEqual([
+      {
+        path: `mortgage.${field}`,
+        reason: { kind: "missing", field: `mortgage.${field}` },
+      },
+    ]);
+  });
+});
+
+describe("the household profile", () => {
+  test("is null while an entered value is refused", () => {
+    expect(
+      checkWith({ people: { first: { pay: -1 } } }).householdProfile,
+    ).toBeNull();
   });
 });
 
@@ -37,11 +118,11 @@ describe("a rule", () => {
   test("waits for a blank birth month", () => {
     const abroad = (born: { year: number; month: number } | null) =>
       refusalsWith({ people: { first: { born, yearsAbroad: 25 } } });
-    expect(abroad(null)).toEqual([]);
+    expect(abroad(null)).toEqual([missingBirthMonth]);
     // 26 at the balance date.
     expect(abroad({ year: 2000, month: 1 })).toEqual([
       {
-        path: ["people", "first", "yearsAbroad"],
+        path: "people.first.yearsAbroad",
         reason: { kind: "tooManyYearsAbroad", yearsSince18: 8 },
       },
     ]);
@@ -58,13 +139,14 @@ describe("a rule", () => {
         spendingWhileWorking: -1,
       }),
     ).toEqual([
+      missingBirthMonth,
       {
-        path: ["spendingWhileWorking"],
+        path: "spendingWhileWorking",
         reason: { kind: "belowMinimum", minimum: 0 },
       },
       // 44 at the balance date.
       {
-        path: ["people", "second", "yearsAbroad"],
+        path: "people.second.yearsAbroad",
         reason: { kind: "tooManyYearsAbroad", yearsSince18: 26 },
       },
     ]);
@@ -78,8 +160,9 @@ describe("a rule", () => {
         },
       }),
     ).toEqual([
+      missingBirthMonth,
       {
-        path: ["people", "first", "employerShares", "purchaseYear"],
+        path: "people.first.employerShares.purchaseYear",
         reason: { kind: "purchasedAfterBalanceDate" },
       },
     ]);
@@ -94,11 +177,16 @@ describe("a rule", () => {
           paymentsPerYear,
         },
       });
-    expect(paying(null)).toEqual([]);
+    expect(paying(null)).toEqual([
+      {
+        path: "mortgage.paymentsPerYear",
+        reason: { kind: "missing", field: "mortgage.paymentsPerYear" },
+      },
+    ]);
     // Less than a month's simple interest, $625.
     expect(paying(12)).toEqual([
       {
-        path: ["mortgage", "regularPayment"],
+        path: "mortgage.regularPayment",
         reason: { kind: "interestNotCovered" },
       },
     ]);
@@ -112,10 +200,17 @@ describe("a value the household draft schema refuses", () => {
       refusalsWith({ people: { first: { tfsa: { balance: -1 } } } }),
     ).toEqual([
       {
-        path: ["people", "first", "tfsa", "balance"],
+        path: "people.first.tfsa.balance",
         reason: { kind: "belowMinimum", minimum: 0 },
       },
     ]);
+  });
+
+  test("is refused as its whole month when it's part of one", () => {
+    // The schema wants a month's month from 1 to 12.
+    expect(
+      refusalsWith({ mortgage: { termEnd: { year: 2030, month: 13 } } }),
+    ).toEqual([{ path: "mortgage.termEnd", reason: { kind: "malformed" } }]);
   });
 
   test("doesn't hide a value a cross-field rule refuses", () => {
@@ -126,10 +221,10 @@ describe("a value the household draft schema refuses", () => {
       }),
     ).toEqual([
       {
-        path: ["people", "first", "pay"],
+        path: "people.first.pay",
         reason: { kind: "belowMinimum", minimum: 0 },
       },
-      { path: ["people", "first", "born"], reason: { kind: "under18" } },
+      { path: "people.first.born", reason: { kind: "under18" } },
     ]);
   });
 });
@@ -143,7 +238,7 @@ describe("each person", () => {
     // Born September 2008, they turn 18 in the balance date's month.
     expect(bornIn(9)).toEqual([]);
     expect(bornIn(10)).toEqual([
-      { path: ["people", "first", "born"], reason: { kind: "under18" } },
+      { path: "people.first.born", reason: { kind: "under18" } },
     ]);
   });
 
@@ -155,7 +250,7 @@ describe("each person", () => {
     // A death age is at most 120, and at least the age reached in the balance date's year.
     expect(bornIn(1906)).toEqual([]);
     expect(bornIn(1905)).toEqual([
-      { path: ["people", "first", "born"], reason: { kind: "noDeathAgeLeft" } },
+      { path: "people.first.born", reason: { kind: "noDeathAgeLeft" } },
     ]);
   });
 
@@ -168,7 +263,7 @@ describe("each person", () => {
     expect(abroad(21)).toEqual([]);
     expect(abroad(22)).toEqual([
       {
-        path: ["people", "second", "yearsAbroad"],
+        path: "people.second.yearsAbroad",
         reason: { kind: "tooManyYearsAbroad", yearsSince18: 21 },
       },
     ]);
@@ -184,7 +279,7 @@ describe("each person", () => {
     // Reaches 70 in 2026, so every retirement date from 2027 on is too late.
     expect(bornIn(1956, false)).toEqual([
       {
-        path: ["people", "first", "retired"],
+        path: "people.first.retired",
         reason: { kind: "noRetirementDateLeft" },
       },
     ]);
@@ -199,7 +294,7 @@ describe("each person", () => {
     expect(boughtIn(2026)).toEqual([]);
     expect(boughtIn(2027)).toEqual([
       {
-        path: ["people", "first", "employerShares", "purchaseYear"],
+        path: "people.first.employerShares.purchaseYear",
         reason: { kind: "purchasedAfterBalanceDate" },
       },
     ]);
@@ -214,7 +309,7 @@ describe("the mortgage", () => {
     // Less than a month's simple interest, $625.
     expect(paying(600)).toEqual([
       {
-        path: ["mortgage", "regularPayment"],
+        path: "mortgage.regularPayment",
         reason: { kind: "interestNotCovered" },
       },
     ]);
@@ -226,7 +321,7 @@ describe("the mortgage", () => {
   test("is in a term that hasn't ended", () => {
     expect(termEnds(2026, 9)).toEqual([]);
     expect(termEnds(2026, 8)).toEqual([
-      { path: ["mortgage", "termEnd"], reason: { kind: "termEnded" } },
+      { path: "mortgage.termEnd", reason: { kind: "termEnded" } },
     ]);
   });
 
@@ -234,7 +329,7 @@ describe("the mortgage", () => {
     // September 2036 is 120 months after the balance date.
     expect(termEnds(2036, 9)).toEqual([]);
     expect(termEnds(2036, 10)).toEqual([
-      { path: ["mortgage", "termEnd"], reason: { kind: "termOver10Years" } },
+      { path: "mortgage.termEnd", reason: { kind: "termOver10Years" } },
     ]);
   });
 
@@ -244,7 +339,7 @@ describe("the mortgage", () => {
     expect(firstBorrowed(385_000)).toEqual([]);
     expect(firstBorrowed(384_999)).toEqual([
       {
-        path: ["mortgage", "amountFirstBorrowed"],
+        path: "mortgage.amountFirstBorrowed",
         reason: { kind: "firstBorrowedBelowBalance" },
       },
     ]);
