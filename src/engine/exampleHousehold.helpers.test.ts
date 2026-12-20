@@ -2,7 +2,7 @@ import { deathAgeToDieIn } from "@/engine/deathAge";
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
 import {
   eachPartner,
-  householdProfileRefusals,
+  householdDraftRefusals,
   type HouseholdProfile,
   type Mortgage,
 } from "@/engine/householdProfile";
@@ -133,7 +133,8 @@ export function withFacts(base: unknown, ...facts: unknown[]): unknown {
 /** The example household's profile with these facts, which must pass validation. */
 function validProfileWith(...facts: DeepPartial<HouseholdProfile>[]) {
   const profile = exampleProfileWith(...facts);
-  const refusals = householdProfileRefusals(profile);
+  const { balanceDate, ...draft } = profile;
+  const refusals = householdDraftRefusals(draft, balanceDate);
   if (refusals.length > 0)
     throw new Error(
       `The household profile has refusals: ${JSON.stringify(refusals)}`,

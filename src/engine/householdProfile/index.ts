@@ -1,16 +1,18 @@
 export {
   householdProfileSchema,
   type EmployerShares,
+  type HouseholdDraft,
   type HouseholdProfile,
   type Mortgage,
   type NonRegisteredAccount,
   type Person,
+  type PersonDraft,
   type RegisteredAccount,
 } from "@/engine/householdProfile/householdProfile";
 export {
-  householdProfileRefusals,
-  type HouseholdProfileRefusalReason,
-} from "@/engine/householdProfile/householdProfileRefusals";
+  householdDraftRefusals,
+  type HouseholdDraftRefusalReason,
+} from "@/engine/householdProfile/householdDraftRefusals";
 export { payoffMonth } from "@/engine/householdProfile/mortgage";
 export {
   eachPartner,
