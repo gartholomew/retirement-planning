@@ -1,10 +1,8 @@
 import { yearMonthSchema, type YearMonth } from "@/engine/dates";
-import { crossFieldProfileRefusals } from "@/engine/householdProfile/crossFieldProfileRefusals";
 import {
   perPartner,
   type PerPartner,
 } from "@/engine/householdProfile/partners";
-import { refusalIssue } from "@/engine/refusal";
 import { z } from "@/engine/zod";
 
 /**
@@ -102,14 +100,9 @@ const mortgageSchema = z.strictObject({
   amountFirstBorrowed: dollars,
 });
 
-export const householdProfileSchema = z
-  .strictObject({
-    people: perPartner(personSchema),
-    spendingWhileWorking: dollars,
-    mortgage: mortgageSchema.nullable(),
-    balanceDate: yearMonthSchema,
-  })
-  .superRefine((profile, ctx) => {
-    for (const refusal of crossFieldProfileRefusals(profile))
-      ctx.addIssue(refusalIssue(refusal, []));
-  });
+export const householdProfileSchema = z.strictObject({
+  people: perPartner(personSchema),
+  spendingWhileWorking: dollars,
+  mortgage: mortgageSchema.nullable(),
+  balanceDate: yearMonthSchema,
+});

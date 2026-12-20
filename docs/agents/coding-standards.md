@@ -46,7 +46,7 @@ A test calls the code through the interface the rest of the app uses, and assert
 
 A rule is tested once, at the deepest seam that owns it: the deepest interface another module can import. So a nested module is tested through its parent's interface: `scenarioRefusals` directly, since `scenario` re-exports it, and the RRSP dollar limit, which `rules` keeps internal, through the rule book. An outer seam, such as `changeStoredPlan`, tests only what it adds, such as applying a rule to every saved scenario in one save.
 
-Shared test data that must be valid is built through the check the app uses, such as `householdProfileSchema.parse`, and never gets a test of its own.
+Shared test data that must be valid is built through the check the app uses, such as `householdProfileRefusals`, and never gets a test of its own.
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`.
 
