@@ -1,14 +1,11 @@
 import {
   householdProfileSchema,
-  refusalIssue,
-  scenarioRefusals,
   scenarioSchema,
   z,
   type HouseholdProfile,
   type Scenario,
 } from "@/engine";
 import {
-  balancesLastUpdatedRefusals,
   balancesLastUpdatedSchema,
   type BalancesLastUpdated,
 } from "@/plan/balancesLastUpdated";
@@ -55,40 +52,19 @@ const savedScenarioSchema = scenarioSchema.extend({
   name: z.string().regex(/\S/),
 });
 
-const planSchema = z
-  .strictObject({
-    householdProfile: householdProfileSchema,
-    scenarios: z.array(savedScenarioSchema).min(1),
-  })
-  .superRefine(({ householdProfile, scenarios }, ctx) => {
-    scenarios.forEach((scenario, i) => {
-      if (scenarios.findIndex(({ id }) => id === scenario.id) !== i)
-        ctx.addIssue({
-          code: "custom",
-          path: ["scenarios", i, "id"],
-          message: "Already used",
-        });
-      for (const refusal of scenarioRefusals(householdProfile, scenario))
-        ctx.addIssue(refusalIssue(refusal, ["scenarios", i]));
-    });
-  });
+const planSchema = z.strictObject({
+  householdProfile: householdProfileSchema,
+  scenarios: z.array(savedScenarioSchema).min(1),
+});
 
-export const storedPlanSchema = z
-  .strictObject({
-    schemaVersion: z.literal(SCHEMA_VERSION),
-    plan: planSchema,
-    balancesLastUpdated: balancesLastUpdatedSchema,
-    lastShare: z
-      .strictObject({ at: z.int().nonnegative(), plan: planSchema })
-      .nullable(),
-    passphraseKey: z
-      .strictObject({ key: z.base64url(), salt: z.base64url() })
-      .nullable(),
-  })
-  .superRefine(({ plan, balancesLastUpdated }, ctx) => {
-    for (const refusal of balancesLastUpdatedRefusals(
-      plan.householdProfile,
-      balancesLastUpdated,
-    ))
-      ctx.addIssue(refusalIssue(refusal, []));
-  });
+export const storedPlanSchema = z.strictObject({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  plan: planSchema,
+  balancesLastUpdated: balancesLastUpdatedSchema,
+  lastShare: z
+    .strictObject({ at: z.int().nonnegative(), plan: planSchema })
+    .nullable(),
+  passphraseKey: z
+    .strictObject({ key: z.base64url(), salt: z.base64url() })
+    .nullable(),
+});

@@ -6,7 +6,8 @@ import {
   applyScenarioAction,
   type ScenarioAction,
 } from "@/plan/scenarioAction";
-import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
+import { storedPlanCheck } from "@/plan/storedPlanCheck";
+import type { StoredPlan } from "@/plan/storedPlanSchema";
 
 // New ids and the clock's month come in the action, so the same action on the same stored plan always gives the same result.
 export type StoredPlanAction = HouseholdAction | ScenarioAction;
@@ -17,12 +18,12 @@ export function applyStoredPlanAction(
   action: StoredPlanAction,
 ): StoredPlan {
   const changedStoredPlan = storedPlanAfter(storedPlan, action);
-  const result = storedPlanSchema.safeParse(changedStoredPlan);
-  if (result.success) return changedStoredPlan;
+  const { refusals } = storedPlanCheck(changedStoredPlan);
+  if (refusals.length === 0) return changedStoredPlan;
   // A caller checks a change before making it. A refused action means a caller skipped that check.
   console.error(
     `applyStoredPlanAction ignored a ${action.type} the stored plan refuses:`,
-    result.error.issues,
+    refusals,
   );
   return storedPlan;
 }

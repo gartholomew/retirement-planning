@@ -2,7 +2,7 @@ import { deathAgeToDieIn } from "@/engine/deathAge";
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
 import {
   eachPartner,
-  householdProfileSchema,
+  householdProfileRefusals,
   type HouseholdProfile,
   type Mortgage,
 } from "@/engine/householdProfile";
@@ -82,10 +82,7 @@ export const fcacExampleMortgage: Mortgage = {
 };
 
 // A household with FCAC's example mortgage passes validation, so a change that breaks the mortgage fails at import.
-householdProfileSchema.parse({
-  ...exampleHouseholdProfile,
-  mortgage: fcacExampleMortgage,
-});
+validProfileWith({ mortgage: fcacExampleMortgage });
 
 /**
  * Fictional households at the edges the engine handles, for the tests of what holds in every household. Each
@@ -135,7 +132,13 @@ export function withFacts(base: unknown, ...facts: unknown[]): unknown {
 
 /** The example household's profile with these facts, which must pass validation. */
 function validProfileWith(...facts: DeepPartial<HouseholdProfile>[]) {
-  return householdProfileSchema.parse(exampleProfileWith(...facts));
+  const profile = exampleProfileWith(...facts);
+  const refusals = householdProfileRefusals(profile);
+  if (refusals.length > 0)
+    throw new Error(
+      `The household profile has refusals: ${JSON.stringify(refusals)}`,
+    );
+  return profile;
 }
 
 // Function declarations, so the test households can use them as the file loads.

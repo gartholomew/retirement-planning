@@ -20,6 +20,10 @@ export interface BalancesLastUpdated {
   mortgage: YearMonth | null;
 }
 
+/** Why the planner refuses a value in the balances last updated. */
+export type BalancesLastUpdatedRefusalReason =
+  { kind: "mortgageMonthMismatch" } | { kind: "balanceDateNotLatest" };
+
 export const balancesLastUpdatedSchema = z.strictObject({
   people: perPartner(yearMonthSchema),
   mortgage: yearMonthSchema.nullable(),
@@ -79,9 +83,7 @@ export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
 export function balancesLastUpdatedRefusals(
   householdProfile: HouseholdProfile,
   balancesLastUpdated: BalancesLastUpdated,
-): Refusal<
-  { kind: "mortgageMonthMismatch" } | { kind: "balanceDateNotLatest" }
->[] {
+): Refusal<BalancesLastUpdatedRefusalReason>[] {
   return [
     ...((householdProfile.mortgage === null) !==
     (balancesLastUpdated.mortgage === null)

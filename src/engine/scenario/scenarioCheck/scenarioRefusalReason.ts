@@ -1,4 +1,5 @@
 import type { SchemaRefusalReason } from "@/engine/refusal";
+import type { RepeatedIdRefusalReason } from "@/engine/repeatedIdRefusals";
 import type { Limits } from "@/engine/scenario/scenarioCheck/limits";
 
 /** Why the planner refuses a value in a scenario. */
@@ -15,5 +16,4 @@ export type ScenarioRefusalReason =
   /** A mortgage prepayment without a mortgage. */
   | { kind: "noMortgage" }
   | { kind: "secondPrepaymentInAYear" }
-  /** An id an earlier prepayment or one-time cost in the same list has. */
-  | { kind: "repeatedId" };
+  | RepeatedIdRefusalReason;

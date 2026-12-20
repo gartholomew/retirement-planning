@@ -26,21 +26,6 @@ export function schemaRefusals(
   }));
 }
 
-/**
- * A refusal as a Zod issue, with its path under `pathAbove`. No screen shows an issue's message, so it holds the reason
- * as JSON, for the console.
- */
-export function refusalIssue(
-  { path, reason }: Refusal<unknown>,
-  pathAbove: PropertyKey[],
-) {
-  return {
-    code: "custom" as const,
-    path: [...pathAbove, ...path],
-    message: JSON.stringify(reason),
-  };
-}
-
 function schemaRefusalReason(issue: z.core.$ZodIssue): SchemaRefusalReason {
   // Zod reports a number that isn't whole as an int expected, and anything else that isn't a finite number as a number expected.
   if (issue.code === "invalid_type" && issue.expected === "int")

@@ -5,7 +5,8 @@ import {
   applyStoredPlanAction,
   type StoredPlanAction,
 } from "@/plan/storedPlanAction";
-import { storedPlanSchema, type StoredPlan } from "@/plan/storedPlanSchema";
+import { storedPlanCheck } from "@/plan/storedPlanCheck";
+import type { StoredPlan } from "@/plan/storedPlanSchema";
 
 /** What a load finds: no stored plan, or one that opened, is from a newer version, or was refused. */
 export type StoredPlanCopy =
@@ -24,10 +25,8 @@ export function openStoredPlan(
   if (!wrapper.success) return { status: "refused" };
   const { schemaVersion } = wrapper.data;
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
-  const result = storedPlanSchema.safeParse(upgrade(data, schemaVersion));
-  return result.success
-    ? { status: "opened", storedPlan: result.data }
-    : { status: "refused" };
+  const { storedPlan } = storedPlanCheck(upgrade(data, schemaVersion));
+  return storedPlan ? { status: "opened", storedPlan } : { status: "refused" };
 }
 
 /** Opens this browser's stored plan. A refused copy is left as it was. */
@@ -83,10 +82,12 @@ function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
 ) {
-  storage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(storedPlanSchema.parse(storedPlan)),
-  );
+  const { refusals } = storedPlanCheck(storedPlan);
+  if (refusals.length > 0)
+    throw new Error(
+      `The stored plan has refusals: ${JSON.stringify(refusals)}`,
+    );
+  storage.setItem(STORAGE_KEY, JSON.stringify(storedPlan));
 }
 
 // Still "plan": a new key would lose the stored plan every browser already keeps.

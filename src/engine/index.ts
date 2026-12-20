@@ -33,7 +33,11 @@ export {
   type PersonYear,
   type Projection,
 } from "@/engine/projection";
-export { refusalIssue, type Refusal } from "@/engine/refusal";
+export { schemaRefusals, type Refusal } from "@/engine/refusal";
+export {
+  repeatedIdRefusals,
+  type RepeatedIdRefusalReason,
+} from "@/engine/repeatedIdRefusals";
 export { defaultAssumptions, minimumPrepayment } from "@/engine/rules";
 export {
   deathsOf,

@@ -9,12 +9,12 @@ import {
   type PerPartner,
 } from "@/engine/householdProfile";
 import type { Refusal } from "@/engine/refusal";
+import { repeatedIdRefusals } from "@/engine/repeatedIdRefusals";
 import { minimumPrepayment } from "@/engine/rules";
 import type { Deaths } from "@/engine/scenario/deaths";
 import type {
   EquityPayout,
   MortgagePrepayment,
-  OneTimeCost,
   OneTimeEvent,
   OneTimeEvents,
 } from "@/engine/scenario/scenario";
@@ -129,6 +129,7 @@ export function idAndAmountRefusals({
           ]
         : [],
     ),
+    // A knock-on change finds a prepayment or one-time cost by its id.
     ...repeatedIdRefusals(mortgagePrepayments, [
       "oneTimeEvents",
       "mortgagePrepayments",
@@ -277,17 +278,5 @@ function changesToHeldYear(
     prepayments.some(
       (other, j) => other.year === max || (j < i && other.year > max),
     )
-  );
-}
-
-/** A knock-on change finds a prepayment or one-time cost by its id, so no two in one list can share one. */
-function repeatedIdRefusals(
-  prepaymentsOrCosts: (MortgagePrepayment | OneTimeCost)[],
-  path: Path,
-): Refusal<ScenarioRefusalReason>[] {
-  return prepaymentsOrCosts.flatMap(({ id }, i) =>
-    prepaymentsOrCosts.findIndex((other) => other.id === id) === i
-      ? []
-      : [{ path: [...path, i, "id"], reason: { kind: "repeatedId" } }],
   );
 }
