@@ -1,11 +1,14 @@
 import type { YearMonth } from "@/engine/dates";
-import type { Mortgage } from "@/engine/householdProfile/householdProfile";
+import type {
+  InterestTerms,
+  Mortgage,
+} from "@/engine/householdProfile/householdProfile";
 
 export function interestPerPayment({
   balance,
   rate,
   paymentsPerYear,
-}: Mortgage): number {
+}: InterestTerms): number {
   // Canadian lenders state a mortgage rate compounded half-yearly, not in advance, as the Interest Act,
   // R.S.C. 1985, c. I-15, s.6 allows: https://laws-lois.justice.gc.ca/eng/acts/I-15/section-6.html
   return balance * ((1 + rate / 2) ** (2 / paymentsPerYear) - 1);

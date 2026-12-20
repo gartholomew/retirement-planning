@@ -59,50 +59,86 @@ export interface EmployerShares {
   purchaseYear: number;
 }
 
-export interface Mortgage {
-  /** Owed at the balance date. */
-  balance: number;
-  /** The yearly rate, compounded half-yearly, as a fraction: 0.0419 is 4.19%. */
-  rate: number;
+export interface Mortgage extends InterestTerms {
   /** Principal and interest, each payment. */
   regularPayment: number;
-  paymentsPerYear: 12 | 24 | 26 | 52;
   /** The last month of the current term. */
   termEnd: YearMonth;
   amountFirstBorrowed: number;
 }
 
-const dollars = z.number().nonnegative();
-const registeredAccountSchema = z.strictObject({
-  balance: dollars,
-  roomLeft: dollars,
-});
+/** What a mortgage's interest each payment comes from. */
+export interface InterestTerms {
+  /** Owed at the balance date. */
+  balance: number;
+  /** The yearly rate, compounded half-yearly, as a fraction: 0.0419 is 4.19%. */
+  rate: number;
+  paymentsPerYear: 12 | 24 | 26 | 52;
+}
 
-const personSchema = z.strictObject({
-  name: z.string().regex(/\S/),
-  born: yearMonthSchema,
-  retired: z.boolean(),
-  pay: dollars,
-  cppEarningsTable: z.string(),
-  yearsAbroad: z.int().nonnegative(),
-  rrsp: registeredAccountSchema,
-  tfsa: registeredAccountSchema,
-  nonRegistered: z.strictObject({ balance: dollars, bookValue: dollars }),
-  employerShares: z.strictObject({ purchaseYear: z.int() }).nullable(),
-});
+/**
+ * A household profile still being entered: any number or month may be blank, as null, and it has no balance date
+ * yet.
+ */
+export type HouseholdDraft = Draft<Omit<HouseholdProfile, "balanceDate">>;
 
-const mortgageSchema = z.strictObject({
-  balance: z.number().positive(),
-  rate: z.number().positive().max(0.25),
-  regularPayment: z.number().positive(),
-  paymentsPerYear: z.literal([12, 24, 26, 52]),
-  termEnd: yearMonthSchema,
-  amountFirstBorrowed: dollars,
-});
+export type PersonDraft = Draft<Person>;
 
-export const householdProfileSchema = z.strictObject({
-  people: perPartner(personSchema),
-  spendingWhileWorking: dollars,
-  mortgage: mortgageSchema.nullable(),
+export type MortgageDraft = Draft<Mortgage>;
+
+export const householdProfileSchema = householdSchemaOf(false).extend({
   balanceDate: yearMonthSchema,
 });
+
+export const householdDraftSchema = householdSchemaOf(true);
+
+/** `T` as it's entered: every number and month may be blank, as null. */
+type Draft<T> = T extends number | YearMonth
+  ? T | null
+  : T extends object
+    ? { [K in keyof T]: Draft<T[K]> }
+    : T;
+
+/** The household profile's schema without its balance date, or a household draft's, where each number and month may be null. */
+function householdSchemaOf<IsDraft extends boolean>(isDraft: IsDraft) {
+  const blankable = <T extends z.ZodType>(
+    schema: T,
+  ): IsDraft extends true ? z.ZodNullable<T> : T =>
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TypeScript doesn't narrow IsDraft by isDraft, but it's isDraft's type.
+    (isDraft ? schema.nullable() : schema) as IsDraft extends true
+      ? z.ZodNullable<T>
+      : T;
+  const dollars = blankable(z.number().nonnegative());
+  const registeredAccountSchema = z.strictObject({
+    balance: dollars,
+    roomLeft: dollars,
+  });
+  const personSchema = z.strictObject({
+    // A draft's blank name is a missing field, not a refused one.
+    name: isDraft ? z.string() : z.string().regex(/\S/),
+    born: blankable(yearMonthSchema),
+    retired: z.boolean(),
+    pay: dollars,
+    cppEarningsTable: z.string(),
+    yearsAbroad: blankable(z.int().nonnegative()),
+    rrsp: registeredAccountSchema,
+    tfsa: registeredAccountSchema,
+    nonRegistered: z.strictObject({ balance: dollars, bookValue: dollars }),
+    employerShares: z
+      .strictObject({ purchaseYear: blankable(z.int()) })
+      .nullable(),
+  });
+  const mortgageSchema = z.strictObject({
+    balance: blankable(z.number().positive()),
+    rate: blankable(z.number().positive().max(0.25)),
+    regularPayment: blankable(z.number().positive()),
+    paymentsPerYear: blankable(z.literal([12, 24, 26, 52])),
+    termEnd: blankable(yearMonthSchema),
+    amountFirstBorrowed: dollars,
+  });
+  return z.strictObject({
+    people: perPartner(personSchema),
+    spendingWhileWorking: dollars,
+    mortgage: mortgageSchema.nullable(),
+  });
+}

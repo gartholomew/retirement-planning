@@ -1,0 +1,157 @@
+import { ageAt, monthsSinceYearZero, type YearMonth } from "@/engine/dates";
+import { deathAgeToDieIn, maxDeathAge } from "@/engine/deathAge";
+import {
+  householdDraftSchema,
+  type HouseholdDraft,
+  type MortgageDraft,
+  type PersonDraft,
+} from "@/engine/householdProfile/householdProfile";
+import { interestPerPayment } from "@/engine/householdProfile/mortgage";
+import { partners, type Partner } from "@/engine/householdProfile/partners";
+import {
+  schemaRefusals,
+  type Refusal,
+  type SchemaRefusalReason,
+} from "@/engine/refusal";
+
+/** Why the planner refuses a value in a household draft. */
+export type HouseholdDraftRefusalReason =
+  SchemaRefusalReason | CrossFieldProfileRefusalReason;
+
+/**
+ * Every value in the draft the household draft schema or one of the household profile's cross-field rules refuses. A
+ * rule runs once every value it reads is entered.
+ */
+export function householdDraftRefusals(
+  draft: HouseholdDraft,
+  balanceDate: YearMonth,
+): Refusal<HouseholdDraftRefusalReason>[] {
+  return [
+    ...schemaRefusals(
+      householdDraftSchema.safeParse(draft).error?.issues ?? [],
+    ),
+    // The cross-field rules run even when the schema refuses a value, so a refused pay doesn't hide an age refusal.
+    ...crossFieldProfileRefusals(draft, balanceDate),
+  ];
+}
+
+/** Why one of the household profile's cross-field rules refuses a value. */
+type CrossFieldProfileRefusalReason =
+  /** Under 18 at the balance date. */
+  | { kind: "under18" }
+  /** Reaches more than the highest death age, 120, in the balance date's year. */
+  | { kind: "noDeathAgeLeft" }
+  | { kind: "tooManyYearsAbroad"; yearsSince18: number }
+  /** Still working, and reaches 70 or more in the balance date's year. */
+  | { kind: "noRetirementDateLeft" }
+  /** Employer shares last bought in a year after the balance date's. */
+  | { kind: "purchasedAfterBalanceDate" }
+  /** A mortgage's regular payment that doesn't cover a payment's interest. */
+  | { kind: "interestNotCovered" }
+  /** A mortgage term that ended before the balance date. */
+  | { kind: "termEnded" }
+  /** A mortgage term that ends more than 10 years after the balance date. */
+  | { kind: "termOver10Years" }
+  | { kind: "firstBorrowedBelowBalance" };
+
+/** Every value the household profile's cross-field rules refuse in the draft. */
+function crossFieldProfileRefusals(
+  { people, mortgage }: HouseholdDraft,
+  balanceDate: YearMonth,
+): Refusal<CrossFieldProfileRefusalReason>[] {
+  return [
+    ...partners.flatMap((partner) =>
+      personRefusals(partner, people[partner], balanceDate),
+    ),
+    ...(mortgage ? mortgageRefusals(mortgage, balanceDate) : []),
+  ];
+}
+
+function personRefusals(
+  partner: Partner,
+  { born, retired, yearsAbroad, employerShares }: PersonDraft,
+  balanceDate: YearMonth,
+): Refusal<CrossFieldProfileRefusalReason>[] {
+  const refusals: Refusal<CrossFieldProfileRefusalReason>[] = [];
+  if (born !== null) {
+    const yearsSince18 = ageAt(born, balanceDate) - 18;
+    if (yearsSince18 < 0)
+      refusals.push({
+        path: ["people", partner, "born"],
+        reason: { kind: "under18" },
+      });
+    // A death age is at least the age reached in the balance date's year, so this one would leave none.
+    else if (deathAgeToDieIn(born, balanceDate.year) > maxDeathAge)
+      refusals.push({
+        path: ["people", partner, "born"],
+        reason: { kind: "noDeathAgeLeft" },
+      });
+    else if (yearsAbroad !== null && yearsAbroad > yearsSince18)
+      refusals.push({
+        path: ["people", partner, "yearsAbroad"],
+        reason: { kind: "tooManyYearsAbroad", yearsSince18 },
+      });
+    // A retirement date is from the year after the balance date's to the year they turn 70.
+    if (!retired && balanceDate.year - born.year >= 70)
+      refusals.push({
+        path: ["people", partner, "retired"],
+        reason: { kind: "noRetirementDateLeft" },
+      });
+  }
+  const purchaseYear = employerShares?.purchaseYear ?? null;
+  if (purchaseYear !== null && purchaseYear > balanceDate.year)
+    refusals.push({
+      path: ["people", partner, "employerShares", "purchaseYear"],
+      reason: { kind: "purchasedAfterBalanceDate" },
+    });
+  return refusals;
+}
+
+function mortgageRefusals(
+  {
+    balance,
+    rate,
+    regularPayment,
+    paymentsPerYear,
+    termEnd,
+    amountFirstBorrowed,
+  }: MortgageDraft,
+  balanceDate: YearMonth,
+): Refusal<CrossFieldProfileRefusalReason>[] {
+  const refusals: Refusal<CrossFieldProfileRefusalReason>[] = [];
+  if (
+    balance !== null &&
+    rate !== null &&
+    paymentsPerYear !== null &&
+    regularPayment !== null &&
+    regularPayment <= interestPerPayment({ balance, rate, paymentsPerYear })
+  )
+    refusals.push({
+      path: ["mortgage", "regularPayment"],
+      reason: { kind: "interestNotCovered" },
+    });
+  if (termEnd !== null) {
+    const termMonths =
+      monthsSinceYearZero(termEnd) - monthsSinceYearZero(balanceDate);
+    if (termMonths < 0)
+      refusals.push({
+        path: ["mortgage", "termEnd"],
+        reason: { kind: "termEnded" },
+      });
+    if (termMonths > 120)
+      refusals.push({
+        path: ["mortgage", "termEnd"],
+        reason: { kind: "termOver10Years" },
+      });
+  }
+  if (
+    balance !== null &&
+    amountFirstBorrowed !== null &&
+    amountFirstBorrowed < balance
+  )
+    refusals.push({
+      path: ["mortgage", "amountFirstBorrowed"],
+      reason: { kind: "firstBorrowedBelowBalance" },
+    });
+  return refusals;
+}

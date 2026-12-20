@@ -1,9 +1,9 @@
 import {
   eachPartner,
-  householdProfileRefusals,
+  householdDraftRefusals,
   partners,
+  type HouseholdDraftRefusalReason,
   type HouseholdProfile,
-  type HouseholdProfileRefusalReason,
   type Partner,
   type PerPartner,
   type YearMonth,
@@ -76,15 +76,18 @@ export function refusalsOf(
   draft: HouseholdDraft,
   balanceDate: YearMonth,
 ): Map<string, FieldRefusal> {
+  const { balanceDate: _, ...householdDraft } = householdProfileOf(
+    draft,
+    balanceDate,
+  );
   const refusals = new Map(
-    householdProfileRefusals(householdProfileOf(draft, balanceDate)).map(
+    householdDraftRefusals(householdDraft, balanceDate).map(
       ({ path, reason }) => [
         path.join("."),
         { text: refusalText(reason), isMissing: false },
       ],
     ),
   );
-  // A blank name is refused as malformed too, but it's missing, so it gets the missing field's text.
   for (const [path, text] of missingFields(draft))
     refusals.set(path, { text, isMissing: true });
   return refusals;
@@ -100,7 +103,7 @@ export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
   (partner === "first" ? "First person" : "Second person");
 
 /** The planner's words for why it refuses a value in the household profile. */
-function refusalText(reason: HouseholdProfileRefusalReason): string {
+function refusalText(reason: HouseholdDraftRefusalReason): string {
   switch (reason.kind) {
     case "notANumber":
       return "Enter a number";

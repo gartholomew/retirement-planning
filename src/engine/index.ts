@@ -11,18 +11,20 @@ export {
 } from "@/engine/exampleHousehold";
 export {
   eachPartner,
-  householdProfileRefusals,
+  householdDraftRefusals,
   householdProfileSchema,
   partners,
   perPartner,
   type EmployerShares,
+  type HouseholdDraft,
+  type HouseholdDraftRefusalReason,
   type HouseholdProfile,
-  type HouseholdProfileRefusalReason,
   type Mortgage,
   type NonRegisteredAccount,
   type Partner,
   type PerPartner,
   type Person,
+  type PersonDraft,
   type RegisteredAccount,
 } from "@/engine/householdProfile";
 export {

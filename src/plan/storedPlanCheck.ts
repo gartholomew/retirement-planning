@@ -1,9 +1,9 @@
 import {
-  householdProfileRefusals,
+  householdDraftRefusals,
   repeatedIdRefusals,
   scenarioRefusals,
   schemaRefusals,
-  type HouseholdProfileRefusalReason,
+  type HouseholdDraftRefusalReason,
   type Refusal,
   type RepeatedIdRefusalReason,
   type ScenarioRefusalReason,
@@ -20,7 +20,7 @@ import {
 
 /** Why the planner refuses a value in a stored plan. */
 export type StoredPlanRefusalReason =
-  | HouseholdProfileRefusalReason
+  | HouseholdDraftRefusalReason
   | ScenarioRefusalReason
   | RepeatedIdRefusalReason
   | BalancesLastUpdatedRefusalReason;
@@ -57,10 +57,11 @@ function planRefusals(
   { householdProfile, scenarios }: Plan,
   pathAbove: PropertyKey[],
 ): Refusal<StoredPlanRefusalReason>[] {
+  const { balanceDate, ...householdDraft } = householdProfile;
   return [
     ...refusalsUnder(
       [...pathAbove, "householdProfile"],
-      householdProfileRefusals(householdProfile),
+      householdDraftRefusals(householdDraft, balanceDate),
     ),
     ...scenarios.flatMap((scenario, i) =>
       refusalsUnder(

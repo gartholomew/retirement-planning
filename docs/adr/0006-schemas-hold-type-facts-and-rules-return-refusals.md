@@ -1,6 +1,6 @@
 # Zod schemas hold only type facts, and rules return refusals
 
-A Zod schema says only what type each value has and the range a single field can take, such as a balance of $0 or more. Every rule that relates one value to another is a function that returns its refusals, such as `householdProfileRefusals` and `scenarioRefusals`. A rule reads data of its schema's type, so a check of unknown data runs the schema first and the rules only on data the schema accepts. It then returns its refusals beside the value, as `storedPlanCheck` does for the stored plan.
+A Zod schema says only what type each value has and the range a single field can take, such as a balance of $0 or more. Every rule that relates one value to another is a function that returns its refusals, such as `householdDraftRefusals` and `scenarioRefusals`. A rule reads data of its schema's type, so a check of unknown data runs the schema first and the rules only on data the schema accepts. It then returns its refusals beside the value, as `storedPlanCheck` does for the stored plan.
 
 ## Considered options
 

@@ -1,17 +1,27 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
 import { exampleProfileWith } from "@/engine/exampleHousehold.helpers.test";
 import {
+  householdDraftSchema,
   householdProfileSchema,
+  type HouseholdDraft,
   type HouseholdProfile,
 } from "@/engine/householdProfile/householdProfile";
 import type { z } from "@/engine/zod";
 
+// tsc checks these, so the documented types and the schemas can't drift apart.
 describe("the household profile schema", () => {
-  // tsc checks this, so the documented interface and the schema can't drift apart.
   test("parses to exactly the HouseholdProfile type", () => {
     expectTypeOf<
       z.infer<typeof householdProfileSchema>
     >().toEqualTypeOf<HouseholdProfile>();
+  });
+});
+
+describe("the household draft schema", () => {
+  test("parses to exactly the HouseholdDraft type", () => {
+    expectTypeOf<
+      z.infer<typeof householdDraftSchema>
+    >().toEqualTypeOf<HouseholdDraft>();
   });
 });
 

@@ -18,6 +18,10 @@ _Avoid_: Saved plan, local plan
 The facts about a household that a projection starts from, such as ages, account balances, incomes and debts. Private to the household.
 _Avoid_: Our numbers, inputs, personal data
 
+**Household draft**:
+A household profile still being entered: any of its facts may still be blank, and it has no balance date yet.
+_Avoid_: Form state, partial profile
+
 **Balance date**:
 The latest month that any balances were last updated, taken as at its end. Projections start from it, and older balances count as current.
 _Avoid_: As-of date, snapshot date, stamp
