@@ -148,6 +148,29 @@ describe("setting the plan passphrase", () => {
   });
 });
 
+describe("sharing the plan", () => {
+  test("keeps the plan that was shared, though the stored plan's changed before the share was saved", () => {
+    const changedStoredPlan = exampleStoredPlanWith({
+      plan: { scenarios: [first, third] },
+    });
+    const lastShare = {
+      at: Date.UTC(2026, 11, 1),
+      plan: storedPlan.plan,
+    };
+    expect(
+      changeStoredPlan(storage, changedStoredPlan, {
+        type: "planShared",
+        lastShare,
+      }),
+    ).toEqual(
+      exampleStoredPlanWith({
+        plan: { scenarios: [first, third] },
+        lastShare,
+      }),
+    );
+  });
+});
+
 describe("an action the stored plan would refuse", () => {
   afterEach(() => {
     vi.restoreAllMocks();

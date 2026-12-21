@@ -11,7 +11,7 @@ A household profile and its saved scenarios together: what a plan link carries.
 _Avoid_: Household (for the two together), file, workspace
 
 **Stored plan**:
-Everything one browser keeps for the household: the plan, the balances last updated, the plan as it was last shared, and a key made from the plan passphrase, never the passphrase itself.
+Everything one browser keeps for the household: the plan, the balances last updated, the last share, and a key made from the plan passphrase, never the passphrase itself.
 _Avoid_: Saved plan, local plan
 
 **Household profile**:
@@ -101,6 +101,10 @@ _Avoid_: Lump sum, windfall, event
 **Plan link**:
 A link that carries a plan, locked with the plan passphrase. It is how a plan moves between devices and partners, and the copy that survives if a browser loses its own.
 _Avoid_: Household link, share link, save file, export, backup
+
+**Last share**:
+When the plan was last shared, by copying or sending its plan link, and the plan as it was then. For a plan opened from a plan link, that's when the link was made.
+_Avoid_: Last backup, last export
 
 **Plan passphrase**:
 The secret both partners know that opens a plan link.

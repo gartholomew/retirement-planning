@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, test } from "@e2e/fixtures";
+import { expect, expectAccessible, isPhone, test } from "@e2e/fixtures";
 
 // Chrome lets the tab in use write to the clipboard, but Playwright's Chromium asks. Firefox has no such permission.
 test.beforeEach(async ({ context, browserName }) => {
@@ -109,7 +109,123 @@ test.describe('the "Share the plan" panel', () => {
       page.getByRole("button", { name: "Not shared yet" }),
     ).toHaveCount(0);
   });
+
+  test('has no "Send…" where the browser has no Web Share', async ({
+    page,
+  }) => {
+    await page.addInitScript("delete Navigator.prototype.share");
+    const panel = await openPanelWithPlanLink(page);
+    await expect(panel.getByRole("button", { name: "Send…" })).toHaveCount(0);
+  });
 });
+
+test.describe("a share", () => {
+  test("is counted once the plan link is copied", async ({ page, context }) => {
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
+    await expectAccessible(page);
+
+    const pasteTarget = await context.newPage();
+    await pasteTarget.setContent("<textarea></textarea>");
+    const textarea = pasteTarget.getByRole("textbox");
+    await textarea.press("ControlOrMeta+V");
+    await expect(textarea).toHaveValue(
+      await panel.getByLabel("Plan link").inputValue(),
+    );
+
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+  });
+
+  test("is counted once the plan link is sent", async ({ page }) => {
+    const sentShareData: unknown[] = [];
+    await page.exposeFunction("webShare", (shareData: unknown) => {
+      sentShareData.push(shareData);
+    });
+    await page.addInitScript("navigator.share = webShare");
+    const panel = await openPanelWithPlanLink(page);
+    const planLink = await panel.getByLabel("Plan link").inputValue();
+    await panel.getByRole("button", { name: "Send…" }).click();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+    expect(sentShareData).toEqual([{ url: planLink }]);
+  });
+
+  test("isn't counted when a copy fails or a send is cancelled", async ({
+    page,
+  }) => {
+    await page.addInitScript(`
+      navigator.clipboard.writeText = () => Promise.reject(new DOMException("", "NotAllowedError"));
+      navigator.share = () => Promise.reject(new DOMException("", "AbortError"));
+    `);
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(
+      panel.getByRole("button", { name: "Couldn't copy" }),
+    ).toBeVisible();
+    await panel.getByRole("button", { name: "Send…" }).click();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(statusChip(page, "Not shared yet")).toBeVisible();
+  });
+
+  test("leaves a change made while the plan link was being sent", async ({
+    page,
+  }) => {
+    test.skip(
+      isPhone(page),
+      "On a phone, the levers' bottom sheet covers the status chip.",
+    );
+    await page.addInitScript(
+      "navigator.share = () => new Promise((resolve) => { globalThis.finishSending = resolve; })",
+    );
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Send…" }).click();
+    await panel.getByRole("button", { name: "Close" }).click();
+    const spending = page.getByRole("group", { name: "Retirement spending" });
+    await spending.getByRole("button", { name: "Increase" }).click();
+    // The household's $56,000, one step up.
+    await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
+    await page.evaluate("finishSending()");
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+    await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
+  });
+});
+
+test.describe("the status chip", () => {
+  // Regina is six hours behind UTC all year.
+  test.use({ timezoneId: "America/Regina" });
+
+  test("counts calendar days since the last share, on a page left open", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2026-12-01T23:00:00-06:00") });
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+    // Past midnight in Regina, though only two hours on and the same date in UTC.
+    await page.clock.fastForward("02:00:00");
+    await expect(statusChip(page, "Shared yesterday")).toBeVisible();
+    await page.clock.fastForward("48:00:00");
+    await expect(statusChip(page, "Shared 3 days ago")).toBeVisible();
+  });
+
+  test('reads "Shared today" when the clock is set back to before the last share', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date("2026-12-03T12:00:00-06:00"));
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
+    await page.clock.setFixedTime(new Date("2026-12-01T12:00:00-06:00"));
+    await page.reload();
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+  });
+});
+
+const statusChip = (page: Page, status: string) =>
+  page.getByRole("button", { name: status });
 
 // Sets up a household and its passphrase, and gives back the "Share the plan" panel, showing the plan link.
 async function openPanelWithPlanLink(

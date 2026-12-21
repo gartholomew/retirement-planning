@@ -1,6 +1,5 @@
 import CloseIcon from "@mui/icons-material/Close";
 import Button from "@mui/material/Button";
-import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import type { Theme } from "@mui/material/styles";
@@ -11,20 +10,25 @@ import { useEffect, useState } from "react";
 import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type { PassphraseKey, Plan, StoredPlan } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
+import { SharingStatusChip } from "@/ui/SharingStatusChip";
+import { useStartOfToday } from "@/ui/startOfDay";
 
 /**
  * The sharing status chip, and the "Share the plan" panel it opens: a side panel, or a bottom sheet on a phone. The
- * panel asks for the plan passphrase until one is set, then shows the plan link.
+ * panel asks for the plan passphrase until one is set, then shows the plan link and the ways to share it.
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: the panel offers the link as text only,
 // and nothing counts the changes to share, prompts the household to share them or protects the browser's storage; add
 // the QR code, the count of changes, the status box, the chip's amber colour, the banners and storage protection.
 export function PlanSharing({
-  storedPlan: { plan, passphraseKey },
+  storedPlan: { plan, lastShare, passphraseKey },
   onPassphraseSet,
+  onShare,
 }: {
   storedPlan: StoredPlan;
   onPassphraseSet: (passphraseKey: PassphraseKey) => void;
+  /** Called each time the plan link is copied or sent, with the plan the link carries. */
+  onShare: (sharedPlan: Plan) => void;
 }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const [derivingKey, setDerivingKey] = useState(false);
@@ -45,10 +49,8 @@ export function PlanSharing({
   };
   return (
     <>
-      <Chip
-        label="Not shared yet"
-        variant="outlined"
-        aria-haspopup="dialog"
+      <SharingStatusChip
+        lastShare={lastShare}
         onClick={() => {
           setPanelOpen(true);
         }}
@@ -78,7 +80,13 @@ export function PlanSharing({
             </IconButton>
           </Stack>
           {passphraseKey ? (
-            <PlanLinkSection plan={plan} passphraseKey={passphraseKey} />
+            <PlanLinkSection
+              plan={plan}
+              passphraseKey={passphraseKey}
+              onShare={() => {
+                onShare(plan);
+              }}
+            />
           ) : (
             <PassphraseForm
               derivingKey={derivingKey}
@@ -163,14 +171,20 @@ function PassphraseForm({
   );
 }
 
-/** The plan link, made again each time this section appears or the plan changes. Shows nothing until the link is made. */
+/**
+ * The plan link and the ways to share it. The link is made again each time this section appears, the plan changes or a
+ * new day starts. Shows nothing until the link is made.
+ */
 function PlanLinkSection({
   plan,
   passphraseKey,
+  onShare,
 }: {
   plan: Plan;
   passphraseKey: PassphraseKey;
+  onShare: () => void;
 }) {
+  const startOfToday = useStartOfToday();
   const [planLink, setPlanLink] = useState<string | null>(null);
   useEffect(() => {
     let planLinkOutdated = false;
@@ -183,23 +197,66 @@ function PlanLinkSection({
     return () => {
       planLinkOutdated = true;
     };
-  }, [plan, passphraseKey]);
+    // A link records when it was made. Made again each day, it has the same date as the share this browser records.
+  }, [plan, passphraseKey, startOfToday]);
   if (!planLink) return null;
+  const sendPlanLink = async () => {
+    try {
+      await navigator.share({ url: planLink });
+    } catch {
+      // A cancelled or failed send doesn't count as a share.
+      return;
+    }
+    // On Windows a cancelled send counts as a share too, since the browser reports success once its share window opens:
+    // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
+    onShare();
+  };
   return (
-    <TextField
-      label="Plan link"
-      size="small"
-      value={planLink}
-      onFocus={(event) => {
-        event.target.select();
-      }}
-      slotProps={{ htmlInput: { readOnly: true } }}
-    />
+    <>
+      <TextField
+        label="Plan link"
+        size="small"
+        value={planLink}
+        onFocus={(event) => {
+          event.target.select();
+        }}
+        slotProps={{ htmlInput: { readOnly: true } }}
+      />
+      <Stack direction="row" spacing={1}>
+        <CopyButton
+          key={planLink}
+          label="Copy link"
+          text={planLink}
+          variant="contained"
+          onCopied={onShare}
+        />
+        {"share" in navigator && (
+          <Button
+            variant="outlined"
+            onClick={() => {
+              void sendPlanLink();
+            }}
+          >
+            Send…
+          </Button>
+        )}
+      </Stack>
+    </>
   );
 }
 
 /** Copies the text, and says in its label whether that worked. A `key` of the text brings the label back for new text. */
-function CopyButton({ label, text }: { label: string; text: string }) {
+function CopyButton({
+  label,
+  text,
+  variant,
+  onCopied,
+}: {
+  label: string;
+  text: string;
+  variant?: "contained";
+  onCopied?: () => void;
+}) {
   const [copyOutcomeLabel, setCopyOutcomeLabel] = useState<string | null>(null);
   const copyText = async () => {
     try {
@@ -209,9 +266,11 @@ function CopyButton({ label, text }: { label: string; text: string }) {
       return;
     }
     setCopyOutcomeLabel("Copied");
+    onCopied?.();
   };
   return (
     <Button
+      variant={variant}
       disabled={text === ""}
       onClick={() => {
         void copyText();

@@ -7,7 +7,7 @@ import IconButton from "@mui/material/IconButton";
 import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   changeStoredPlan,
   type StoredPlan,
@@ -32,8 +32,16 @@ export function Workspace({
 }) {
   const [storedPlan, setStoredPlan] = useState(openedStoredPlan);
   const { householdProfile, scenarios } = storedPlan.plan;
+  // The latest stored plan. Sending a plan link can take a while, and the handler that saves the share afterwards comes
+  // from an earlier render, whose own stored plan would undo any change made since.
+  const latestStoredPlanRef = useRef(openedStoredPlan);
   const saveChange = (action: StoredPlanAction) => {
-    setStoredPlan(changeStoredPlan(storage, storedPlan, action));
+    latestStoredPlanRef.current = changeStoredPlan(
+      storage,
+      latestStoredPlanRef.current,
+      action,
+    );
+    setStoredPlan(latestStoredPlanRef.current);
   };
   const [sheetOpen, setSheetOpen] = useState(false);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/71): shortcut: the first tab is always selected;
@@ -78,6 +86,12 @@ export function Workspace({
               storedPlan={storedPlan}
               onPassphraseSet={(passphraseKey) => {
                 saveChange({ type: "passphraseSet", passphraseKey });
+              }}
+              onShare={(sharedPlan) => {
+                saveChange({
+                  type: "planShared",
+                  lastShare: { at: Date.now(), plan: sharedPlan },
+                });
               }}
             />
           )}

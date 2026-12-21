@@ -13,8 +13,8 @@ import {
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
-// New ids, the clock's month and a new passphrase key come in the action, so the same action on the same stored plan
-// always gives the same result.
+// New ids, the clock's month, a new passphrase key and a share's time come in the action, so the same action on the same
+// stored plan always gives the same result.
 export type StoredPlanAction = HouseholdAction | ScenarioAction | SharingAction;
 
 /** The stored plan after an action. It ignores an action that would leave the stored plan refused, so the next load always opens it. */
@@ -48,6 +48,7 @@ function storedPlanAfter(
     case "scenarioDeleted":
       return applyScenarioAction(storedPlan, action);
     case "passphraseSet":
+    case "planShared":
       return applySharingAction(storedPlan, action);
   }
 }
