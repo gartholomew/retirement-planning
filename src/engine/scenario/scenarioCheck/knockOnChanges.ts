@@ -21,9 +21,6 @@ export type KnockOnChange =
    */
   | { path: Path; dropped: OneTimeEvent };
 
-/** What a knock-on change can change: a headline, a retirement date or another number. */
-export type ChangedValue = number | Headline | null;
-
 /** Each value that differs between the two, and each one-time event dropped, in the order of the scenario's keys. */
 export function knockOnChangesBetween(
   asGiven: Scenario,
@@ -107,6 +104,9 @@ function eachOneTimeEventKnockOnChanges(
     ),
   );
 }
+
+/** What a knock-on change can change: a headline, a retirement date or another number. */
+type ChangedValue = number | Headline | null;
 
 /** How each key of a scenario, or of one of its parts, is compared. Its type needs an entry for every key, optional or not. */
 type KnockOnChangesByKey<T> = {

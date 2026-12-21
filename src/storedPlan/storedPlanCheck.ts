@@ -18,13 +18,6 @@ import {
   type StoredPlan,
 } from "@/storedPlan/storedPlanSchema";
 
-/** Why the planner refuses a value in a stored plan. */
-export type StoredPlanRefusalReason =
-  | HouseholdDraftRefusalReason
-  | ScenarioRefusalReason
-  | RepeatedIdRefusalReason
-  | BalancesLastUpdatedRefusalReason;
-
 /**
  * A stored plan's refusals, beside the stored plan, as docs/adr/0006-schemas-hold-type-facts-and-rules-return-refusals.md
  * explains.
@@ -52,6 +45,13 @@ export function storedPlanCheck(data: unknown): StoredPlanCheckResult {
   ];
   return { refusals, storedPlan: refusals.length === 0 ? result.data : null };
 }
+
+/** Why the planner refuses a value in a stored plan. */
+type StoredPlanRefusalReason =
+  | HouseholdDraftRefusalReason
+  | ScenarioRefusalReason
+  | RepeatedIdRefusalReason
+  | BalancesLastUpdatedRefusalReason;
 
 function planRefusals(
   { householdProfile, scenarios }: Plan,

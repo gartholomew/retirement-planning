@@ -20,7 +20,7 @@ Claim an issue before writing code for it. If `gh issue view <n> --json assignee
 
 An issue is done when its pull request is open. Rebase onto `origin/main` and run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
 
-When an issue will run past about 400 lines, count its ideas before writing code: a rule with its tests is one idea, and so is a rename across many files. Work with more than one goes up as a `gh stack`: build one layer per idea, in order, each passing `npm run check`, and run the `mattpocock-skills:code-review` skill on each layer against the one below it.
+When an issue will run past about 400 lines, count its ideas before writing code: a rule with its tests is one idea, and so is a rename across many files. Work with more than one goes up as a `gh stack`: build one layer per idea, in order, each passing `npm run check` and giving every export it adds a caller in the app, and run the `mattpocock-skills:code-review` skill on each layer against the one below it.
 
 Act on every finding the `mattpocock-skills:code-review` skill reports, judgement calls included, before opening the pull request. Fix a finding whose fix stays in code the change already touches, however small the gain: the owner has overruled most findings declined as not worth it, and fixing one found a bug. A finding you think is mistaken, one whose fix reaches code the change doesn't touch, one that disputes a choice the issue made, or a name the reviewer couldn't improve goes to the owner first. A name nobody can improve is a design question, not a naming one.
 

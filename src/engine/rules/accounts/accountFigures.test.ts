@@ -5,7 +5,7 @@ import {
   rrifFactors,
   rrspDollarLimits,
 } from "@/engine/rules/accounts/publishedYearlyFigures";
-import { ruleBook, type RuleBook } from "@/engine/rules/ruleBook";
+import { ruleBook, type RuleBook } from "@/engine/rules";
 
 describe("the RRSP dollar limit", () => {
   const lastPublishedRrspDollarLimitYear =

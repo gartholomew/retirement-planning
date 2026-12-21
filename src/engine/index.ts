@@ -1,10 +1,8 @@
 export {
   monthsSinceYearZero,
-  openingYearOf,
   yearMonthSchema,
   type YearMonth,
 } from "@/engine/dates";
-export { deathAgeToDieIn } from "@/engine/deathAge";
 export {
   exampleHouseholdProfile,
   exampleScenario,
@@ -15,19 +13,14 @@ export {
   householdProfileSchema,
   partners,
   perPartner,
-  type EmployerShares,
   type FieldPath,
   type HouseholdDraft,
-  type HouseholdDraftCheckResult,
   type HouseholdDraftRefusalReason,
   type HouseholdProfile,
-  type Mortgage,
-  type NonRegisteredAccount,
   type Partner,
   type PerPartner,
   type Person,
   type PersonDraft,
-  type RegisteredAccount,
   type RequiredField,
 } from "@/engine/householdProfile";
 export {
@@ -52,13 +45,8 @@ export {
   scenarioLimits,
   scenarioRefusals,
   scenarioSchema,
-  type Assumptions,
-  type EquityPayout,
-  type Headline,
   type KnockOnChange,
   type Limits,
-  type MortgagePrepayment,
-  type OneTimeCost,
   type PersonLevers,
   type Scenario,
   type ScenarioRefusalReason,

@@ -1,6 +1,6 @@
 # Coding standards
 
-The conventions review has to catch. `npm run check` enforces formatting, lint and types, and its messages say how to fix what it finds. Decided in [#14](https://github.com/gartholomew/retirement-planning/issues/14).
+The conventions review has to catch. `npm run check` enforces formatting, lint, types and unused code, and its messages say how to fix what it finds. Decided in [#14](https://github.com/gartholomew/retirement-planning/issues/14).
 
 ## Names
 
@@ -22,7 +22,7 @@ Fields that keep travelling together get a type of their own, even when the glos
 
 ## Modules and imports
 
-A module is a directory with an `index.ts`, which exports the module's public interface. Every other file in the directory is internal, a nested module included: outside `src/engine`, code imports `@/engine`, never `@/engine/scenario`. Inside a module, its files and tests import its internals freely, and any test may import any module's test helpers. An internal file exports only what the rest of its module uses, and the index decides what leaves the module.
+A module is a directory with an `index.ts`, which exports the module's public interface. Every other file in the directory is internal, a nested module included: outside `src/engine`, code imports `@/engine`, never `@/engine/scenario`. Inside a module, its files and tests import its internals freely, and any test may import any module's test helpers. An internal file exports only what the rest of its module uses, and the index decides what leaves the module. Only app code counts as using an app file's export: Knip fails one that only tests import. New code goes up with its first caller. New code never tags an export `@internal`, which tells Knip that only tests use it.
 
 Lint enforces these imports, absolute paths (`@/` and `@e2e/`) and the engine modules' one-way import order, and its messages say how to fix a break.
 

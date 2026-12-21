@@ -15,13 +15,6 @@ import {
   type OneTimeEventLimits,
 } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
 
-/** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
-export interface ScenarioLimits {
-  levers: LeverLimits;
-  assumptions: AssumptionLimits;
-  oneTimeEvents: OneTimeEventLimits;
-}
-
 /** Some limits depend on the scenario itself: its death ages and one-time events. */
 export function scenarioLimits(
   profile: HouseholdProfile,
@@ -36,4 +29,11 @@ export function scenarioLimits(
     ),
     oneTimeEvents: oneTimeEventLimits(profile, deaths),
   };
+}
+
+/** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
+interface ScenarioLimits {
+  levers: LeverLimits;
+  assumptions: AssumptionLimits;
+  oneTimeEvents: OneTimeEventLimits;
 }

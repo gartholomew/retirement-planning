@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { lastPublishedTaxYear, ruleBook } from "@/engine/rules/ruleBook";
+import { lastPublishedTaxYear, ruleBook } from "@/engine/rules";
 
 describe("the last published tax year", () => {
   test("is the last year whose figures don't depend on assumed inflation or wage growth", () => {

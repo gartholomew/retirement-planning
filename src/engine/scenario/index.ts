@@ -4,10 +4,6 @@ export { realReturn } from "@/engine/scenario/realReturn";
 export {
   scenarioSchema,
   type Assumptions,
-  type EquityPayout,
-  type Headline,
-  type MortgagePrepayment,
-  type OneTimeCost,
   type PersonLevers,
   type Scenario,
 } from "@/engine/scenario/scenario";
