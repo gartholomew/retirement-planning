@@ -42,6 +42,16 @@
         ]
       }
     ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel 2>/dev/null) && [ -f \"$root/.claude/compaction-instructions.md\" ] && cat \"$root/.claude/compaction-instructions.md\" || true"
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [
