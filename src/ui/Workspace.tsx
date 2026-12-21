@@ -9,7 +9,7 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
-import { changeStoredPlan, type StoredPlan } from "@/plan";
+import { changeStoredPlan, type StoredPlan } from "@/storedPlan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { LeversPanel } from "@/ui/LeversPanel";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";

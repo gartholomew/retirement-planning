@@ -24,7 +24,7 @@ import {
   type Partner,
   type PersonLevers,
 } from "@/engine";
-import type { SavedScenario } from "@/plan";
+import type { SavedScenario } from "@/storedPlan";
 import { dollarFormat, dollars } from "@/ui/dollarFormat";
 import { SliderField } from "@/ui/SliderField";
 

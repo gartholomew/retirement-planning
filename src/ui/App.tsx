@@ -6,7 +6,7 @@ import {
   loadStoredPlan,
   memoryStorage,
   startStoredPlan,
-} from "@/plan";
+} from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";

@@ -4,7 +4,7 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import type { StoredPlanCopy } from "@/plan";
+import type { StoredPlanCopy } from "@/storedPlan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import photo from "@/ui/startScreenPhoto.webp";
 
