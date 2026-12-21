@@ -1,3 +1,4 @@
+import { decodeBase64url, encodeBase64url } from "@/planLink/base64url";
 import {
   ITERATIONS,
   IV_BYTES,
@@ -191,16 +192,3 @@ const decompress = (bytes: ArrayBuffer) =>
       .stream()
       .pipeThrough(new DecompressionStream("deflate-raw")),
   ).text();
-
-// btoa and atob, since Uint8Array's own base64 methods aren't Baseline Widely available yet.
-const encodeBase64url = (bytes: Uint8Array) =>
-  btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-
-const decodeBase64url = (base64url: string) =>
-  Uint8Array.from(
-    atob(base64url.replaceAll("-", "+").replaceAll("_", "/")),
-    (character) => character.charCodeAt(0),
-  );

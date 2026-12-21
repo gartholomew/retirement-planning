@@ -153,6 +153,21 @@ describe("a plan link", () => {
         .join("."),
       null,
     ],
+    // A salt's last character carries four spare bits, which decoding ignores, so the next character spells the same
+    // salt.
+    [
+      "with its salt spelled another way",
+      exampleLink
+        .split(".")
+        .map((part, i) =>
+          i === 2
+            ? part.slice(0, -1) +
+              String.fromCharCode(part.charCodeAt(part.length - 1) + 1)
+            : part,
+        )
+        .join("."),
+      null,
+    ],
     // A link records the iterations its key was derived with, and a version 1 link is always derived with 600,000.
     [
       "recording another number of iterations",

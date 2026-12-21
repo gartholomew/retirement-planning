@@ -1,4 +1,5 @@
 import { z } from "@/engine";
+import { decodeBase64url, encodeBase64url } from "@/planLink/base64url";
 
 /**
  * The plan link's current version. A changed shape needs a new version: a folder in versions/ with the snapshots and a
@@ -22,8 +23,15 @@ export const planLinkPartsSchema = z.tuple([
   z.literal(String(LINK_VERSION)),
   // The PBKDF2 iterations that derived the key.
   z.literal(String(ITERATIONS)),
-  // The salt.
-  z.base64url().length(base64urlLength(SALT_BYTES)),
+  // The salt, spelled the one way encoding its bytes gives, since a browser compares it as text with its stored
+  // passphrase key's salt. Decoding ignores the spare bits in the last character, so other spellings of the same bytes
+  // exist.
+  z
+    // A refinement runs even after a failed check unless that check aborts, and decoding throws on text that isn't
+    // base64url.
+    .base64url({ abort: true })
+    .length(base64urlLength(SALT_BYTES))
+    .refine((salt) => encodeBase64url(decodeBase64url(salt)) === salt),
   // The AES-GCM IV.
   z.base64url().length(base64urlLength(IV_BYTES)),
   // The link's contents, compressed, then encrypted.
