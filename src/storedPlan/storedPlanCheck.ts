@@ -19,7 +19,7 @@ import {
 } from "@/storedPlan/storedPlanSchema";
 
 /** Why the planner refuses a value in a stored plan. */
-export type StoredPlanRefusalReason =
+type StoredPlanRefusalReason =
   | HouseholdDraftRefusalReason
   | ScenarioRefusalReason
   | RepeatedIdRefusalReason

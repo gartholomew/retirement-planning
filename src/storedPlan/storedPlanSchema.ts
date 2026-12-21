@@ -34,7 +34,7 @@ export interface SavedScenario extends Scenario {
   name: string;
 }
 
-export interface LastShare {
+interface LastShare {
   /** Milliseconds since 1970. */
   at: number;
   /** The plan as it was shared, which changes since are counted against. */
@@ -42,7 +42,7 @@ export interface LastShare {
 }
 
 /** The key derived from the plan passphrase, never the passphrase, both in base64url. */
-export interface PassphraseKey {
+interface PassphraseKey {
   key: string;
   salt: string;
 }

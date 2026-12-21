@@ -9,7 +9,6 @@ import {
   changeStoredPlan,
   loadStoredPlan,
   memoryStorage,
-  openStoredPlan,
 } from "@/storedPlan/storage";
 
 // One fictional stored plan for each schema version.
@@ -28,14 +27,17 @@ describe("a committed fixture", () => {
   test.each(Object.entries(fixtures))(
     "%s opens through the upgrades",
     (_path, fixture) => {
-      expect(openStoredPlan(fixture).status).toBe("opened");
+      expect(
+        loadStoredPlan(storageHolding(JSON.stringify(fixture))).status,
+      ).toBe("opened");
     },
   );
 });
 
 describe("a copy from a newer version of the planner", () => {
   test("is refused as newer, not as damaged", () => {
-    expect(openStoredPlan({ schemaVersion: SCHEMA_VERSION + 1 }).status).toBe(
+    const newer = { schemaVersion: SCHEMA_VERSION + 1 };
+    expect(loadStoredPlan(storageHolding(JSON.stringify(newer))).status).toBe(
       "newer",
     );
   });
@@ -49,13 +51,17 @@ describe("a copy without a readable schema version", () => {
     ["version 0", { schemaVersion: 0 }],
     ["an array", []],
   ])("is refused: %s", (_copy, data) => {
-    expect(openStoredPlan(data).status).toBe("refused");
+    expect(loadStoredPlan(storageHolding(JSON.stringify(data))).status).toBe(
+      "refused",
+    );
   });
 });
 
 describe("the example household", () => {
   test("opens, with something in every part of the profile", () => {
-    expect(openStoredPlan(exampleStoredPlan).status).toBe("opened");
+    expect(
+      loadStoredPlan(storageHolding(JSON.stringify(exampleStoredPlan))).status,
+    ).toBe("opened");
     const { people, mortgage } = exampleStoredPlan.plan.householdProfile;
     const both = Object.values(people);
     for (const person of both) {
@@ -110,7 +116,7 @@ describe("loading a stored plan", () => {
   );
 });
 
-// A browser's local storage, holding text the planner would never save.
+// A browser's local storage, holding this text as the stored plan.
 function storageHolding(text: string) {
   return { text, getItem: () => text };
 }

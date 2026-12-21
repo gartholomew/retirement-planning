@@ -16,7 +16,7 @@ export type StoredPlanCopy =
   | { status: "refused" };
 
 /** The load boundary: the wrapper and version, then each upgrade in turn, then the current schema. */
-export function openStoredPlan(
+function openStoredPlan(
   data: unknown,
 ): Exclude<StoredPlanCopy, { status: "none" }> {
   const wrapper = z

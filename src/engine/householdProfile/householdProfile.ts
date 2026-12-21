@@ -40,21 +40,21 @@ export interface Person {
 }
 
 /** An account with contribution room. */
-export interface RegisteredAccount {
+interface RegisteredAccount {
   /** At the balance date. */
   balance: number;
   /** Contribution room left at the balance date. */
   roomLeft: number;
 }
 
-export interface NonRegisteredAccount {
+interface NonRegisteredAccount {
   /** Its value at the balance date, cash included. */
   balance: number;
   /** What was paid in, as the statement shows it. */
   bookValue: number;
 }
 
-export interface EmployerShares {
+interface EmployerShares {
   /** The year of the most recent purchase. */
   purchaseYear: number;
 }

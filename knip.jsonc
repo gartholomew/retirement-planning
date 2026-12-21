@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/knip/schema-jsonc.json",
+  // The ! marks src as app code, so `knip --production` reports exports only tests import. It checks e2e and the
+  // config files only without --production.
+  "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "*.ts"],
+  // Test helpers aren't entry files, so an export no test imports is reported.
+  "vite": { "entry": ["index.html"] },
+  "vitest": { "entry": ["src/**/*.test.ts", "!src/**/*.helpers.test.ts"] },
+  "ignoreDependencies": [
+    // Chosen for the charts, which no screen draws yet.
+    "@mui/x-charts",
+    // The bundled QR generator, for the QR code no screen shows yet.
+    "qrcode-generator",
+  ],
+  // An entry above that's no longer needed fails the check, and so does an @internal tag on an export app code uses.
+  "treatConfigHintsAsErrors": true,
+  "treatTagHintsAsErrors": true,
+}

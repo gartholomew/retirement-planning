@@ -16,7 +16,7 @@ import {
 } from "@/engine/scenario/scenarioCheck/oneTimeEvents";
 
 /** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
-export interface ScenarioLimits {
+interface ScenarioLimits {
   levers: LeverLimits;
   assumptions: AssumptionLimits;
   oneTimeEvents: OneTimeEventLimits;

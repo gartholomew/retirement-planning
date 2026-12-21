@@ -4,9 +4,10 @@ export {
   minimumPrepayment,
 } from "@/engine/rules/defaultAssumptions";
 export {
+  /** @internal */
   lastPublishedTaxYear,
+  /** @internal */
   ruleBook,
-  type IndexationAssumptions,
+  /** @internal */
   type RuleBook,
-  type YearlyFigures,
 } from "@/engine/rules/ruleBook";

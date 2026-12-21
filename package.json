@@ -14,7 +14,7 @@
     "e2e": "npm run image && npm run e2e:no-build",
     "e2e:no-build": "playwright test",
     "build": "tsc -b && vite build --logLevel warn",
-    "check": "prettier --check . && eslint --max-warnings 0 . && npm run build && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
+    "check": "prettier --check . && eslint --max-warnings 0 . && knip && knip --production && npm run build && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -54,6 +54,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "eslint-plugin-react-you-might-not-need-an-effect": "^1.2.0",
+    "knip": "^6.57.0",
     "prettier": "^3.10.1",
     "typescript": "npm:@typescript/typescript6@~6.0.2",
     "typescript-eslint": "^8.73.0",
