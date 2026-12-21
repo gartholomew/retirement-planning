@@ -22,9 +22,12 @@ export async function derivePassphraseKey(
 ): Promise<PassphraseKey> {
   const passphraseBytes = await crypto.subtle.importKey(
     "raw",
-    // A device may type an accented letter as one character or as a letter and an accent: NFC turns both into the same
-    // characters.
-    new TextEncoder().encode(passphrase.normalize("NFC")),
+    // A device may type an accented letter as one character or as a letter and an accent, and a space as a no-break
+    // space. RFC 8265's rules for passwords turn each into the same characters: every non-ASCII space becomes a plain
+    // space, then NFC. https://www.rfc-editor.org/rfc/rfc8265#section-4.2.2
+    new TextEncoder().encode(
+      passphrase.replaceAll(/\p{Zs}/gu, " ").normalize("NFC"),
+    ),
     "PBKDF2",
     false,
     ["deriveBits"],

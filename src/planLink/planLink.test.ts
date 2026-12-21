@@ -19,7 +19,8 @@ const exampleLink = await makePlanLink(
 );
 
 // One fictional plan link for each link version, with the passphrase that opens it. Version 1's passphrase types "é"
-// as "e" and a combining acute accent, so it opens only while passphrases are normalized as version 1 links need.
+// as "e" and a combining acute accent, and one space as a no-break space, so it opens only while passphrases are
+// prepared as version 1 links need.
 const fixtures = import.meta.glob<{ passphrase: string; link: string }>(
   "/src/planLink/versions/*/fixture.json",
   { eager: true, import: "default" },
@@ -43,14 +44,19 @@ describe("a committed fixture", () => {
 });
 
 describe("a passphrase key", () => {
-  test("is the same whichever way the passphrase's accented letters were typed", async () => {
+  test.each([
     // "é" as one character, then as "e" and a combining acute accent.
-    const composed = "caf\u00e9 au lait";
-    const decomposed = "cafe\u0301 au lait";
-    expect(await derivePassphraseKey(decomposed, passphraseKey.salt)).toEqual(
-      await derivePassphraseKey(composed, passphraseKey.salt),
-    );
-  });
+    ["accented letters", "caf\u00e9 au lait", "cafe\u0301 au lait"],
+    // A plain space, then a no-break space, which a Mac types with Option-Space.
+    ["spaces", "caf\u00e9 au lait", "caf\u00e9\u00a0au lait"],
+  ])(
+    "is the same whichever way the passphrase's %s were typed",
+    async (_case, typedOneWay, typedAnotherWay) => {
+      expect(
+        await derivePassphraseKey(typedAnotherWay, passphraseKey.salt),
+      ).toEqual(await derivePassphraseKey(typedOneWay, passphraseKey.salt));
+    },
+  );
 });
 
 describe("a plan link", () => {
