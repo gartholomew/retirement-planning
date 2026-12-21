@@ -1,11 +1,11 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
 import { useState } from "react";
+import { derivePassphraseKey, makePlanLink, openPlanLink } from "@/planLink";
 import {
   exampleStoredPlan,
   loadStoredPlan,
   memoryStorage,
-  openStoredPlanFromLink,
   startStoredPlan,
 } from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
@@ -76,6 +76,7 @@ function CurrentScreen() {
   );
 }
 
-// TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: names openStoredPlanFromLink without calling it, so the app has a caller for it; opening a plan link calls it.
-// eslint-disable-next-line @typescript-eslint/no-meaningless-void-operator -- names a function only so Knip counts a caller in the app.
-void openStoredPlanFromLink;
+// TODO(https://github.com/gartholomew/retirement-planning/issues/89): shortcut: names derivePassphraseKey and makePlanLink without calling them, so the app has a caller for them; sharing the plan calls them.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: names openPlanLink without calling it, so the app has a caller for it; opening a plan link calls it.
+// eslint-disable-next-line @typescript-eslint/no-meaningless-void-operator -- names functions only so Knip counts a caller in the app.
+void [derivePassphraseKey, makePlanLink, openPlanLink];

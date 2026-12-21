@@ -1,0 +1,186 @@
+import {
+  ITERATIONS,
+  IV_BYTES,
+  LINK_VERSION,
+  planLinkContentsSchema,
+  planLinkPartsSchema,
+  SALT_BYTES,
+} from "@/planLink/planLinkSchema";
+import {
+  openStoredPlanFromLink,
+  SCHEMA_VERSION,
+  type PassphraseKey,
+  type Plan,
+  type PlanLinkContents,
+  type StoredPlan,
+} from "@/storedPlan";
+
+/** Derives a key from the plan passphrase, with the salt given or else a new random one. */
+export async function derivePassphraseKey(
+  passphrase: string,
+  salt = encodeBase64url(crypto.getRandomValues(new Uint8Array(SALT_BYTES))),
+): Promise<PassphraseKey> {
+  const passphraseBytes = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(passphrase),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const key = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      hash: "SHA-256",
+      salt: decodeBase64url(salt),
+      iterations: ITERATIONS,
+    },
+    passphraseBytes,
+    256,
+  );
+  return { key: encodeBase64url(new Uint8Array(key)), salt };
+}
+
+/** The part of a plan link after the "#". The plan is compressed, then encrypted with a new random IV. */
+export async function makePlanLink(
+  plan: Plan,
+  passphraseKey: PassphraseKey,
+  sharedAt: number,
+): Promise<string> {
+  const contents: PlanLinkContents = {
+    schemaVersion: SCHEMA_VERSION,
+    sharedAt,
+    plan,
+  };
+  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv },
+    await importAesKey(passphraseKey),
+    await compress(JSON.stringify(contents)),
+  );
+  return [
+    LINK_VERSION,
+    ITERATIONS,
+    passphraseKey.salt,
+    encodeBase64url(iv),
+    encodeBase64url(new Uint8Array(ciphertext)),
+  ].join(".");
+}
+
+/**
+ * Opens the part of a plan link after the "#" as the stored plan a browser keeps once it takes the link's plan. A link
+ * with the salt of this browser's stored passphrase key opens with that key, and any other link needs its passphrase.
+ */
+export async function openPlanLink(
+  link: string,
+  storedPassphraseKey: PassphraseKey | null,
+  passphrase?: string,
+): Promise<PlanLinkOpenResult> {
+  const unreadParts = link.split(".");
+  // A newer version of the planner may change every part after the link version.
+  if (Number(unreadParts[0]) > LINK_VERSION) return { status: "newer" };
+  const parts = planLinkPartsSchema.safeParse(unreadParts);
+  if (!parts.success) return { status: "damaged" };
+  const [, , salt, iv, ciphertext] = parts.data;
+  const passphraseKey = await passphraseKeyFor(
+    salt,
+    storedPassphraseKey,
+    passphrase,
+  );
+  if (!passphraseKey) return { status: "passphraseNeeded" };
+  const compressedContents = await decrypt(passphraseKey, iv, ciphertext);
+  if (!compressedContents)
+    // The stored passphrase key is the key for the link's salt, so a link it can't decrypt is damaged.
+    return {
+      status:
+        passphraseKey === storedPassphraseKey ? "damaged" : "wrongPassphrase",
+    };
+  const contents = planLinkContentsSchema.safeParse(
+    await readContents(compressedContents),
+  );
+  if (!contents.success) return { status: "damaged" };
+  const storedPlanCopy = openStoredPlanFromLink(contents.data, passphraseKey);
+  return storedPlanCopy.status === "refused"
+    ? { status: "damaged" }
+    : storedPlanCopy;
+}
+
+/** What opening a plan link finds. */
+type PlanLinkOpenResult =
+  | { status: "opened"; storedPlan: StoredPlan }
+  // The link has another salt than this browser's stored passphrase key, and no passphrase was typed for it.
+  | { status: "passphraseNeeded" }
+  // AES-GCM can't tell a wrong passphrase from a link cut short.
+  | { status: "wrongPassphrase" }
+  | { status: "damaged" }
+  // Made by a newer version of the planner.
+  | { status: "newer" };
+
+/**
+ * The stored passphrase key when the link has its salt, otherwise the key the typed passphrase derives with the link's
+ * salt, or null when no passphrase was typed.
+ */
+async function passphraseKeyFor(
+  salt: string,
+  storedPassphraseKey: PassphraseKey | null,
+  passphrase: string | undefined,
+): Promise<PassphraseKey | null> {
+  if (storedPassphraseKey?.salt === salt) return storedPassphraseKey;
+  if (passphrase === undefined) return null;
+  return derivePassphraseKey(passphrase, salt);
+}
+
+/** Decrypts the link's contents, still compressed, or returns null when the key doesn't decrypt them. */
+async function decrypt(
+  passphraseKey: PassphraseKey,
+  iv: string,
+  ciphertext: string,
+): Promise<ArrayBuffer | null> {
+  return crypto.subtle
+    .decrypt(
+      { name: "AES-GCM", iv: decodeBase64url(iv) },
+      await importAesKey(passphraseKey),
+      decodeBase64url(ciphertext),
+    )
+    .catch(() => null);
+}
+
+/** Decompresses the link's contents and reads them as JSON, or returns undefined when they can't be read. */
+async function readContents(compressedContents: ArrayBuffer): Promise<unknown> {
+  try {
+    const contents: unknown = JSON.parse(await decompress(compressedContents));
+    return contents;
+  } catch {
+    return undefined;
+  }
+}
+
+const importAesKey = ({ key }: PassphraseKey) =>
+  crypto.subtle.importKey("raw", decodeBase64url(key), "AES-GCM", false, [
+    "encrypt",
+    "decrypt",
+  ]);
+
+const compress = (text: string) =>
+  new Response(
+    new Blob([text]).stream().pipeThrough(new CompressionStream("deflate-raw")),
+  ).arrayBuffer();
+
+const decompress = (bytes: ArrayBuffer) =>
+  new Response(
+    new Blob([bytes])
+      .stream()
+      .pipeThrough(new DecompressionStream("deflate-raw")),
+  ).text();
+
+// btoa and atob, since Uint8Array's own base64 methods aren't Baseline Widely available yet.
+const encodeBase64url = (bytes: Uint8Array) =>
+  btoa(String.fromCharCode(...bytes))
+    .replaceAll("+", "-")
+    .replaceAll("/", "_")
+    .replaceAll("=", "");
+
+const decodeBase64url = (base64url: string) =>
+  Uint8Array.from(
+    atob(base64url.replaceAll("-", "+").replaceAll("_", "/")),
+    (character) => character.charCodeAt(0),
+  );

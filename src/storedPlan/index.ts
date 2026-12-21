@@ -1,5 +1,5 @@
 export { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
-export { openStoredPlanFromLink } from "@/storedPlan/storedPlanFromLink";
+export { SCHEMA_VERSION } from "@/storedPlan/migrations";
 export {
   changeStoredPlan,
   loadStoredPlan,
@@ -7,4 +7,13 @@ export {
   startStoredPlan,
   type StoredPlanCopy,
 } from "@/storedPlan/storage";
-export type { SavedScenario, StoredPlan } from "@/storedPlan/storedPlanSchema";
+export {
+  openStoredPlanFromLink,
+  type PlanLinkContents,
+} from "@/storedPlan/storedPlanFromLink";
+export type {
+  PassphraseKey,
+  Plan,
+  SavedScenario,
+  StoredPlan,
+} from "@/storedPlan/storedPlanSchema";
