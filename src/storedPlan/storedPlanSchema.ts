@@ -34,6 +34,12 @@ export interface SavedScenario extends Scenario {
   name: string;
 }
 
+/** The key derived from the plan passphrase, never the passphrase, both in base64url. */
+export interface PassphraseKey {
+  key: string;
+  salt: string;
+}
+
 const savedScenarioSchema = scenarioSchema.extend({
   id: z.string().min(1),
   name: z.string().regex(/\S/),
@@ -61,10 +67,4 @@ interface LastShare {
   at: number;
   /** The plan as it was shared, which changes since are counted against. */
   plan: Plan;
-}
-
-/** The key derived from the plan passphrase, never the passphrase, both in base64url. */
-interface PassphraseKey {
-  key: string;
-  salt: string;
 }
