@@ -1,6 +1,10 @@
 import { ageAt, monthsSinceYearZero, type YearMonth } from "@/engine/dates";
 import { deathAgeToDieIn, maxDeathAge } from "@/engine/deathAge";
 import {
+  joinFieldPath,
+  type HouseholdDraftRefusal,
+} from "@/engine/householdProfile/householdDraftRefusal";
+import {
   householdDraftSchema,
   type HouseholdDraft,
   type MortgageDraft,
@@ -8,28 +12,24 @@ import {
 } from "@/engine/householdProfile/householdProfile";
 import { interestPerPayment } from "@/engine/householdProfile/mortgage";
 import { partners, type Partner } from "@/engine/householdProfile/partners";
-import {
-  schemaRefusals,
-  type Refusal,
-  type SchemaRefusalReason,
-} from "@/engine/refusal";
+import { schemaRefusals, type SchemaRefusalReason } from "@/engine/refusal";
 
-/** Why the planner refuses a value in a household draft. */
-export type HouseholdDraftRefusalReason =
+/** Why the planner refuses a value entered in a household draft. */
+export type EnteredValueRefusalReason =
   SchemaRefusalReason | CrossFieldProfileRefusalReason;
 
 /**
  * Every value in the draft the household draft schema or one of the household profile's cross-field rules refuses. A
  * rule runs once every value it reads is entered.
  */
-export function householdDraftRefusals(
+export function enteredValueRefusals(
   draft: HouseholdDraft,
   balanceDate: YearMonth,
-): Refusal<HouseholdDraftRefusalReason>[] {
+): HouseholdDraftRefusal<EnteredValueRefusalReason>[] {
   return [
     ...schemaRefusals(
       householdDraftSchema.safeParse(draft).error?.issues ?? [],
-    ),
+    ).map(joinFieldPath),
     // The cross-field rules run even when the schema refuses a value, so a refused pay doesn't hide an age refusal.
     ...crossFieldProfileRefusals(draft, balanceDate),
   ];
@@ -58,7 +58,7 @@ type CrossFieldProfileRefusalReason =
 function crossFieldProfileRefusals(
   { people, mortgage }: HouseholdDraft,
   balanceDate: YearMonth,
-): Refusal<CrossFieldProfileRefusalReason>[] {
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
   return [
     ...partners.flatMap((partner) =>
       personRefusals(partner, people[partner], balanceDate),
@@ -71,37 +71,37 @@ function personRefusals(
   partner: Partner,
   { born, retired, yearsAbroad, employerShares }: PersonDraft,
   balanceDate: YearMonth,
-): Refusal<CrossFieldProfileRefusalReason>[] {
-  const refusals: Refusal<CrossFieldProfileRefusalReason>[] = [];
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
+  const refusals: HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] = [];
   if (born !== null) {
     const yearsSince18 = ageAt(born, balanceDate) - 18;
     if (yearsSince18 < 0)
       refusals.push({
-        path: ["people", partner, "born"],
+        path: `people.${partner}.born`,
         reason: { kind: "under18" },
       });
     // A death age is at least the age reached in the balance date's year, so this one would leave none.
     else if (deathAgeToDieIn(born, balanceDate.year) > maxDeathAge)
       refusals.push({
-        path: ["people", partner, "born"],
+        path: `people.${partner}.born`,
         reason: { kind: "noDeathAgeLeft" },
       });
     else if (yearsAbroad !== null && yearsAbroad > yearsSince18)
       refusals.push({
-        path: ["people", partner, "yearsAbroad"],
+        path: `people.${partner}.yearsAbroad`,
         reason: { kind: "tooManyYearsAbroad", yearsSince18 },
       });
     // A retirement date is from the year after the balance date's to the year they turn 70.
     if (!retired && balanceDate.year - born.year >= 70)
       refusals.push({
-        path: ["people", partner, "retired"],
+        path: `people.${partner}.retired`,
         reason: { kind: "noRetirementDateLeft" },
       });
   }
   const purchaseYear = employerShares?.purchaseYear ?? null;
   if (purchaseYear !== null && purchaseYear > balanceDate.year)
     refusals.push({
-      path: ["people", partner, "employerShares", "purchaseYear"],
+      path: `people.${partner}.employerShares.purchaseYear`,
       reason: { kind: "purchasedAfterBalanceDate" },
     });
   return refusals;
@@ -117,8 +117,8 @@ function mortgageRefusals(
     amountFirstBorrowed,
   }: MortgageDraft,
   balanceDate: YearMonth,
-): Refusal<CrossFieldProfileRefusalReason>[] {
-  const refusals: Refusal<CrossFieldProfileRefusalReason>[] = [];
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
+  const refusals: HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] = [];
   if (
     balance !== null &&
     rate !== null &&
@@ -127,7 +127,7 @@ function mortgageRefusals(
     regularPayment <= interestPerPayment({ balance, rate, paymentsPerYear })
   )
     refusals.push({
-      path: ["mortgage", "regularPayment"],
+      path: "mortgage.regularPayment",
       reason: { kind: "interestNotCovered" },
     });
   if (termEnd !== null) {
@@ -135,12 +135,12 @@ function mortgageRefusals(
       monthsSinceYearZero(termEnd) - monthsSinceYearZero(balanceDate);
     if (termMonths < 0)
       refusals.push({
-        path: ["mortgage", "termEnd"],
+        path: "mortgage.termEnd",
         reason: { kind: "termEnded" },
       });
     if (termMonths > 120)
       refusals.push({
-        path: ["mortgage", "termEnd"],
+        path: "mortgage.termEnd",
         reason: { kind: "termOver10Years" },
       });
   }
@@ -150,7 +150,7 @@ function mortgageRefusals(
     amountFirstBorrowed < balance
   )
     refusals.push({
-      path: ["mortgage", "amountFirstBorrowed"],
+      path: "mortgage.amountFirstBorrowed",
       reason: { kind: "firstBorrowedBelowBalance" },
     });
   return refusals;

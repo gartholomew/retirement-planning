@@ -1,6 +1,7 @@
 export {
   householdProfileSchema,
   type EmployerShares,
+  type FieldPath,
   type HouseholdDraft,
   type HouseholdProfile,
   type Mortgage,
@@ -10,10 +11,12 @@ export {
   type RegisteredAccount,
 } from "@/engine/householdProfile/householdProfile";
 export {
-  householdDraftRefusals,
+  householdDraftCheck,
+  type HouseholdDraftCheckResult,
   type HouseholdDraftRefusalReason,
-} from "@/engine/householdProfile/householdDraftRefusals";
+} from "@/engine/householdProfile/householdDraftCheck";
 export { payoffMonth } from "@/engine/householdProfile/mortgage";
+export type { RequiredField } from "@/engine/householdProfile/resolveBlanks";
 export {
   eachPartner,
   otherPartner,

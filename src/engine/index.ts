@@ -11,12 +11,14 @@ export {
 } from "@/engine/exampleHousehold";
 export {
   eachPartner,
-  householdDraftRefusals,
+  householdDraftCheck,
   householdProfileSchema,
   partners,
   perPartner,
   type EmployerShares,
+  type FieldPath,
   type HouseholdDraft,
+  type HouseholdDraftCheckResult,
   type HouseholdDraftRefusalReason,
   type HouseholdProfile,
   type Mortgage,
@@ -26,6 +28,7 @@ export {
   type Person,
   type PersonDraft,
   type RegisteredAccount,
+  type RequiredField,
 } from "@/engine/householdProfile";
 export {
   runScenario,

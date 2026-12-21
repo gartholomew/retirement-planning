@@ -86,6 +86,17 @@ export type PersonDraft = Draft<Person>;
 
 export type MortgageDraft = Draft<Mortgage>;
 
+/**
+ * A field's path in `T`, its keys joined with dots, such as `rrsp.balance` in a person. A month is one field, since
+ * its refusals are its own, not its year's or month's.
+ */
+export type FieldPath<T> = {
+  [K in keyof T & string]: NonNullable<T[K]> extends
+    YearMonth | number | string | boolean
+    ? K
+    : `${K}.${FieldPath<NonNullable<T[K]>>}`;
+}[keyof T & string];
+
 export const householdProfileSchema = householdSchemaOf(false).extend({
   balanceDate: yearMonthSchema,
 });

@@ -1,8 +1,9 @@
 import type { z } from "@/engine/zod";
 
 /** A value the planner won't accept: where it is, and why. A screen that shows it puts the reason into words. */
-export interface Refusal<Reason> {
-  path: PropertyKey[];
+export interface Refusal<Reason, Path = PropertyKey[]> {
+  /** Where the value is: the keys down to it, or a typed path such as a household draft's `people.first.born`. */
+  path: Path;
   reason: Reason;
 }
 

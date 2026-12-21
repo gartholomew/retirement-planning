@@ -1,20 +1,20 @@
 import type { ReactNode } from "react";
-import { partners, type Partner } from "@/engine";
+import {
+  partners,
+  type HouseholdDraft,
+  type Partner,
+  type PersonDraft,
+} from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
-import {
-  personLabel,
-  personPath,
-  type HouseholdDraft,
-  type PersonDraft,
-} from "@/ui/householdSteps/householdDraft";
+import { personLabel, personPath } from "@/ui/householdSteps/householdDraft";
 import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
 
 /** What a step's form gets to show and change the draft. */
 export interface StepProps {
   draft: HouseholdDraft;
   onDraftChange: (draft: HouseholdDraft) => void;
-  /** The refusal's text to mark a field with, by its path in the household profile, or undefined to leave it unmarked. */
+  /** The refusal's text to mark a field with, by its path in the household draft, or undefined to leave it unmarked. */
   refusalAt: (path: string) => string | undefined;
 }
 
@@ -29,7 +29,7 @@ export interface Topic {
   summaryLines: (draft: HouseholdDraft) => string[];
 }
 
-/** Each field a topic asks for: its path in the household profile, and whose it is, or null for the household's. */
+/** Each field a topic asks for: its path in the household draft, and whose it is, or null for the household's. */
 export const fieldsOf = ({
   personFields,
   householdFields,

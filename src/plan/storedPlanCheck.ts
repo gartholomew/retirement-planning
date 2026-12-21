@@ -1,5 +1,5 @@
 import {
-  householdDraftRefusals,
+  householdDraftCheck,
   repeatedIdRefusals,
   scenarioRefusals,
   schemaRefusals,
@@ -61,7 +61,9 @@ function planRefusals(
   return [
     ...refusalsUnder(
       [...pathAbove, "householdProfile"],
-      householdDraftRefusals(householdDraft, balanceDate),
+      householdDraftCheck(householdDraft, balanceDate).refusals.map(
+        ({ path, reason }) => ({ path: path.split("."), reason }),
+      ),
     ),
     ...scenarios.flatMap((scenario, i) =>
       refusalsUnder(

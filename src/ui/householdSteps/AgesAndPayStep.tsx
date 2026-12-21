@@ -7,14 +7,10 @@ import RadioGroup from "@mui/material/RadioGroup";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { partners } from "@/engine";
+import { partners, type PersonDraft } from "@/engine";
 import { dollarFormat } from "@/ui/dollarFormat";
 import type { StepProps } from "@/ui/householdSteps/topics";
-import {
-  personLabel,
-  personPath,
-  type PersonDraft,
-} from "@/ui/householdSteps/householdDraft";
+import { personLabel, personPath } from "@/ui/householdSteps/householdDraft";
 import { MonthField } from "@/ui/MonthField";
 import { NumberField } from "@/ui/NumberField";
 
