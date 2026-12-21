@@ -1,4 +1,5 @@
 export { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
+export { openStoredPlanFromLink } from "@/storedPlan/storedPlanFromLink";
 export {
   changeStoredPlan,
   loadStoredPlan,

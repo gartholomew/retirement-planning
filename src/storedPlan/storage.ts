@@ -64,7 +64,7 @@ export function memoryStorage(): Pick<Storage, "getItem" | "setItem"> {
 }
 
 /** The load boundary: the wrapper and version, then each upgrade in turn, then the current schema. */
-function openStoredPlan(
+export function openStoredPlan(
   data: unknown,
 ): Exclude<StoredPlanCopy, { status: "none" }> {
   const wrapper = z

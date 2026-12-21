@@ -1,0 +1,90 @@
+import { describe, expect, test } from "vitest";
+import { fcacExampleMortgage } from "@/engine/exampleHousehold.helpers.test";
+import { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
+import { exampleStoredPlanWith } from "@/storedPlan/exampleStoredPlan.helpers.test";
+import { SCHEMA_VERSION } from "@/storedPlan/migrations";
+import { openStoredPlanFromLink } from "@/storedPlan/storedPlanFromLink";
+import v5Fixture from "@/storedPlan/versions/v5/fixture.json";
+import v6Fixture from "@/storedPlan/versions/v6/fixture.json";
+
+// "key" and "salt" in base64url.
+const passphraseKey = { key: "a2V5", salt: "c2FsdA" };
+const sharedAt = Date.UTC(2026, 11, 1);
+
+describe("the stored plan opened from a link", () => {
+  test("holds the link's plan, as last shared when the link was made", () => {
+    const { plan } = exampleStoredPlan;
+    const copy = openStoredPlanFromLink(
+      { schemaVersion: SCHEMA_VERSION, sharedAt, plan },
+      passphraseKey,
+    );
+    expect(copy).toHaveProperty("storedPlan.plan", plan);
+    expect(copy).toHaveProperty("storedPlan.lastShare", { at: sharedAt, plan });
+  });
+
+  test("keeps the passphrase key that opened the link", () => {
+    expect(
+      openStoredPlanFromLink(
+        {
+          schemaVersion: SCHEMA_VERSION,
+          sharedAt,
+          plan: exampleStoredPlan.plan,
+        },
+        passphraseKey,
+      ),
+    ).toMatchObject({ storedPlan: { passphraseKey } });
+  });
+
+  test("marks every balance as updated in the month of the link's balance date", () => {
+    // Before the month the link was made in, so it can't stand in for the balance date.
+    const balanceDate = { year: 2026, month: 9 };
+    const { plan } = exampleStoredPlanWith({
+      plan: {
+        householdProfile: { balanceDate, mortgage: fcacExampleMortgage },
+      },
+    });
+    expect(
+      openStoredPlanFromLink(
+        { schemaVersion: SCHEMA_VERSION, sharedAt, plan },
+        passphraseKey,
+      ),
+    ).toMatchObject({
+      storedPlan: {
+        balancesLastUpdated: {
+          people: { first: balanceDate, second: balanceDate },
+          mortgage: balanceDate,
+        },
+      },
+    });
+  });
+
+  test("is refused as newer when the link's schema version is newer", () => {
+    expect(
+      openStoredPlanFromLink(
+        { schemaVersion: SCHEMA_VERSION + 1, sharedAt, plan: {} },
+        passphraseKey,
+      ),
+    ).toEqual({ status: "newer" });
+  });
+
+  test("is upgraded from an older schema version", () => {
+    expect(
+      openStoredPlanFromLink(
+        { schemaVersion: 5, sharedAt, plan: v5Fixture.plan },
+        passphraseKey,
+      ),
+    ).toHaveProperty("storedPlan.plan", v6Fixture.plan);
+  });
+
+  test.each([
+    ["has no household profile", {}],
+    ["has no saved scenarios", { ...exampleStoredPlan.plan, scenarios: [] }],
+  ])("is refused when the link's plan %s", (_case, plan) => {
+    expect(
+      openStoredPlanFromLink(
+        { schemaVersion: SCHEMA_VERSION, sharedAt, plan },
+        passphraseKey,
+      ),
+    ).toEqual({ status: "refused" });
+  });
+});

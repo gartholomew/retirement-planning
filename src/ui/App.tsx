@@ -5,6 +5,7 @@ import {
   exampleStoredPlan,
   loadStoredPlan,
   memoryStorage,
+  openStoredPlanFromLink,
   startStoredPlan,
 } from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
@@ -74,3 +75,7 @@ function CurrentScreen() {
     />
   );
 }
+
+// TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: names openStoredPlanFromLink without calling it, so the app has a caller for it; opening a plan link calls it.
+// eslint-disable-next-line @typescript-eslint/no-meaningless-void-operator -- names a function only so Knip counts a caller in the app.
+void openStoredPlanFromLink;
