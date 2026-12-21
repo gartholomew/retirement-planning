@@ -1,6 +1,5 @@
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Drawer from "@mui/material/Drawer";
 import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
 import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
 import Fab from "@mui/material/Fab";
@@ -9,9 +8,15 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
-import { changeStoredPlan, type StoredPlan } from "@/storedPlan";
+import {
+  changeStoredPlan,
+  type StoredPlan,
+  type StoredPlanAction,
+} from "@/storedPlan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
+import { DialogDrawer } from "@/ui/DialogDrawer";
 import { LeversPanel } from "@/ui/LeversPanel";
+import { PlanSharing } from "@/ui/PlanSharing";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
@@ -27,6 +32,9 @@ export function Workspace({
 }) {
   const [storedPlan, setStoredPlan] = useState(openedStoredPlan);
   const { householdProfile, scenarios } = storedPlan.plan;
+  const saveChange = (action: StoredPlanAction) => {
+    setStoredPlan(changeStoredPlan(storage, storedPlan, action));
+  };
   const [sheetOpen, setSheetOpen] = useState(false);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/71): shortcut: the first tab is always selected;
   // keep the selected tab in state.
@@ -37,12 +45,7 @@ export function Workspace({
       householdProfile={householdProfile}
       scenario={selectedScenario}
       onScenarioChange={(scenario) => {
-        setStoredPlan(
-          changeStoredPlan(storage, storedPlan, {
-            type: "scenarioEdited",
-            scenario,
-          }),
-        );
+        saveChange({ type: "scenarioEdited", scenario });
       }}
     />
   );
@@ -58,7 +61,7 @@ export function Workspace({
             This is the fictional example household. Edits aren't saved.
           </Alert>
         )}
-        {/* The tabs scroll, so the colour scheme menu keeps its place at the end on a phone. */}
+        {/* The tabs scroll, so the status chip and the colour scheme menu keep their place at the end on a phone. */}
         <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
           <Tabs
             value={selectedTab}
@@ -70,6 +73,14 @@ export function Workspace({
               <Tab key={id} label={name} />
             ))}
           </Tabs>
+          {!isExample && (
+            <PlanSharing
+              storedPlan={storedPlan}
+              onPassphraseSet={(passphraseKey) => {
+                saveChange({ type: "passphraseSet", passphraseKey });
+              }}
+            />
+          )}
           <ColorSchemeMenu />
         </Box>
       </Box>
@@ -105,23 +116,16 @@ export function Workspace({
           </Fab>
         </Box>
       </Box>
-      <Drawer
+      <DialogDrawer
+        label="Levers"
         anchor="bottom"
         open={sheetOpen}
         onClose={() => {
           setSheetOpen(false);
         }}
-        slotProps={{
-          paper: {
-            role: "dialog",
-            "aria-modal": true,
-            "aria-label": "Levers",
-            sx: { maxHeight: "75vh" },
-          },
-        }}
       >
         {leversPanel}
-      </Drawer>
+      </DialogDrawer>
     </Box>
   );
 }

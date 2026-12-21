@@ -130,6 +130,24 @@ describe("deleting a scenario", () => {
   });
 });
 
+describe("setting the plan passphrase", () => {
+  test("keeps the key derived from it, leaving the rest of the stored plan alone", () => {
+    // "key" and "salt" in base64url.
+    const passphraseKey = { key: "a2V5", salt: "c2FsdA" };
+    expect(
+      changeStoredPlan(storage, storedPlan, {
+        type: "passphraseSet",
+        passphraseKey,
+      }),
+    ).toEqual(
+      exampleStoredPlanWith({
+        plan: { scenarios: [first, second, third] },
+        passphraseKey,
+      }),
+    );
+  });
+});
+
 describe("an action the stored plan would refuse", () => {
   afterEach(() => {
     vi.restoreAllMocks();

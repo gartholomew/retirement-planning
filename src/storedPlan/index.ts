@@ -11,6 +11,7 @@ export {
   openStoredPlanFromLink,
   type PlanLinkContents,
 } from "@/storedPlan/storedPlanFromLink";
+export type { StoredPlanAction } from "@/storedPlan/storedPlanAction";
 export type {
   PassphraseKey,
   Plan,
