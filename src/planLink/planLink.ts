@@ -93,6 +93,12 @@ export async function openPlanLink(
     passphrase,
   );
   if (!passphraseKey) return { status: "passphraseNeeded" };
+  // The stored passphrase key is the key for the link's salt, so a link it can't read is damaged. A typed passphrase
+  // that decrypts contents that can't be read is reported like one that doesn't decrypt them: AES-GCM doesn't commit
+  // to its key, so a link can be crafted to decrypt under many guessed passphrases at once, and telling the two apart
+  // would say whether the typed passphrase was one of them.
+  const unreadableStatus =
+    passphraseKey === storedPassphraseKey ? "damaged" : "wrongPassphrase";
   const header = parts.data.slice(0, -1).join(".");
   const compressedContents = await decrypt(
     passphraseKey,
@@ -100,16 +106,11 @@ export async function openPlanLink(
     iv,
     ciphertext,
   );
-  if (!compressedContents)
-    // The stored passphrase key is the key for the link's salt, so a link it can't decrypt is damaged.
-    return {
-      status:
-        passphraseKey === storedPassphraseKey ? "damaged" : "wrongPassphrase",
-    };
+  if (!compressedContents) return { status: unreadableStatus };
   const contents = planLinkContentsSchema.safeParse(
     await readContents(compressedContents),
   );
-  if (!contents.success) return { status: "damaged" };
+  if (!contents.success) return { status: unreadableStatus };
   const storedPlanCopy = openStoredPlanFromLink(contents.data, passphraseKey);
   return storedPlanCopy.status === "refused"
     ? { status: "damaged" }
@@ -121,7 +122,7 @@ type PlanLinkOpenResult =
   | { status: "opened"; storedPlan: StoredPlan }
   // The link has another salt than this browser's stored passphrase key, and no passphrase was typed for it.
   | { status: "passphraseNeeded" }
-  // AES-GCM can't tell a wrong passphrase from a link cut short.
+  // The typed passphrase doesn't open the link. AES-GCM can't tell a wrong passphrase from a link cut short.
   | { status: "wrongPassphrase" }
   | { status: "damaged" }
   // Made by a newer version of the planner.

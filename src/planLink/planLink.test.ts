@@ -138,6 +138,14 @@ describe("a plan link", () => {
     },
   );
 
+  test("is refused as a wrong passphrase or incomplete link when the typed passphrase decrypts contents that can't be read", async () => {
+    // A share time before 1970, which no link holds.
+    const link = await makePlanLink(exampleStoredPlan.plan, passphraseKey, -1);
+    expect(await openPlanLink(link, null, passphrase)).toEqual({
+      status: "wrongPassphrase",
+    });
+  });
+
   test.each([
     [
       "cut short before its contents",
