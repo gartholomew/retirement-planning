@@ -57,18 +57,18 @@ export async function makePlanLink(
     plan,
   };
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
-  const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv },
-    await importAesKey(passphraseKey),
-    await compress(JSON.stringify(contents)),
-  );
-  return [
+  const header = [
     LINK_VERSION,
     ITERATIONS,
     passphraseKey.salt,
     encodeBase64url(iv),
-    encodeBase64url(new Uint8Array(ciphertext)),
   ].join(".");
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(header) },
+    await importAesKey(passphraseKey),
+    await compress(JSON.stringify(contents)),
+  );
+  return `${header}.${encodeBase64url(new Uint8Array(ciphertext))}`;
 }
 
 /**
@@ -92,7 +92,13 @@ export async function openPlanLink(
     passphrase,
   );
   if (!passphraseKey) return { status: "passphraseNeeded" };
-  const compressedContents = await decrypt(passphraseKey, iv, ciphertext);
+  const header = parts.data.slice(0, -1).join(".");
+  const compressedContents = await decrypt(
+    passphraseKey,
+    header,
+    iv,
+    ciphertext,
+  );
   if (!compressedContents)
     // The stored passphrase key is the key for the link's salt, so a link it can't decrypt is damaged.
     return {
@@ -134,15 +140,24 @@ async function passphraseKeyFor(
   return derivePassphraseKey(passphrase, salt);
 }
 
-/** Decrypts the link's contents, still compressed, or returns null when the key doesn't decrypt them. */
+/**
+ * Decrypts the link's contents, still compressed, or returns null when the key doesn't decrypt them. The header is every
+ * part of the link before its contents, and AES-GCM checks it along with them, so a link whose link version,
+ * iterations, salt or IV were changed doesn't decrypt.
+ */
 async function decrypt(
   passphraseKey: PassphraseKey,
+  header: string,
   iv: string,
   ciphertext: string,
 ): Promise<ArrayBuffer | null> {
   return crypto.subtle
     .decrypt(
-      { name: "AES-GCM", iv: decodeBase64url(iv) },
+      {
+        name: "AES-GCM",
+        iv: decodeBase64url(iv),
+        additionalData: new TextEncoder().encode(header),
+      },
       await importAesKey(passphraseKey),
       decodeBase64url(ciphertext),
     )

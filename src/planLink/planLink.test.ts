@@ -20,7 +20,8 @@ const exampleLink = await makePlanLink(
 
 // One fictional plan link for each link version, with the passphrase that opens it. Version 1's passphrase types "é"
 // as "e" and a combining acute accent, and one space as a no-break space, so it opens only while passphrases are
-// prepared as version 1 links need.
+// prepared as version 1 links need. Its contents were encrypted with every part before them as AES-GCM's additional
+// data, so it opens only while a link's header is checked that way.
 const fixtures = import.meta.glob<{ passphrase: string; link: string }>(
   "/src/planLink/versions/*/fixture.json",
   { eager: true, import: "default" },
