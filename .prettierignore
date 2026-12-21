@@ -1,5 +1,7 @@
 # Schema snapshots: Vitest writes them and compares them byte for byte
 src/storedPlan/versions/*/schema.json
+src/planLink/versions/*/parts.json
+src/planLink/versions/*/contents.json
 
 # MUI's agent skills, which the `skills` tool installs: kept as MUI publishes them, so `npx skills check` sees no edits
 .claude/skills/material-ui-*/

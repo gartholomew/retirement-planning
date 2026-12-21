@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "prefixItems": [
+    {
+      "type": "string",
+      "const": "1"
+    },
+    {
+      "type": "string",
+      "const": "600000"
+    },
+    {
+      "type": "string",
+      "minLength": 22,
+      "maxLength": 22,
+      "format": "base64url",
+      "contentEncoding": "base64url",
+      "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+    },
+    {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 16,
+      "format": "base64url",
+      "contentEncoding": "base64url",
+      "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+    },
+    {
+      "type": "string",
+      "format": "base64url",
+      "contentEncoding": "base64url",
+      "pattern": "^(?:[A-Za-z0-9_-]{4})*(?:[A-Za-z0-9_-]{2,3})?$"
+    }
+  ],
+  "items": false,
+  "minItems": 5,
+  "maxItems": 5
+}

@@ -34,7 +34,7 @@ export function openStoredPlanFromLink(
 }
 
 /** What a plan link carries, once it's decrypted and decompressed. */
-interface PlanLinkContents {
+export interface PlanLinkContents {
   /** A whole number from 1. */
   schemaVersion: number;
   /** When the link was made, in milliseconds since 1970. */
