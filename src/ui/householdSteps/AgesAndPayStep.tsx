@@ -7,7 +7,7 @@ import RadioGroup from "@mui/material/RadioGroup";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { partners, type PersonDraft } from "@/engine";
+import { partners, type FieldPath, type PersonDraft } from "@/engine";
 import { dollarFormat } from "@/ui/dollarFormat";
 import type { StepProps } from "@/ui/householdSteps/topics";
 import { personLabel, personPath } from "@/ui/householdSteps/householdDraft";
@@ -26,7 +26,7 @@ export function AgesAndPayStep({ draft, onDraftChange, refusalAt }: StepProps) {
             people: { ...draft.people, [partner]: { ...person, ...facts } },
           });
         };
-        const refusal = (field: keyof PersonDraft) =>
+        const refusal = (field: FieldPath<PersonDraft>) =>
           refusalAt(personPath(partner, field));
         const headingId = `${partner}-person`;
         const retiredHelpId = `${partner}-retired-help`;

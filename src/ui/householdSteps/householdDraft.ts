@@ -1,6 +1,7 @@
 import {
   eachPartner,
   householdDraftCheck,
+  type FieldPath,
   type HouseholdDraft,
   type HouseholdDraftRefusalReason,
   type Partner,
@@ -38,7 +39,7 @@ export const blankDraft: HouseholdDraft = {
 export const refusalsOf = (
   draft: HouseholdDraft,
   balanceDate: YearMonth,
-): Map<string, FieldRefusal> =>
+): Map<FieldPath<HouseholdDraft>, FieldRefusal> =>
   new Map(
     householdDraftCheck(draft, balanceDate).refusals.map(({ path, reason }) => [
       path,
@@ -47,8 +48,10 @@ export const refusalsOf = (
   );
 
 /** A person's field's path in the household draft, such as `people.first.born`. */
-export const personPath = (partner: Partner, field: keyof PersonDraft) =>
-  `people.${partner}.${field}`;
+export const personPath = (
+  partner: Partner,
+  field: FieldPath<PersonDraft>,
+): FieldPath<HouseholdDraft> => `people.${partner}.${field}`;
 
 /** A person's first name or nickname, or which person they are until it's entered. */
 export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>

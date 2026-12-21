@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   partners,
+  type FieldPath,
   type HouseholdDraft,
   type Partner,
   type PersonDraft,
@@ -15,16 +16,16 @@ export interface StepProps {
   draft: HouseholdDraft;
   onDraftChange: (draft: HouseholdDraft) => void;
   /** The refusal's text to mark a field with, by its path in the household draft, or undefined to leave it unmarked. */
-  refusalAt: (path: string) => string | undefined;
+  refusalAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
 }
 
 /** A step's subject: the household profile's fields it asks for, its form, and its lines on "Review". */
 export interface Topic {
   title: string;
-  /** Asked once for each person. */
-  personFields: (keyof PersonDraft)[];
-  /** Asked once for the household. */
-  householdFields: Exclude<keyof HouseholdDraft, "people">[];
+  /** Asked once for each person, such as `born`. */
+  personFields: FieldPath<PersonDraft>[];
+  /** Asked once for the household, such as `spendingWhileWorking`. */
+  householdFields: FieldPath<Omit<HouseholdDraft, "people">>[];
   Form: (props: StepProps) => ReactNode;
   summaryLines: (draft: HouseholdDraft) => string[];
 }
@@ -33,7 +34,7 @@ export interface Topic {
 export const fieldsOf = ({
   personFields,
   householdFields,
-}: Topic): { path: string; partner: Partner | null }[] => [
+}: Topic): { path: FieldPath<HouseholdDraft>; partner: Partner | null }[] => [
   ...partners.flatMap((partner) =>
     personFields.map((field) => ({
       path: personPath(partner, field),

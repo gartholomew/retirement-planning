@@ -3,7 +3,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import type { HouseholdDraft } from "@/engine";
+import type { FieldPath, HouseholdDraft } from "@/engine";
 import {
   personLabel,
   type FieldRefusal,
@@ -17,7 +17,7 @@ export function ReviewStep({
   onChangeStep,
 }: {
   draft: HouseholdDraft;
-  refusals: Map<string, FieldRefusal>;
+  refusals: Map<FieldPath<HouseholdDraft>, FieldRefusal>;
   /** Goes back to the step at this index. */
   onChangeStep: (step: number) => void;
 }) {
