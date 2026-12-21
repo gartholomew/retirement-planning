@@ -22,7 +22,9 @@ export async function derivePassphraseKey(
 ): Promise<PassphraseKey> {
   const passphraseBytes = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(passphrase),
+    // A device may type an accented letter as one character or as a letter and an accent: NFC turns both into the same
+    // characters.
+    new TextEncoder().encode(passphrase.normalize("NFC")),
     "PBKDF2",
     false,
     ["deriveBits"],

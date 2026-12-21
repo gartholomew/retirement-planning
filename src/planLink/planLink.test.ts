@@ -18,7 +18,8 @@ const exampleLink = await makePlanLink(
   sharedAt,
 );
 
-// One fictional plan link for each link version, with the passphrase that opens it.
+// One fictional plan link for each link version, with the passphrase that opens it. Version 1's passphrase types "é"
+// as "e" and a combining acute accent, so it opens only while passphrases are normalized as version 1 links need.
 const fixtures = import.meta.glob<{ passphrase: string; link: string }>(
   "/src/planLink/versions/*/fixture.json",
   { eager: true, import: "default" },
@@ -39,6 +40,17 @@ describe("a committed fixture", () => {
       ).toMatchObject({ status: "opened" });
     },
   );
+});
+
+describe("a passphrase key", () => {
+  test("is the same whichever way the passphrase's accented letters were typed", async () => {
+    // "é" as one character, then as "e" and a combining acute accent.
+    const composed = "caf\u00e9 au lait";
+    const decomposed = "cafe\u0301 au lait";
+    expect(await derivePassphraseKey(decomposed, passphraseKey.salt)).toEqual(
+      await derivePassphraseKey(composed, passphraseKey.salt),
+    );
+  });
 });
 
 describe("a plan link", () => {
