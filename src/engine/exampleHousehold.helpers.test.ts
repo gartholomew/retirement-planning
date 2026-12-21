@@ -72,7 +72,7 @@ export const noInvestments = {
 // FCAC, "Interest on mortgages", figure 1: $300,000 over 25 years at 2.50% is $1,343.90 a month.
 // https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html
 // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: typed through HouseholdProfile, since no
-// app code imports Mortgage; type it as Mortgage.
+// app code outside the household profile module imports Mortgage; type it as Mortgage.
 export const fcacExampleMortgage: NonNullable<HouseholdProfile["mortgage"]> = {
   balance: 300_000,
   rate: 0.025,

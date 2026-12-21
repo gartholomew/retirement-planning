@@ -11,10 +11,10 @@ import {
   memoryStorage,
 } from "@/storedPlan/storage";
 
-// One fictional stored plan for each schema version.
-const fixtures = import.meta.glob<unknown>(
+// One fictional stored plan for each schema version, as the text a browser stores.
+const fixtures = import.meta.glob<string>(
   "/src/storedPlan/versions/*/fixture.json",
-  { eager: true, import: "default" },
+  { eager: true, query: "?raw", import: "default" },
 );
 
 describe("a committed fixture", () => {
@@ -27,33 +27,27 @@ describe("a committed fixture", () => {
   test.each(Object.entries(fixtures))(
     "%s opens through the upgrades",
     (_path, fixture) => {
-      expect(
-        loadStoredPlan(storageHolding(JSON.stringify(fixture))).status,
-      ).toBe("opened");
+      expect(loadStoredPlan(storageHolding(fixture)).status).toBe("opened");
     },
   );
 });
 
 describe("a copy from a newer version of the planner", () => {
   test("is refused as newer, not as damaged", () => {
-    const newer = { schemaVersion: SCHEMA_VERSION + 1 };
-    expect(loadStoredPlan(storageHolding(JSON.stringify(newer))).status).toBe(
-      "newer",
-    );
+    const newer = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 });
+    expect(loadStoredPlan(storageHolding(newer)).status).toBe("newer");
   });
 });
 
 describe("a copy without a readable schema version", () => {
   test.each([
-    ["null", null],
-    ["a string", "plan"],
-    ["an empty object", {}],
-    ["version 0", { schemaVersion: 0 }],
-    ["an array", []],
-  ])("is refused: %s", (_copy, data) => {
-    expect(loadStoredPlan(storageHolding(JSON.stringify(data))).status).toBe(
-      "refused",
-    );
+    ["null", "null"],
+    ["a string", '"plan"'],
+    ["an empty object", "{}"],
+    ["version 0", '{"schemaVersion": 0}'],
+    ["an array", "[]"],
+  ])("is refused: %s", (_copy, text) => {
+    expect(loadStoredPlan(storageHolding(text)).status).toBe("refused");
   });
 });
 
@@ -95,25 +89,24 @@ describe("a change to the stored plan", () => {
   });
 });
 
-describe("loading a stored plan", () => {
-  test("with nothing stored finds none", () => {
+describe("a browser with nothing stored", () => {
+  test("has no stored plan", () => {
     expect(loadStoredPlan(memoryStorage())).toEqual({ status: "none" });
   });
+});
 
+describe("a refused copy", () => {
   test.each([
     ["can't be read", '{"schemaVersion": 1, "plan": '],
     [
       "fails validation",
       JSON.stringify({ ...exampleStoredPlan, passphraseKey: "" }),
     ],
-  ])(
-    "refuses a stored copy that %s and leaves it untouched",
-    (_reason, text) => {
-      const storage = storageHolding(text);
-      expect(loadStoredPlan(storage).status).toBe("refused");
-      expect(storage.text).toBe(text);
-    },
-  );
+  ])("is left as it was when it %s", (_reason, text) => {
+    const storage = storageHolding(text);
+    expect(loadStoredPlan(storage).status).toBe("refused");
+    expect(storage.text).toBe(text);
+  });
 });
 
 // A browser's local storage, holding this text as the stored plan.

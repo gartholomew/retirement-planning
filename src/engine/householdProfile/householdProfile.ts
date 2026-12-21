@@ -39,26 +39,6 @@ export interface Person {
   employerShares: EmployerShares | null;
 }
 
-/** An account with contribution room. */
-interface RegisteredAccount {
-  /** At the balance date. */
-  balance: number;
-  /** Contribution room left at the balance date. */
-  roomLeft: number;
-}
-
-interface NonRegisteredAccount {
-  /** Its value at the balance date, cash included. */
-  balance: number;
-  /** What was paid in, as the statement shows it. */
-  bookValue: number;
-}
-
-interface EmployerShares {
-  /** The year of the most recent purchase. */
-  purchaseYear: number;
-}
-
 export interface Mortgage extends InterestTerms {
   /** Principal and interest, each payment. */
   regularPayment: number;
@@ -102,6 +82,26 @@ export const householdProfileSchema = householdSchemaOf(false).extend({
 });
 
 export const householdDraftSchema = householdSchemaOf(true);
+
+/** An account with contribution room. */
+interface RegisteredAccount {
+  /** At the balance date. */
+  balance: number;
+  /** Contribution room left at the balance date. */
+  roomLeft: number;
+}
+
+interface NonRegisteredAccount {
+  /** Its value at the balance date, cash included. */
+  balance: number;
+  /** What was paid in, as the statement shows it. */
+  bookValue: number;
+}
+
+interface EmployerShares {
+  /** The year of the most recent purchase. */
+  purchaseYear: number;
+}
 
 /** `T` as it's entered: every number and month may be blank, as null. */
 type Draft<T> = T extends number | YearMonth
