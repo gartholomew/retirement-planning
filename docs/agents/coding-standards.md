@@ -12,11 +12,13 @@ A name answers "what?" on its own, in words a reader already knows, even where t
 
 A rename retires the old word, and narrowing a glossary entry retires the meaning it drops: once `AccountFlows` became `AccountYear`, no name kept "flows", and once "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
-A function that carries out a step is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`. Any other function is named with a noun for the value it returns: `deathsOf`, `storedPlanOf`, `exampleStoredPlanWith`.
+A function that carries out a step is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`. Any other function is named with a noun for the value it returns: `deathsOf`, `storedPlanOf`, `exampleStoredPlanWith`. The noun says what sets the result apart from the input, so a function that fills in, checks or reshapes its input carries out a step: `resolvePersonBlanks`, not `personOf`.
 
 A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
 A type's parts follow the glossary's. A glossary concept cut out of a bigger type is a part that type is missing, so the type gets it as a field: `Levers` began as a `Pick` of three `Scenario` fields, and is now `Scenario`'s `levers`.
+
+Fields that keep travelling together get a type of their own, even when the glossary has no concept for them: a mortgage's balance, rate and payments per year are `InterestTerms`. Such a type groups code, not a concept of the product, so it gets no glossary entry.
 
 ## Modules and imports
 
@@ -29,6 +31,8 @@ A helper, or test data, stays in the file that uses it until a second file needs
 Values that only happen to match are each written out, and share a constant only when they're the same thing: inflation and wage growth both run from 0% to 6% today, but each is a different assumption's limit and can change on its own.
 
 The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps. Screen code draws what a person can see, so the e2e tests reach it through the screen. Code a screen uses whose behaviour the screen can't show, such as `keepOneRequestInFlight`, goes in a module of its own, so its tests have an interface to go through.
+
+A long file is a smell to check, not a fault by itself. Past about 300 lines, review asks whether the file does one job, reads top-down and repeats nothing. A file doing several jobs splits into one file per job, as the household draft check split into its check, the rules for entered values, and the blanks it fills.
 
 ## Order within a file
 
@@ -78,7 +82,7 @@ Styling and theming follow MUI's guides for Material UI 9: `.claude/skills/mater
 
 Comments say why: the rule, the constraint, the surprise. A doc comment adds what its name can't say.
 
-Comments use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it. Each sentence makes one claim and reads without the line above it. A comment quotes the on-screen text it names, such as "Next" or "Review", so the label reads as a label and not as a word in the sentence.
+Comments are written for a reader who has only the file, never the issue, pull request or conversation behind it. They use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it. Each sentence makes one claim and reads without the line above it, leaving nothing for the reader to fill in: "once there are no refusals", not "once there are none". A comment quotes the on-screen text it names, such as "Next" or "Review", so the label reads as a label and not as a word in the sentence.
 
 A comment's claim holds for every input the code beside it accepts. In a stack, each layer's comments describe the code in that layer.
 
