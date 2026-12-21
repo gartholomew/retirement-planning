@@ -23,9 +23,9 @@ export async function derivePassphraseKey(
 ): Promise<PassphraseKey> {
   const passphraseBytes = await crypto.subtle.importKey(
     "raw",
-    // A device may type an accented letter as one character or as a letter and an accent, and a space as a no-break
-    // space. RFC 8265's rules for passwords turn each into the same characters: every non-ASCII space becomes a plain
-    // space, then NFC. https://www.rfc-editor.org/rfc/rfc8265#section-4.2.2
+    // A device may type an accented letter as one character or as a letter and an accent. A device may type a space as
+    // a no-break space. Two steps of RFC 8265's OpaqueString profile give both the same characters: every non-ASCII
+    // space becomes a plain space, then NFC. https://www.rfc-editor.org/rfc/rfc8265#section-4.2.2
     new TextEncoder().encode(
       passphrase.replaceAll(/\p{Zs}/gu, " ").normalize("NFC"),
     ),
@@ -57,15 +57,14 @@ export async function makePlanLink(
     sharedAt,
     plan,
   };
-  const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
   const header = [
     LINK_VERSION,
     ITERATIONS,
     passphraseKey.salt,
-    encodeBase64url(iv),
+    encodeBase64url(crypto.getRandomValues(new Uint8Array(IV_BYTES))),
   ].join(".");
   const ciphertext = await crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData: new TextEncoder().encode(header) },
+    aesGcmParams(header),
     await importAesKey(passphraseKey),
     await compress(JSON.stringify(contents)),
   );
@@ -86,26 +85,21 @@ export async function openPlanLink(
   if (Number(unreadParts[0]) > LINK_VERSION) return { status: "newer" };
   const parts = planLinkPartsSchema.safeParse(unreadParts);
   if (!parts.success) return { status: "damaged" };
-  const [, , salt, iv, ciphertext] = parts.data;
+  const [, , salt, , ciphertext] = parts.data;
   const passphraseKey = await passphraseKeyFor(
     salt,
     storedPassphraseKey,
     passphrase,
   );
   if (!passphraseKey) return { status: "passphraseNeeded" };
-  // The stored passphrase key is the key for the link's salt, so a link it can't read is damaged. A typed passphrase
-  // that decrypts contents that can't be read is reported like one that doesn't decrypt them: AES-GCM doesn't commit
-  // to its key, so a link can be crafted to decrypt under many guessed passphrases at once, and telling the two apart
-  // would say whether the typed passphrase was one of them.
+  // A link the stored passphrase key can't read is damaged, since that key is the key for the link's salt. A typed
+  // passphrase gets the same status whether it doesn't decrypt the contents or decrypts contents that can't be read.
+  // AES-GCM lets a link be crafted to decrypt under many guessed passphrases at once. A status of its own for contents
+  // that can't be read would tell whoever crafted the link that the typed passphrase was one of their guesses.
   const unreadableStatus =
     passphraseKey === storedPassphraseKey ? "damaged" : "wrongPassphrase";
   const header = parts.data.slice(0, -1).join(".");
-  const compressedContents = await decrypt(
-    passphraseKey,
-    header,
-    iv,
-    ciphertext,
-  );
+  const compressedContents = await decrypt(passphraseKey, header, ciphertext);
   if (!compressedContents) return { status: unreadableStatus };
   const contents = planLinkContentsSchema.safeParse(
     await readContents(compressedContents),
@@ -142,24 +136,15 @@ async function passphraseKeyFor(
   return derivePassphraseKey(passphrase, salt);
 }
 
-/**
- * Decrypts the link's contents, still compressed, or returns null when the key doesn't decrypt them. The header is every
- * part of the link before its contents, and AES-GCM checks it along with them, so a link whose link version,
- * iterations, salt or IV were changed doesn't decrypt.
- */
+/** Decrypts the link's contents, still compressed, or returns null when the key doesn't decrypt them. */
 async function decrypt(
   passphraseKey: PassphraseKey,
   header: string,
-  iv: string,
   ciphertext: string,
 ): Promise<ArrayBuffer | null> {
   return crypto.subtle
     .decrypt(
-      {
-        name: "AES-GCM",
-        iv: decodeBase64url(iv),
-        additionalData: new TextEncoder().encode(header),
-      },
+      aesGcmParams(header),
       await importAesKey(passphraseKey),
       decodeBase64url(ciphertext),
     )
@@ -175,6 +160,16 @@ async function readContents(compressedContents: ArrayBuffer): Promise<unknown> {
     return undefined;
   }
 }
+
+/**
+ * AES-GCM's settings for a link with this header. A link's header is every part before its contents. The header's last
+ * part is the IV. AES-GCM checks the header along with the contents, so a link with any part changed doesn't decrypt.
+ */
+const aesGcmParams = (header: string): AesGcmParams => ({
+  name: "AES-GCM",
+  iv: decodeBase64url(header.slice(header.lastIndexOf(".") + 1)),
+  additionalData: new TextEncoder().encode(header),
+});
 
 const importAesKey = ({ key }: PassphraseKey) =>
   crypto.subtle.importKey("raw", decodeBase64url(key), "AES-GCM", false, [

@@ -27,8 +27,8 @@ export const planLinkPartsSchema = z.tuple([
   // passphrase key's salt. Decoding ignores the spare bits in the last character, so other spellings of the same bytes
   // exist.
   z
-    // A refinement runs even after a failed check unless that check aborts, and decoding throws on text that isn't
-    // base64url.
+    // Stops at text that isn't base64url, since decoding such text can throw. Without the abort, the refinement below
+    // would run after a failed check too.
     .base64url({ abort: true })
     .length(base64urlLength(SALT_BYTES))
     .refine((salt) => encodeBase64url(decodeBase64url(salt)) === salt),

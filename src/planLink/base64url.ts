@@ -7,7 +7,7 @@ export const encodeBase64url = (bytes: Uint8Array) =>
     .replaceAll("/", "_")
     .replaceAll("=", "");
 
-/** The bytes this base64url spells. It throws on text that isn't base64url. */
+/** The bytes this base64url spells. It can throw on text that isn't base64url. */
 export const decodeBase64url = (base64url: string) =>
   Uint8Array.from(
     atob(base64url.replaceAll("-", "+").replaceAll("_", "/")),

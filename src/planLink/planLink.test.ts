@@ -17,11 +17,19 @@ const exampleLink = await makePlanLink(
   passphraseKey,
   sharedAt,
 );
+// A share time before 1970, which no link holds, so the passphrase decrypts this link's contents but they can't be
+// read.
+const linkWithUnreadableContents = await makePlanLink(
+  exampleStoredPlan.plan,
+  passphraseKey,
+  -1,
+);
 
 // One fictional plan link for each link version, with the passphrase that opens it. Version 1's passphrase types "é"
-// as "e" and a combining acute accent, and one space as a no-break space, so it opens only while passphrases are
-// prepared as version 1 links need. Its contents were encrypted with every part before them as AES-GCM's additional
-// data, so it opens only while a link's header is checked that way.
+// as "e" and a combining acute accent, a space as a no-break space, and "fi" as the ligature "ﬁ". NFC keeps the
+// ligature, where NFKC would turn it into "f" and "i". Version 1's fixture opens only while a passphrase's non-ASCII
+// spaces become plain spaces and NFC applies after. Version 1's fixture also opens only while AES-GCM checks a link's
+// header, since its contents were encrypted with every part before them as AES-GCM's additional data.
 const fixtures = import.meta.glob<{ passphrase: string; link: string }>(
   "/src/planLink/versions/*/fixture.json",
   { eager: true, import: "default" },
@@ -48,8 +56,9 @@ describe("a passphrase key", () => {
   test.each([
     // "é" as one character, then as "e" and a combining acute accent.
     ["accented letters", "caf\u00e9 au lait", "cafe\u0301 au lait"],
-    // A plain space, then a no-break space, which a Mac types with Option-Space.
-    ["spaces", "caf\u00e9 au lait", "caf\u00e9\u00a0au lait"],
+    // Plain spaces, then a no-break space, which a Mac types with Option-Space, and an ideographic space, which a
+    // Japanese keyboard types.
+    ["spaces", "caf\u00e9 au lait", "caf\u00e9\u00a0au\u3000lait"],
   ])(
     "is the same whichever way the passphrase's %s were typed",
     async (_case, typedOneWay, typedAnotherWay) => {
@@ -129,6 +138,8 @@ describe("a plan link", () => {
     ["a wrong passphrase", exampleLink, "another passphrase"],
     // Eight characters, so what's left still reads as base64url.
     ["a link cut short", exampleLink.slice(0, -8), passphrase],
+    // The typed passphrase decrypts these contents, and the status mustn't say so.
+    ["contents that can't be read", linkWithUnreadableContents, passphrase],
   ])(
     "is refused as a wrong passphrase or incomplete link: %s",
     async (_case, link, passphraseTyped) => {
@@ -137,14 +148,6 @@ describe("a plan link", () => {
       });
     },
   );
-
-  test("is refused as a wrong passphrase or incomplete link when the typed passphrase decrypts contents that can't be read", async () => {
-    // A share time before 1970, which no link holds.
-    const link = await makePlanLink(exampleStoredPlan.plan, passphraseKey, -1);
-    expect(await openPlanLink(link, null, passphrase)).toEqual({
-      status: "wrongPassphrase",
-    });
-  });
 
   test.each([
     [
@@ -155,25 +158,17 @@ describe("a plan link", () => {
     ["with a character no link holds", `${exampleLink}*`, null],
     [
       "with its salt cut short",
-      exampleLink
-        .split(".")
-        .map((part, i) => (i === 2 ? part.slice(4) : part))
-        .join("."),
+      exampleLinkWithSalt((salt) => salt.slice(4)),
       null,
     ],
-    // A salt's last character carries four spare bits, which decoding ignores, so the next character spells the same
-    // salt.
+    // Decoding ignores the four spare bits in a salt's last character, so the next character spells the same salt.
     [
       "with its salt spelled another way",
-      exampleLink
-        .split(".")
-        .map((part, i) =>
-          i === 2
-            ? part.slice(0, -1) +
-              String.fromCharCode(part.charCodeAt(part.length - 1) + 1)
-            : part,
-        )
-        .join("."),
+      exampleLinkWithSalt(
+        (salt) =>
+          salt.slice(0, -1) +
+          String.fromCharCode(salt.charCodeAt(salt.length - 1) + 1),
+      ),
       null,
     ],
     // A link records the iterations its key was derived with, and a version 1 link is always derived with 600,000.
@@ -186,6 +181,11 @@ describe("a plan link", () => {
     [
       "cut short, opened with this browser's stored passphrase key",
       exampleLink.slice(0, -8),
+      passphraseKey,
+    ],
+    [
+      "with contents that can't be read, opened with this browser's stored passphrase key",
+      linkWithUnreadableContents,
       passphraseKey,
     ],
   ])("is refused as damaged: %s", async (_case, link, storedPassphraseKey) => {
@@ -210,3 +210,11 @@ describe("a plan link", () => {
     });
   });
 });
+
+/** The example link with its salt replaced by what `changeSalt` makes of it. */
+function exampleLinkWithSalt(changeSalt: (salt: string) => string) {
+  return exampleLink
+    .split(".")
+    .map((part, i) => (i === 2 ? changeSalt(part) : part))
+    .join(".");
+}
