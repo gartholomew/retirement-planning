@@ -10,8 +10,6 @@
   "ignoreDependencies": [
     // Chosen for the charts, which no screen draws yet.
     "@mui/x-charts",
-    // The bundled QR generator, for the QR code no screen shows yet.
-    "qrcode-generator",
   ],
   // A configuration hint, such as an entry in ignoreDependencies that's no longer needed, fails the check.
   "treatConfigHintsAsErrors": true,

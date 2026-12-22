@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type { PassphraseKey, Plan, StoredPlan } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
+import { PlanLinkQrCode } from "@/ui/PlanLinkQrCode";
 import { SharingStatusBox } from "@/ui/SharingStatusBox";
 import { useStartOfToday } from "@/ui/startOfDay";
 import { useIsPhone } from "@/ui/useIsPhone";
@@ -17,8 +18,8 @@ import { useIsPhone } from "@/ui/useIsPhone";
  * changed since. Below that, it asks for the plan passphrase until one is set, then shows the plan link and the ways to
  * share it.
  */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: the panel offers the link as text only,
-// and nothing protects the browser's storage; add the QR code and storage protection.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: nothing protects the browser's storage; ask
+// the browser to protect it when setup finishes and each time the plan is shared.
 export function SharePanel({
   open,
   onClose,
@@ -30,7 +31,7 @@ export function SharePanel({
   onClose: () => void;
   storedPlan: StoredPlan;
   onPassphraseSet: (passphraseKey: PassphraseKey) => void;
-  /** Called each time the plan link is copied or sent, with the plan the link carries. */
+  /** Called each time the plan link is copied or sent, or its QR code is shown, with the plan the link carries. */
   onShare: (sharedPlan: Plan) => void;
 }) {
   const { plan, passphraseKey } = storedPlan;
@@ -206,6 +207,7 @@ function PlanLinkSection({
   };
   return (
     <>
+      <PlanLinkQrCode key={planLink} planLink={planLink} onShow={onShare} />
       <TextField
         label="Plan link"
         size="small"

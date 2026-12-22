@@ -103,7 +103,7 @@ A link that carries a plan, locked with the plan passphrase. It is how a plan mo
 _Avoid_: Household link, share link, save file, export, backup
 
 **Last share**:
-When the plan was last shared, by copying or sending its plan link, and the plan as it was then. For a plan opened from a plan link, that's when the link was made.
+When the plan was last shared, by copying or sending its plan link or showing its QR code, and the plan as it was then. For a plan opened from a plan link, that's when the link was made.
 _Avoid_: Last backup, last export
 
 **Unshared change**:
