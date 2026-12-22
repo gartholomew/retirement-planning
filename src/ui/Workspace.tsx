@@ -73,6 +73,7 @@ export function Workspace({
         <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
           {selectedScenario && (
             <ScenarioTabs
+              householdProfile={householdProfile}
               scenarios={scenarios}
               selectedScenario={selectedScenario}
               onSelect={setSelectedScenarioId}
