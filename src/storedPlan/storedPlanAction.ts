@@ -6,11 +6,16 @@ import {
   applyScenarioAction,
   type ScenarioAction,
 } from "@/storedPlan/scenarioAction";
+import {
+  applySharingAction,
+  type SharingAction,
+} from "@/storedPlan/sharingAction";
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
-// New ids and the clock's month come in the action, so the same action on the same stored plan always gives the same result.
-export type StoredPlanAction = HouseholdAction | ScenarioAction;
+// New ids, the clock's month and a new passphrase key come in the action, so the same action on the same stored plan
+// always gives the same result.
+export type StoredPlanAction = HouseholdAction | ScenarioAction | SharingAction;
 
 /** The stored plan after an action. It ignores an action that would leave the stored plan refused, so the next load always opens it. */
 export function applyStoredPlanAction(
@@ -42,5 +47,7 @@ function storedPlanAfter(
     case "scenarioDuplicated":
     case "scenarioDeleted":
       return applyScenarioAction(storedPlan, action);
+    case "passphraseSet":
+      return applySharingAction(storedPlan, action);
   }
 }

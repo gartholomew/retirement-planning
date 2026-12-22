@@ -142,13 +142,16 @@ async function decrypt(
   header: string,
   ciphertext: string,
 ): Promise<ArrayBuffer | null> {
-  return crypto.subtle
-    .decrypt(
+  const aesKey = await importAesKey(passphraseKey);
+  try {
+    return await crypto.subtle.decrypt(
       aesGcmParams(header),
-      await importAesKey(passphraseKey),
+      aesKey,
       decodeBase64url(ciphertext),
-    )
-    .catch(() => null);
+    );
+  } catch {
+    return null;
+  }
 }
 
 /** Decompresses the link's contents and reads them as JSON, or returns undefined when they can't be read. */

@@ -3,6 +3,7 @@ import eslintReact from "@eslint-react/eslint-plugin";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y-x";
+import promise from "eslint-plugin-promise";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
@@ -82,7 +83,7 @@ export default defineConfig([
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
     ],
-    plugins: { "@eslint-community/eslint-comments": comments },
+    plugins: { "@eslint-community/eslint-comments": comments, promise },
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -105,6 +106,8 @@ export default defineConfig([
       ],
       "no-restricted-syntax": ["error", zodConfigCall],
       "no-nested-ternary": "error",
+      // Strict, so `await x.then()` in a function is refused too. The rule never checks code outside functions.
+      "promise/prefer-await-to-then": ["error", { strict: true }],
     },
   },
   {
