@@ -31,28 +31,53 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: base-1, args: "--workers=2" }
-          - { name: base-2, args: "--workers=2" }
-          - { name: base-3, args: "--workers=2" }
-          - { name: w4-1, args: "--workers=4" }
-          - { name: w4-2, args: "--workers=4" }
-          - { name: w4fp-1, args: "--workers=4 --fully-parallel" }
-          - { name: w4fp-2, args: "--workers=4 --fully-parallel" }
-          - { name: w4fp-3, args: "--workers=4 --fully-parallel" }
-          - { name: notrace-1, args: "--workers=2 --trace=off" }
-          - { name: notrace-2, args: "--workers=2 --trace=off" }
-          - { name: reuse-1, args: "--workers=2", reuse: "1" }
-          - { name: reuse-2, args: "--workers=2", reuse: "1" }
-          - { name: all-1, args: "--workers=4 --fully-parallel", reuse: "1" }
-          - { name: all-2, args: "--workers=4 --fully-parallel", reuse: "1" }
-          # Each engine in a job of its own, installing only that browser.
-          - name: engine-chromium
-            args: "--workers=4 --fully-parallel --project=chromium*"
-            reuse: "1"
+          - name: 4jobs-w4fp-chromium-1
+            args: "--workers=4 --fully-parallel --project='chromium'"
             browsers: chromium
-          - name: engine-firefox
-            args: "--workers=4 --fully-parallel --project=firefox*"
-            reuse: "1"
+          - name: 4jobs-w4fp-chromium-2
+            args: "--workers=4 --fully-parallel --project='chromium'"
+            browsers: chromium
+          - name: 4jobs-w2fp-chromium
+            args: "--workers=2 --fully-parallel --project='chromium'"
+            browsers: chromium
+          - name: 4jobs-w4fp-firefox-1
+            args: "--workers=4 --fully-parallel --project='firefox'"
+            browsers: firefox
+          - name: 4jobs-w4fp-firefox-2
+            args: "--workers=4 --fully-parallel --project='firefox'"
+            browsers: firefox
+          - name: 4jobs-w2fp-firefox
+            args: "--workers=2 --fully-parallel --project='firefox'"
+            browsers: firefox
+          - name: 4jobs-w4fp-chromium-phone-1
+            args: "--workers=4 --fully-parallel --project='chromium phone'"
+            browsers: chromium
+          - name: 4jobs-w4fp-chromium-phone-2
+            args: "--workers=4 --fully-parallel --project='chromium phone'"
+            browsers: chromium
+          - name: 4jobs-w2fp-chromium-phone
+            args: "--workers=2 --fully-parallel --project='chromium phone'"
+            browsers: chromium
+          - name: 4jobs-w4fp-firefox-phone-1
+            args: "--workers=4 --fully-parallel --project='firefox phone'"
+            browsers: firefox
+          - name: 4jobs-w4fp-firefox-phone-2
+            args: "--workers=4 --fully-parallel --project='firefox phone'"
+            browsers: firefox
+          - name: 4jobs-w2fp-firefox-phone
+            args: "--workers=2 --fully-parallel --project='firefox phone'"
+            browsers: firefox
+          - name: 2jobs-w4fp-chromium-1
+            args: "--workers=4 --fully-parallel --project='chromium*'"
+            browsers: chromium
+          - name: 2jobs-w4fp-chromium-2
+            args: "--workers=4 --fully-parallel --project='chromium*'"
+            browsers: chromium
+          - name: 2jobs-w4fp-firefox-1
+            args: "--workers=4 --fully-parallel --project='firefox*'"
+            browsers: firefox
+          - name: 2jobs-w4fp-firefox-2
+            args: "--workers=4 --fully-parallel --project='firefox*'"
             browsers: firefox
     steps:
       - uses: actions/checkout@v7
@@ -63,7 +88,7 @@ jobs:
       - run: npm ci
       - run: nproc && free -g
       - name: Install the browsers
-        run: npx playwright install --with-deps --only-shell ${{ matrix.browsers || 'chromium firefox' }}
+        run: npx playwright install --only-shell ${{ matrix.browsers }}
       - uses: actions/download-artifact@v8
         with:
           name: image
@@ -72,7 +97,8 @@ jobs:
       - name: Run the e2e tests
         run: npx playwright test ${{ matrix.args }} --reporter=dot,json
         env:
-          SPIKE_REUSE: ${{ matrix.reuse }}
+          SPIKE_REUSE: "1"
+          SPIKE_FINISH: "1"
           PLAYWRIGHT_JSON_OUTPUT_NAME: report.json
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

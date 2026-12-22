@@ -90,6 +90,12 @@ export async function expectAccessible(page: Page) {
 
 // Waits until every animation but a looping one has finished. A looping animation never ends.
 export async function waitForAnimations(page: Page) {
+  if (process.env.SPIKE_FINISH)
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations())
+        if (animation.effect?.getTiming().iterations !== Infinity)
+          animation.finish();
+    });
   await page.waitForFunction(() =>
     document
       .getAnimations()
