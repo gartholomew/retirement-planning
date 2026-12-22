@@ -121,8 +121,8 @@ function PassphraseForm({
     >
       <Stack spacing={2}>
         <Typography variant="body2" color="textSecondary">
-          Links are locked with a passphrase. New devices ask for it the first
-          time they open a link. Keep it in a password manager.
+          We'll need this passphrase to open the plan on another device. Save it
+          in a password manager.
         </Typography>
         <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
           <TextField
