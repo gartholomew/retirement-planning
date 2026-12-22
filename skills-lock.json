@@ -1,5 +1,14 @@
 {
   "skills": {
+    "humanizer": {
+      "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b",
+      "computedHash": "efea881ac3153eaea91888b719c7f1098c2704d88edfd7387d0c82c6932efd12",
+      "installMode": "copy",
+      "ref": "main",
+      "skillPath": "skills/humanizer/SKILL.md",
+      "source": "blader/humanizer",
+      "sourceType": "github"
+    },
     "material-ui-styling": {
       "commit": "c513a5f9833cd9caa8f0f203e2e5cdfd776e0e71",
       "computedHash": "de001e8b94d49dc4e733fecbaf48dd0755821d04821326a9c069af29df5b0495",

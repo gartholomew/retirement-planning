@@ -2,25 +2,29 @@
 
 How the planner's on-screen text reads: headings, labels, help text, buttons, status lines and refusal messages. Draft copy this way, so review is about substance, and review checks every string a change adds or edits against it.
 
+## Drafting
+
+Call the Skill tool with `humanizer` on every string a change adds or edits, wording copied from the spec included. The skill makes the text read naturally. This file holds what the skill can't know about the planner, and wins where the two disagree. The skill lets a rewrite add facts, but every figure and claim on screen comes from the spec or a cited source.
+
 ## Voice
 
 The household speaks as "we" and "us": "When can each of us stop working". Headings say "the household". The planner calls itself "the planner", or the sentence has no subject.
 
 ## Help text
 
-Help text is short and plain: what the field needs, and nothing the screen can do without. Leave out what the planner doesn't model ("The home's value isn't asked") and asides that need context to make sense.
+Help text says what the field needs, and nothing the screen can do without. Leave out what the planner doesn't model ("The home's value isn't asked") and asides that need context to make sense.
 
 Use the terms on the household's own documents, such as "available RRSP contribution room", "book value" and "Annual gross pay". Link the CRA or Service Canada page a figure comes from.
 
-Write plain sentences. A colon joining an explanation to a statement ("The price isn't asked: …") or a trailing ", and X happens" clause reads as machine-written.
+Rewrite two machine-written habits the skill doesn't list: a colon joining an explanation to a statement ("The price isn't asked: …"), and a trailing ", and X happens" clause.
 
 ## Sources
 
-A default's source is a citation, not help text, so the Help text rules don't shorten it. It gives the reasoning that turns the source into the default, with its page numbers and arithmetic. It names each document the reasoning rests on by publisher, title and year, with a link. Nothing is cut to make a source shorter.
+A default's source is a citation, not help text, so neither the skill nor the Help text rules shorten it. It gives the reasoning that turns the source into the default, with its page numbers and arithmetic. It names each document the reasoning rests on by publisher, title and year, with a link. Nothing is cut to make a source shorter.
 
 ## Labels
 
-A label is as short as it can be: "Passphrase", not "Household passphrase". A screen carries only the sentences it needs, so cut lines like "Scan with the phone's camera" or one restating what a link does.
+A label is as short as it can be: "Passphrase", not "Household passphrase".
 
 ## Status
 
