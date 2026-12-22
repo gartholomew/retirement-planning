@@ -229,9 +229,11 @@ test.describe("the status chip", () => {
   test("counts the changes since the last share", async ({ page }) => {
     await sharePlan(page);
     await saveMoreScenarios(page, 2);
-    await expect(
-      statusChip(page, "Shared today · 2 changes since"),
-    ).toBeVisible();
+    // Once there are unshared changes, a phone's chip leaves out the last share, so the scenario tabs have room.
+    const status = isPhone(page)
+      ? "2 unshared changes"
+      : "Shared today · 2 changes since";
+    await expect(statusChip(page, status)).toBeVisible();
   });
 
   test("counts nothing once a change is undone", async ({ page }) => {

@@ -2,16 +2,15 @@ import CloseIcon from "@mui/icons-material/Close";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
-import type { Theme } from "@mui/material/styles";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import useMediaQuery from "@mui/material/useMediaQuery";
 import { useEffect, useState } from "react";
 import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type { PassphraseKey, Plan, StoredPlan } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { SharingStatusChip } from "@/ui/SharingStatusChip";
 import { useStartOfToday } from "@/ui/startOfDay";
+import { useIsPhone } from "@/ui/useIsPhone";
 
 /**
  * The sharing status chip, and the "Share the plan" panel it opens: a side panel, or a bottom sheet on a phone. The
@@ -33,7 +32,7 @@ export function PlanSharing({
   const { plan, passphraseKey } = storedPlan;
   const [panelOpen, setPanelOpen] = useState(false);
   const [derivingKey, setDerivingKey] = useState(false);
-  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
+  const isPhone = useIsPhone();
   const closePanel = () => {
     setPanelOpen(false);
   };
