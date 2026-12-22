@@ -1,0 +1,189 @@
+import type { Page } from "@playwright/test";
+import {
+  expect,
+  expectAccessible,
+  isPhone,
+  setUpHousehold,
+  test,
+} from "@e2e/fixtures";
+
+// Setting up the household starts it with one scenario, "Scenario 1".
+test.beforeEach(async ({ page }) => {
+  await setUpHousehold(page);
+});
+
+test.describe("the scenario tabs", () => {
+  test.skip(
+    ({ page }) => isPhone(page),
+    "On a phone, the levers' open bottom sheet covers the tabs.",
+  );
+
+  test("show each scenario's own levers, after a reload too", async ({
+    page,
+  }) => {
+    const spending = retirementSpending(page).getByRole("textbox");
+    await spending.fill("60000");
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await expect(spending).toHaveValue("$60,000");
+    await spending.fill("72000");
+    await scenarioTab(page, "Scenario 1").click();
+    await expect(spending).toHaveValue("$60,000");
+
+    await page.reload();
+    await expect(spending).toHaveValue("$60,000");
+    await scenarioTab(page, "Scenario 1 (copy)").click();
+    await expect(spending).toHaveValue("$72,000");
+  });
+
+  test("leave a refused value behind when another scenario is selected", async ({
+    page,
+  }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    const investmentReturn = page.getByRole("group", {
+      name: "Investment return",
+    });
+    for (const field of [retirementSpending(page), investmentReturn]) {
+      await field.getByRole("textbox").fill("");
+      await expect(field.getByText("Enter a number")).toBeVisible();
+    }
+    await scenarioTab(page, "Scenario 1").click();
+    for (const field of [retirementSpending(page), investmentReturn])
+      await expect(field.getByText("Enter a number")).toBeHidden();
+  });
+
+  test("keep a group of levers folded when another scenario is selected", async ({
+    page,
+  }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    const assumptions = page.getByRole("button", { name: "Assumptions" });
+    await assumptions.click();
+    await scenarioTab(page, "Scenario 1").click();
+    await expect(assumptions).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+test.describe("a scenario tab's menu", () => {
+  test("opens from the arrow of a tab that isn't selected", async ({
+    page,
+  }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await openTabMenu(page, "Scenario 1");
+    await expect(page.getByRole("menu")).toBeVisible();
+  });
+
+  test("selects the scenario whose arrow opened it", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await openTabMenu(page, "Scenario 1");
+    await page.keyboard.press("Escape");
+    await expect(selectedTab(page)).toHaveText("Scenario 1");
+  });
+
+  test("opens from the keyboard, on the selected tab", async ({ page }) => {
+    await scenarioTab(page, "Scenario 1").press("Enter");
+    await expect(page.getByRole("menu")).toBeVisible();
+  });
+
+  test("duplicates the scenario", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await expectAccessible(page);
+
+    await page.reload();
+    await expect(page.getByRole("tab")).toHaveText([
+      "Scenario 1",
+      "Scenario 1 (copy)",
+    ]);
+  });
+
+  test("switches to the scenario's copy", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await expect(selectedTab(page)).toHaveText("Scenario 1 (copy)");
+    await expect(selectedTab(page)).toBeFocused();
+  });
+
+  test("makes one copy from a double-click", async ({ page }) => {
+    await openTabMenu(page, "Scenario 1");
+    await page.getByRole("menuitem", { name: "Duplicate" }).dblclick();
+    await expect(page.getByRole("tab")).toHaveText([
+      "Scenario 1",
+      "Scenario 1 (copy)",
+    ]);
+  });
+
+  test("asks before it deletes the scenario", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await expect(
+      page.getByRole("dialog", { name: 'Delete "Scenario 1"?' }),
+    ).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("leaves the scenario when its deletion is cancelled", async ({
+    page,
+  }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("tab")).toHaveText([
+      "Scenario 1",
+      "Scenario 1 (copy)",
+    ]);
+  });
+
+  test("deletes the scenario", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(page.getByRole("tab")).toHaveText(["Scenario 1 (copy)"]);
+
+    await page.reload();
+    await expect(page.getByRole("tab")).toHaveText(["Scenario 1 (copy)"]);
+  });
+
+  test("switches to the scenario after the deleted one", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(selectedTab(page)).toHaveText("Scenario 1 (copy)");
+    await expect(selectedTab(page)).toBeFocused();
+  });
+
+  test("switches to the scenario before the deleted one when none comes after it", async ({
+    page,
+  }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromTabMenu(page, "Scenario 1 (copy)", "Delete…");
+    await page.getByRole("button", { name: "Delete" }).click();
+    await expect(selectedTab(page)).toHaveText("Scenario 1");
+  });
+
+  test("doesn't delete the only scenario", async ({ page }) => {
+    await openTabMenu(page, "Scenario 1");
+    await expect(
+      page.getByRole("menuitem", { name: "Delete…" }),
+    ).toBeDisabled();
+  });
+});
+
+const scenarioTab = (page: Page, name: string) =>
+  page.getByRole("tab", { name, exact: true });
+
+const selectedTab = (page: Page) => page.getByRole("tab", { selected: true });
+
+const retirementSpending = (page: Page) =>
+  page.getByRole("group", { name: "Retirement spending" });
+
+// Opens a tab's menu from its arrow, the only picture in the tab.
+async function openTabMenu(page: Page, scenarioName: string) {
+  await scenarioTab(page, scenarioName).locator("svg").click();
+}
+
+async function chooseFromTabMenu(
+  page: Page,
+  scenarioName: string,
+  menuItem: string,
+) {
+  await openTabMenu(page, scenarioName);
+  await page.getByRole("menuitem", { name: menuItem }).click();
+}

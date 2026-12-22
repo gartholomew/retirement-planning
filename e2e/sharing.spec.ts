@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, isPhone, test } from "@e2e/fixtures";
+import {
+  expect,
+  expectAccessible,
+  isPhone,
+  setUpHousehold,
+  test,
+} from "@e2e/fixtures";
 
 // Chrome lets the tab in use write to the clipboard, but Playwright's Chromium asks. Firefox has no such permission.
 test.beforeEach(async ({ context, browserName }) => {
@@ -244,29 +250,4 @@ async function openPanelWithPlanLink(
 async function openSharePanel(page: Page) {
   await page.getByRole("button", { name: "Not shared yet" }).click();
   return page.getByRole("dialog", { name: "Share the plan" });
-}
-
-// Sets up a fictional household with only what setup requires, up to its workspace.
-async function setUpHousehold(page: Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Set up the household" }).click();
-  for (const [heading, name] of [
-    ["First person", "Alex"],
-    ["Second person", "Sam"],
-  ] as const) {
-    await page
-      .getByRole("group", { name: heading })
-      .getByLabel("First name or nickname")
-      .fill(name);
-    const person = page.getByRole("group", { name });
-    await person.getByRole("spinbutton", { name: "Month" }).click();
-    await page.keyboard.type("031985");
-    await person.getByLabel("Annual gross pay").fill("72000");
-  }
-  await page.getByRole("button", { name: "Next" }).click();
-  await page
-    .getByLabel("Household spending per year, while working")
-    .fill("56000");
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Open the workspace" }).click();
 }

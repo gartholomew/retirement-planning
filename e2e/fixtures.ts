@@ -20,6 +20,31 @@ export const test = base.extend({
 // Below MUI's md breakpoint, 900px, where the screens change their layout for a phone.
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;
 
+// Sets up a fictional household with only what setup requires, up to its workspace.
+export async function setUpHousehold(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Set up the household" }).click();
+  for (const [heading, name] of [
+    ["First person", "Alex"],
+    ["Second person", "Sam"],
+  ] as const) {
+    await page
+      .getByRole("group", { name: heading })
+      .getByLabel("First name or nickname")
+      .fill(name);
+    const person = page.getByRole("group", { name });
+    await person.getByRole("spinbutton", { name: "Month" }).click();
+    await page.keyboard.type("031985");
+    await person.getByLabel("Annual gross pay").fill("72000");
+  }
+  await page.getByRole("button", { name: "Next" }).click();
+  await page
+    .getByLabel("Household spending per year, while working")
+    .fill("56000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Open the workspace" }).click();
+}
+
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
