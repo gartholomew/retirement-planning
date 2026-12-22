@@ -3,6 +3,7 @@ import eslintReact from "@eslint-react/eslint-plugin";
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y-x";
+import promise from "eslint-plugin-promise";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
@@ -40,10 +41,6 @@ const zodConfigCall = {
   selector:
     "CallExpression[callee.object.name='z'][callee.property.name='config']",
   message: "Zod is configured once, in src/engine/zod.ts.",
-};
-const promiseChain = {
-  selector: "CallExpression[callee.property.name=/^(then|catch|finally)$/]",
-  message: "Use async/await, never a promise's .then, .catch or .finally.",
 };
 
 // A module is a directory with an index.ts. src is the root module, so main.tsx is checked too.
@@ -86,7 +83,7 @@ export default defineConfig([
       tseslint.configs.strictTypeChecked,
       tseslint.configs.stylisticTypeChecked,
     ],
-    plugins: { "@eslint-community/eslint-comments": comments },
+    plugins: { "@eslint-community/eslint-comments": comments, promise },
     languageOptions: {
       parserOptions: {
         projectService: true,
@@ -107,8 +104,10 @@ export default defineConfig([
         "error",
         { paths: [zodImport], patterns: [relativeImport] },
       ],
-      "no-restricted-syntax": ["error", zodConfigCall, promiseChain],
+      "no-restricted-syntax": ["error", zodConfigCall],
       "no-nested-ternary": "error",
+      // Strict, so `await x.then()` in a function is refused too. The rule never checks code outside functions.
+      "promise/prefer-await-to-then": ["error", { strict: true }],
     },
   },
   {
@@ -203,7 +202,6 @@ export default defineConfig([
       "no-restricted-syntax": [
         "error",
         zodConfigCall,
-        promiseChain,
         // Entities for quotes are a habit from eslint-plugin-react's no-unescaped-entities, which this repo doesn't use.
         {
           selector:
@@ -287,7 +285,7 @@ export default defineConfig([
         "error",
         { patterns: [relativeImport, uiLibraries] },
       ],
-      "no-restricted-syntax": ["error", promiseChain],
+      "no-restricted-syntax": "off",
     },
   },
 ]);
