@@ -62,7 +62,7 @@ export const storedPlanSchema = z.strictObject({
     .nullable(),
 });
 
-interface LastShare {
+export interface LastShare {
   /** Milliseconds since 1970. */
   at: number;
   /** The plan as it was shared, which changes since are counted against. */
