@@ -199,6 +199,9 @@ export default defineConfig([
       "@eslint-react/unsupported-syntax": "off",
       // Catches state and prop mutation that react-hooks misses.
       "@eslint-react/immutability": "error",
+      // React Compiler silently skips a component holding syntax it can't compile yet, such as `finally`. Memoising by
+      // hand is banned below, so nothing would memoise that component.
+      "react-hooks/todo": "error",
       "no-restricted-syntax": [
         "error",
         zodConfigCall,
