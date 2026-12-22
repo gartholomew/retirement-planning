@@ -14,9 +14,11 @@ import {
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { LeversPanel } from "@/ui/LeversPanel";
-import { PlanSharing } from "@/ui/PlanSharing";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";
 import { ScenarioTabs } from "@/ui/ScenarioTabs";
+import { SharePanel } from "@/ui/SharePanel";
+import { SharingBanner } from "@/ui/SharingBanner";
+import { SharingStatusChip } from "@/ui/SharingStatusChip";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
@@ -43,7 +45,11 @@ export function Workspace({
     );
     setStoredPlan(latestStoredPlanRef.current);
   };
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [leversSheetOpen, setLeversSheetOpen] = useState(false);
+  const [sharePanelOpen, setSharePanelOpen] = useState(false);
+  const openSharePanel = () => {
+    setSharePanelOpen(true);
+  };
   // null at first, which selects the first scenario.
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(
     null,
@@ -66,10 +72,15 @@ export function Workspace({
         <Typography component="h1" sx={visuallyHidden}>
           Retirement planner
         </Typography>
-        {isExample && (
+        {isExample ? (
           <Alert severity="info" square>
             This is the fictional example household. Edits aren't saved.
           </Alert>
+        ) : (
+          <SharingBanner
+            storedPlan={storedPlan}
+            onOpenSharePanel={openSharePanel}
+          />
         )}
         <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
           {selectedScenario && (
@@ -82,17 +93,9 @@ export function Workspace({
             />
           )}
           {!isExample && (
-            <PlanSharing
+            <SharingStatusChip
               storedPlan={storedPlan}
-              onPassphraseSet={(passphraseKey) => {
-                saveChange({ type: "passphraseSet", passphraseKey });
-              }}
-              onShare={(sharedPlan) => {
-                saveChange({
-                  type: "planShared",
-                  lastShare: { at: Date.now(), plan: sharedPlan },
-                });
-              }}
+              onClick={openSharePanel}
             />
           )}
           <ColorSchemeMenu />
@@ -117,7 +120,7 @@ export function Workspace({
             variant="extended"
             color="primary"
             onClick={() => {
-              setSheetOpen(true);
+              setLeversSheetOpen(true);
             }}
             sx={{
               display: { md: "none" },
@@ -133,13 +136,29 @@ export function Workspace({
       <DialogDrawer
         label="Levers"
         anchor="bottom"
-        open={sheetOpen}
+        open={leversSheetOpen}
         onClose={() => {
-          setSheetOpen(false);
+          setLeversSheetOpen(false);
         }}
       >
         {leversPanel}
       </DialogDrawer>
+      <SharePanel
+        open={sharePanelOpen}
+        onClose={() => {
+          setSharePanelOpen(false);
+        }}
+        storedPlan={storedPlan}
+        onPassphraseSet={(passphraseKey) => {
+          saveChange({ type: "passphraseSet", passphraseKey });
+        }}
+        onShare={(sharedPlan) => {
+          saveChange({
+            type: "planShared",
+            lastShare: { at: Date.now(), plan: sharedPlan },
+          });
+        }}
+      />
     </Box>
   );
 }

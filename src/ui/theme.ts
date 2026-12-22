@@ -29,6 +29,9 @@ export const theme = createTheme({
         // MUI's default red, #d32f2f, falls below 4.5:1 contrast on the page's background. MUI's own darker red,
         // #c62828, passes.
         error: { main: "#c62828" },
+        // MUI's default orange, #ed6c02, gets white text at only 3.1:1 contrast. The amber of MUI's dark scheme gets
+        // dark text, which passes 4.5:1.
+        warning: { main: "#ffa726" },
       },
     },
     dark: {

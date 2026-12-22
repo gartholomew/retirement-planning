@@ -9,35 +9,33 @@ import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type { PassphraseKey, Plan, StoredPlan } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { SharingStatusBox } from "@/ui/SharingStatusBox";
-import { SharingStatusChip } from "@/ui/SharingStatusChip";
 import { useStartOfToday } from "@/ui/startOfDay";
 import { useIsPhone } from "@/ui/useIsPhone";
 
 /**
- * The sharing status chip, and the "Share the plan" panel it opens: a side panel, or a bottom sheet on a phone. The
- * panel shows when the plan was last shared and what changed since. Below that, the panel asks for the plan passphrase
- * until one is set, then shows the plan link and the ways to share it.
+ * The "Share the plan" panel: a side panel, or a bottom sheet on a phone. It shows when the plan was last shared and what
+ * changed since. Below that, it asks for the plan passphrase until one is set, then shows the plan link and the ways to
+ * share it.
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: the panel offers the link as text only,
-// and nothing prompts the household to share the plan or protects the browser's storage; add the QR code, the amber
-// colour of the chip and the status box, the banners and storage protection.
-export function PlanSharing({
+// and nothing protects the browser's storage; add the QR code and storage protection.
+export function SharePanel({
+  open,
+  onClose,
   storedPlan,
   onPassphraseSet,
   onShare,
 }: {
+  open: boolean;
+  onClose: () => void;
   storedPlan: StoredPlan;
   onPassphraseSet: (passphraseKey: PassphraseKey) => void;
   /** Called each time the plan link is copied or sent, with the plan the link carries. */
   onShare: (sharedPlan: Plan) => void;
 }) {
   const { plan, passphraseKey } = storedPlan;
-  const [panelOpen, setPanelOpen] = useState(false);
   const [derivingKey, setDerivingKey] = useState(false);
   const isPhone = useIsPhone();
-  const closePanel = () => {
-    setPanelOpen(false);
-  };
   const setPlanPassphrase = async (passphrase: string) => {
     setDerivingKey(true);
     // "Set passphrase" stops loading even when deriving the key fails. That isn't done in a `try`/`finally`, since React
@@ -50,58 +48,50 @@ export function PlanSharing({
     setDerivingKey(false);
   };
   return (
-    <>
-      <SharingStatusChip
-        storedPlan={storedPlan}
-        onClick={() => {
-          setPanelOpen(true);
-        }}
-      />
-      {/* No onClose, so Escape or a press outside the panel doesn't lose a passphrase being typed. */}
-      <DialogDrawer
-        label="Share the plan"
-        anchor={isPhone ? "bottom" : "right"}
-        open={panelOpen}
-      >
-        <Stack spacing={2} sx={{ p: 2 }}>
-          <Stack
-            direction="row"
-            sx={{ justifyContent: "space-between", alignItems: "center" }}
+    <DialogDrawer
+      label="Share the plan"
+      anchor={isPhone ? "bottom" : "right"}
+      // The drawer gets no onClose, so Escape or a press outside the panel doesn't lose a passphrase being typed.
+      open={open}
+    >
+      <Stack spacing={2} sx={{ p: 2 }}>
+        <Stack
+          direction="row"
+          sx={{ justifyContent: "space-between", alignItems: "center" }}
+        >
+          <Typography variant="h6" component="h2">
+            Share the plan
+          </Typography>
+          {/* Closing the panel wouldn't stop a passphrase being set, and a set passphrase can't be changed. So "Close"
+              waits until it's set. */}
+          <IconButton
+            aria-label="Close"
+            disabled={derivingKey}
+            onClick={onClose}
           >
-            <Typography variant="h6" component="h2">
-              Share the plan
-            </Typography>
-            {/* Closing the panel wouldn't stop a passphrase being set, and a set passphrase can't be changed. So "Close"
-                waits until it's set. */}
-            <IconButton
-              aria-label="Close"
-              disabled={derivingKey}
-              onClick={closePanel}
-            >
-              <CloseIcon />
-            </IconButton>
-          </Stack>
-          <SharingStatusBox storedPlan={storedPlan} />
-          {passphraseKey ? (
-            <PlanLinkSection
-              plan={plan}
-              passphraseKey={passphraseKey}
-              onShare={() => {
-                onShare(plan);
-              }}
-            />
-          ) : (
-            <PassphraseForm
-              derivingKey={derivingKey}
-              onSubmit={(passphrase) => {
-                void setPlanPassphrase(passphrase);
-              }}
-              onCancel={closePanel}
-            />
-          )}
+            <CloseIcon />
+          </IconButton>
         </Stack>
-      </DialogDrawer>
-    </>
+        <SharingStatusBox storedPlan={storedPlan} />
+        {passphraseKey ? (
+          <PlanLinkSection
+            plan={plan}
+            passphraseKey={passphraseKey}
+            onShare={() => {
+              onShare(plan);
+            }}
+          />
+        ) : (
+          <PassphraseForm
+            derivingKey={derivingKey}
+            onSubmit={(passphrase) => {
+              void setPlanPassphrase(passphrase);
+            }}
+            onCancel={onClose}
+          />
+        )}
+      </Stack>
+    </DialogDrawer>
   );
 }
 

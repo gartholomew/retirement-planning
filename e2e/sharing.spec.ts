@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   expect,
   expectAccessible,
@@ -248,6 +248,23 @@ test.describe("the status chip", () => {
     await spending.getByRole("button", { name: "Decrease" }).click();
     await expect(statusChip(page, "Shared today")).toBeVisible();
   });
+
+  test("is amber until the plan is first shared", async ({ page }) => {
+    await setUpHousehold(page);
+    await expect(statusChip(page, "Not shared yet")).toHaveCSS(
+      "background-color",
+      amber,
+    );
+    const panel = await openSharePanel(page);
+    await setPassphrase(panel);
+    await copyPlanLinkAndClose(panel);
+    // The chip has the focus once the panel closes, which changes its colour. A reload takes the focus away.
+    await page.reload();
+    await expect(statusChip(page, "Shared today")).not.toHaveCSS(
+      "background-color",
+      amber,
+    );
+  });
 });
 
 test.describe("the status box", () => {
@@ -282,27 +299,98 @@ test.describe("the status box", () => {
     await expect(panel.getByText("Changed since: Scenario 1")).toBeVisible();
     await expectAccessible(page);
   });
+
+  test("is amber until the plan is first shared", async ({ page }) => {
+    const panel = await openPanelWithPlanLink(page);
+    const statusBox = panel.getByRole("alert");
+    await expect(statusBox).toHaveCSS("background-color", paleAmber);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(statusBox).not.toHaveCSS("background-color", paleAmber);
+  });
 });
+
+test.describe("the sharing banner", () => {
+  test.use({ timezoneId: "America/Regina" });
+
+  test("shows until the plan is first shared", async ({ page }) => {
+    await setUpHousehold(page);
+    const banner = page.getByText(
+      "The plan is only in this browser. Share it to make a backup.",
+    );
+    await expect(banner).toBeVisible();
+    await expectAccessible(page);
+    const panel = await openSharePanel(page);
+    await setPassphrase(panel);
+    await copyPlanLinkAndClose(panel);
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+    await expect(banner).toBeHidden();
+  });
+
+  test('opens the "Share the plan" panel', async ({ page }) => {
+    await setUpHousehold(page);
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    await expect(sharePanel(page)).toBeVisible();
+  });
+
+  test("shows again once a change has been unshared for more than 7 days", async ({
+    page,
+  }) => {
+    skipOnPhone(page);
+    await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    await sharePlan(page);
+    // A day later than the share, so the banner's date is the change's.
+    await page.clock.fastForward("24:00:00");
+    await retirementSpending(page)
+      .getByRole("button", { name: "Increase" })
+      .click();
+    const banner = page.getByText("Changes since Dec 2 aren't backed up yet.");
+
+    // In milliseconds, since each part of the clock's "hh:mm:ss" stops at 59.
+    await page.clock.fastForward(7 * 86_400_000);
+    await expect(
+      statusChip(page, "Shared 8 days ago · 1 change since"),
+    ).toBeVisible();
+    await expect(banner).toBeHidden();
+
+    await page.clock.fastForward("24:00:00");
+    await expect(banner).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
+// The theme's warning colour, #ffa726.
+const amber = "rgb(255, 167, 38)";
+
+// The tint of it that MUI gives a warning's box.
+const paleAmber = "rgb(255, 247, 237)";
 
 const statusChip = (page: Page, status: string) =>
   page.getByRole("button", { name: status, exact: true });
 
 // Sets up a household and its passphrase, and gives back the "Share the plan" panel, showing the plan link.
-async function openPanelWithPlanLink(
-  page: Page,
-  passphrase = "a fictional passphrase",
-) {
+async function openPanelWithPlanLink(page: Page, passphrase?: string) {
   await setUpHousehold(page);
   const panel = await openSharePanel(page);
+  await setPassphrase(panel, passphrase);
+  return panel;
+}
+
+// Sets the passphrase in the "Share the plan" panel, up to its plan link.
+async function setPassphrase(
+  panel: Locator,
+  passphrase = "a fictional passphrase",
+) {
   await panel.getByLabel("Passphrase").fill(passphrase);
   await panel.getByRole("button", { name: "Set passphrase" }).click();
   await expect(panel.getByLabel("Plan link")).toBeVisible();
-  return panel;
 }
 
 // Sets up a household and shares its plan by copying the plan link, up to the workspace.
 async function sharePlan(page: Page) {
-  const panel = await openPanelWithPlanLink(page);
+  await copyPlanLinkAndClose(await openPanelWithPlanLink(page));
+}
+
+async function copyPlanLinkAndClose(panel: Locator) {
   await panel.getByRole("button", { name: "Copy link" }).click();
   await panel.getByRole("button", { name: "Close" }).click();
 }
@@ -333,5 +421,8 @@ const retirementSpending = (page: Page) =>
 // Opens the "Share the plan" panel from the status chip, and gives it back.
 async function openSharePanel(page: Page) {
   await page.getByRole("button", { name: "Not shared yet" }).click();
-  return page.getByRole("dialog", { name: "Share the plan" });
+  return sharePanel(page);
 }
+
+const sharePanel = (page: Page) =>
+  page.getByRole("dialog", { name: "Share the plan" });
