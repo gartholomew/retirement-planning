@@ -54,7 +54,7 @@ Shared test data that must be valid is built through the check the app uses, suc
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`.
 
-An e2e test goes in the spec for its feature, such as `e2e/colorScheme.spec.ts`, or starts that feature's spec.
+An e2e test goes in the spec for its feature, such as `e2e/colorScheme.spec.ts`, or starts that feature's spec. It runs at every screen size, and skips one only where the screen lacks what it tests, such as "Hide levers" on a phone. A sheet that's in the way gets closed first, as `closeLevers` does.
 
 Test code ends in `.test.ts`, and a file of test helpers ends in `.helpers.test.ts`, which Vitest doesn't run. Editors then show helpers as test code, and `tsc -b` fails if code outside tests imports any of it.
 

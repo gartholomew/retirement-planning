@@ -1,8 +1,10 @@
 import type { Locator, Page } from "@playwright/test";
 import {
+  closeLevers,
   expect,
   expectAccessible,
   isPhone,
+  openLevers,
   setUpHousehold,
   test,
 } from "@e2e/fixtures";
@@ -227,7 +229,6 @@ test.describe("a share", () => {
   test("leaves a change made while the plan link was being sent", async ({
     page,
   }) => {
-    skipOnPhone(page);
     await page.addInitScript(
       "navigator.share = () => new Promise((resolve) => { globalThis.finishSending = resolve; })",
     );
@@ -235,13 +236,16 @@ test.describe("a share", () => {
     await panel.getByRole("button", { name: "Send…" }).click();
     await panel.getByRole("button", { name: "Close" }).click();
     const spending = retirementSpending(page);
+    await openLevers(page);
     await spending.getByRole("button", { name: "Increase" }).click();
     // The household's $56,000, one step up.
     await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
+    await closeLevers(page);
     await page.evaluate("finishSending()");
     await expect(
-      statusChip(page, "Shared today · 1 change since"),
+      statusChip(page, "Shared today · 1 change since", "1 unshared change"),
     ).toBeVisible();
+    await openLevers(page);
     await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
   });
 });
@@ -310,23 +314,24 @@ test.describe("the status chip", () => {
   test("counts the changes since the last share", async ({ page }) => {
     await sharePlan(page);
     await saveMoreScenarios(page, 2);
-    // Once there are unshared changes, a phone's chip leaves out the last share, so the scenario tabs have room.
-    const status = isPhone(page)
-      ? "2 unshared changes"
-      : "Shared today · 2 changes since";
-    await expect(statusChip(page, status)).toBeVisible();
+    await expect(
+      statusChip(page, "Shared today · 2 changes since", "2 unshared changes"),
+    ).toBeVisible();
   });
 
   test("counts nothing once a change is undone", async ({ page }) => {
-    skipOnPhone(page);
     await sharePlan(page);
     const spending = retirementSpending(page);
+    await openLevers(page);
     await spending.getByRole("button", { name: "Increase" }).click();
+    await closeLevers(page);
     await expect(
-      statusChip(page, "Shared today · 1 change since"),
+      statusChip(page, "Shared today · 1 change since", "1 unshared change"),
     ).toBeVisible();
     await expectAccessible(page);
+    await openLevers(page);
     await spending.getByRole("button", { name: "Decrease" }).click();
+    await closeLevers(page);
     await expect(statusChip(page, "Shared today")).toBeVisible();
   });
 
@@ -354,7 +359,6 @@ test.describe("the status box", () => {
   test("says when the plan was last shared and first changed since, and what changed", async ({
     page,
   }) => {
-    skipOnPhone(page);
     await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
     const panel = await openPanelWithPlanLink(page);
     await expect(panel.getByText("Not shared yet.")).toBeVisible();
@@ -366,11 +370,17 @@ test.describe("the status box", () => {
     await panel.getByRole("button", { name: "Close" }).click();
 
     await page.clock.fastForward("48:00:00");
+    await openLevers(page);
     await retirementSpending(page)
       .getByRole("button", { name: "Increase" })
       .click();
+    await closeLevers(page);
     await page.clock.fastForward("24:00:00");
-    await statusChip(page, "Shared 3 days ago · 1 change since").click();
+    await statusChip(
+      page,
+      "Shared 3 days ago · 1 change since",
+      "1 unshared change",
+    ).click();
     await expect(
       panel.getByText("Last shared: 3 days ago (Dec 1, 2026)"),
     ).toBeVisible();
@@ -416,20 +426,25 @@ test.describe("the sharing banner", () => {
   test("shows again once a change has been unshared for more than 7 days", async ({
     page,
   }) => {
-    skipOnPhone(page);
     await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
     await sharePlan(page);
     // A day later than the share, so the banner's date is the change's.
     await page.clock.fastForward("24:00:00");
+    await openLevers(page);
     await retirementSpending(page)
       .getByRole("button", { name: "Increase" })
       .click();
+    await closeLevers(page);
     const banner = page.getByText("Changes since Dec 2 aren't backed up yet.");
 
     // In milliseconds, since each part of the clock's "hh:mm:ss" stops at 59.
     await page.clock.fastForward(7 * 86_400_000);
     await expect(
-      statusChip(page, "Shared 8 days ago · 1 change since"),
+      statusChip(
+        page,
+        "Shared 8 days ago · 1 change since",
+        "1 unshared change",
+      ),
     ).toBeVisible();
     await expect(banner).toBeHidden();
 
@@ -445,8 +460,12 @@ const amber = "rgb(255, 167, 38)";
 // The tint of it that MUI gives a warning's box.
 const paleAmber = "rgb(255, 247, 237)";
 
-const statusChip = (page: Page, status: string) =>
-  page.getByRole("button", { name: status, exact: true });
+// Once there are unshared changes, a phone's chip leaves out the last share, so the scenario tabs have room.
+const statusChip = (page: Page, status: string, statusOnPhone = status) =>
+  page.getByRole("button", {
+    name: isPhone(page) ? statusOnPhone : status,
+    exact: true,
+  });
 
 // Sets up a household and its passphrase, and gives back the "Share the plan" panel, showing the plan link.
 async function openPanelWithPlanLink(page: Page, passphrase?: string) {
@@ -487,14 +506,6 @@ async function saveMoreScenarios(page: Page, count: number) {
   }`);
   await page.reload();
 }
-
-// Skips a test that needs the status chip and the levers both on screen.
-const skipOnPhone = (page: Page) => {
-  test.skip(
-    isPhone(page),
-    "On a phone, the levers' bottom sheet covers the status chip.",
-  );
-};
 
 const retirementSpending = (page: Page) =>
   page.getByRole("group", { name: "Retirement spending" });
