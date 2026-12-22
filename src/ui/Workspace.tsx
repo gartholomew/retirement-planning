@@ -4,8 +4,6 @@ import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrow
 import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
 import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
-import Tab from "@mui/material/Tab";
-import Tabs from "@mui/material/Tabs";
 import Typography from "@mui/material/Typography";
 import { useRef, useState, type ReactNode } from "react";
 import {
@@ -18,6 +16,7 @@ import { DialogDrawer } from "@/ui/DialogDrawer";
 import { LeversPanel } from "@/ui/LeversPanel";
 import { PlanSharing } from "@/ui/PlanSharing";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";
+import { ScenarioTabs } from "@/ui/ScenarioTabs";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
@@ -44,10 +43,12 @@ export function Workspace({
     setStoredPlan(latestStoredPlanRef.current);
   };
   const [sheetOpen, setSheetOpen] = useState(false);
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/71): shortcut: the first tab is always selected;
-  // keep the selected tab in state.
-  const selectedTab = 0;
-  const selectedScenario = scenarios[selectedTab];
+  // null at first, which selects the first scenario.
+  const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(
+    null,
+  );
+  const selectedScenario =
+    scenarios.find(({ id }) => id === selectedScenarioId) ?? scenarios[0];
   const leversPanel = selectedScenario && (
     <LeversPanel
       householdProfile={householdProfile}
@@ -69,18 +70,15 @@ export function Workspace({
             This is the fictional example household. Edits aren't saved.
           </Alert>
         )}
-        {/* The tabs scroll, so the status chip and the colour scheme menu keep their place at the end on a phone. */}
         <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-          <Tabs
-            value={selectedTab}
-            aria-label="Scenarios"
-            variant="scrollable"
-            sx={{ flex: 1, minWidth: 0 }}
-          >
-            {scenarios.map(({ id, name }) => (
-              <Tab key={id} label={name} />
-            ))}
-          </Tabs>
+          {selectedScenario && (
+            <ScenarioTabs
+              scenarios={scenarios}
+              selectedScenario={selectedScenario}
+              onSelect={setSelectedScenarioId}
+              onStoredPlanAction={saveChange}
+            />
+          )}
           {!isExample && (
             <PlanSharing
               storedPlan={storedPlan}
@@ -192,7 +190,7 @@ function LeversAside({ children }: { children: ReactNode }) {
             )}
           </IconButton>
         </Box>
-        {/* Folded levers stay built, so they come back with their groups and any refused value as they were. */}
+        {/* Folded levers stay built, so folding them away changes neither their groups nor a refused value. */}
         <Box sx={{ display: folded ? "none" : "block" }}>{children}</Box>
       </Box>
     </Box>
