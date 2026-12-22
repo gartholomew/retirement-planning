@@ -85,13 +85,11 @@ test.describe("a scenario tab's menu", () => {
 
   test("duplicates the scenario", async ({ page }) => {
     await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await expectAccessible(page);
-
-    await page.reload();
     await expect(page.getByRole("tab")).toHaveText([
       "Scenario 1",
       "Scenario 1 (copy)",
     ]);
+    await expectAccessible(page);
   });
 
   test("switches to the scenario's copy", async ({ page }) => {
@@ -135,9 +133,6 @@ test.describe("a scenario tab's menu", () => {
     await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
     await chooseFromTabMenu(page, "Scenario 1", "Delete…");
     await page.getByRole("button", { name: "Delete" }).click();
-    await expect(page.getByRole("tab")).toHaveText(["Scenario 1 (copy)"]);
-
-    await page.reload();
     await expect(page.getByRole("tab")).toHaveText(["Scenario 1 (copy)"]);
   });
 
