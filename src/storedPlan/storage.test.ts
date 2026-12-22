@@ -77,11 +77,16 @@ describe("a change to the stored plan", () => {
         scenarios: [savedScenarioWith({ id: "a", name: "Retire at 65" })],
       },
     });
-    const changedStoredPlan = changeStoredPlan(storage, storedPlan, {
-      type: "scenarioRenamed",
-      id: "a",
-      name: "Retire early",
-    });
+    const changedStoredPlan = changeStoredPlan(
+      storage,
+      storedPlan,
+      {
+        type: "scenarioRenamed",
+        id: "a",
+        name: "Retire early",
+      },
+      Date.UTC(2026, 11, 1),
+    );
     expect(loadStoredPlan(storage)).toEqual({
       status: "opened",
       storedPlan: changedStoredPlan,

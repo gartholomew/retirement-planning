@@ -250,6 +250,40 @@ test.describe("the status chip", () => {
   });
 });
 
+test.describe("the status box", () => {
+  test.use({ timezoneId: "America/Regina" });
+
+  test("says when the plan was last shared and first changed since, and what changed", async ({
+    page,
+  }) => {
+    skipOnPhone(page);
+    await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    const panel = await openPanelWithPlanLink(page);
+    await expect(panel.getByText("Not shared yet.")).toBeVisible();
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(
+      panel.getByText("Last shared: today (Dec 1, 2026)"),
+    ).toBeVisible();
+    await expect(panel.getByText("Changed since")).toHaveCount(0);
+    await panel.getByRole("button", { name: "Close" }).click();
+
+    await page.clock.fastForward("48:00:00");
+    await retirementSpending(page)
+      .getByRole("button", { name: "Increase" })
+      .click();
+    await page.clock.fastForward("24:00:00");
+    await statusChip(page, "Shared 3 days ago · 1 change since").click();
+    await expect(
+      panel.getByText("Last shared: 3 days ago (Dec 1, 2026)"),
+    ).toBeVisible();
+    await expect(
+      panel.getByText("First change since last share: yesterday (Dec 3, 2026)"),
+    ).toBeVisible();
+    await expect(panel.getByText("Changed since: Scenario 1")).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
 const statusChip = (page: Page, status: string) =>
   page.getByRole("button", { name: status, exact: true });
 

@@ -35,6 +35,27 @@ export function unsharedChangesOf({
   ];
 }
 
+/**
+ * A stored plan just changed, with the time of its first unshared change brought up to date. The first change keeps its
+ * time until the plan is shared or every change is undone.
+ */
+export function updateFirstUnsharedChangeAt(
+  storedPlan: StoredPlan,
+  changedAt: number,
+): StoredPlan {
+  if (unsharedChangesOf(storedPlan).length === 0)
+    return { ...storedPlan, firstUnsharedChangeAt: null };
+  return {
+    ...storedPlan,
+    // A change comes before the recorded first one only when the clock was ahead and has been set back. The recorded
+    // time is then wrong, and could put off the reminder to share.
+    firstUnsharedChangeAt: Math.min(
+      storedPlan.firstUnsharedChangeAt ?? changedAt,
+      changedAt,
+    ),
+  };
+}
+
 /** Whether two values, of the kinds JSON can hold, have the same data. Their fields may be in different orders. */
 function holdsSameData(one: unknown, other: unknown): boolean {
   if (!isObject(one) || !isObject(other)) return one === other;

@@ -17,6 +17,12 @@ export function applySharingAction(
     case "passphraseSet":
       return { ...storedPlan, passphraseKey: action.passphraseKey };
     case "planShared":
-      return { ...storedPlan, lastShare: action.lastShare };
+      return {
+        ...storedPlan,
+        lastShare: action.lastShare,
+        // The link carried every change so far, except one made while the link was being sent. That change gets the
+        // share's time from `applyStoredPlanAction`.
+        firstUnsharedChangeAt: null,
+      };
   }
 }

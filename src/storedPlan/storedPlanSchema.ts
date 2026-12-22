@@ -18,6 +18,11 @@ export interface StoredPlan {
   balancesLastUpdated: BalancesLastUpdated;
   /** null until the plan is first shared. */
   lastShare: LastShare | null;
+  /**
+   * When the first unshared change was made, in milliseconds since 1970, or the last share's time when the change's own
+   * isn't known. null when there are no unshared changes.
+   */
+  firstUnsharedChangeAt: number | null;
   /** null until the plan passphrase is set. */
   passphraseKey: PassphraseKey | null;
 }
@@ -57,6 +62,7 @@ export const storedPlanSchema = z.strictObject({
   lastShare: z
     .strictObject({ at: z.int().nonnegative(), plan: planSchema })
     .nullable(),
+  firstUnsharedChangeAt: z.int().nonnegative().nullable(),
   passphraseKey: z
     .strictObject({ key: z.base64url(), salt: z.base64url() })
     .nullable(),
