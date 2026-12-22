@@ -8,17 +8,19 @@ import { useEffect, useState } from "react";
 import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type { PassphraseKey, Plan, StoredPlan } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
+import { SharingStatusBox } from "@/ui/SharingStatusBox";
 import { SharingStatusChip } from "@/ui/SharingStatusChip";
 import { useStartOfToday } from "@/ui/startOfDay";
 import { useIsPhone } from "@/ui/useIsPhone";
 
 /**
  * The sharing status chip, and the "Share the plan" panel it opens: a side panel, or a bottom sheet on a phone. The
- * panel asks for the plan passphrase until one is set, then shows the plan link and the ways to share it.
+ * panel shows when the plan was last shared and what changed since. Below that, the panel asks for the plan passphrase
+ * until one is set, then shows the plan link and the ways to share it.
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: the panel offers the link as text only,
-// and nothing says what changed since the last share, prompts the household to share it or protects the browser's
-// storage; add the QR code, the status box, the chip's amber colour, the banners and storage protection.
+// and nothing prompts the household to share the plan or protects the browser's storage; add the QR code, the amber
+// colour of the chip and the status box, the banners and storage protection.
 export function PlanSharing({
   storedPlan,
   onPassphraseSet,
@@ -79,6 +81,7 @@ export function PlanSharing({
               <CloseIcon />
             </IconButton>
           </Stack>
+          <SharingStatusBox storedPlan={storedPlan} />
           {passphraseKey ? (
             <PlanLinkSection
               plan={plan}

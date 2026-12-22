@@ -17,6 +17,7 @@ const storedPlan = exampleStoredPlanWith({
 });
 
 const november = { year: 2026, month: 11 };
+const changedAt = Date.UTC(2026, 10, 3);
 
 // These tests check the stored plan a change returns. storage.test.ts checks that it's saved.
 const storage = memoryStorage();
@@ -27,10 +28,15 @@ describe("an edited scenario", () => {
       levers: { retirementSpending: 72_000 },
     });
     expect(
-      changeStoredPlan(storage, storedPlan, {
-        type: "scenarioEdited",
-        scenario: edited,
-      }),
+      changeStoredPlan(
+        storage,
+        storedPlan,
+        {
+          type: "scenarioEdited",
+          scenario: edited,
+        },
+        changedAt,
+      ),
     ).toEqual(
       exampleStoredPlanWith({ plan: { scenarios: [first, edited, third] } }),
     );
@@ -46,7 +52,12 @@ describe("a new scenario", () => {
 
   test('goes last, named "Scenario N" when it\'s the Nth', () => {
     expect(
-      changeStoredPlan(storage, storedPlan, adding).plan.scenarios.at(-1),
+      changeStoredPlan(
+        storage,
+        storedPlan,
+        adding,
+        changedAt,
+      ).plan.scenarios.at(-1),
     ).toEqual({
       ...exampleScenario,
       id: "d",
@@ -64,7 +75,7 @@ describe("a new scenario", () => {
         ],
       },
     });
-    expect(names(changeStoredPlan(storage, taken, adding))).toEqual([
+    expect(names(changeStoredPlan(storage, taken, adding, changedAt))).toEqual([
       "Retire at 65",
       "Scenario 2",
       "Scenario 4",
@@ -76,11 +87,16 @@ describe("a new scenario", () => {
 describe("a rename", () => {
   const namesAfterRenaming = (name: string) =>
     names(
-      changeStoredPlan(storage, storedPlan, {
-        type: "scenarioRenamed",
-        id: "b",
-        name,
-      }),
+      changeStoredPlan(
+        storage,
+        storedPlan,
+        {
+          type: "scenarioRenamed",
+          id: "b",
+          name,
+        },
+        changedAt,
+      ),
     );
 
   test("is trimmed", () => {
@@ -98,11 +114,16 @@ describe("a rename", () => {
 
 describe("a duplicate", () => {
   test("goes right after its original as its copy", () => {
-    const duplicated = changeStoredPlan(storage, storedPlan, {
-      type: "scenarioDuplicated",
-      id: "b",
-      copyId: "d",
-    });
+    const duplicated = changeStoredPlan(
+      storage,
+      storedPlan,
+      {
+        type: "scenarioDuplicated",
+        id: "b",
+        copyId: "d",
+      },
+      changedAt,
+    );
     const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
     expect(duplicated).toEqual(
       exampleStoredPlanWith({
@@ -115,18 +136,28 @@ describe("a duplicate", () => {
 describe("deleting a scenario", () => {
   test("removes it from the plan", () => {
     expect(
-      changeStoredPlan(storage, storedPlan, {
-        type: "scenarioDeleted",
-        id: "b",
-      }),
+      changeStoredPlan(
+        storage,
+        storedPlan,
+        {
+          type: "scenarioDeleted",
+          id: "b",
+        },
+        changedAt,
+      ),
     ).toEqual(exampleStoredPlanWith({ plan: { scenarios: [first, third] } }));
   });
 
   test("leaves the only scenario in place", () => {
     const onlyOne = exampleStoredPlanWith({ plan: { scenarios: [first] } });
     expect(
-      changeStoredPlan(storage, onlyOne, { type: "scenarioDeleted", id: "a" }),
-    ).toBe(onlyOne);
+      changeStoredPlan(
+        storage,
+        onlyOne,
+        { type: "scenarioDeleted", id: "a" },
+        changedAt,
+      ),
+    ).toEqual(onlyOne);
   });
 });
 
@@ -135,10 +166,15 @@ describe("setting the plan passphrase", () => {
     // "key" and "salt" in base64url.
     const passphraseKey = { key: "a2V5", salt: "c2FsdA" };
     expect(
-      changeStoredPlan(storage, storedPlan, {
-        type: "passphraseSet",
-        passphraseKey,
-      }),
+      changeStoredPlan(
+        storage,
+        storedPlan,
+        {
+          type: "passphraseSet",
+          passphraseKey,
+        },
+        changedAt,
+      ),
     ).toEqual(
       exampleStoredPlanWith({
         plan: { scenarios: [first, second, third] },
@@ -153,21 +189,106 @@ describe("sharing the plan", () => {
     const changedStoredPlan = exampleStoredPlanWith({
       plan: { scenarios: [first, third] },
     });
-    const lastShare = {
-      at: Date.UTC(2026, 11, 1),
-      plan: storedPlan.plan,
-    };
+    const sharedAt = Date.UTC(2026, 11, 1);
+    const lastShare = { at: sharedAt, plan: storedPlan.plan };
     expect(
-      changeStoredPlan(storage, changedStoredPlan, {
-        type: "planShared",
-        lastShare,
-      }),
+      changeStoredPlan(
+        storage,
+        changedStoredPlan,
+        { type: "planShared", lastShare },
+        sharedAt,
+      ),
     ).toEqual(
       exampleStoredPlanWith({
         plan: { scenarios: [first, third] },
         lastShare,
+        firstUnsharedChangeAt: sharedAt,
       }),
     );
+  });
+});
+
+describe("the first unshared change", () => {
+  const sharedStoredPlan = exampleStoredPlanWith({
+    plan: { scenarios: [first, second] },
+    lastShare: {
+      at: Date.UTC(2026, 10, 1),
+      plan: { ...storedPlan.plan, scenarios: [first, second] },
+    },
+    firstUnsharedChangeAt: null,
+  });
+  const renaming = (name: string): StoredPlanAction => ({
+    type: "scenarioRenamed",
+    id: "b",
+    name,
+  });
+  const changedStoredPlan = changeStoredPlan(
+    storage,
+    sharedStoredPlan,
+    renaming("Travel more"),
+    changedAt,
+  );
+
+  test("is timed when it's made", () => {
+    expect(changedStoredPlan.firstUnsharedChangeAt).toBe(changedAt);
+  });
+
+  test("keeps its time through a later change", () => {
+    const changedAgain = changeStoredPlan(
+      storage,
+      changedStoredPlan,
+      { type: "scenarioDeleted", id: "a" },
+      Date.UTC(2026, 10, 5),
+    );
+    expect(changedAgain.firstUnsharedChangeAt).toBe(changedAt);
+  });
+
+  test("is cleared once the plan is back as last shared", () => {
+    const changedBack = changeStoredPlan(
+      storage,
+      changedStoredPlan,
+      renaming(second.name),
+      Date.UTC(2026, 10, 5),
+    );
+    expect(changedBack.firstUnsharedChangeAt).toBeNull();
+  });
+
+  test("is timed at a new share, when it was made while the plan link was being sent", () => {
+    const newShareAt = Date.UTC(2026, 10, 9);
+    const sharedAgain = changeStoredPlan(
+      storage,
+      changedStoredPlan,
+      {
+        type: "planShared",
+        lastShare: { at: newShareAt, plan: sharedStoredPlan.plan },
+      },
+      newShareAt,
+    );
+    expect(sharedAgain.firstUnsharedChangeAt).toBe(newShareAt);
+  });
+
+  // The clock was ahead for the share, for the first change or for both.
+  test("is timed by the clock once it's set back, though the last share and an earlier change have later times", () => {
+    const beforeLastShare = Date.UTC(2026, 9, 20);
+    const changedAgain = changeStoredPlan(
+      storage,
+      changedStoredPlan,
+      renaming("Travel most"),
+      beforeLastShare,
+    );
+    expect(changedAgain.firstUnsharedChangeAt).toBe(beforeLastShare);
+  });
+
+  test("isn't recorded before the plan is first shared", () => {
+    const neverShared = exampleStoredPlanWith({
+      plan: { scenarios: [first, second] },
+      lastShare: null,
+      firstUnsharedChangeAt: null,
+    });
+    expect(
+      changeStoredPlan(storage, neverShared, renaming("Travel more"), changedAt)
+        .firstUnsharedChangeAt,
+    ).toBeNull();
   });
 });
 
@@ -238,7 +359,9 @@ describe("an action the stored plan would refuse", () => {
       const consoleError = vi
         .spyOn(console, "error")
         .mockImplementation(() => undefined);
-      expect(changeStoredPlan(storage, storedPlan, action)).toBe(storedPlan);
+      expect(changeStoredPlan(storage, storedPlan, action, changedAt)).toBe(
+        storedPlan,
+      );
       expect(consoleError).toHaveBeenCalledExactlyOnceWith(
         `applyStoredPlanAction ignored a ${action.type} the stored plan refuses:`,
         [expect.objectContaining({ path: refusedPath })],

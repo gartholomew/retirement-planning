@@ -39,6 +39,7 @@ export function Workspace({
       storage,
       latestStoredPlanRef.current,
       action,
+      Date.now(),
     );
     setStoredPlan(latestStoredPlanRef.current);
   };

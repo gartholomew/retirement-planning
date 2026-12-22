@@ -29,6 +29,8 @@ export function openStoredPlanFromLink(
     balancesLastUpdated: markBalancesUpdatedAtBalanceDate(
       upgraded.data.plan.householdProfile,
     ),
+    // The plan is exactly the plan as last shared.
+    firstUnsharedChangeAt: null,
     passphraseKey,
   });
 }

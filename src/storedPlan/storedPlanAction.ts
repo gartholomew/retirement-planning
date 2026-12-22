@@ -12,17 +12,25 @@ import {
 } from "@/storedPlan/sharingAction";
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
+import { updateFirstUnsharedChangeAt } from "@/storedPlan/unsharedChanges";
 
-// New ids, the clock's month, a new passphrase key and a share's time come in the action, so the same action on the same
-// stored plan always gives the same result.
+// New ids, the clock's month, a new passphrase key and a share's time come in the action, so the same action at the same
+// time on the same stored plan always gives the same result.
 export type StoredPlanAction = HouseholdAction | ScenarioAction | SharingAction;
 
-/** The stored plan after an action. It ignores an action that would leave the stored plan refused, so the next load always opens it. */
+/**
+ * The stored plan after an action made at `changedAt`, in milliseconds since 1970. It ignores an action that would leave
+ * the stored plan refused, so the next load always opens it.
+ */
 export function applyStoredPlanAction(
   storedPlan: StoredPlan,
   action: StoredPlanAction,
+  changedAt: number,
 ): StoredPlan {
-  const changedStoredPlan = storedPlanAfter(storedPlan, action);
+  const changedStoredPlan = updateFirstUnsharedChangeAt(
+    storedPlanAfter(storedPlan, action),
+    changedAt,
+  );
   const { refusals } = storedPlanCheck(changedStoredPlan);
   if (refusals.length === 0) return changedStoredPlan;
   // A caller checks a change before making it. A refused action means a caller skipped that check.

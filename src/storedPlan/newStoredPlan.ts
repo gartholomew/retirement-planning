@@ -28,6 +28,7 @@ export function storedPlanOf(
     plan: { householdProfile, scenarios: [scenario] },
     balancesLastUpdated: markBalancesUpdatedAtBalanceDate(householdProfile),
     lastShare: null,
+    firstUnsharedChangeAt: null,
     passphraseKey: null,
   };
 }

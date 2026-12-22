@@ -41,13 +41,21 @@ export function startStoredPlan(
   return storedPlan;
 }
 
-/** Applies an action to the stored plan, and saves the result before returning it. */
+/**
+ * Applies an action made at `changedAt`, in milliseconds since 1970, to the stored plan, and saves the result before
+ * returning it.
+ */
 export function changeStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
   action: StoredPlanAction,
+  changedAt: number,
 ): StoredPlan {
-  const changedStoredPlan = applyStoredPlanAction(storedPlan, action);
+  const changedStoredPlan = applyStoredPlanAction(
+    storedPlan,
+    action,
+    changedAt,
+  );
   saveStoredPlan(storage, changedStoredPlan);
   return changedStoredPlan;
 }
