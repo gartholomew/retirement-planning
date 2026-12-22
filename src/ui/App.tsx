@@ -9,6 +9,7 @@ import {
   startStoredPlan,
 } from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
+import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
 import { Workspace } from "@/ui/Workspace";
@@ -59,6 +60,7 @@ function CurrentScreen() {
             crypto.randomUUID(),
           );
           setBrowserCopy({ status: "opened", storedPlan });
+          void requestPersistentStorage();
         }}
       />
     );

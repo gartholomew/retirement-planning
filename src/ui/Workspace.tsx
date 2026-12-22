@@ -15,6 +15,7 @@ import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { LeversPanel } from "@/ui/LeversPanel";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";
+import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { ScenarioTabs } from "@/ui/ScenarioTabs";
 import { SharePanel } from "@/ui/SharePanel";
 import { SharingBanner } from "@/ui/SharingBanner";
@@ -157,6 +158,7 @@ export function Workspace({
             type: "planShared",
             lastShare: { at: Date.now(), plan: sharedPlan },
           });
+          void requestPersistentStorage();
         }}
       />
     </Box>
