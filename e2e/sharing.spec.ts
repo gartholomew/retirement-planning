@@ -125,6 +125,44 @@ test.describe('the "Share the plan" panel', () => {
   });
 });
 
+test.describe("the QR code", () => {
+  test("takes the focus from the button it replaces", async ({ page }) => {
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Show QR code" }).click();
+    await expect(
+      panel.getByRole("img", { name: "QR code of the plan link" }),
+    ).toBeFocused();
+  });
+
+  test("fits in a window wider than it's high", async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 400 });
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Show QR code" }).click();
+    // Scrolling stops at a whole pixel, which can cut a sliver off the light border.
+    await expect(
+      panel.getByRole("img", { name: "QR code of the plan link" }),
+    ).toBeInViewport({ ratio: 0.99 });
+  });
+});
+
+test.describe("a plan link too long for a QR code", () => {
+  test('says so in place of the "Show QR code" button', async ({ page }) => {
+    await openPanelWithPlanLink(page);
+    // A scenario adds about 60 characters to the link, and a QR code holds about 2,900.
+    await saveMoreScenarios(page, 60);
+    const panel = await openSharePanel(page);
+    await expect(
+      panel.getByText(
+        /^This link is too long for a QR code\. It has \d,\d{3} characters, and a QR code holds about 2,900\. Copy the link and send it by chat instead\. Deleting saved scenarios we no longer need makes it shorter\.$/,
+      ),
+    ).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: "Show QR code" }),
+    ).toHaveCount(0);
+    await expectAccessible(page);
+  });
+});
+
 test.describe("a share", () => {
   test("is counted once the plan link is copied", async ({ page, context }) => {
     const panel = await openPanelWithPlanLink(page);
@@ -156,6 +194,17 @@ test.describe("a share", () => {
     await panel.getByRole("button", { name: "Close" }).click();
     await expect(statusChip(page, "Shared today")).toBeVisible();
     expect(sentShareData).toEqual([{ url: planLink }]);
+  });
+
+  test("is counted once the QR code is shown", async ({ page }) => {
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Show QR code" }).click();
+    await expect(
+      panel.getByRole("img", { name: "QR code of the plan link" }),
+    ).toBeVisible();
+    await expectAccessible(page);
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(statusChip(page, "Shared today")).toBeVisible();
   });
 
   test("isn't counted when a copy fails or a send is cancelled", async ({
