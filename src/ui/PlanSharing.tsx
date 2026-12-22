@@ -121,8 +121,8 @@ function PassphraseForm({
     >
       <Stack spacing={2}>
         <Typography variant="body2" color="textSecondary">
-          We'll need this passphrase to open the plan on another device. Save it
-          in a password manager.
+          This passphrase will be needed to open the plan on another device.
+          Save it in a password manager.
         </Typography>
         <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
           <TextField
