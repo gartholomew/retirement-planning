@@ -18,8 +18,6 @@ import { useIsPhone } from "@/ui/useIsPhone";
  * changed since. Below that, it asks for the plan passphrase until one is set, then shows the plan link and the ways to
  * share it.
  */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: nothing protects the browser's storage; ask
-// the browser to protect it when setup finishes and each time the plan is shared.
 export function SharePanel({
   open,
   onClose,

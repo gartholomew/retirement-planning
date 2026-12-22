@@ -246,6 +246,38 @@ test.describe("a share", () => {
   });
 });
 
+test.describe("the browser", () => {
+  const persistRequestCounterScript = (storageProtected: boolean) => `
+    globalThis.persistRequests = 0;
+    navigator.storage.persisted = () => Promise.resolve(${String(storageProtected)});
+    navigator.storage.persist = () => {
+      persistRequests++;
+      return Promise.resolve(${String(storageProtected)});
+    };
+  `;
+
+  test("is asked to protect the plan after setup", async ({ page }) => {
+    await page.addInitScript(persistRequestCounterScript(false));
+    await setUpHousehold(page);
+    await expect(statusChip(page, "Not shared yet")).toBeVisible();
+    expect(await page.evaluate("persistRequests")).toBe(1);
+  });
+
+  test("is asked again when the plan is shared", async ({ page }) => {
+    await page.addInitScript(persistRequestCounterScript(false));
+    await sharePlan(page);
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+    expect(await page.evaluate("persistRequests")).toBe(2);
+  });
+
+  test("isn't asked when it already protects the plan", async ({ page }) => {
+    await page.addInitScript(persistRequestCounterScript(true));
+    await sharePlan(page);
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+    expect(await page.evaluate("persistRequests")).toBe(0);
+  });
+});
+
 test.describe("the status chip", () => {
   // Regina is six hours behind UTC all year.
   test.use({ timezoneId: "America/Regina" });
