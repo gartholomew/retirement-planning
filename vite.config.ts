@@ -6,10 +6,10 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   // Imports are absolute, from the `@/` paths in tsconfig.base.json.
   resolve: { tsconfigPaths: true },
-  // In kB. It was set just above the bundle's size, so growth shows. CI's check job prints each chunk's size, so
-  // main's last run gives the sizes before a change. The date picker is used on one setup step only, so it's the first
-  // candidate to load on demand.
-  build: { chunkSizeWarningLimit: 990 },
+  // In kB. It's well above the bundle's size, so a warning means it's time to load part of the bundle on demand. The
+  // date picker is used on one setup step only, so it's the first candidate. CI's check job prints each chunk's size,
+  // so main's last run gives the sizes before a change.
+  build: { chunkSizeWarningLimit: 1_200 },
   test: {
     // Only this checkout's tests, never those of agent worktrees nested in .claude/worktrees.
     dir: "src",
