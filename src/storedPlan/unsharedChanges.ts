@@ -48,7 +48,7 @@ export function updateFirstUnsharedChangeAt(
   return {
     ...storedPlan,
     // A change comes before the recorded first one only when the clock was ahead and has been set back. The recorded
-    // time is then wrong, and could put off the reminder to share.
+    // time is then wrong, and could put off the share reminder.
     firstUnsharedChangeAt: Math.min(
       storedPlan.firstUnsharedChangeAt ?? changedAt,
       changedAt,

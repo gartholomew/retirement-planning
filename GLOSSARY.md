@@ -110,6 +110,10 @@ _Avoid_: Last backup, last export
 A difference between the plan and the plan as last shared. The household profile counts once if anything in it differs, and each scenario added, changed or deleted counts once.
 _Avoid_: Unsaved change, pending change
 
+**Share reminder**:
+The banner, amber chip and amber status box that ask the household to share the plan. They show when the plan was never shared, or has had an unshared change for more than 7 days.
+_Avoid_: Time to share, backup reminder, alert, nudge
+
 **Plan passphrase**:
 The secret both partners know that opens a plan link.
 _Avoid_: Household passphrase, password, encryption key
