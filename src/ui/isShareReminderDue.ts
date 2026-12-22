@@ -2,7 +2,7 @@ import type { StoredPlan } from "@/storedPlan";
 import { daysAgo } from "@/ui/daysAgo";
 
 /** Whether the plan was never shared, or has had an unshared change for more than 7 days. */
-export function isTimeToShare(
+export function isShareReminderDue(
   { lastShare, firstUnsharedChangeAt }: StoredPlan,
   startOfToday: number,
 ) {

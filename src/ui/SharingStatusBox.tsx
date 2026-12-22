@@ -1,10 +1,13 @@
 import Alert from "@mui/material/Alert";
 import { unsharedChangesOf, type StoredPlan } from "@/storedPlan";
 import { daysAgoInWords } from "@/ui/daysAgo";
-import { isTimeToShare } from "@/ui/isTimeToShare";
+import { isShareReminderDue } from "@/ui/isShareReminderDue";
 import { useStartOfToday } from "@/ui/startOfDay";
 
-/** Says when the plan was last shared, when it first changed since, and what changed. Amber when it's time to share. */
+/**
+ * Says when the plan was last shared, when it first changed since, and what changed. Amber when the share reminder is
+ * due.
+ */
 export function SharingStatusBox({ storedPlan }: { storedPlan: StoredPlan }) {
   const startOfToday = useStartOfToday();
   const { lastShare, firstUnsharedChangeAt } = storedPlan;
@@ -12,7 +15,9 @@ export function SharingStatusBox({ storedPlan }: { storedPlan: StoredPlan }) {
     `${daysAgoInWords(time, startOfToday)} (${dateFormat.format(time)})`;
   return (
     <Alert
-      severity={isTimeToShare(storedPlan, startOfToday) ? "warning" : "info"}
+      severity={
+        isShareReminderDue(storedPlan, startOfToday) ? "warning" : "info"
+      }
       icon={false}
     >
       {lastShare ? (

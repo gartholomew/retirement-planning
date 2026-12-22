@@ -1,14 +1,14 @@
 import Chip from "@mui/material/Chip";
 import { unsharedChangesOf, type StoredPlan } from "@/storedPlan";
 import { daysAgoInWords } from "@/ui/daysAgo";
-import { isTimeToShare } from "@/ui/isTimeToShare";
+import { isShareReminderDue } from "@/ui/isShareReminderDue";
 import { useStartOfToday } from "@/ui/startOfDay";
 import { useIsPhone } from "@/ui/useIsPhone";
 
 /**
  * Says when the plan was last shared and how many changes there are since, and opens the "Share the plan" panel. Once
- * there are unshared changes, the chip on a phone says only how many, to leave room for the scenario tabs. Amber when it's
- * time to share.
+ * there are unshared changes, the chip on a phone says only how many, to leave room for the scenario tabs. Amber when
+ * the share reminder is due.
  */
 export function SharingStatusChip({
   storedPlan,
@@ -19,7 +19,7 @@ export function SharingStatusChip({
 }) {
   const startOfToday = useStartOfToday();
   const isPhone = useIsPhone();
-  const isAmber = isTimeToShare(storedPlan, startOfToday);
+  const isAmber = isShareReminderDue(storedPlan, startOfToday);
   return (
     <Chip
       label={sharingStatusInWords(storedPlan, startOfToday, isPhone)}
