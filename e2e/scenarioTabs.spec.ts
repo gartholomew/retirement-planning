@@ -176,7 +176,23 @@ const retirementSpending = (page: Page) =>
 
 // Opens a tab's menu from its arrow, the only picture in the tab.
 async function openTabMenu(page: Page, scenarioName: string) {
+  await waitForTabsToStopScrolling(page);
   await scenarioTab(page, scenarioName).locator("svg").click();
+}
+
+// On a phone, the tabs scroll to the one just selected. The scroll ends so slowly that Playwright takes it for finished,
+// and its last frame then moves the tabs under the click.
+async function waitForTabsToStopScrolling(page: Page) {
+  await page.getByRole("tablist").evaluate(async (tabList) => {
+    let left = tabList.getBoundingClientRect().left;
+    // A tenth of a second at 60 frames a second, in which a scroll that isn't over moves the tabs.
+    for (let stillFrames = 0; stillFrames < 6;) {
+      await new Promise(requestAnimationFrame);
+      const newLeft = tabList.getBoundingClientRect().left;
+      stillFrames = newLeft === left ? stillFrames + 1 : 0;
+      left = newLeft;
+    }
+  });
 }
 
 async function chooseFromTabMenu(
