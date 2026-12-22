@@ -7,7 +7,7 @@ import {
   test,
 } from "@e2e/fixtures";
 
-// Setting up the household starts it with one scenario, "Scenario 1".
+// Setting up the household starts it with one scenario, "Scenario 1". It spends $56,000 a year while working.
 test.beforeEach(async ({ page }) => {
   await setUpHousehold(page);
 });
@@ -161,6 +161,104 @@ test.describe("a scenario tab's menu", () => {
   });
 });
 
+test.describe("a scenario's name field", () => {
+  test("saves the new name with Enter", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await expect(nameField(page)).toHaveValue("Scenario 1");
+    await expectAccessible(page);
+    await nameField(page).fill("Retire early");
+    await nameField(page).press("Enter");
+    await expect(nameField(page)).toBeHidden();
+    await expect(selectedTab(page)).toHaveText("Retire early");
+    await expect(selectedTab(page)).toBeFocused();
+
+    await page.reload();
+    await expect(page.getByRole("tab")).toHaveText(["Retire early"]);
+  });
+
+  test("saves the new name with a click outside it", async ({ page }) => {
+    await clickOutsideNameField(page, "Retire early");
+    await expect(nameField(page)).toBeHidden();
+    await expect(selectedTab(page)).toHaveText("Retire early");
+  });
+
+  test("keeps a click outside it from pressing anything", async ({ page }) => {
+    await clickOutsideNameField(page, "Retire early");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  });
+
+  test("keeps the old name with Escape", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await nameField(page).fill("Retire early");
+    await nameField(page).press("Escape");
+    await expect(nameField(page)).toBeHidden();
+    await expect(selectedTab(page)).toHaveText("Scenario 1");
+    await expect(selectedTab(page)).toBeFocused();
+  });
+
+  test("stays open when Escape only closes an input method's suggestions", async ({
+    page,
+  }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await nameField(page).dispatchEvent("keydown", {
+      key: "Escape",
+      isComposing: true,
+    });
+    await expect(nameField(page)).toBeFocused();
+  });
+
+  test("stays open when the window loses the focus", async ({ page }) => {
+    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    // What a browser sends as the window loses the focus. The field is still the page's active element.
+    await nameField(page).dispatchEvent("focusout");
+    await expect(nameField(page)).toBeFocused();
+  });
+
+  test('stays open after a double-click on "Rename"', async ({ page }) => {
+    await openTabMenu(page, "Scenario 1");
+    await page.getByRole("menuitem", { name: "Rename" }).dblclick();
+    await expect(nameField(page)).toBeFocused();
+  });
+});
+
+test.describe('the "New scenario" button', () => {
+  test("adds a scenario with its name selected for typing", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "New scenario" }).click();
+    await expect(nameField(page)).toHaveValue("Scenario 2");
+    await expect(nameField(page)).toBeFocused();
+    await expectAccessible(page);
+    // Typed over the selected name.
+    await page.keyboard.type("Retire early");
+    await page.keyboard.press("Enter");
+    await expect(selectedTab(page)).toHaveText("Retire early");
+
+    await page.reload();
+    await expect(page.getByRole("tab")).toHaveText([
+      "Scenario 1",
+      "Retire early",
+    ]);
+  });
+
+  test("starts the scenario fresh, not from the one on screen", async ({
+    page,
+  }) => {
+    test.skip(
+      isPhone(page),
+      "On a phone, the levers' open bottom sheet covers the button.",
+    );
+    const spending = retirementSpending(page).getByRole("textbox");
+    await spending.fill("72000");
+    await page.getByRole("button", { name: "New scenario" }).click();
+    // The household's spending while working.
+    await expect(spending).toHaveValue("$56,000");
+  });
+});
+
+const nameField = (page: Page) =>
+  page.getByRole("textbox", { name: "Scenario name" });
+
 const scenarioTab = (page: Page, name: string) =>
   page.getByRole("tab", { name, exact: true });
 
@@ -168,6 +266,17 @@ const selectedTab = (page: Page) => page.getByRole("tab", { selected: true });
 
 const retirementSpending = (page: Page) =>
   page.getByRole("group", { name: "Retirement spending" });
+
+// Adds a scenario, types a name for it, and clicks a button that opens a dialog when nothing is over it.
+async function clickOutsideNameField(page: Page, typedName: string) {
+  // Opens the field with "New scenario", since the tab's menu could take the click as it fades out.
+  await page.getByRole("button", { name: "New scenario" }).click();
+  await nameField(page).fill(typedName);
+  await page
+    .getByRole("button", { name: isPhone(page) ? "Levers" : "Year by year" })
+    // Forced, since Playwright doesn't click a button it finds something over.
+    .click({ force: true });
+}
 
 // Opens a tab's menu from its arrow, the only picture in the tab.
 async function openTabMenu(page: Page, scenarioName: string) {
