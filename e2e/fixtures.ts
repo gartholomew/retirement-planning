@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type BrowserContext,
+  type Page,
+} from "@playwright/test";
 
 export { expect };
 
@@ -21,7 +26,26 @@ export const test = base.extend({
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;
 
 // Sets up a fictional household with only what setup requires, up to its workspace.
-export async function setUpHousehold(page: Page) {
+export const setUpHousehold = (page: Page) =>
+  test.step("spike: setup", async () => {
+    // Two tests count storage requests made by setup itself, so they still walk through it.
+    const reuse =
+      !!process.env.SPIKE_REUSE && !test.info().title.includes("is asked");
+    if (reuse && savedSetup) {
+      await page.context().setStorageState(savedSetup);
+      await page.goto("/");
+      return;
+    }
+    await walkThroughSetup(page);
+    if (!reuse) return;
+    await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+    savedSetup = await page.context().storageState();
+  });
+
+// What setup leaves in the browser, kept for the rest of this worker's tests.
+let savedSetup: Awaited<ReturnType<BrowserContext["storageState"]>> | undefined;
+
+async function walkThroughSetup(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Set up the household" }).click();
   for (const [heading, name] of [
@@ -48,8 +72,9 @@ export async function setUpHousehold(page: Page) {
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
-  await waitForAnimations(page);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  await test.step("spike: animations", () => waitForAnimations(page));
+  const { violations } = await test.step("spike: axe", () =>
+    new AxeBuilder({ page }).analyze());
   // Each rule broken, and for each element where it is and what to fix. axe's full report runs to
   // about 80 lines an element.
   expect(
