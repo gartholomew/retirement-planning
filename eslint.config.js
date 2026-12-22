@@ -41,6 +41,10 @@ const zodConfigCall = {
     "CallExpression[callee.object.name='z'][callee.property.name='config']",
   message: "Zod is configured once, in src/engine/zod.ts.",
 };
+const promiseChain = {
+  selector: "CallExpression[callee.property.name=/^(then|catch|finally)$/]",
+  message: "Use async/await, never a promise's .then, .catch or .finally.",
+};
 
 // A module is a directory with an index.ts. src is the root module, so main.tsx is checked too.
 // Sorted, so every module comes after the modules around it.
@@ -103,7 +107,7 @@ export default defineConfig([
         "error",
         { paths: [zodImport], patterns: [relativeImport] },
       ],
-      "no-restricted-syntax": ["error", zodConfigCall],
+      "no-restricted-syntax": ["error", zodConfigCall, promiseChain],
       "no-nested-ternary": "error",
     },
   },
@@ -199,6 +203,7 @@ export default defineConfig([
       "no-restricted-syntax": [
         "error",
         zodConfigCall,
+        promiseChain,
         // Entities for quotes are a habit from eslint-plugin-react's no-unescaped-entities, which this repo doesn't use.
         {
           selector:
@@ -282,7 +287,7 @@ export default defineConfig([
         "error",
         { patterns: [relativeImport, uiLibraries] },
       ],
-      "no-restricted-syntax": "off",
+      "no-restricted-syntax": ["error", promiseChain],
     },
   },
 ]);

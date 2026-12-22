@@ -32,13 +32,16 @@ export function PlanSharing({
   const closePanel = () => {
     setPanelOpen(false);
   };
-  const setPlanPassphrase = (passphrase: string) => {
+  const setPlanPassphrase = async (passphrase: string) => {
     setDerivingKey(true);
-    void derivePassphraseKey(passphrase)
-      .then(onPassphraseSet)
-      .finally(() => {
-        setDerivingKey(false);
-      });
+    // "Set passphrase" stops loading even when deriving the key fails. That isn't done in a `try`/`finally`, since React
+    // Compiler doesn't optimise a component that has one.
+    try {
+      onPassphraseSet(await derivePassphraseKey(passphrase));
+    } catch (error) {
+      reportError(error);
+    }
+    setDerivingKey(false);
   };
   return (
     <>
@@ -79,7 +82,9 @@ export function PlanSharing({
           ) : (
             <PassphraseForm
               derivingKey={derivingKey}
-              onSubmit={setPlanPassphrase}
+              onSubmit={(passphrase) => {
+                void setPlanPassphrase(passphrase);
+              }}
               onCancel={closePanel}
             />
           )}
@@ -169,10 +174,12 @@ function PlanLinkSection({
   const [planLink, setPlanLink] = useState<string | null>(null);
   useEffect(() => {
     let planLinkOutdated = false;
-    void makePlanLink(plan, passphraseKey, Date.now()).then((linkFragment) => {
+    const updatePlanLink = async () => {
+      const linkFragment = await makePlanLink(plan, passphraseKey, Date.now());
       if (!planLinkOutdated)
         setPlanLink(`${location.origin}${location.pathname}#${linkFragment}`);
-    });
+    };
+    void updatePlanLink();
     return () => {
       planLinkOutdated = true;
     };
@@ -194,18 +201,20 @@ function PlanLinkSection({
 /** Copies the text, and says in its label whether that worked. A `key` of the text brings the label back for new text. */
 function CopyButton({ label, text }: { label: string; text: string }) {
   const [copyOutcomeLabel, setCopyOutcomeLabel] = useState<string | null>(null);
+  const copyText = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      setCopyOutcomeLabel("Couldn't copy");
+      return;
+    }
+    setCopyOutcomeLabel("Copied");
+  };
   return (
     <Button
       disabled={text === ""}
       onClick={() => {
-        navigator.clipboard.writeText(text).then(
-          () => {
-            setCopyOutcomeLabel("Copied");
-          },
-          () => {
-            setCopyOutcomeLabel("Couldn't copy");
-          },
-        );
+        void copyText();
       }}
     >
       {copyOutcomeLabel ?? label}
