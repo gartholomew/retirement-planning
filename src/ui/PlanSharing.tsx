@@ -18,10 +18,10 @@ import { useStartOfToday } from "@/ui/startOfDay";
  * panel asks for the plan passphrase until one is set, then shows the plan link and the ways to share it.
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/90): shortcut: the panel offers the link as text only,
-// and nothing counts the changes to share, prompts the household to share them or protects the browser's storage; add
-// the QR code, the count of changes, the status box, the chip's amber colour, the banners and storage protection.
+// and nothing says what changed since the last share, prompts the household to share it or protects the browser's
+// storage; add the QR code, the status box, the chip's amber colour, the banners and storage protection.
 export function PlanSharing({
-  storedPlan: { plan, lastShare, passphraseKey },
+  storedPlan,
   onPassphraseSet,
   onShare,
 }: {
@@ -30,6 +30,7 @@ export function PlanSharing({
   /** Called each time the plan link is copied or sent, with the plan the link carries. */
   onShare: (sharedPlan: Plan) => void;
 }) {
+  const { plan, passphraseKey } = storedPlan;
   const [panelOpen, setPanelOpen] = useState(false);
   const [derivingKey, setDerivingKey] = useState(false);
   const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("md"));
@@ -50,7 +51,7 @@ export function PlanSharing({
   return (
     <>
       <SharingStatusChip
-        lastShare={lastShare}
+        storedPlan={storedPlan}
         onClick={() => {
           setPanelOpen(true);
         }}
