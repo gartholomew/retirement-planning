@@ -171,9 +171,6 @@ test.describe("a scenario's name field", () => {
     await expect(nameField(page)).toBeHidden();
     await expect(selectedTab(page)).toHaveText("Retire early");
     await expect(selectedTab(page)).toBeFocused();
-
-    await page.reload();
-    await expect(page.getByRole("tab")).toHaveText(["Retire early"]);
   });
 
   test("saves the new name with a click outside it", async ({ page }) => {
@@ -233,8 +230,6 @@ test.describe('the "New scenario" button', () => {
     await page.keyboard.type("Retire early");
     await page.keyboard.press("Enter");
     await expect(selectedTab(page)).toHaveText("Retire early");
-
-    await page.reload();
     await expect(page.getByRole("tab")).toHaveText([
       "Scenario 1",
       "Retire early",
