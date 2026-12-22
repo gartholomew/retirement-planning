@@ -315,8 +315,9 @@ function FoldingGroup({
   title: string;
   children: ReactNode;
 }) {
-  // The summary names the group's fields by their id. The panel can be on the page twice, beside the results and in the
-  // bottom sheet, so the id comes from useId.
+  // MUI names the region around the group's fields by the summary's id, and the summary's aria-controls names that
+  // region's id. The panel can be on the page twice, beside the results and in the bottom sheet, so both ids are built
+  // from useId.
   const id = useId();
   return (
     <Accordion
@@ -326,12 +327,10 @@ function FoldingGroup({
       slotProps={{
         // One level under the page's level-one title.
         heading: { component: "h2" },
-        // The WAI-ARIA accordion pattern makes the region role optional. With it, axe crashes the page in Firefox, as
-        // e2e/fixtures.ts describes.
-        region: { role: undefined },
       }}
     >
       <AccordionSummary
+        id={`${id}-summary`}
         aria-controls={`${id}-fields`}
         expandIcon={<ExpandMoreIcon />}
       >

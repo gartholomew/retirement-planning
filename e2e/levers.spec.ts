@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   expect,
   expectAccessible,
@@ -14,11 +14,7 @@ test.describe("the levers panel, in the example household,", () => {
     const levers = await exampleHouseholdLevers(page);
     // Retiring in 2030, Alex leaves enough to last on the example's $60,000 of retirement spending, but not on the
     // most the planner allows, $150,000.
-    // Alex, the first person, has the first retirement date.
-    await levers
-      .getByRole("textbox", { name: "Retirement date" })
-      .first()
-      .fill("2030");
+    await alexRetirementDate(levers).getByRole("textbox").fill("2030");
     await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
 
     const spending = levers.getByRole("group", { name: "Retirement spending" });
@@ -43,10 +39,7 @@ test.describe("the levers panel, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    // Alex, the first person, has the first retirement date.
-    const retirementDate = levers
-      .getByRole("group", { name: "Retirement date" })
-      .first();
+    const retirementDate = alexRetirementDate(levers);
     const increase = retirementDate.getByRole("button", { name: "Increase" });
     // The example has Alex, born in 1985, retire in 2050.
     for (let year = 2050; year < 2055; year++) await increase.click();
@@ -57,10 +50,7 @@ test.describe("the levers panel, in the example household,", () => {
 
   test("refuse a typed retirement date past its limits", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
-    // Alex, the first person, has the first retirement date.
-    const retirementDate = levers
-      .getByRole("group", { name: "Retirement date" })
-      .first();
+    const retirementDate = alexRetirementDate(levers);
     await retirementDate.getByRole("textbox").fill("2056");
     // The earliest is 2027, the year after the example's balance date in 2026. The latest is 2055, the year Alex, born
     // in 1985, turns 70.
@@ -101,10 +91,7 @@ test.describe("the levers panel, in the example household,", () => {
   test("fold a person's group away and back", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
     const alex = levers.getByRole("button", { name: "Alex" });
-    // Alex, the first person, has the first retirement date, hidden or not.
-    const retirementDate = levers
-      .getByRole("group", { name: "Retirement date", includeHidden: true })
-      .first();
+    const retirementDate = alexRetirementDate(levers);
     await expect(retirementDate).toBeVisible();
     await alex.click();
     await expect(retirementDate).toBeHidden();
@@ -219,4 +206,10 @@ async function exampleHouseholdLevers(page: Page) {
   // The sheet slides up, so a lever is where it stays only once the sheet stops.
   await waitForAnimations(page);
   return page.getByRole("dialog", { name: "Levers" });
+}
+
+function alexRetirementDate(levers: Locator) {
+  return levers
+    .getByRole("region", { name: "Alex" })
+    .getByRole("group", { name: "Retirement date" });
 }
