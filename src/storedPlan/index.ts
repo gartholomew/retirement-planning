@@ -18,3 +18,4 @@ export type {
   SavedScenario,
   StoredPlan,
 } from "@/storedPlan/storedPlanSchema";
+export { unsharedChangesOf } from "@/storedPlan/unsharedChanges";

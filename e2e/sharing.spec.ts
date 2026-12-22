@@ -178,22 +178,21 @@ test.describe("a share", () => {
   test("leaves a change made while the plan link was being sent", async ({
     page,
   }) => {
-    test.skip(
-      isPhone(page),
-      "On a phone, the levers' bottom sheet covers the status chip.",
-    );
+    skipOnPhone(page);
     await page.addInitScript(
       "navigator.share = () => new Promise((resolve) => { globalThis.finishSending = resolve; })",
     );
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Send…" }).click();
     await panel.getByRole("button", { name: "Close" }).click();
-    const spending = page.getByRole("group", { name: "Retirement spending" });
+    const spending = retirementSpending(page);
     await spending.getByRole("button", { name: "Increase" }).click();
     // The household's $56,000, one step up.
     await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
     await page.evaluate("finishSending()");
-    await expect(statusChip(page, "Shared today")).toBeVisible();
+    await expect(
+      statusChip(page, "Shared today · 1 change since"),
+    ).toBeVisible();
     await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
   });
 });
@@ -206,9 +205,7 @@ test.describe("the status chip", () => {
     page,
   }) => {
     await page.clock.install({ time: new Date("2026-12-01T23:00:00-06:00") });
-    const panel = await openPanelWithPlanLink(page);
-    await panel.getByRole("button", { name: "Copy link" }).click();
-    await panel.getByRole("button", { name: "Close" }).click();
+    await sharePlan(page);
     await expect(statusChip(page, "Shared today")).toBeVisible();
     // Past midnight in Regina, though only two hours on and the same date in UTC.
     await page.clock.fastForward("02:00:00");
@@ -228,10 +225,33 @@ test.describe("the status chip", () => {
     await page.reload();
     await expect(statusChip(page, "Shared today")).toBeVisible();
   });
+
+  test("counts the changes since the last share", async ({ page }) => {
+    await sharePlan(page);
+    await saveMoreScenarios(page, 2);
+    // Once there are unshared changes, a phone's chip leaves out the last share, so the scenario tabs have room.
+    const status = isPhone(page)
+      ? "2 unshared changes"
+      : "Shared today · 2 changes since";
+    await expect(statusChip(page, status)).toBeVisible();
+  });
+
+  test("counts nothing once a change is undone", async ({ page }) => {
+    skipOnPhone(page);
+    await sharePlan(page);
+    const spending = retirementSpending(page);
+    await spending.getByRole("button", { name: "Increase" }).click();
+    await expect(
+      statusChip(page, "Shared today · 1 change since"),
+    ).toBeVisible();
+    await expectAccessible(page);
+    await spending.getByRole("button", { name: "Decrease" }).click();
+    await expect(statusChip(page, "Shared today")).toBeVisible();
+  });
 });
 
 const statusChip = (page: Page, status: string) =>
-  page.getByRole("button", { name: status });
+  page.getByRole("button", { name: status, exact: true });
 
 // Sets up a household and its passphrase, and gives back the "Share the plan" panel, showing the plan link.
 async function openPanelWithPlanLink(
@@ -245,6 +265,36 @@ async function openPanelWithPlanLink(
   await expect(panel.getByLabel("Plan link")).toBeVisible();
   return panel;
 }
+
+// Sets up a household and shares its plan by copying the plan link, up to the workspace.
+async function sharePlan(page: Page) {
+  const panel = await openPanelWithPlanLink(page);
+  await panel.getByRole("button", { name: "Copy link" }).click();
+  await panel.getByRole("button", { name: "Close" }).click();
+}
+
+// Adds copies of the household's scenario to the stored plan, each with an id like the planner's own, and reloads.
+async function saveMoreScenarios(page: Page, count: number) {
+  await page.evaluate(`{
+    const storedPlan = JSON.parse(localStorage.getItem("plan"));
+    const [scenario] = storedPlan.plan.scenarios;
+    for (let i = 0; i < ${String(count)}; i++)
+      storedPlan.plan.scenarios.push({ ...scenario, id: crypto.randomUUID(), name: "Scenario " + (i + 2) });
+    localStorage.setItem("plan", JSON.stringify(storedPlan));
+  }`);
+  await page.reload();
+}
+
+// Skips a test that needs the status chip and the levers both on screen.
+const skipOnPhone = (page: Page) => {
+  test.skip(
+    isPhone(page),
+    "On a phone, the levers' bottom sheet covers the status chip.",
+  );
+};
+
+const retirementSpending = (page: Page) =>
+  page.getByRole("group", { name: "Retirement spending" });
 
 // Opens the "Share the plan" panel from the status chip, and gives it back.
 async function openSharePanel(page: Page) {

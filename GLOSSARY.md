@@ -106,6 +106,10 @@ _Avoid_: Household link, share link, save file, export, backup
 When the plan was last shared, by copying or sending its plan link, and the plan as it was then. For a plan opened from a plan link, that's when the link was made.
 _Avoid_: Last backup, last export
 
+**Unshared change**:
+A difference between the plan and the plan as last shared. The household profile counts once if anything in it differs, and each scenario added, changed or deleted counts once.
+_Avoid_: Unsaved change, pending change
+
 **Plan passphrase**:
 The secret both partners know that opens a plan link.
 _Avoid_: Household passphrase, password, encryption key
