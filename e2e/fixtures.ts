@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
-import { test as base, expect, type Page } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type BrowserContextOptions,
+  type Page,
+} from "@playwright/test";
 
 export { expect };
 
@@ -20,7 +25,22 @@ export const test = base.extend({
 // Below MUI's md breakpoint, 900px, where the screens change their layout for a phone.
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;
 
-// Sets up a fictional household with only what setup requires, up to its workspace.
+// Opens the household `setUpHousehold` sets up, without clicking through setup each time. A worker clicks through it
+// once and saves what it leaves in the browser, and every test loads that.
+// A loaded household keeps the dates of the worker's setup, and never asks the browser to protect the plan. So a test
+// that sets the clock, or counts those requests, calls `setUpHousehold`.
+export async function openSavedHousehold(page: Page) {
+  if (!savedHousehold) {
+    await setUpHousehold(page);
+    // Setup has stored the plan once the workspace shows.
+    await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+    savedHousehold = await page.context().storageState();
+  }
+  await page.context().setStorageState(savedHousehold);
+  await page.goto("/");
+}
+
+// Clicks through setup for a fictional household, with only what setup requires, up to its workspace.
 export async function setUpHousehold(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Set up the household" }).click();
@@ -99,3 +119,6 @@ async function finishAnimations(page: Page) {
 
 const leversSheet = (page: Page) =>
   page.getByRole("dialog", { name: "Levers" });
+
+// What setup left in the browser. Each worker is a process of its own, so it has its own.
+let savedHousehold: BrowserContextOptions["storageState"];

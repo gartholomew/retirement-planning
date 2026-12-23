@@ -4,14 +4,14 @@ import {
   expect,
   expectAccessible,
   isPhone,
+  openSavedHousehold,
   openLevers,
-  setUpHousehold,
   test,
 } from "@e2e/fixtures";
 
-// Setting up the household starts it with one scenario, "Scenario 1". It spends $56,000 a year while working.
+// The household starts with one scenario, "Scenario 1". The household spends $56,000 a year while working.
 test.beforeEach(async ({ page }) => {
-  await setUpHousehold(page);
+  await openSavedHousehold(page);
 });
 
 test.describe("the scenario tabs", () => {
