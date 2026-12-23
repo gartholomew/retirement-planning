@@ -8,16 +8,18 @@ import {
 
 export { expect };
 
-// Every e2e test fails on a console error or an uncaught exception. Chromium and Firefox both log
+// Every e2e test fails on a console error or an uncaught exception in any tab it opens. Chromium and Firefox both log
 // what the CSP blocks as a console error.
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  context: async ({ context }, use) => {
     const problems: string[] = [];
-    page.on("console", (message) => {
+    context.on("console", (message) => {
       if (message.type() === "error") problems.push(message.text());
     });
-    page.on("pageerror", (error) => problems.push(error.message));
-    await use(page);
+    context.on("weberror", (webError) =>
+      problems.push(webError.error().message),
+    );
+    await use(context);
     expect(problems).toEqual([]);
   },
 });
