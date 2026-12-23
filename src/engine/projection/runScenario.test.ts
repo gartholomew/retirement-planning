@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothDyingIn,
   exampleProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -17,10 +18,23 @@ describe("a plain projection", () => {
     const scenario = newScenarioWith(profile, {
       assumptions: { deathAges: { first: 95, second: 92 } },
     });
-    const { years } = runScenario(profile, scenario);
+    const { years, lastDeathYear } = runScenario(profile, scenario);
     // The first dies at the end of 2080, the second at the end of 2079: 2026 to 2080 is 55 years.
     expect(years).toHaveLength(55);
     expect(years[0]).toMatchObject({ year: 2026 });
     expect(years.at(-1)).toMatchObject({ year: 2080 });
+    expect(lastDeathYear).toBe(2080);
+  });
+
+  test("states the year of the last death when it has no projection years", () => {
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2026, month: 12 },
+    });
+    const scenario = newScenarioWith(profile, bothDyingIn(2026));
+    // The opening year would be 2027, after both deaths.
+    expect(runScenario(profile, scenario)).toMatchObject({
+      years: [],
+      lastDeathYear: 2026,
+    });
   });
 });
