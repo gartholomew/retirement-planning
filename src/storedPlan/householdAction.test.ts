@@ -11,36 +11,48 @@ import {
   applyHouseholdAction,
   type HouseholdAction,
 } from "@/storedPlan/householdAction";
+import { inMemoryStoreOf } from "@/storedPlan/storedPlanStore";
 
+const july = { year: 2026, month: 7 };
 const september = { year: 2026, month: 9 };
 const october = { year: 2026, month: 10 };
 const november = { year: 2026, month: 11 };
 
 describe("a household action", () => {
-  test("sets the balance date to the latest of the balances last updated, not the clock's month", () => {
-    // The mortgage balance's October is the latest of the balances last updated.
-    const before = exampleStoredPlanWith({
-      plan: {
-        householdProfile: {
-          mortgage: fcacExampleMortgage,
-          balanceDate: october,
+  test.each([
+    ["first", { first: september, second: july }],
+    ["second", { first: july, second: september }],
+  ])(
+    "sets the balance date to the latest of the balances last updated, such as the %s person's, not the clock's month",
+    (_, people) => {
+      // The mortgage balance's October is the latest of the balances last updated.
+      const before = exampleStoredPlanWith({
+        plan: {
+          householdProfile: {
+            mortgage: fcacExampleMortgage,
+            balanceDate: october,
+          },
         },
-      },
-      balancesLastUpdated: {
-        people: { first: september, second: september },
-        mortgage: october,
-      },
-    });
-    // Removing the mortgage leaves the people's September as the latest, before the clock's November.
-    const { storedPlan } = applyHouseholdAction(before, {
-      type: "householdEdited",
-      householdProfile: withFacts(before.plan.householdProfile, {
-        mortgage: null,
-      }),
-      clockMonth: november,
-    });
-    expect(storedPlan.plan.householdProfile.balanceDate).toEqual(september);
-  });
+        balancesLastUpdated: {
+          people,
+          mortgage: october,
+        },
+      });
+      const store = inMemoryStoreOf(before);
+      // Removing the mortgage leaves one person's September as the latest, before the clock's November.
+      store.changeStoredPlan({
+        type: "householdEdited",
+        householdProfile: withFacts(before.plan.householdProfile, {
+          mortgage: null,
+        }),
+        clockMonth: november,
+      });
+      expect(store.storedPlanCopy).toHaveProperty(
+        "storedPlan.plan.householdProfile.balanceDate",
+        september,
+      );
+    },
+  );
 });
 
 describe("a household action that leaves saved scenarios outside their scenario limits", () => {
@@ -91,12 +103,15 @@ describe("a household action that leaves saved scenarios outside their scenario 
   };
 
   test("brings each scenario back inside its limits", () => {
-    expect(
-      applyHouseholdAction(twoScenarios, januaryUpdate).storedPlan.plan
-        .scenarios,
-    ).toEqual([retiringIn2027InsideLimits, retiringIn2030]);
+    const store = inMemoryStoreOf(twoScenarios);
+    store.changeStoredPlan(januaryUpdate);
+    expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
+      retiringIn2027InsideLimits,
+      retiringIn2030,
+    ]);
   });
 
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/88): shortcut: reads the list from `applyHouseholdAction`, which only the stored plan module can import; read it through the function the screen calls to show it.
   test("lists only the scenarios it changes, each with its knock-on changes", () => {
     expect(
       applyHouseholdAction(twoScenarios, januaryUpdate).changedScenarios,

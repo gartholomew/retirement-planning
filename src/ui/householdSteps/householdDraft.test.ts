@@ -16,6 +16,7 @@ const filledDraft = validDraft(
   }),
 );
 
+// TODO(https://github.com/gartholomew/retirement-planning/issues/88): shortcut: calls `refusalsOf`, which only the household steps can import; test it through the interface of the module that takes over the steps' logic.
 describe("a household draft's refusals", () => {
   test("mark a missing field as missing", () => {
     expect(
