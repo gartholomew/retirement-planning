@@ -4,14 +4,14 @@ import { useState } from "react";
 import { openPlanLink } from "@/planLink";
 import {
   exampleStoredPlan,
-  loadStoredPlan,
-  memoryStorage,
-  startStoredPlan,
+  inMemoryStoreOf,
+  StoredPlanStore,
 } from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
+import { useStoredPlanCopy } from "@/ui/useStoredPlanCopy";
 import { Workspace } from "@/ui/Workspace";
 
 export function App() {
@@ -27,39 +27,30 @@ export function App() {
 }
 
 function CurrentScreen() {
-  const [browserCopy, setBrowserCopy] = useState(() =>
-    loadStoredPlan(localStorage),
+  const [browserStore] = useState(() => new StoredPlanStore(localStorage));
+  // null until the example household is explored.
+  const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
+    null,
   );
-  const [chosen, setChosen] = useState<"setup" | "example" | null>(null);
-  if (browserCopy.status === "opened") {
+  const [settingUp, setSettingUp] = useState(false);
+  const store = exampleStore ?? browserStore;
+  const storedPlanCopy = useStoredPlanCopy(store);
+  if (storedPlanCopy.status === "opened") {
     return (
       <Workspace
-        openedStoredPlan={browserCopy.storedPlan}
-        storage={localStorage}
-        isExample={false}
+        storedPlan={storedPlanCopy.storedPlan}
+        onStoredPlanAction={(action) => {
+          store.changeStoredPlan(action);
+        }}
+        isExample={exampleStore !== null}
       />
     );
   }
-  if (chosen === "example") {
-    // The example household's edits last only as long as the page.
-    return (
-      <Workspace
-        openedStoredPlan={exampleStoredPlan}
-        storage={memoryStorage()}
-        isExample
-      />
-    );
-  }
-  if (chosen === "setup") {
+  if (settingUp) {
     return (
       <HouseholdSteps
         onFinish={(householdProfile) => {
-          const storedPlan = startStoredPlan(
-            localStorage,
-            householdProfile,
-            crypto.randomUUID(),
-          );
-          setBrowserCopy({ status: "opened", storedPlan });
+          browserStore.startStoredPlan(householdProfile);
           void requestPersistentStorage();
         }}
       />
@@ -67,12 +58,12 @@ function CurrentScreen() {
   }
   return (
     <StartScreen
-      browserCopy={browserCopy}
+      browserCopy={storedPlanCopy}
       onSetUp={() => {
-        setChosen("setup");
+        setSettingUp(true);
       }}
       onExploreExample={() => {
-        setChosen("example");
+        setExampleStore(inMemoryStoreOf(exampleStoredPlan));
       }}
     />
   );

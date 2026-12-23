@@ -14,8 +14,8 @@ import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 import { updateFirstUnsharedChangeAt } from "@/storedPlan/unsharedChanges";
 
-// New ids, the clock's month, a new passphrase key and a share's time come in the action, so the same action at the same
-// time on the same stored plan always gives the same result.
+// New ids, the clock's month and a new passphrase key come in the action, so the same action at the same time on the same
+// stored plan always gives the same result.
 export type StoredPlanAction = HouseholdAction | ScenarioAction | SharingAction;
 
 /**
@@ -28,7 +28,7 @@ export function applyStoredPlanAction(
   changedAt: number,
 ): StoredPlan {
   const changedStoredPlan = updateFirstUnsharedChangeAt(
-    storedPlanAfter(storedPlan, action),
+    storedPlanAfter(storedPlan, action, changedAt),
     changedAt,
   );
   const { refusals } = storedPlanCheck(changedStoredPlan);
@@ -44,6 +44,7 @@ export function applyStoredPlanAction(
 function storedPlanAfter(
   storedPlan: StoredPlan,
   action: StoredPlanAction,
+  changedAt: number,
 ): StoredPlan {
   switch (action.type) {
     case "householdEdited":
@@ -57,6 +58,6 @@ function storedPlanAfter(
       return applyScenarioAction(storedPlan, action);
     case "passphraseSet":
     case "planShared":
-      return applySharingAction(storedPlan, action);
+      return applySharingAction(storedPlan, action, changedAt);
   }
 }

@@ -42,6 +42,12 @@ const zodConfigCall = {
     "CallExpression[callee.object.name='z'][callee.property.name='config']",
   message: "Zod is configured once, in src/engine/zod.ts.",
 };
+// `private` says what it does, and a reader who has never met # has to look it up.
+const hashPrivateMember = {
+  selector:
+    ":matches(PropertyDefinition, MethodDefinition, AccessorProperty) > PrivateIdentifier.key",
+  message: "Mark a class's private member with `private`, not #.",
+};
 
 // A module is a directory with an index.ts. src is the root module, so main.tsx is checked too.
 // Sorted, so every module comes after the modules around it.
@@ -105,7 +111,7 @@ export default defineConfig([
         "error",
         { paths: [zodImport], patterns: [relativeImport] },
       ],
-      "no-restricted-syntax": ["error", zodConfigCall],
+      "no-restricted-syntax": ["error", zodConfigCall, hashPrivateMember],
       "no-nested-ternary": "error",
       // Strict, so `await x.then()` in a function is refused too. The rule never checks code outside functions.
       "promise/prefer-await-to-then": ["error", { strict: true }],
@@ -206,6 +212,7 @@ export default defineConfig([
       "no-restricted-syntax": [
         "error",
         zodConfigCall,
+        hashPrivateMember,
         // Entities for quotes are a habit from eslint-plugin-react's no-unescaped-entities, which this repo doesn't use.
         {
           selector:
@@ -289,7 +296,7 @@ export default defineConfig([
         "error",
         { patterns: [relativeImport, uiLibraries] },
       ],
-      "no-restricted-syntax": "off",
+      "no-restricted-syntax": ["error", hashPrivateMember],
     },
   },
 ]);

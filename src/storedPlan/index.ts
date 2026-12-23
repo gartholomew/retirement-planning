@@ -1,12 +1,6 @@
 export { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 export { SCHEMA_VERSION } from "@/storedPlan/migrations";
-export {
-  changeStoredPlan,
-  loadStoredPlan,
-  memoryStorage,
-  startStoredPlan,
-  type StoredPlanCopy,
-} from "@/storedPlan/storage";
+export type { StoredPlanCopy } from "@/storedPlan/storage";
 export {
   openStoredPlanFromLink,
   type PlanLinkContents,
@@ -18,4 +12,5 @@ export type {
   SavedScenario,
   StoredPlan,
 } from "@/storedPlan/storedPlanSchema";
+export { inMemoryStoreOf, StoredPlanStore } from "@/storedPlan/storedPlanStore";
 export { unsharedChangesOf } from "@/storedPlan/unsharedChanges";

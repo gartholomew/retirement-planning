@@ -5,12 +5,8 @@ import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArro
 import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
-import { useRef, useState, type ReactNode } from "react";
-import {
-  changeStoredPlan,
-  type StoredPlan,
-  type StoredPlanAction,
-} from "@/storedPlan";
+import { useState, type ReactNode } from "react";
+import type { StoredPlan, StoredPlanAction } from "@/storedPlan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { LeversPanel } from "@/ui/LeversPanel";
@@ -23,29 +19,15 @@ import { SharingStatusChip } from "@/ui/SharingStatusChip";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
-  openedStoredPlan,
-  storage,
+  storedPlan,
+  onStoredPlanAction,
   isExample,
 }: {
-  /** The workspace keeps it from then on, and saves each change to storage. */
-  openedStoredPlan: StoredPlan;
-  storage: Pick<Storage, "setItem">;
+  storedPlan: StoredPlan;
+  onStoredPlanAction: (action: StoredPlanAction) => void;
   isExample: boolean;
 }) {
-  const [storedPlan, setStoredPlan] = useState(openedStoredPlan);
   const { householdProfile, scenarios } = storedPlan.plan;
-  // The latest stored plan. Sending a plan link can take a while, and the handler that saves the share afterwards comes
-  // from an earlier render, whose own stored plan would undo any change made since.
-  const latestStoredPlanRef = useRef(openedStoredPlan);
-  const saveChange = (action: StoredPlanAction) => {
-    latestStoredPlanRef.current = changeStoredPlan(
-      storage,
-      latestStoredPlanRef.current,
-      action,
-      Date.now(),
-    );
-    setStoredPlan(latestStoredPlanRef.current);
-  };
   const [leversSheetOpen, setLeversSheetOpen] = useState(false);
   const [sharePanelOpen, setSharePanelOpen] = useState(false);
   const openSharePanel = () => {
@@ -62,7 +44,7 @@ export function Workspace({
       householdProfile={householdProfile}
       scenario={selectedScenario}
       onScenarioChange={(scenario) => {
-        saveChange({ type: "scenarioEdited", scenario });
+        onStoredPlanAction({ type: "scenarioEdited", scenario });
       }}
     />
   );
@@ -90,7 +72,7 @@ export function Workspace({
               scenarios={scenarios}
               selectedScenario={selectedScenario}
               onSelect={setSelectedScenarioId}
-              onStoredPlanAction={saveChange}
+              onStoredPlanAction={onStoredPlanAction}
             />
           )}
           {!isExample && (
@@ -151,12 +133,12 @@ export function Workspace({
         }}
         storedPlan={storedPlan}
         onPassphraseSet={(passphraseKey) => {
-          saveChange({ type: "passphraseSet", passphraseKey });
+          onStoredPlanAction({ type: "passphraseSet", passphraseKey });
         }}
         onShare={(sharedPlan) => {
-          saveChange({
+          onStoredPlanAction({
             type: "planShared",
-            lastShare: { at: Date.now(), plan: sharedPlan },
+            sharedPlan,
           });
           void requestPersistentStorage();
         }}
