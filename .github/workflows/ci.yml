@@ -92,11 +92,12 @@ jobs:
       # One job's failure leaves the others running, so one run shows every failure.
       fail-fast: false
       matrix:
-        # `projects` goes to Playwright's `--project`, which picks projects by name. In it, `*` matches any text.
+        # `project` is a project's name in playwright.config.ts.
         include:
-          - { name: chromium, browser: chromium, projects: "chromium*" }
-          - { name: firefox, browser: firefox, projects: firefox }
-          - { name: firefox-phone, browser: firefox, projects: firefox phone }
+          - { name: chromium, browser: chromium, project: chromium }
+          - { name: chromium-phone, browser: chromium, project: chromium phone }
+          - { name: firefox, browser: firefox, project: firefox }
+          - { name: firefox-phone, browser: firefox, project: firefox phone }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -123,7 +124,7 @@ jobs:
       - name: Run the e2e tests
         run: |
           limit=150
-          npm run e2e:no-build -- --project="${{ matrix.projects }}"
+          npm run e2e:no-build -- --project="${{ matrix.project }}"
           if [ "$SECONDS" -gt "$limit" ]; then
             echo "::warning file=.github/workflows/ci.yml,title=Slow e2e tests::The ${{ matrix.name }} tests took ${SECONDS}s, over the ${limit}s limit. If other runs are as slow, split the slowest e2e job: see docs/adr/0007-e2e-tests-split-across-jobs.md."
           fi
