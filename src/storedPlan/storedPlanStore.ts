@@ -19,55 +19,55 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/324): shortcut: reads storage only as the page opens, so a save overwrites what another tab saved since; follow each change another tab makes.
 export class StoredPlanStore {
-  readonly #storage: StoredPlanStorage;
-  #storedPlanCopy: StoredPlanCopy;
-  readonly #subscribers = new Set<() => void>();
+  private readonly storage: StoredPlanStorage;
+  private latestStoredPlanCopy: StoredPlanCopy;
+  private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
-    this.#storage = storage;
-    this.#storedPlanCopy = loadStoredPlan(storage);
+    this.storage = storage;
+    this.latestStoredPlanCopy = loadStoredPlan(storage);
   }
 
   /** The same object until the stored plan changes, as React's `useSyncExternalStore` needs. */
   get storedPlanCopy(): StoredPlanCopy {
-    return this.#storedPlanCopy;
+    return this.latestStoredPlanCopy;
   }
 
   /** Calls `onCopyChange` each time `storedPlanCopy` changes, until the returned function is called. */
   subscribe(onCopyChange: () => void): () => void {
-    this.#subscribers.add(onCopyChange);
+    this.subscribers.add(onCopyChange);
     return () => {
-      this.#subscribers.delete(onCopyChange);
+      this.subscribers.delete(onCopyChange);
     };
   }
 
   /** Starts a new stored plan. Throws if there's one already, since starting would overwrite it. */
   startStoredPlan(householdProfile: HouseholdProfile) {
-    if (this.#storedPlanCopy.status !== "none")
+    if (this.latestStoredPlanCopy.status !== "none")
       throw new Error("Can't start: this browser already has a stored plan");
-    this.#save(newStoredPlan(householdProfile, crypto.randomUUID()));
+    this.setStoredPlan(newStoredPlan(householdProfile, crypto.randomUUID()));
   }
 
   /** Applies an action to the latest stored plan, as made now. Throws unless a stored plan is open. */
   changeStoredPlan(action: StoredPlanAction) {
-    if (this.#storedPlanCopy.status !== "opened")
+    if (this.latestStoredPlanCopy.status !== "opened")
       throw new Error(`Can't apply a ${action.type}: no stored plan is open`);
-    const { storedPlan } = this.#storedPlanCopy;
+    const { storedPlan } = this.latestStoredPlanCopy;
     const changedStoredPlan = applyStoredPlanAction(
       storedPlan,
       action,
       Date.now(),
     );
     // A refused action gives back the same stored plan.
-    if (changedStoredPlan !== storedPlan) this.#save(changedStoredPlan);
+    if (changedStoredPlan !== storedPlan) this.setStoredPlan(changedStoredPlan);
   }
 
   // TODO(https://github.com/gartholomew/retirement-planning/issues/330): shortcut: a failed save only throws, which no screen shows; tell the household.
-  #save(storedPlan: StoredPlan) {
+  private setStoredPlan(storedPlan: StoredPlan) {
     // Saved first, so a failed save leaves `storedPlanCopy` as it was.
-    saveStoredPlan(this.#storage, storedPlan);
-    this.#storedPlanCopy = { status: "opened", storedPlan };
-    for (const onCopyChange of this.#subscribers) onCopyChange();
+    saveStoredPlan(this.storage, storedPlan);
+    this.latestStoredPlanCopy = { status: "opened", storedPlan };
+    for (const onCopyChange of this.subscribers) onCopyChange();
   }
 }
 
