@@ -294,7 +294,7 @@ async function openTabMenu(page: Page, scenarioName: string) {
 
 // On a phone, the tabs scroll to the one just selected. The scroll ends so slowly that Playwright takes it for finished,
 // and scrolls the tabs back to reach the arrow. The scroll's last frame then moves the tabs under the click.
-// `waitForAnimations` doesn't see this scroll, since MUI runs it from script.
+// `finishAnimations` doesn't see this scroll, since MUI runs it from script.
 async function waitForTabsToStopScrolling(page: Page) {
   await page.getByRole("tablist").evaluate(async (tabList) => {
     let tabListX = tabList.getBoundingClientRect().x;
