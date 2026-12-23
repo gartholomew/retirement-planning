@@ -7,7 +7,7 @@ test.describe("setting up the household", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Set up the household" }).click();
     // On a phone, a line names the step in place of the stepper.
-    await expect(page.getByText("Step 1 of 3: Ages and pay")).toBeVisible({
+    await expect(page.getByText("Step 1 of 4: Ages and pay")).toBeVisible({
       visible: isPhone(page),
     });
 
@@ -44,6 +44,17 @@ test.describe("setting up the household", () => {
     await sam.getByLabel("Retired, maybe working part-time").check();
     await page.getByRole("button", { name: "Next" }).click();
 
+    const yearsAbroad = alex.getByLabel(
+      "Years lived outside Canada since turning 18",
+    );
+    await expect(yearsAbroad).toHaveValue("0");
+    // More years than anyone has lived since turning 18.
+    await yearsAbroad.fill("150");
+    await expect(alex.getByText(/^At most \d+$/)).toBeVisible();
+    await yearsAbroad.fill("3");
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Next" }).click();
+
     const spendingField = page.getByLabel(
       "Household spending per year, while working",
     );
@@ -52,12 +63,14 @@ test.describe("setting up the household", () => {
     // Enter in a field presses "Next".
     await spendingField.press("Enter");
 
-    await expect(page.getByText("Step 3 of 3: Review")).toBeVisible({
+    await expect(page.getByText("Step 4 of 4: Review")).toBeVisible({
       visible: isPhone(page),
     });
     for (const line of [
       "Alex: born March 1985, working, $72,000 a year",
       "Sam: born August 1987, retired",
+      "Alex: 3 years lived outside Canada since turning 18",
+      "Sam: 0 years lived outside Canada since turning 18",
       "Spending while working: $56,000 a year",
     ])
       await expect(page.getByText(line)).toBeVisible();

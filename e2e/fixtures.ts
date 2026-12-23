@@ -59,6 +59,8 @@ export async function setUpHousehold(page: Page) {
     await page.keyboard.type("031985");
     await person.getByLabel("Annual gross pay").fill("72000");
   }
+  // "Ages and pay", then "CPP and OAS".
+  await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Next" }).click();
   await page
     .getByLabel("Household spending per year, while working")

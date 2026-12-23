@@ -8,7 +8,8 @@ import {
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
-import { personLabel, personPath } from "@/ui/householdSteps/householdDraft";
+import { CppAndOasStep } from "@/ui/householdSteps/CppAndOasStep";
+import { personPath } from "@/ui/householdSteps/householdDraft";
 import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
 
 /** What a step's form gets to show and change the draft. */
@@ -27,7 +28,10 @@ export interface Topic {
   /** Asked once for the household, such as `spendingWhileWorking`. */
   householdFields: FieldPath<Omit<HouseholdDraft, "people">>[];
   Form: (props: StepProps) => ReactNode;
-  summaryLines: (draft: HouseholdDraft) => string[];
+  /** What "Review" says about a person, in one line after their name. */
+  personFacts: (person: PersonDraft) => string[];
+  /** What "Review" says about the household, a line each. */
+  householdFacts: (draft: HouseholdDraft) => string[];
 }
 
 /** Each field a topic asks for: its path in the household draft, and whose it is, or null for the household's. */
@@ -51,27 +55,37 @@ export const topics: Topic[] = [
     personFields: ["name", "born", "retired", "pay"],
     householdFields: [],
     Form: AgesAndPayStep,
-    summaryLines: (draft) =>
-      partners.map((partner) => {
-        const { born, retired, pay } = draft.people[partner];
-        const facts = [
-          ...(born
-            ? [`born ${monthYear.format(new Date(born.year, born.month - 1))}`]
-            : []),
-          retired ? "retired" : "working",
-          ...(pay === null
-            ? []
-            : [`${dollars.format(pay)} a year${retired ? " part-time" : ""}`]),
-        ];
-        return `${personLabel(draft, partner)}: ${facts.join(", ")}`;
-      }),
+    personFacts: ({ born, retired, pay }) => [
+      ...(born
+        ? [`born ${monthYear.format(new Date(born.year, born.month - 1))}`]
+        : []),
+      retired ? "retired" : "working",
+      ...(pay === null
+        ? []
+        : [`${dollars.format(pay)} a year${retired ? " part-time" : ""}`]),
+    ],
+    householdFacts: () => [],
+  },
+  {
+    title: "CPP and OAS",
+    personFields: ["yearsAbroad"],
+    householdFields: [],
+    Form: CppAndOasStep,
+    personFacts: ({ yearsAbroad }) =>
+      yearsAbroad === null
+        ? []
+        : [
+            `${String(yearsAbroad)} ${yearsAbroad === 1 ? "year" : "years"} lived outside Canada since turning 18`,
+          ],
+    householdFacts: () => [],
   },
   {
     title: "Spending",
     personFields: [],
     householdFields: ["spendingWhileWorking"],
     Form: SpendingStep,
-    summaryLines: ({ spendingWhileWorking }) =>
+    personFacts: () => [],
+    householdFacts: ({ spendingWhileWorking }) =>
       spendingWhileWorking === null
         ? []
         : [
