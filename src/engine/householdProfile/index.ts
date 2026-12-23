@@ -1,4 +1,8 @@
 export {
+  readEarningsTable,
+  type FlaggedRow,
+} from "@/engine/householdProfile/earningsTable";
+export {
   householdProfileSchema,
   type FieldPath,
   type HouseholdDraft,

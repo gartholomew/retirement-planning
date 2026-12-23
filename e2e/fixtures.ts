@@ -44,6 +44,17 @@ export async function openSavedHousehold(page: Page) {
 
 // Clicks through setup for a fictional household, with only what setup requires, up to its workspace.
 export async function setUpHousehold(page: Page) {
+  await enterAgesAndPay(page);
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page
+    .getByLabel("Household spending per year, while working")
+    .fill("56000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Open the workspace" }).click();
+}
+
+// Starts setup for a fictional household, Alex and Sam, and completes its first step, "Ages and pay".
+export async function enterAgesAndPay(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Set up the household" }).click();
   for (const [heading, name] of [
@@ -59,14 +70,7 @@ export async function setUpHousehold(page: Page) {
     await page.keyboard.type("031985");
     await person.getByLabel("Annual gross pay").fill("72000");
   }
-  // "Ages and pay", then "CPP and OAS".
   await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page
-    .getByLabel("Household spending per year, while working")
-    .fill("56000");
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Open the workspace" }).click();
 }
 
 // Gives back the levers: the left panel, or on a phone, the bottom sheet, which this opens.

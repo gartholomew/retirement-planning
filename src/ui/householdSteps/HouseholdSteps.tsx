@@ -79,7 +79,7 @@ export function HouseholdSteps({
         <Typography sx={{ display: { md: "none" }, my: 2 }}>
           Step {currentStep + 1} of {titles.length}: {titles[currentStep]}
         </Typography>
-        {/* A form, so Enter in a field presses "Next". noValidate leaves refusals to the planner. */}
+        {/* A form, so Enter in a one-line field does what "Next" does. noValidate leaves refusals to the planner. */}
         <form
           noValidate
           onSubmit={(event) => {
@@ -90,6 +90,7 @@ export function HouseholdSteps({
           {topic ? (
             <topic.Form
               draft={draft}
+              balanceDate={balanceDate}
               onDraftChange={setDraft}
               refusalAt={(path) => {
                 const refusal = refusals.get(path);
@@ -99,7 +100,12 @@ export function HouseholdSteps({
               }}
             />
           ) : (
-            <ReviewStep draft={draft} refusals={refusals} onChangeStep={goTo} />
+            <ReviewStep
+              draft={draft}
+              balanceDate={balanceDate}
+              refusals={refusals}
+              onChangeStep={goTo}
+            />
           )}
           <Stack
             direction="row"
@@ -114,6 +120,9 @@ export function HouseholdSteps({
               >
                 Back
               </Button>
+            )}
+            {topic?.isSkippable?.(draft) && (
+              <Button type="submit">Skip for now</Button>
             )}
             <Button type="submit" variant="contained">
               {topic ? "Next" : "Open the workspace"}

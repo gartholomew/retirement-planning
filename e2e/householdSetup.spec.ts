@@ -1,4 +1,10 @@
-import { expect, expectAccessible, isPhone, test } from "@e2e/fixtures";
+import {
+  enterAgesAndPay,
+  expect,
+  expectAccessible,
+  isPhone,
+  test,
+} from "@e2e/fixtures";
 
 test.describe("setting up the household", () => {
   test("opens the workspace on the stored plan, after a reload too", async ({
@@ -69,8 +75,8 @@ test.describe("setting up the household", () => {
     for (const line of [
       "Alex: born March 1985, working, $72,000 a year",
       "Sam: born August 1987, retired",
-      "Alex: 3 years lived outside Canada since turning 18",
-      "Sam: 0 years lived outside Canada since turning 18",
+      "Alex: no earnings record, 3 years lived outside Canada since turning 18",
+      "Sam: no earnings record, 0 years lived outside Canada since turning 18",
       "Spending while working: $56,000 a year",
     ])
       await expect(page.getByText(line)).toBeVisible();
@@ -85,6 +91,64 @@ test.describe("setting up the household", () => {
     await page.reload();
     await expect(
       page.getByRole("tab", { name: "Scenario 1", selected: true }),
+    ).toBeVisible();
+  });
+
+  test("won't continue past an earnings record with a line it can't read", async ({
+    page,
+  }) => {
+    await enterAgesAndPay(page);
+    const alex = page.getByRole("group", { name: "Alex" });
+    const earningsRecord = alex.getByLabel("Earnings record");
+    const noRecordNote = alex.getByText(
+      "With no earnings record, every past year counts as zero.",
+    );
+    const skip = page.getByRole("button", { name: "Skip for now" });
+    await expect(noRecordNote).toBeVisible();
+    await expect(skip).toBeVisible();
+
+    // An invented table in the statement's layout, without 2016 and with 2017 twice.
+    const tableWith2018Row = (row2018: string) =>
+      [
+        "Year\tYour contributions\tYour pensionable earnings",
+        "\tBase portion\tFirst additional portion\tSecond additional portion\tTotal\tBase portion\tFirst additional portion\tSecond additional portion",
+        "2015\t$1,300.00\t$1,300.00\t$30,000.00",
+        "2017\t$1,350.00\t$1,350.00\t$31,000.00",
+        "2017\t$1,400.00\t$1,400.00\t$32,000.00 M",
+        row2018,
+        "2019\t$1,500.00\t$45.00\t$1,545.00\t$34,000.00\t$34,000.00",
+      ].join("\n");
+    await earningsRecord.fill(tableWith2018Row("2018\t$1,450.00\t$33,000.00"));
+    await expect(noRecordNote).toBeHidden();
+    await expect(skip).toBeHidden();
+    const flaggedLine = alex.getByText(
+      "Line 6, 2018: 2 dollar amounts where the statement has 3",
+    );
+    await expect(flaggedLine).toBeVisible();
+    await page.getByRole("button", { name: "Next" }).click();
+    // Still on the step.
+    await expect(flaggedLine).toBeVisible();
+    await expect(
+      alex.getByText(
+        "Some lines of the earnings record can't be read. Fix them or clear the box.",
+      ),
+    ).toBeVisible();
+    await expectAccessible(page);
+
+    await earningsRecord.fill(
+      tableWith2018Row("2018\t$1,450.00\t$1,450.00\t$33,000.00"),
+    );
+    await expect(flaggedLine).toBeHidden();
+    for (const line of [
+      "Years read: 4, from 2015 to 2019",
+      "Years missing, counted as zero: 2016",
+      "Years with more than one line, last line used: 2017",
+    ])
+      await expect(alex.getByText(line)).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(
+      page.getByLabel("Household spending per year, while working"),
     ).toBeVisible();
   });
 });

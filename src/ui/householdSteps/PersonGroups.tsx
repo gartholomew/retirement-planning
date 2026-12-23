@@ -7,6 +7,7 @@ import {
   type FieldPath,
   type Partner,
   type PersonDraft,
+  type YearMonth,
 } from "@/engine";
 import { personLabel, personPath } from "@/ui/householdSteps/householdDraft";
 import type { StepProps } from "@/ui/householdSteps/topics";
@@ -15,6 +16,7 @@ import type { StepProps } from "@/ui/householdSteps/topics";
 export interface PersonFieldsProps {
   partner: Partner;
   person: PersonDraft;
+  balanceDate: YearMonth;
   /** Replaces these facts about the person and keeps the rest. */
   onPersonChange: (facts: Partial<PersonDraft>) => void;
   /** The refusal's text to mark a field with, by its path in the person, or undefined to leave it unmarked. */
@@ -24,6 +26,7 @@ export interface PersonFieldsProps {
 /** A step's fields for each person in a group headed by their name, side by side, or stacked on a phone. */
 export function PersonGroups({
   draft,
+  balanceDate,
   onDraftChange,
   refusalAt,
   Fields,
@@ -53,6 +56,7 @@ export function PersonGroups({
               <Fields
                 partner={partner}
                 person={person}
+                balanceDate={balanceDate}
                 onPersonChange={(facts) => {
                   onDraftChange({
                     ...draft,

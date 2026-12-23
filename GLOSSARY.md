@@ -168,6 +168,14 @@ _Avoid_: Pension start, claiming age
 A person's CPP pensionable earnings for each past year, as their Statement of Contributions from Service Canada shows them.
 _Avoid_: Earnings history, contribution history, CPP statement
 
+**Earnings table**:
+The text an earnings record is read from: the table pasted from the Statement of Contributions, or typed lines of a year and an amount.
+_Avoid_: Paste, raw record
+
+**Flagged row**:
+A row of an earnings table the planner can't read. The earnings table is refused until every flagged row is fixed or the table is cleared.
+_Avoid_: Bad line, invalid row, error
+
 **Post-retirement benefit**:
 A lifelong top-up to a person's CPP pension, earned by each year they work while receiving it.
 _Avoid_: PRB, CPP top-up

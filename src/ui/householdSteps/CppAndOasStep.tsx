@@ -1,3 +1,4 @@
+import { EarningsTableField } from "@/ui/householdSteps/EarningsTableField";
 import {
   PersonGroups,
   type PersonFieldsProps,
@@ -5,29 +6,41 @@ import {
 import type { StepProps } from "@/ui/householdSteps/topics";
 import { NumberField } from "@/ui/NumberField";
 
-/** The years each person lived outside Canada, which their OAS pension depends on. */
+/** What each person's CPP and OAS pensions are worked out from. */
 export function CppAndOasStep(props: StepProps) {
   return <PersonGroups {...props} Fields={CppAndOasFields} />;
 }
 
 function CppAndOasFields({
   person,
+  balanceDate,
   onPersonChange,
   refusalAt,
 }: PersonFieldsProps) {
-  const refusal = refusalAt("yearsAbroad");
+  const yearsAbroadRefusal = refusalAt("yearsAbroad");
   return (
-    <NumberField
-      label="Years lived outside Canada since turning 18"
-      value={person.yearsAbroad}
-      onValueChange={(yearsAbroad) => {
-        onPersonChange({ yearsAbroad });
-      }}
-      min={0}
-      error={refusal !== undefined}
-      helperText={
-        refusal ?? "OAS pays in full after 40 years in Canada from 18"
-      }
-    />
+    <>
+      <EarningsTableField
+        value={person.cppEarningsTable}
+        onChange={(cppEarningsTable) => {
+          onPersonChange({ cppEarningsTable });
+        }}
+        balanceDate={balanceDate}
+        refusal={refusalAt("cppEarningsTable")}
+      />
+      <NumberField
+        label="Years lived outside Canada since turning 18"
+        value={person.yearsAbroad}
+        onValueChange={(yearsAbroad) => {
+          onPersonChange({ yearsAbroad });
+        }}
+        min={0}
+        error={yearsAbroadRefusal !== undefined}
+        helperText={
+          yearsAbroadRefusal ??
+          "OAS pays in full after 40 years in Canada from 18"
+        }
+      />
+    </>
   );
 }

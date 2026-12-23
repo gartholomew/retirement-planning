@@ -5,6 +5,7 @@ import {
   type YearMonth,
 } from "@/engine/dates";
 import { maxDeathAge } from "@/engine/deathAge";
+import { readEarningsTable } from "@/engine/householdProfile/earningsTable";
 import {
   joinFieldPath,
   type HouseholdDraftRefusal,
@@ -48,6 +49,8 @@ type CrossFieldProfileRefusalReason =
   /** Reaches more than the highest death age, 120, in the balance date's year. */
   | { kind: "noDeathAgeLeft" }
   | { kind: "tooManyYearsAbroad"; yearsSince18: number }
+  /** An earnings table with a row the planner can't read. */
+  | { kind: "flaggedEarningsRows" }
   /** Still working, with no year left to retire in. */
   | { kind: "noRetirementDateLeft" }
   /** Employer shares last bought in a year after the balance date's. */
@@ -75,43 +78,79 @@ function crossFieldProfileRefusals(
 
 function personRefusals(
   partner: Partner,
-  { born, retired, yearsAbroad, employerShares }: PersonDraft,
+  person: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
+  return [
+    ...ageRefusals(partner, person, balanceDate),
+    ...earningsTableRefusals(partner, person, balanceDate),
+    ...employerSharesRefusals(partner, person, balanceDate),
+  ];
+}
+
+/** What a person's age at the balance date rules out: their birth month, years abroad, or still working. */
+function ageRefusals(
+  partner: Partner,
+  { born, retired, yearsAbroad }: PersonDraft,
+  balanceDate: YearMonth,
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
+  if (born === null) return [];
   const refusals: HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] = [];
-  if (born !== null) {
-    const yearsSince18 = ageAt(born, balanceDate) - 18;
-    if (yearsSince18 < 0)
-      refusals.push({
-        path: `people.${partner}.born`,
-        reason: { kind: "under18" },
-      });
-    // A death age is at least the age reached in the balance date's year, so this one would leave none.
-    else if (ageReachedIn(born, balanceDate.year) > maxDeathAge)
-      refusals.push({
-        path: `people.${partner}.born`,
-        reason: { kind: "noDeathAgeLeft" },
-      });
-    else if (yearsAbroad !== null && yearsAbroad > yearsSince18)
-      refusals.push({
-        path: `people.${partner}.yearsAbroad`,
-        reason: { kind: "tooManyYearsAbroad", yearsSince18 },
-      });
-    const { min: firstRetirementYear, max: lastRetirementYear } =
-      retirementYearLimits(born, balanceDate);
-    if (!retired && firstRetirementYear > lastRetirementYear)
-      refusals.push({
-        path: `people.${partner}.retired`,
-        reason: { kind: "noRetirementDateLeft" },
-      });
-  }
-  const purchaseYear = employerShares?.purchaseYear ?? null;
-  if (purchaseYear !== null && purchaseYear > balanceDate.year)
+  const yearsSince18 = ageAt(born, balanceDate) - 18;
+  if (yearsSince18 < 0)
     refusals.push({
-      path: `people.${partner}.employerShares.purchaseYear`,
-      reason: { kind: "purchasedAfterBalanceDate" },
+      path: `people.${partner}.born`,
+      reason: { kind: "under18" },
+    });
+  // A death age is at least the age reached in the balance date's year, so this one would leave none.
+  else if (ageReachedIn(born, balanceDate.year) > maxDeathAge)
+    refusals.push({
+      path: `people.${partner}.born`,
+      reason: { kind: "noDeathAgeLeft" },
+    });
+  else if (yearsAbroad !== null && yearsAbroad > yearsSince18)
+    refusals.push({
+      path: `people.${partner}.yearsAbroad`,
+      reason: { kind: "tooManyYearsAbroad", yearsSince18 },
+    });
+  const { min: firstRetirementYear, max: lastRetirementYear } =
+    retirementYearLimits(born, balanceDate);
+  if (!retired && firstRetirementYear > lastRetirementYear)
+    refusals.push({
+      path: `people.${partner}.retired`,
+      reason: { kind: "noRetirementDateLeft" },
     });
   return refusals;
+}
+
+const earningsTableRefusals = (
+  partner: Partner,
+  { cppEarningsTable }: PersonDraft,
+  balanceDate: YearMonth,
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] =>
+  readEarningsTable(cppEarningsTable, balanceDate).flaggedRows.length > 0
+    ? [
+        {
+          path: `people.${partner}.cppEarningsTable`,
+          reason: { kind: "flaggedEarningsRows" },
+        },
+      ]
+    : [];
+
+function employerSharesRefusals(
+  partner: Partner,
+  { employerShares }: PersonDraft,
+  balanceDate: YearMonth,
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
+  const purchaseYear = employerShares?.purchaseYear ?? null;
+  return purchaseYear !== null && purchaseYear > balanceDate.year
+    ? [
+        {
+          path: `people.${partner}.employerShares.purchaseYear`,
+          reason: { kind: "purchasedAfterBalanceDate" },
+        },
+      ]
+    : [];
 }
 
 function mortgageRefusals(
