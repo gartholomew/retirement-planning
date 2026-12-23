@@ -10,6 +10,16 @@ Everything this project publishes describes a **fictional household**: code, fix
 
 Write commit messages as Conventional Commits: `type(scope): summary`, the summary imperative and starting lowercase, the scope optional and one lowercase word (`docs(glossary): add household link`).
 
+## Writing
+
+Only these are written in ASD-STE100 Simplified Technical English, with the terms in `GLOSSARY.md`:
+
+- the prose in issue and pull request bodies, and in comments on them
+- new text in ADRs and research primers
+- questions that ask the owner for a decision
+
+Everything else keeps its usual style. Code review leaves STE100 out of its findings.
+
 ## Coding standards
 
 Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, modules and imports, order within a file, tests, source citations, on-screen text, styling, comments and dependency versions.
