@@ -42,44 +42,39 @@ jobs:
             echo "- \`${file#dist/assets/}\`: $((bytes / 1000)).$((bytes % 1000 / 100)) kB"
           done | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Says whether a pull request changes anything the image builds or the e2e tests read.
-  # It always says true on pushes to main: a newer run on main replaces a queued one, and a
-  # docs-only merge would otherwise drop the image of a code merge queued before it.
-  # It runs on pushes too, because a skipped job here would also skip `publish`.
-  # This is a job and not a `paths:` filter, since a workflow skipped by `paths:` never reports `image`, so its
-  # pull request could never merge.
-  changes:
+  # Builds nothing on a pull request that changes nothing the image builds or the e2e tests read. That check is a
+  # step here and not a `paths:` filter, since a workflow skipped by `paths:` never reports `image`, so its pull
+  # request could never merge.
+  # Pushes to main always build: a newer run on main replaces a queued one, and a docs-only merge would
+  # otherwise drop the image of a code merge queued before it.
+  build:
     runs-on: ubuntu-latest
     outputs:
-      image: ${{ steps.diff.outputs.image }}
+      image-changed: ${{ steps.diff.outputs.image-changed }}
     steps:
       - uses: actions/checkout@v7
         with:
           # A pull request checks out a merge commit, whose first parent is its base branch.
           fetch-depth: 2
-      # A file moved out of src/ into docs/ still runs `build`: `--no-renames` lists its old path too.
+      # A file moved out of src/ into docs/ still builds: `--no-renames` lists its old path too.
       # The list is read in full: with pipefail, `grep -q` stopping early could fail a piped `git diff`.
-      - id: diff
+      - name: Check whether the image changed
+        id: diff
         run: |
           files=$(git diff --name-only --no-renames HEAD^ HEAD)
           if [ "$GITHUB_EVENT_NAME" = push ] ||
             grep -qvE '^(docs/|scripts/|\.claude/|AGENTS\.md$|GLOSSARY\.md$|LICENSE$|skills-lock\.json$)' <<< "$files"
-          then echo image=true; else echo image=false; fi >> "$GITHUB_OUTPUT"
-
-  build:
-    # Runs unless `changes` says false, so it also runs when `changes` fails.
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+          then echo image-changed=true; else echo image-changed=false; fi >> "$GITHUB_OUTPUT"
       # Without a layer cache, which made the build no faster on CI. See docs/adr/0007-e2e-tests-split-across-jobs.md.
       - name: Build the image
+        if: steps.diff.outputs.image-changed == 'true'
         run: npm run image
       # The e2e jobs test this exact image and the publish job pushes it, never a rebuild.
       - name: Save the image
+        if: steps.diff.outputs.image-changed == 'true'
         run: docker save retirement-planning | gzip > image.tar.gz
       - name: Upload the image
+        if: steps.diff.outputs.image-changed == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: image
@@ -91,8 +86,7 @@ jobs:
   e2e:
     name: e2e (${{ matrix.name }})
     needs: build
-    # Without `if:`, a failed `changes` would skip this even after a good build.
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    if: needs.build.outputs.image-changed == 'true'
     runs-on: ubuntu-latest
     strategy:
       # One job's failure leaves the others running, so one run shows every failure.
@@ -141,16 +135,16 @@ jobs:
           path: test-results
 
   # The ruleset requires `image` to pass, and counts a skipped job as passed. So this always runs, even in
-  # a cancelled run, and fails unless the e2e tests passed or `changes` said there was nothing to build.
+  # a cancelled run, and fails unless the e2e tests passed or `build` said there was nothing to build.
   # A failed or cancelled build skips the e2e jobs, so their result covers the build too.
   image:
-    needs: [changes, build, e2e]
+    needs: [build, e2e]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check the result of the e2e tests
         env:
-          IMAGE_CHANGED: ${{ needs.changes.outputs.image }}
+          IMAGE_CHANGED: ${{ needs.build.outputs.image-changed }}
           E2E_RESULT: ${{ needs.e2e.result }}
         run: |
           echo "Image changed: ${IMAGE_CHANGED:-unknown}. E2e tests: $E2E_RESULT."
