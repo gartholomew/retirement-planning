@@ -7,6 +7,11 @@ import {
 import { newScenario } from "@/engine/scenario/newScenario";
 import { scenarioLimits } from "@/engine/scenario/scenarioCheck";
 
+// Only the scenario module can import `scenarioLimits`, so these tests move to the functions the screens use.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: tests the limits on a prepayment's year through `scenarioLimits`; test them through the function its screen uses, and any lever or assumption limits still tested here through `scenarioField`.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: tests the limits on an equity payout's year through `scenarioLimits`; test them through the function its screen uses, and any lever or assumption limits still tested here through `scenarioField`.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: tests the limits on a one-time cost's year through `scenarioLimits`; test them through the function its screen uses, and any lever or assumption limits still tested here through `scenarioField`.
+
 const balanceDate = { year: 2026, month: 9 };
 const decemberBalanceDate = { year: 2026, month: 12 };
 
