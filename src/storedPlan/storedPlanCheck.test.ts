@@ -6,15 +6,6 @@ import {
 } from "@/storedPlan/exampleStoredPlan.helpers.test";
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 
-describe("a stored plan with nothing refused", () => {
-  test("is returned with no refusals", () => {
-    expect(storedPlanCheck(exampleStoredPlan)).toEqual({
-      refusals: [],
-      storedPlan: exampleStoredPlan,
-    });
-  });
-});
-
 describe("a value the stored plan schema refuses", () => {
   test("in a saved scenario is refused once", () => {
     const storedPlan = exampleStoredPlanWith({

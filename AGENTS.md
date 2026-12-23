@@ -28,7 +28,7 @@ Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming
 
 Claim an issue before writing code for it. If `gh issue view <n> --json assignees` lists anyone, the issue is taken: stop and ask the owner. Otherwise make `gh issue edit <n> --add-assignee @me` the session's first write. Every session acts as the owner's GitHub account, so an assignee that is that account still means taken.
 
-An issue is done when its pull request is open. Rebase onto `origin/main` and run `npm run check`, every automated gate, then rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), push it, and open the pull request with `Closes #<n>`. The owner reviews and merges.
+An issue is done when its pull request is open. Rebase onto `origin/main`, rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), and push it: the pre-push hook runs `npm run check`, every gate but the e2e tests, which CI runs, and refuses the push if one fails. Then open the pull request with `Closes #<n>`. The owner reviews and merges.
 
 When an issue will run past about 400 lines, count its ideas before writing code: a rule with its tests is one idea, and so is a rename across many files. Work with more than one goes up as a `gh stack`: build one layer per idea, in order, each passing `npm run check` and giving every export it adds a caller in the app, and run the `mattpocock-skills:code-review` skill on each layer against the one below it.
 

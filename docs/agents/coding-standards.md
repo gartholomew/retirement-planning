@@ -22,7 +22,7 @@ Fields that keep travelling together get a type of their own, even when the glos
 
 ## Modules and imports
 
-A module is a directory with an `index.ts`, which exports the module's public interface. Every other file in the directory is internal, a nested module included: outside `src/engine`, code imports `@/engine`, never `@/engine/scenario`. Inside a module, its files and tests import its internals freely, and any test may import any module's test helpers. An internal file exports only what the rest of its module uses, and the index decides what leaves the module. Only app code counts as using an app file's export: Knip fails one that only tests import. New code goes up with its first caller. New code never tags an export `@internal`, which tells Knip that only tests use it.
+A module is a directory with an `index.ts`, which exports the module's public interface. Every other file in the directory is internal, a nested module included: outside `src/engine`, code imports `@/engine`, never `@/engine/scenario`. Inside a module, its files import its internals freely, and the Tests section says when its tests may. Any test may import any module's test helpers. An internal file exports only what the rest of its module uses, and the index decides what leaves the module. Only app code counts as using an app file's export: Knip fails one that only tests import. New code goes up with its first caller. New code never tags an export `@internal`, which tells Knip that only tests use it.
 
 Lint enforces these imports, absolute paths (`@/` and `@e2e/`) and the engine modules' one-way import order, and its messages say how to fix a break.
 
@@ -49,6 +49,10 @@ A test reads differently from the code it tests. One that looks almost the same,
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it: a value a screen reads, such as a scenario limit, is tested where the interface returns it, not read back out of a refusal. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
 
 A rule is tested once, at the deepest seam that owns it: the deepest interface another module can import. So a nested module is tested through its parent's interface: `scenarioRefusals` directly, since `scenario` re-exports it, and the RRSP dollar limit, which `rules` keeps internal, through the rule book. An outer seam, such as `StoredPlanStore`, tests only what it adds, such as applying a rule to every saved scenario in one save.
+
+An internal function, one its module's index doesn't export, is tested directly only for what no public interface shows: one stored plan version's upgrade, a schema's shape, or which value was refused where the interface says only "refused". A test may still import an internal to set up its facts, such as `memoryStorage`.
+
+A change that takes a function out of its module's index moves its tests to an interface that's still public, or marks them with a TODO for the issue that will. The exception to the deepest seam is a function that becomes public later: it doesn't move them back.
 
 Shared test data that must be valid is built through the check the app uses, such as `householdDraftCheck`, and never gets a test of its own.
 
