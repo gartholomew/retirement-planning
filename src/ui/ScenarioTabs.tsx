@@ -41,11 +41,27 @@ export function ScenarioTabs({
     null,
   );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  // Another browser tab can delete the selected scenario. Whatever was open on the scenario's tab here closes, rather
+  // than rename or delete the scenario selected in its place.
+  const [previousSelectedId, setPreviousSelectedId] = useState(
+    selectedScenario.id,
+  );
+  if (previousSelectedId !== selectedScenario.id) {
+    setPreviousSelectedId(selectedScenario.id);
+    if (!scenarios.some(({ id }) => id === previousSelectedId)) {
+      setMenuAnchor(null);
+      setNameFieldAnchor(null);
+      setDeleteDialogOpen(false);
+    }
+  }
   const selectedIndex = scenarios.indexOf(selectedScenario);
   // The next scenario, or the one before when the selected one is last. The only scenario has neither, and can't be
   // deleted.
   const scenarioSelectedAfterDeletion =
     scenarios[selectedIndex + 1] ?? scenarios[selectedIndex - 1];
+  // Another browser tab can delete every other scenario. The dialog goes, and doesn't come back with the next scenario.
+  if (deleteDialogOpen && !scenarioSelectedAfterDeletion)
+    setDeleteDialogOpen(false);
   const focusSelectedTabAfter = (update: () => void) => {
     // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- the tab now selected has to be on the page, and in selectedTabRef, before it can take the focus.
     flushSync(update);
@@ -103,6 +119,9 @@ export function ScenarioTabs({
       </Tabs>
       {nameFieldAnchor && (
         <ScenarioNameField
+          // Another browser tab can rename the scenario. A new field shows the new name, where the old one would save
+          // its own text over it.
+          key={selectedScenario.name}
           tab={nameFieldAnchor}
           scenarioName={selectedScenario.name}
           onRename={(name) => {

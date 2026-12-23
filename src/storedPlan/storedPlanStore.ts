@@ -4,6 +4,7 @@ import {
   loadStoredPlan,
   memoryStorage,
   saveStoredPlan,
+  STORAGE_KEY,
   type StoredPlanCopy,
   type StoredPlanStorage,
 } from "@/storedPlan/storage";
@@ -17,7 +18,6 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
  * Holds a stored plan while the page is open, and saves each change to its storage. A change is given as an action, never
  * as a changed stored plan, since a screen's own stored plan could be out of date.
  */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/324): shortcut: reads storage only as the page opens, so a save overwrites what another tab saved since; follow each change another tab makes.
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
   private latestStoredPlanCopy: StoredPlanCopy;
@@ -28,7 +28,19 @@ export class StoredPlanStore {
     this.latestStoredPlanCopy = loadStoredPlan(storage);
   }
 
-  /** The same object until the stored plan changes, as React's `useSyncExternalStore` needs. */
+  /** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
+  static openFromBrowser(): StoredPlanStore {
+    const store = new StoredPlanStore(localStorage);
+    // The browser sends this event only to the tabs that didn't make the change.
+    window.addEventListener("storage", ({ key }) => {
+      // The key is null when another tab clears local storage. Any other key is something else's, such as the colour
+      // scheme's.
+      if (key === STORAGE_KEY || key === null) store.reloadStoredPlan();
+    });
+    return store;
+  }
+
+  /** The same object until the stored plan is changed or reloaded, as React's `useSyncExternalStore` needs. */
   get storedPlanCopy(): StoredPlanCopy {
     return this.latestStoredPlanCopy;
   }
@@ -62,11 +74,19 @@ export class StoredPlanStore {
     if (changedStoredPlan !== storedPlan) this.setStoredPlan(changedStoredPlan);
   }
 
+  private reloadStoredPlan() {
+    this.setStoredPlanCopy(loadStoredPlan(this.storage));
+  }
+
   // TODO(https://github.com/gartholomew/retirement-planning/issues/330): shortcut: a failed save only throws, which no screen shows; tell the household.
   private setStoredPlan(storedPlan: StoredPlan) {
     // Saved first, so a failed save leaves `storedPlanCopy` as it was.
     saveStoredPlan(this.storage, storedPlan);
-    this.latestStoredPlanCopy = { status: "opened", storedPlan };
+    this.setStoredPlanCopy({ status: "opened", storedPlan });
+  }
+
+  private setStoredPlanCopy(storedPlanCopy: StoredPlanCopy) {
+    this.latestStoredPlanCopy = storedPlanCopy;
     for (const onCopyChange of this.subscribers) onCopyChange();
   }
 }

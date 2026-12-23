@@ -3,6 +3,9 @@ import { SCHEMA_VERSION, upgrade } from "@/storedPlan/migrations";
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
+// Still "plan": a new key would lose the stored plan every browser already keeps.
+export const STORAGE_KEY = "plan";
+
 /** What opening a stored plan finds: no stored plan, or one that opened, is from a newer version, or was refused. */
 export type StoredPlanCopy =
   | { status: "none" }
@@ -65,6 +68,3 @@ export function openStoredPlan(
   const { storedPlan } = storedPlanCheck(upgrade(data, schemaVersion));
   return storedPlan ? { status: "opened", storedPlan } : { status: "refused" };
 }
-
-// Still "plan": a new key would lose the stored plan every browser already keeps.
-const STORAGE_KEY = "plan";

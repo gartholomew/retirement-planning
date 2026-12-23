@@ -27,7 +27,7 @@ export function App() {
 }
 
 function CurrentScreen() {
-  const [browserStore] = useState(() => new StoredPlanStore(localStorage));
+  const [browserStore] = useState(() => StoredPlanStore.openFromBrowser());
   // null until the example household is explored.
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,
@@ -35,6 +35,9 @@ function CurrentScreen() {
   const [settingUp, setSettingUp] = useState(false);
   const store = exampleStore ?? browserStore;
   const storedPlanCopy = useStoredPlanCopy(store);
+  // Setup ends once there's a stored plan, made here or in another tab. If another tab then removes the plan, this tab
+  // shows the start screen.
+  if (settingUp && storedPlanCopy.status !== "none") setSettingUp(false);
   if (storedPlanCopy.status === "opened") {
     return (
       <Workspace
