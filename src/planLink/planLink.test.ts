@@ -12,17 +12,13 @@ const passphrase = "a fictional passphrase";
 // Set once, as the plan passphrase is set the first time the plan is shared.
 const passphraseKey = await derivePassphraseKey(passphrase);
 const sharedAt = Date.UTC(2026, 11, 1);
-const exampleLink = await makePlanLink(
-  exampleStoredPlan.plan,
-  passphraseKey,
-  sharedAt,
-);
+const exampleShare = { at: sharedAt, plan: exampleStoredPlan.plan };
+const exampleLink = await makePlanLink(exampleShare, passphraseKey);
 // A share time before 1970, which no link holds, so the passphrase decrypts this link's contents but they can't be
 // read.
 const linkWithUnreadableContents = await makePlanLink(
-  exampleStoredPlan.plan,
+  { ...exampleShare, at: -1 },
   passphraseKey,
-  -1,
 );
 
 // One fictional plan link for each link version, with the passphrase that opens it. Version 1's passphrase types "é"
@@ -92,7 +88,7 @@ describe("a plan link", () => {
         }),
       ],
     };
-    const link = await makePlanLink(plan, passphraseKey, sharedAt);
+    const link = await makePlanLink({ at: sharedAt, plan }, passphraseKey);
     expect(await openPlanLink(link, passphraseKey)).toHaveProperty(
       "storedPlan.plan",
       plan,
@@ -107,9 +103,9 @@ describe("a plan link", () => {
   });
 
   test("gets a new IV each time, so two links of the same plan differ", async () => {
-    expect(
-      await makePlanLink(exampleStoredPlan.plan, passphraseKey, sharedAt),
-    ).not.toBe(exampleLink);
+    expect(await makePlanLink(exampleShare, passphraseKey)).not.toBe(
+      exampleLink,
+    );
   });
 
   test("opened with its passphrase, gives the stored plan the key the passphrase was set with", async () => {
@@ -204,7 +200,10 @@ describe("a plan link", () => {
 
   test("is refused as damaged when the planner refuses its plan", async () => {
     const noSavedScenarios = { ...exampleStoredPlan.plan, scenarios: [] };
-    const link = await makePlanLink(noSavedScenarios, passphraseKey, sharedAt);
+    const link = await makePlanLink(
+      { at: sharedAt, plan: noSavedScenarios },
+      passphraseKey,
+    );
     expect(await openPlanLink(link, passphraseKey)).toEqual({
       status: "damaged",
     });

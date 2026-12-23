@@ -26,10 +26,6 @@ const newerText = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 });
 const refusedText = "{}";
 
 describe("a change", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   test("is saved before subscribers hear of it", () => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
@@ -53,16 +49,14 @@ describe("a change", () => {
   test("applies to the latest stored plan, so a share saved after a later change keeps that change", () => {
     const store = inMemoryStoreOf(storedPlan);
     store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
-    const sharedAt = Date.UTC(2026, 11, 1);
-    vi.useFakeTimers({ now: sharedAt });
     // The plan link carries the plan from before the deletion.
-    store.changeStoredPlan({ type: "planShared", sharedPlan: storedPlan.plan });
-    expect(store.storedPlanCopy).toMatchObject({
-      storedPlan: {
-        plan: { scenarios: [first] },
-        lastShare: { at: sharedAt, plan: storedPlan.plan },
-      },
+    store.changeStoredPlan({
+      type: "planShared",
+      share: { at: Date.UTC(2026, 11, 1), plan: storedPlan.plan },
     });
+    expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
+      first,
+    ]);
   });
 
   test("that can't be saved leaves the stored plan as it was, and throws the storage's error", () => {

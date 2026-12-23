@@ -218,6 +218,35 @@ test.describe("a share", () => {
     await expect(statusChip(page, "Shared today")).toBeVisible();
   });
 
+  test("records the plan its link contains, though another tab has changed the plan since", async ({
+    page,
+    context,
+  }) => {
+    await openSavedHousehold(page);
+    const panel = await openPanelWithPlanLink(page);
+    const planLink = panel.getByLabel("Plan link");
+    const linkBeforeChange = await planLink.inputValue();
+    // Holds back the changed plan's link, which is usually made too soon to copy the earlier one first.
+    await page.evaluate(`{
+      const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+      crypto.subtle.encrypt = (...args) =>
+        new Promise((resolve) => {
+          globalThis.finishPlanLink = () => resolve(encrypt(...args));
+        });
+    }`);
+    const otherTab = await context.newPage();
+    await otherTab.goto("/");
+    await saveMoreScenarios(otherTab, 1);
+    await page.waitForFunction("globalThis.finishPlanLink");
+
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(panel.getByText("Changed since: Scenario 2")).toBeVisible();
+    await expect(planLink).toHaveValue(linkBeforeChange);
+
+    await page.evaluate("finishPlanLink()");
+    await expect(planLink).not.toHaveValue(linkBeforeChange);
+  });
+
   test("isn't counted when a copy fails or a send is cancelled", async ({
     page,
   }) => {
@@ -370,6 +399,22 @@ test.describe("the status box", () => {
     ).toBeVisible();
     await expect(panel.getByText("Changed since: Scenario 1")).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test("dates a share the day the plan link is copied, in a panel left open overnight", async ({
+    page,
+  }) => {
+    await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    await setUpHousehold(page);
+    const panel = await openPanelWithPlanLink(page);
+    const planLink = panel.getByLabel("Plan link");
+    const linkMadeYesterday = await planLink.inputValue();
+    await page.clock.fastForward("24:00:00");
+    await expect(planLink).not.toHaveValue(linkMadeYesterday);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(
+      panel.getByText("Last shared: today (Dec 2, 2026)"),
+    ).toBeVisible();
   });
 
   test("is amber until the plan is first shared", async ({ page }) => {

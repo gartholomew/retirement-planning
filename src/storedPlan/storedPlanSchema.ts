@@ -16,8 +16,8 @@ export interface StoredPlan {
   schemaVersion: typeof SCHEMA_VERSION;
   plan: Plan;
   balancesLastUpdated: BalancesLastUpdated;
-  /** null until the plan is first shared. */
-  lastShare: LastShare | null;
+  /** What unshared changes are counted against. null until the plan is first shared. */
+  lastShare: Share | null;
   /**
    * When the first unshared change was made, in milliseconds since 1970, or the last share's time when the change's own
    * isn't known. The planner records null when there are no unshared changes. The stored plan check also accepts null
@@ -39,6 +39,13 @@ export interface SavedScenario extends Scenario {
   /** Kept through renames, so changes can be counted against the plan as last shared. */
   id: string;
   name: string;
+}
+
+/** What one plan link carries. */
+export interface Share {
+  /** When the link was made, in milliseconds since 1970. */
+  at: number;
+  plan: Plan;
 }
 
 /** The key derived from the plan passphrase, never the passphrase, both in base64url. */
@@ -69,10 +76,3 @@ export const storedPlanSchema = z.strictObject({
     .strictObject({ key: z.base64url(), salt: z.base64url() })
     .nullable(),
 });
-
-interface LastShare {
-  /** Milliseconds since 1970. */
-  at: number;
-  /** The plan as it was shared, which changes since are counted against. */
-  plan: Plan;
-}

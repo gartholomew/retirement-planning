@@ -15,6 +15,7 @@ export type {
   PassphraseKey,
   Plan,
   SavedScenario,
+  Share,
   StoredPlan,
 } from "@/storedPlan/storedPlanSchema";
 export { inMemoryStoreOf, StoredPlanStore } from "@/storedPlan/storedPlanStore";
