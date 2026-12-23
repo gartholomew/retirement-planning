@@ -42,35 +42,62 @@ jobs:
             echo "- \`${file#dist/assets/}\`: $((bytes / 1000)).$((bytes % 1000 / 100)) kB"
           done | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # Says whether a pull request changes anything the image builds or the e2e tests read.
-  # It always says true on pushes to main: a newer run on main replaces a queued one, and a
-  # docs-only merge would otherwise drop the image of a code merge queued before it.
-  # It runs on pushes too, because a skipped job here would also skip `publish`.
-  changes:
+  # Builds nothing on a pull request that changes nothing the image builds or the e2e tests read. That check is a
+  # step here and not a `paths:` filter, since a workflow skipped by `paths:` never reports `image`, so its pull
+  # request could never merge.
+  # Pushes to main always build: a newer run on main replaces a queued one, and a docs-only merge would
+  # otherwise drop the image of a code merge queued before it.
+  build:
     runs-on: ubuntu-latest
     outputs:
-      image: ${{ steps.diff.outputs.image }}
+      image-changed: ${{ steps.diff.outputs.image-changed }}
     steps:
       - uses: actions/checkout@v7
         with:
           # A pull request checks out a merge commit, whose first parent is its base branch.
           fetch-depth: 2
-      # A file moved out of src/ into docs/ still runs `image`: `--no-renames` lists its old path too.
+      # A file moved out of src/ into docs/ still builds: `--no-renames` lists its old path too.
       # The list is read in full: with pipefail, `grep -q` stopping early could fail a piped `git diff`.
-      - id: diff
+      - name: Check whether the image changed
+        id: diff
         run: |
           files=$(git diff --name-only --no-renames HEAD^ HEAD)
           if [ "$GITHUB_EVENT_NAME" = push ] ||
             grep -qvE '^(docs/|scripts/|\.claude/|AGENTS\.md$|GLOSSARY\.md$|LICENSE$|skills-lock\.json$)' <<< "$files"
-          then echo image=true; else echo image=false; fi >> "$GITHUB_OUTPUT"
+          then echo image-changed=true; else echo image-changed=false; fi >> "$GITHUB_OUTPUT"
+      # Without a layer cache, which made the build no faster on CI. See docs/adr/0007-e2e-tests-split-across-jobs.md.
+      - name: Build the image
+        if: steps.diff.outputs.image-changed == 'true'
+        run: npm run image
+      # The e2e jobs test this exact image and the publish job pushes it, never a rebuild.
+      - name: Save the image
+        if: steps.diff.outputs.image-changed == 'true'
+        run: docker save retirement-planning | gzip > image.tar.gz
+      - name: Upload the image
+        if: steps.diff.outputs.image-changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: image.tar.gz
+          # Kept for a week, so a failed e2e job can still be re-run on its own.
+          retention-days: 7
 
-  image:
-    # Skipped by `if:`, the job still reports `image`, which the ruleset requires to pass. A workflow
-    # skipped by `paths:` never reports, so its pull request could never merge.
-    # Runs unless `changes` says false, so it also runs when `changes` fails.
-    needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
+  # Split so a pull request's checks finish within 4 minutes. See docs/adr/0007-e2e-tests-split-across-jobs.md.
+  e2e:
+    name: e2e (${{ matrix.name }})
+    needs: build
+    if: needs.build.outputs.image-changed == 'true'
     runs-on: ubuntu-latest
+    strategy:
+      # One job's failure leaves the others running, so one run shows every failure.
+      fail-fast: false
+      matrix:
+        # `project` is a project's name in playwright.config.ts.
+        include:
+          - { name: chromium, browser: chromium, project: chromium }
+          - { name: chromium-phone, browser: chromium, project: chromium phone }
+          - { name: firefox, browser: firefox, project: firefox }
+          - { name: firefox-phone, browser: firefox, project: firefox phone }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -81,32 +108,48 @@ jobs:
       # Without `--with-deps`: GitHub's runner already has the libraries the browsers need. The Ubuntu packages it
       # would add are only fonts and video codecs, which the tests don't use. Downloading them can take over 5 minutes.
       # Headless runs use only Chromium's headless shell, so the full browser is skipped.
-      - name: Install the browsers
+      - name: Install the browser
         timeout-minutes: 5
-        run: npx playwright install --only-shell chromium firefox
-      # Without a layer cache: on CI, restoring the cached packages took about as long as installing
-      # them. See docs/adr/0003-image-job-builds-without-a-layer-cache.md.
-      - name: Build the image
-        run: npm run image
+        run: npx playwright install --only-shell ${{ matrix.browser }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      # `npm run serve` runs the image that .image-id names.
+      - name: Load the image
+        run: |
+          gunzip -c image.tar.gz | docker load
+          echo retirement-planning > .image-id
+      # Slow tests are a warning, not a failure: GitHub's slower runners would fail a hard limit at random.
+      # Failed tests stop the step before the warning, since a test that times out is slow for another reason.
       - name: Run the e2e tests
-        run: npm run e2e:no-build
+        run: |
+          limit=150
+          npm run e2e:no-build -- --project="${{ matrix.project }}"
+          if [ "$SECONDS" -gt "$limit" ]; then
+            echo "::warning file=.github/workflows/ci.yml,title=Slow e2e tests::The ${{ matrix.name }} tests took ${SECONDS}s, over the ${limit}s limit. If other runs are as slow, split the slowest e2e job: see docs/adr/0007-e2e-tests-split-across-jobs.md."
+          fi
       - name: Upload the failure traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results
+          name: test-results-${{ matrix.name }}
           path: test-results
-      # The publish job pushes this exact image, never a rebuild.
-      - name: Save the image
-        if: github.event_name == 'push'
-        run: docker save retirement-planning | gzip > image.tar.gz
-      - name: Upload the image for the publish job
-        if: github.event_name == 'push'
-        uses: actions/upload-artifact@v7
-        with:
-          name: image
-          path: image.tar.gz
-          retention-days: 1
+
+  # The ruleset requires `image` to pass, and counts a skipped job as passed. So this always runs, even in
+  # a cancelled run, and fails unless the e2e tests passed or `build` said there was nothing to build.
+  # A failed or cancelled build skips the e2e jobs, so their result covers the build too.
+  image:
+    needs: [build, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the result of the e2e tests
+        env:
+          IMAGE_CHANGED: ${{ needs.build.outputs.image-changed }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          echo "Image changed: ${IMAGE_CHANGED:-unknown}. E2e tests: $E2E_RESULT."
+          [ "$IMAGE_CHANGED" = false ] || [ "$E2E_RESULT" = success ]
 
   publish:
     if: github.event_name == 'push'
