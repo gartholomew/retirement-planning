@@ -42,14 +42,14 @@ export class StoredPlanStore {
   }
 
   /** Starts a new stored plan. Throws if there's one already, since starting would overwrite it. */
-  start(householdProfile: HouseholdProfile) {
+  startStoredPlan(householdProfile: HouseholdProfile) {
     if (this.#storedPlanCopy.status !== "none")
       throw new Error("Can't start: this browser already has a stored plan");
     this.#save(newStoredPlan(householdProfile, crypto.randomUUID()));
   }
 
   /** Applies an action to the latest stored plan, as made now. Throws unless a stored plan is open. */
-  change(action: StoredPlanAction) {
+  changeStoredPlan(action: StoredPlanAction) {
     if (this.#storedPlanCopy.status !== "opened")
       throw new Error(`Can't apply a ${action.type}: no stored plan is open`);
     const { storedPlan } = this.#storedPlanCopy;

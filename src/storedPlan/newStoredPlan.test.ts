@@ -16,7 +16,7 @@ describe("a new stored plan", () => {
   ])("opens on the next load, %s", (_case, mortgage) => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
-    store.start(exampleProfileWith({ balanceDate, mortgage }));
+    store.startStoredPlan(exampleProfileWith({ balanceDate, mortgage }));
     expect(store.storedPlanCopy.status).toBe("opened");
     expect(new StoredPlanStore(storage).storedPlanCopy).toEqual(
       store.storedPlanCopy,
@@ -31,7 +31,7 @@ describe("a new stored plan", () => {
       spendingWhileWorking: Number.NaN,
     });
     expect(() => {
-      new StoredPlanStore(storage).start(refusedProfile);
+      new StoredPlanStore(storage).startStoredPlan(refusedProfile);
     }).toThrow(/spendingWhileWorking/);
     expect(new StoredPlanStore(storage).storedPlanCopy).toEqual({
       status: "none",
@@ -42,7 +42,7 @@ describe("a new stored plan", () => {
     const householdProfile = exampleProfileWith({ balanceDate });
     const anyId: unknown = expect.any(String);
     const store = new StoredPlanStore(memoryStorage());
-    store.start(householdProfile);
+    store.startStoredPlan(householdProfile);
     expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan", {
       householdProfile,
       scenarios: [

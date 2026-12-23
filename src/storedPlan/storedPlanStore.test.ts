@@ -32,12 +32,16 @@ describe("a change", () => {
   test("is saved before subscribers hear of it", () => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
-    store.start(exampleProfileWith({}));
+    store.startStoredPlan(exampleProfileWith({}));
     const savedCopies: unknown[] = [];
     store.subscribe(() => {
       savedCopies.push(new StoredPlanStore(storage).storedPlanCopy);
     });
-    store.change({ type: "scenarioAdded", id: "b", scenario: second });
+    store.changeStoredPlan({
+      type: "scenarioAdded",
+      id: "b",
+      scenario: second,
+    });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.plan.scenarios.length",
       2,
@@ -47,11 +51,11 @@ describe("a change", () => {
 
   test("applies to the latest stored plan, so a share saved after a later change keeps that change", () => {
     const store = inMemoryStoreOf(storedPlan);
-    store.change({ type: "scenarioDeleted", id: "b" });
+    store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
     const sharedAt = Date.UTC(2026, 11, 1);
     vi.useFakeTimers({ now: sharedAt });
     // The plan link carries the plan from before the deletion.
-    store.change({ type: "planShared", sharedPlan: storedPlan.plan });
+    store.changeStoredPlan({ type: "planShared", sharedPlan: storedPlan.plan });
     expect(store.storedPlanCopy).toMatchObject({
       storedPlan: {
         plan: { scenarios: [first] },
@@ -63,7 +67,7 @@ describe("a change", () => {
   test("that can't be saved leaves the stored plan as it was, and throws the storage's error", () => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
-    store.start(exampleProfileWith({}));
+    store.startStoredPlan(exampleProfileWith({}));
     const copyBefore = store.storedPlanCopy;
     const subscriber = vi.fn();
     store.subscribe(subscriber);
@@ -71,7 +75,11 @@ describe("a change", () => {
       throw new DOMException("", "QuotaExceededError");
     };
     expect(() => {
-      store.change({ type: "scenarioAdded", id: "b", scenario: second });
+      store.changeStoredPlan({
+        type: "scenarioAdded",
+        id: "b",
+        scenario: second,
+      });
     }).toThrow(DOMException);
     expect(store.storedPlanCopy).toBe(copyBefore);
     expect(subscriber).not.toHaveBeenCalled();
@@ -82,7 +90,7 @@ describe("a change", () => {
     const subscriber = vi.fn();
     const unsubscribe = store.subscribe(subscriber);
     unsubscribe();
-    store.change(renaming);
+    store.changeStoredPlan(renaming);
     expect(subscriber).not.toHaveBeenCalled();
   });
 });
@@ -95,7 +103,7 @@ describe("a change with no stored plan open", () => {
   ])("throws, when %s", (_case, text) => {
     const store = new StoredPlanStore(storageHolding(text));
     expect(() => {
-      store.change(renaming);
+      store.changeStoredPlan(renaming);
     }).toThrow("no stored plan is open");
   });
 });
@@ -109,7 +117,7 @@ describe("starting a new stored plan", () => {
     const storage = storageHolding(text);
     const store = new StoredPlanStore(storage);
     expect(() => {
-      store.start(exampleProfileWith({}));
+      store.startStoredPlan(exampleProfileWith({}));
     }).toThrow("already has a stored plan");
     expect(storage.text).toBe(text);
   });

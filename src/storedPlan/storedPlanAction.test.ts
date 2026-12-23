@@ -23,7 +23,7 @@ describe("an edited scenario", () => {
       levers: { retirementSpending: 72_000 },
     });
     const store = inMemoryStoreOf(storedPlan);
-    store.change({ type: "scenarioEdited", scenario: edited });
+    store.changeStoredPlan({ type: "scenarioEdited", scenario: edited });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan",
       exampleStoredPlanWith({ plan: { scenarios: [first, edited, third] } }),
@@ -40,7 +40,7 @@ describe("a new scenario", () => {
 
   test('goes last, named "Scenario N" when it\'s the Nth', () => {
     const store = inMemoryStoreOf(storedPlan);
-    store.change(adding);
+    store.changeStoredPlan(adding);
     expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
       first,
       second,
@@ -61,7 +61,7 @@ describe("a new scenario", () => {
         },
       }),
     );
-    store.change(adding);
+    store.changeStoredPlan(adding);
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.plan.scenarios.3.name",
       "Scenario 5",
@@ -72,7 +72,7 @@ describe("a new scenario", () => {
 describe("a rename", () => {
   test("is trimmed", () => {
     const store = inMemoryStoreOf(storedPlan);
-    store.change({
+    store.changeStoredPlan({
       type: "scenarioRenamed",
       id: "b",
       name: "  Retire early ",
@@ -86,7 +86,7 @@ describe("a rename", () => {
 
   test("to a blank name keeps the old one", () => {
     const store = inMemoryStoreOf(storedPlan);
-    store.change({ type: "scenarioRenamed", id: "b", name: "   " });
+    store.changeStoredPlan({ type: "scenarioRenamed", id: "b", name: "   " });
     expect(store.storedPlanCopy).toHaveProperty("storedPlan", storedPlan);
   });
 });
@@ -94,7 +94,11 @@ describe("a rename", () => {
 describe("a duplicate", () => {
   test("goes right after its original as its copy", () => {
     const store = inMemoryStoreOf(storedPlan);
-    store.change({ type: "scenarioDuplicated", id: "b", copyId: "d" });
+    store.changeStoredPlan({
+      type: "scenarioDuplicated",
+      id: "b",
+      copyId: "d",
+    });
     const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan",
@@ -108,7 +112,7 @@ describe("a duplicate", () => {
 describe("deleting a scenario", () => {
   test("removes it from the plan", () => {
     const store = inMemoryStoreOf(storedPlan);
-    store.change({ type: "scenarioDeleted", id: "b" });
+    store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan",
       exampleStoredPlanWith({ plan: { scenarios: [first, third] } }),
@@ -118,7 +122,7 @@ describe("deleting a scenario", () => {
   test("leaves the only scenario in place", () => {
     const onlyOne = exampleStoredPlanWith({ plan: { scenarios: [first] } });
     const store = inMemoryStoreOf(onlyOne);
-    store.change({ type: "scenarioDeleted", id: "a" });
+    store.changeStoredPlan({ type: "scenarioDeleted", id: "a" });
     expect(store.storedPlanCopy).toHaveProperty("storedPlan", onlyOne);
   });
 });
@@ -128,7 +132,7 @@ describe("setting the plan passphrase", () => {
     // "key" and "salt" in base64url.
     const passphraseKey = { key: "a2V5", salt: "c2FsdA" };
     const store = inMemoryStoreOf(storedPlan);
-    store.change({ type: "passphraseSet", passphraseKey });
+    store.changeStoredPlan({ type: "passphraseSet", passphraseKey });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan",
       exampleStoredPlanWith({
@@ -171,7 +175,7 @@ describe("the first unshared change", () => {
 
   test("is timed when it's made", () => {
     const store = inMemoryStoreOf(sharedStoredPlan);
-    store.change(renaming("Travel more"));
+    store.changeStoredPlan(renaming("Travel more"));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
       changedAt,
@@ -181,7 +185,7 @@ describe("the first unshared change", () => {
   test("keeps its time through a later change", () => {
     const store = inMemoryStoreOf(changedStoredPlan);
     vi.setSystemTime(Date.UTC(2026, 10, 5));
-    store.change({ type: "scenarioDeleted", id: "a" });
+    store.changeStoredPlan({ type: "scenarioDeleted", id: "a" });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
       changedAt,
@@ -191,7 +195,7 @@ describe("the first unshared change", () => {
   test("is cleared once the plan is back as last shared", () => {
     const store = inMemoryStoreOf(changedStoredPlan);
     vi.setSystemTime(Date.UTC(2026, 10, 5));
-    store.change(renaming(second.name));
+    store.changeStoredPlan(renaming(second.name));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
       null,
@@ -202,7 +206,7 @@ describe("the first unshared change", () => {
     const store = inMemoryStoreOf(changedStoredPlan);
     const newShareAt = Date.UTC(2026, 10, 9);
     vi.setSystemTime(newShareAt);
-    store.change({ type: "planShared", sharedPlan });
+    store.changeStoredPlan({ type: "planShared", sharedPlan });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
       newShareAt,
@@ -214,7 +218,7 @@ describe("the first unshared change", () => {
     const store = inMemoryStoreOf(changedStoredPlan);
     const beforeLastShare = Date.UTC(2026, 9, 20);
     vi.setSystemTime(beforeLastShare);
-    store.change(renaming("Travel most"));
+    store.changeStoredPlan(renaming("Travel most"));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
       beforeLastShare,
@@ -229,7 +233,7 @@ describe("the first unshared change", () => {
         firstUnsharedChangeAt: null,
       }),
     );
-    store.change(renaming("Travel more"));
+    store.changeStoredPlan(renaming("Travel more"));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
       null,
@@ -306,7 +310,7 @@ describe("an action the stored plan would refuse", () => {
         .mockImplementation(() => undefined);
       const store = inMemoryStoreOf(storedPlan);
       const copyBefore = store.storedPlanCopy;
-      store.change(action);
+      store.changeStoredPlan(action);
       expect(store.storedPlanCopy).toBe(copyBefore);
       expect(consoleError).toHaveBeenCalledExactlyOnceWith(
         `applyStoredPlanAction ignored a ${action.type} the stored plan refuses:`,

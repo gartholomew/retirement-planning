@@ -40,7 +40,7 @@ function CurrentScreen() {
       <Workspace
         storedPlan={storedPlanCopy.storedPlan}
         onStoredPlanAction={(action) => {
-          store.change(action);
+          store.changeStoredPlan(action);
         }}
         isExample={exampleStore !== null}
       />
@@ -50,7 +50,7 @@ function CurrentScreen() {
     return (
       <HouseholdSteps
         onFinish={(householdProfile) => {
-          browserStore.start(householdProfile);
+          browserStore.startStoredPlan(householdProfile);
           void requestPersistentStorage();
         }}
       />
