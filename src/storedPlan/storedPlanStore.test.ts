@@ -8,11 +8,7 @@ import {
 import { SCHEMA_VERSION } from "@/storedPlan/migrations";
 import { memoryStorage } from "@/storedPlan/storage";
 import { storageHolding } from "@/storedPlan/storage.helpers.test";
-import {
-  inMemoryStoreOf,
-  openBrowserStore,
-  StoredPlanStore,
-} from "@/storedPlan/storedPlanStore";
+import { inMemoryStoreOf, StoredPlanStore } from "@/storedPlan/storedPlanStore";
 
 const first = savedScenarioWith({ id: "a", name: "Retire at 65" });
 const second = savedScenarioWith({ id: "b", name: "Scenario 2" });
@@ -155,20 +151,25 @@ describe("a change another tab makes", () => {
     plan: { scenarios: [first, second, third] },
   });
 
-  test("opens the plan as changed, and tells subscribers", () => {
-    const store = openBrowserStore();
-    const subscriber = vi.fn();
-    store.subscribe(subscriber);
+  test("opens the plan as changed", () => {
+    const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(JSON.stringify(changedStoredPlan));
     expect(store.storedPlanCopy).toEqual({
       status: "opened",
       storedPlan: changedStoredPlan,
     });
+  });
+
+  test("is passed on to subscribers", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    const subscriber = vi.fn();
+    store.subscribe(subscriber);
+    changeInAnotherTab(JSON.stringify(changedStoredPlan));
     expect(subscriber).toHaveBeenCalledOnce();
   });
 
   test("is kept by an edit made after it", () => {
-    const store = openBrowserStore();
+    const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(JSON.stringify(changedStoredPlan));
     store.changeStoredPlan(renaming);
     expect(new StoredPlanStore(storage).storedPlanCopy).toHaveProperty(
@@ -179,7 +180,7 @@ describe("a change another tab makes", () => {
 
   test("opens the plan another tab's setup finished with", () => {
     storage.text = null;
-    const store = openBrowserStore();
+    const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(JSON.stringify(storedPlan));
     expect(store.storedPlanCopy).toEqual({ status: "opened", storedPlan });
   });
@@ -188,19 +189,19 @@ describe("a change another tab makes", () => {
     ["removed", "plan"],
     ["cleared with everything else in local storage", null],
   ])("leaves no stored plan open once it's %s", (_case, key) => {
-    const store = openBrowserStore();
+    const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(null, key);
     expect(store.storedPlanCopy).toEqual({ status: "none" });
   });
 
   test("finds a newer stored plan, saved by a newer version of the planner", () => {
-    const store = openBrowserStore();
+    const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(newerText);
     expect(store.storedPlanCopy).toEqual({ status: "newer" });
   });
 
   test("to something else in local storage leaves the same copy open", () => {
-    const store = openBrowserStore();
+    const store = StoredPlanStore.openFromBrowser();
     const copyBefore = store.storedPlanCopy;
     changeInAnotherTab(storage.text, "colorScheme");
     expect(store.storedPlanCopy).toBe(copyBefore);

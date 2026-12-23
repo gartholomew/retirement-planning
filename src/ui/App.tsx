@@ -5,8 +5,7 @@ import { openPlanLink } from "@/planLink";
 import {
   exampleStoredPlan,
   inMemoryStoreOf,
-  openBrowserStore,
-  type StoredPlanStore,
+  StoredPlanStore,
 } from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
@@ -28,7 +27,7 @@ export function App() {
 }
 
 function CurrentScreen() {
-  const [browserStore] = useState(openBrowserStore);
+  const [browserStore] = useState(() => StoredPlanStore.openFromBrowser());
   // null until the example household is explored.
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,

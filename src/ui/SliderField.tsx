@@ -8,7 +8,7 @@ import { NumberField } from "@/ui/NumberField";
 /**
  * A number field with its unit, and a slider, for a lever or an assumption. Its up and down buttons, the arrow keys and
  * the slider move to the next whole step, and stop at the value's limits. A typed value the planner refuses stays in
- * the field, with its refusal under it, and changes nothing.
+ * the field, with its refusal under it, and changes nothing. It goes once another browser tab changes the value.
  */
 export function SliderField({
   label,
@@ -39,11 +39,11 @@ export function SliderField({
   const [refused, setRefused] = useState<{
     value: number | null;
     text: string;
-    /** The field's value when this one was refused. */
-    valueBefore: number;
+    /** The scenario's value when the typed one was refused. */
+    valueWhenRefused: number;
   } | null>(null);
-  // Another tab can change the value, which then replaces the refused one.
-  if (refused && refused.valueBefore !== value) setRefused(null);
+  // Another browser tab can change the value, which then replaces the refused one.
+  if (refused && refused.valueWhenRefused !== value) setRefused(null);
   const valueFormat = new Intl.NumberFormat("en-CA", format);
   const change = (newValue: number | null) => {
     // A blank field holds no number. NaN stands in for it, which the planner refuses as it does any value that isn't one.
@@ -55,7 +55,7 @@ export function SliderField({
         : {
             value: newValue,
             text: refusalText(reason, limits, valueFormat),
-            valueBefore: value,
+            valueWhenRefused: value,
           },
     );
     if (reason === undefined) onChange(checkedValue);

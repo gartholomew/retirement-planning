@@ -28,7 +28,19 @@ export class StoredPlanStore {
     this.latestStoredPlanCopy = loadStoredPlan(storage);
   }
 
-  /** The same object until the stored plan changes, as React's `useSyncExternalStore` needs. */
+  /** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
+  static openFromBrowser(): StoredPlanStore {
+    const store = new StoredPlanStore(localStorage);
+    // The browser sends this event only to the tabs that didn't make the change.
+    window.addEventListener("storage", ({ key }) => {
+      // The key is null when another tab clears local storage. Any other key is something else's, such as the colour
+      // scheme's.
+      if (key === STORAGE_KEY || key === null) store.reloadStoredPlan();
+    });
+    return store;
+  }
+
+  /** The same object until the stored plan is changed or reloaded, as React's `useSyncExternalStore` needs. */
   get storedPlanCopy(): StoredPlanCopy {
     return this.latestStoredPlanCopy;
   }
@@ -62,8 +74,7 @@ export class StoredPlanStore {
     if (changedStoredPlan !== storedPlan) this.setStoredPlan(changedStoredPlan);
   }
 
-  /** Opens the stored plan again from storage, which another tab has changed. */
-  reloadStoredPlan() {
+  private reloadStoredPlan() {
     this.setStoredPlanCopy(loadStoredPlan(this.storage));
   }
 
@@ -78,18 +89,6 @@ export class StoredPlanStore {
     this.latestStoredPlanCopy = storedPlanCopy;
     for (const onCopyChange of this.subscribers) onCopyChange();
   }
-}
-
-/** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
-export function openBrowserStore(): StoredPlanStore {
-  const store = new StoredPlanStore(localStorage);
-  // The browser sends this event only to the tabs that didn't make the change.
-  window.addEventListener("storage", ({ key }) => {
-    // The key is null when another tab clears local storage. Any other key is something else's, such as the colour
-    // scheme's.
-    if (key === STORAGE_KEY || key === null) store.reloadStoredPlan();
-  });
-  return store;
 }
 
 /** A store opened with this stored plan and held in memory, so its changes last only as long as the page. */
