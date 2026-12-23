@@ -4,6 +4,7 @@ import {
   expect,
   expectAccessible,
   isPhone,
+  openSavedHousehold,
   openLevers,
   setUpHousehold,
   test,
@@ -17,7 +18,7 @@ test.beforeEach(async ({ context, browserName }) => {
 
 test.describe('the "Share the plan" panel', () => {
   test("asks for the passphrase the first time only", async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     const panel = await openSharePanel(page);
     await expectAccessible(page);
     await panel.getByLabel("Passphrase").fill("a fictional passphrase");
@@ -36,6 +37,7 @@ test.describe('the "Share the plan" panel', () => {
   });
 
   test("keeps the passphrase out of local storage", async ({ page }) => {
+    await openSavedHousehold(page);
     await openPanelWithPlanLink(page, "a fictional passphrase");
     expect(
       await page.evaluate(() => JSON.stringify(localStorage)),
@@ -43,7 +45,7 @@ test.describe('the "Share the plan" panel', () => {
   });
 
   test("refuses a passphrase under 12 characters", async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     const panel = await openSharePanel(page);
     const passphrase = panel.getByLabel("Passphrase");
     const setPassphraseButton = panel.getByRole("button", {
@@ -78,7 +80,7 @@ test.describe('the "Share the plan" panel', () => {
   });
 
   test("copies the passphrase for a password manager", async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     const panel = await openSharePanel(page);
     const passphrase = panel.getByLabel("Passphrase");
     const copyButton = panel.getByRole("button", { name: "Copy" });
@@ -93,7 +95,7 @@ test.describe('the "Share the plan" panel', () => {
   });
 
   test('closes only with "Close" or "Cancel"', async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     const panel = await openSharePanel(page);
     await page.keyboard.press("Escape");
     // The window's top left corner is outside the side panel and the bottom sheet.
@@ -122,6 +124,7 @@ test.describe('the "Share the plan" panel', () => {
     page,
   }) => {
     await page.addInitScript("delete Navigator.prototype.share");
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await expect(panel.getByRole("button", { name: "Send…" })).toHaveCount(0);
   });
@@ -129,6 +132,7 @@ test.describe('the "Share the plan" panel', () => {
 
 test.describe("the QR code", () => {
   test("takes the focus from the button it replaces", async ({ page }) => {
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Show QR code" }).click();
     await expect(
@@ -138,6 +142,7 @@ test.describe("the QR code", () => {
 
   test("fits in a window wider than it's high", async ({ page }) => {
     await page.setViewportSize({ width: 800, height: 400 });
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Show QR code" }).click();
     // Scrolling stops at a whole pixel, which can cut a sliver off the light border.
@@ -149,6 +154,7 @@ test.describe("the QR code", () => {
 
 test.describe("a plan link too long for a QR code", () => {
   test('says so in place of the "Show QR code" button', async ({ page }) => {
+    await openSavedHousehold(page);
     await openPanelWithPlanLink(page);
     // A scenario adds about 60 characters to the link, and a QR code holds about 2,900.
     await saveMoreScenarios(page, 60);
@@ -167,6 +173,7 @@ test.describe("a plan link too long for a QR code", () => {
 
 test.describe("a share", () => {
   test("is counted once the plan link is copied", async ({ page, context }) => {
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Copy link" }).click();
     await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -190,6 +197,7 @@ test.describe("a share", () => {
       sentShareData.push(shareData);
     });
     await page.addInitScript("navigator.share = webShare");
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     const planLink = await panel.getByLabel("Plan link").inputValue();
     await panel.getByRole("button", { name: "Send…" }).click();
@@ -199,6 +207,7 @@ test.describe("a share", () => {
   });
 
   test("is counted once the QR code is shown", async ({ page }) => {
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Show QR code" }).click();
     await expect(
@@ -216,6 +225,7 @@ test.describe("a share", () => {
       navigator.clipboard.writeText = () => Promise.reject(new DOMException("", "NotAllowedError"));
       navigator.share = () => Promise.reject(new DOMException("", "AbortError"));
     `);
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Copy link" }).click();
     await expect(
@@ -232,6 +242,7 @@ test.describe("a share", () => {
     await page.addInitScript(
       "navigator.share = () => new Promise((resolve) => { globalThis.finishSending = resolve; })",
     );
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Send…" }).click();
     await panel.getByRole("button", { name: "Close" }).click();
@@ -269,6 +280,7 @@ test.describe("the browser", () => {
 
   test("is asked again when the plan is shared", async ({ page }) => {
     await page.addInitScript(persistRequestCounterScript(false));
+    await setUpHousehold(page);
     await sharePlan(page);
     await expect(statusChip(page, "Shared today")).toBeVisible();
     expect(await page.evaluate("persistRequests")).toBe(2);
@@ -276,6 +288,7 @@ test.describe("the browser", () => {
 
   test("isn't asked when it already protects the plan", async ({ page }) => {
     await page.addInitScript(persistRequestCounterScript(true));
+    await setUpHousehold(page);
     await sharePlan(page);
     await expect(statusChip(page, "Shared today")).toBeVisible();
     expect(await page.evaluate("persistRequests")).toBe(0);
@@ -290,6 +303,7 @@ test.describe("the status chip", () => {
     page,
   }) => {
     await page.clock.install({ time: new Date("2026-12-01T23:00:00-06:00") });
+    await setUpHousehold(page);
     await sharePlan(page);
     await expect(statusChip(page, "Shared today")).toBeVisible();
     // Past midnight in Regina, though only two hours on and the same date in UTC.
@@ -303,6 +317,7 @@ test.describe("the status chip", () => {
     page,
   }) => {
     await page.clock.setFixedTime(new Date("2026-12-03T12:00:00-06:00"));
+    await setUpHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await panel.getByRole("button", { name: "Copy link" }).click();
     await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
@@ -312,6 +327,7 @@ test.describe("the status chip", () => {
   });
 
   test("counts the changes since the last share", async ({ page }) => {
+    await openSavedHousehold(page);
     await sharePlan(page);
     await saveMoreScenarios(page, 2);
     await expect(
@@ -320,6 +336,7 @@ test.describe("the status chip", () => {
   });
 
   test("counts nothing once a change is undone", async ({ page }) => {
+    await openSavedHousehold(page);
     await sharePlan(page);
     const spending = retirementSpending(page);
     await openLevers(page);
@@ -336,7 +353,7 @@ test.describe("the status chip", () => {
   });
 
   test("is amber until the plan is first shared", async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     await expect(statusChip(page, "Not shared yet")).toHaveCSS(
       "background-color",
       amber,
@@ -360,6 +377,7 @@ test.describe("the status box", () => {
     page,
   }) => {
     await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    await setUpHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     await expect(panel.getByText("Not shared yet.")).toBeVisible();
     await panel.getByRole("button", { name: "Copy link" }).click();
@@ -392,6 +410,7 @@ test.describe("the status box", () => {
   });
 
   test("is amber until the plan is first shared", async ({ page }) => {
+    await openSavedHousehold(page);
     const panel = await openPanelWithPlanLink(page);
     const statusBox = panel.getByRole("alert");
     await expect(statusBox).toHaveCSS("background-color", paleAmber);
@@ -404,7 +423,7 @@ test.describe("the sharing banner", () => {
   test.use({ timezoneId: "America/Regina" });
 
   test("shows until the plan is first shared", async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     const banner = page.getByText(
       "The plan is only in this browser. Share it to make a backup.",
     );
@@ -418,7 +437,7 @@ test.describe("the sharing banner", () => {
   });
 
   test('opens the "Share the plan" panel', async ({ page }) => {
-    await setUpHousehold(page);
+    await openSavedHousehold(page);
     await page.getByRole("button", { name: "Share", exact: true }).click();
     await expect(sharePanel(page)).toBeVisible();
   });
@@ -427,6 +446,7 @@ test.describe("the sharing banner", () => {
     page,
   }) => {
     await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    await setUpHousehold(page);
     await sharePlan(page);
     // A day later than the share, so the banner's date is the change's.
     await page.clock.fastForward("24:00:00");
@@ -467,9 +487,8 @@ const statusChip = (page: Page, status: string, statusOnPhone = status) =>
     exact: true,
   });
 
-// Sets up a household and its passphrase, and gives back the "Share the plan" panel, showing the plan link.
+// From the workspace, sets the passphrase, and gives back the "Share the plan" panel, showing the plan link.
 async function openPanelWithPlanLink(page: Page, passphrase?: string) {
-  await setUpHousehold(page);
   const panel = await openSharePanel(page);
   await setPassphrase(panel, passphrase);
   return panel;
@@ -485,7 +504,7 @@ async function setPassphrase(
   await expect(panel.getByLabel("Plan link")).toBeVisible();
 }
 
-// Sets up a household and shares its plan by copying the plan link, up to the workspace.
+// From the workspace and back to it, sets the passphrase and shares the plan by copying the plan link.
 async function sharePlan(page: Page) {
   await copyPlanLinkAndClose(await openPanelWithPlanLink(page));
 }
