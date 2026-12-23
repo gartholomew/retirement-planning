@@ -24,11 +24,10 @@ import {
   minimumPrepayment,
   partners,
   realReturn,
-  scenarioLimits,
-  scenarioRefusals,
+  scenarioField,
   type HouseholdProfile,
-  type Partner,
-  type PersonLevers,
+  type ScenarioField,
+  type ScenarioFieldPath,
 } from "@/engine";
 import type { SavedScenario } from "@/storedPlan";
 import { dollarFormat, dollars } from "@/ui/dollarFormat";
@@ -43,71 +42,37 @@ interface LeversPanelProps {
 
 /** The levers and assumptions of the scenario on screen. */
 export function LeversPanel(props: LeversPanelProps) {
-  const { householdProfile, scenario } = props;
-  const { levers } = scenario;
-  const leverLimits = scenarioLimits(householdProfile, scenario).levers;
-  // The scenario with one of a person's levers at a value.
-  const scenarioWithPersonLever = (
-    partner: Partner,
-    lever: keyof PersonLevers,
-    value: number,
-  ): SavedScenario => ({
-    ...scenario,
-    levers: {
-      ...levers,
-      people: {
-        ...levers.people,
-        [partner]: { ...levers.people[partner], [lever]: value },
-      },
-    },
-  });
   return (
     <Stack spacing={3} sx={{ p: 2 }}>
       <ScenarioSliderField
         {...props}
+        path="levers.retirementSpending"
         label="Retirement spending"
-        helperText="Per year, in today's dollars"
+        helperTextOf={() => "Per year, in today's dollars"}
         format={dollarFormat}
         step={1_000}
-        limits={leverLimits.retirementSpending}
-        value={levers.retirementSpending}
-        scenarioWith={(retirementSpending) => ({
-          ...scenario,
-          levers: { ...levers, retirementSpending },
-        })}
       />
       {/* TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: no "One-time events" group,
           since no one-time event has a field yet; add it after the people's groups, folding and open at first. */}
       {partners.map((partner) => {
-        const { name, born } = householdProfile.people[partner];
-        const personLevers = levers.people[partner];
-        const retirementYearLimits =
-          leverLimits.people[partner].plannedRetirementYear;
+        const { name, born, retired } = props.householdProfile.people[partner];
         return (
           <FoldingGroup key={partner} title={name}>
-            {/* Someone already retired has no retirement date, and no limits on it. */}
-            {personLevers.plannedRetirementYear === null ||
-            retirementYearLimits === null ? (
+            {retired ? (
               <Typography>
                 Retired from career job: no retirement date to choose
               </Typography>
             ) : (
               <ScenarioSliderField
                 {...props}
+                path={`levers.people.${partner}.plannedRetirementYear`}
                 label="Retirement date"
-                helperText={`Turns ${String(personLevers.plannedRetirementYear - born.year)} that year`}
+                helperTextOf={({ value }) =>
+                  `Turns ${String(value - born.year)} that year`
+                }
                 format={calendarYearFormat}
                 step={1}
                 narrow
-                limits={retirementYearLimits}
-                value={personLevers.plannedRetirementYear}
-                scenarioWith={(plannedRetirementYear) =>
-                  scenarioWithPersonLever(
-                    partner,
-                    "plannedRetirementYear",
-                    plannedRetirementYear,
-                  )
-                }
               />
             )}
           </FoldingGroup>
@@ -121,70 +86,54 @@ export function LeversPanel(props: LeversPanelProps) {
 /** Every assumption: each rate and share with its default and source, and each person's death age. */
 function AssumptionsGroup(props: LeversPanelProps) {
   const { householdProfile, scenario, onScenarioChange } = props;
-  const { assumptions } = scenario;
-  const assumptionLimits = scenarioLimits(
-    householdProfile,
-    scenario,
-  ).assumptions;
-  // The field for an assumption with a default, which is a rate or a share. None without limits, such as a mortgage
-  // assumption without a mortgage.
-  const assumptionField = (
+  const { investmentReturn, inflation } = scenario.assumptions;
+  // The slider field for an assumption with a default, which is a rate or a share.
+  const assumptionSliderField = (
     assumption: keyof typeof defaultAssumptions,
     label: string,
     note?: string,
-  ) => {
-    const limits = assumptionLimits[assumption];
-    const scenarioWith = (value: number) => ({
-      ...scenario,
-      assumptions: { ...assumptions, [assumption]: value },
-    });
-    return (
-      limits && (
-        <ScenarioSliderField
-          {...props}
-          label={label}
-          helperText={
+  ) => (
+    <ScenarioSliderField
+      {...props}
+      path={`assumptions.${assumption}`}
+      label={label}
+      helperTextOf={(field) => (
+        <>
+          {note && (
             <>
-              {note && (
-                <>
-                  {note}
-                  <br />
-                </>
-              )}
-              <AssumptionDefault
-                assumption={assumption}
-                label={label}
-                value={assumptions[assumption]}
-                onReset={(defaultValue) => {
-                  onScenarioChange(scenarioWith(defaultValue));
-                }}
-              />
+              {note}
+              <br />
             </>
-          }
-          format={percentFormat}
-          step={stepByAssumption[assumption]}
-          limits={limits}
-          value={assumptions[assumption]}
-          scenarioWith={scenarioWith}
-        />
-      )
-    );
-  };
+          )}
+          <AssumptionDefault
+            assumption={assumption}
+            label={label}
+            value={field.value}
+            onReset={(defaultValue) => {
+              onScenarioChange(field.scenarioWith(defaultValue));
+            }}
+          />
+        </>
+      )}
+      format={percentFormat}
+      step={stepByAssumption[assumption]}
+    />
+  );
   return (
     <FoldingGroup title="Assumptions">
-      {assumptionField(
+      {assumptionSliderField(
         "investmentReturn",
         "Investment return",
-        `Real return: ${percent.format(realReturn(assumptions.investmentReturn, assumptions.inflation))}`,
+        `Real return: ${percent.format(realReturn(investmentReturn, inflation))}`,
       )}
-      {assumptionField("inflation", "Inflation")}
-      {assumptionField("wageGrowth", "Wage growth")}
-      {assumptionField(
+      {assumptionSliderField("inflation", "Inflation")}
+      {assumptionSliderField("wageGrowth", "Wage growth")}
+      {assumptionSliderField(
         "survivorSpending",
         "Survivor spending",
         "Of the couple's retirement spending",
       )}
-      {assumptionField(
+      {assumptionSliderField(
         "nonRegisteredInterestShare",
         "Non-registered growth taxed as interest",
         "About 33% for an all-stock account",
@@ -193,30 +142,24 @@ function AssumptionsGroup(props: LeversPanelProps) {
         <ScenarioSliderField
           key={partner}
           {...props}
+          path={`assumptions.deathAges.${partner}`}
           label={`${householdProfile.people[partner].name}'s death age`}
           // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: a death age shows no
           // default; show it with its source and a reset, as the other assumptions do.
-          helperText={`Dies in ${String(deathsOf(householdProfile, scenario).yearByPerson[partner])}`}
+          helperTextOf={() =>
+            `Dies in ${String(deathsOf(householdProfile, scenario).yearByPerson[partner])}`
+          }
           format={ageFormat}
           step={1}
           narrow
-          limits={assumptionLimits.deathAges[partner]}
-          value={assumptions.deathAges[partner]}
-          scenarioWith={(deathAge) => ({
-            ...scenario,
-            assumptions: {
-              ...assumptions,
-              deathAges: { ...assumptions.deathAges, [partner]: deathAge },
-            },
-          })}
         />
       ))}
-      {assumptionField(
+      {assumptionSliderField(
         "mortgageRenewalRate",
         "Renewal rate",
         "For every term after the current one",
       )}
-      {assumptionField(
+      {assumptionSliderField(
         "mortgagePrepaymentPrivilege",
         "Prepayment privilege",
         `Of the amount first borrowed, each year. Each prepayment is at least ${dollars.format(minimumPrepayment)}.`,
@@ -355,31 +298,42 @@ function FoldingGroup({
   );
 }
 
-/** A slider field for a value of the scenario on screen. */
+/**
+ * A slider field for a lever or an assumption of the scenario on screen. Shows nothing for one that doesn't apply, such
+ * as a mortgage assumption without a mortgage.
+ */
 function ScenarioSliderField({
   householdProfile,
   scenario,
   onScenarioChange,
-  scenarioWith,
+  path,
+  helperTextOf,
   ...sliderFieldProps
 }: LeversPanelProps &
-  Omit<ComponentProps<typeof SliderField>, "refusalReasonOf" | "onChange"> & {
-    /** The scenario with the field at a value. */
-    scenarioWith: (value: number) => SavedScenario;
+  Pick<
+    ComponentProps<typeof SliderField>,
+    "label" | "format" | "step" | "narrow"
+  > & {
+    path: ScenarioFieldPath;
+    /** The text shown under the field while it holds no refusal. */
+    helperTextOf: (field: ScenarioField<SavedScenario>) => ReactNode;
   }) {
+  const field = scenarioField(householdProfile, scenario, path);
   return (
-    <SliderField
-      // Another scenario gets a new field, so a refused value typed for one never shows in another.
-      key={scenario.id}
-      {...sliderFieldProps}
-      // The saved scenario has no refusals, so any refusal of the changed one comes from the field.
-      refusalReasonOf={(value) =>
-        scenarioRefusals(householdProfile, scenarioWith(value))[0]?.reason
-      }
-      onChange={(value) => {
-        onScenarioChange(scenarioWith(value));
-      }}
-    />
+    field && (
+      <SliderField
+        // Another scenario gets a new field, so a refused value typed for one never shows in another.
+        key={scenario.id}
+        {...sliderFieldProps}
+        helperText={helperTextOf(field)}
+        limits={field.limits}
+        value={field.value}
+        refusalReasonOf={(value) => field.refusalOf(value)?.reason}
+        onChange={(value) => {
+          onScenarioChange(field.scenarioWith(value));
+        }}
+      />
+    )
   );
 }
 

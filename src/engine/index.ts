@@ -41,14 +41,15 @@ export {
   deathsOf,
   newScenario,
   realReturn,
+  scenarioField,
   scenarioInsideLimits,
-  scenarioLimits,
   scenarioRefusals,
   scenarioSchema,
   type KnockOnChange,
   type Limits,
-  type PersonLevers,
   type Scenario,
+  type ScenarioField,
+  type ScenarioFieldPath,
   type ScenarioRefusalReason,
 } from "@/engine/scenario";
 // The Zod every schema in the app is built with, configured for the page's CSP.

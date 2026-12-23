@@ -4,14 +4,17 @@ export { realReturn } from "@/engine/scenario/realReturn";
 export {
   scenarioSchema,
   type Assumptions,
-  type PersonLevers,
   type Scenario,
 } from "@/engine/scenario/scenario";
 export {
   scenarioInsideLimits,
-  scenarioLimits,
   scenarioRefusals,
   type KnockOnChange,
   type Limits,
   type ScenarioRefusalReason,
 } from "@/engine/scenario/scenarioCheck";
+export {
+  scenarioField,
+  type ScenarioField,
+  type ScenarioFieldPath,
+} from "@/engine/scenario/scenarioField";
