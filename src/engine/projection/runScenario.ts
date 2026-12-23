@@ -1,5 +1,5 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
-import type { Scenario } from "@/engine/scenario";
+import { deathsOf, type Scenario } from "@/engine/scenario";
 import { openingInvestments } from "@/engine/projection/investments";
 import {
   lowestPoint,
@@ -15,6 +15,8 @@ import {
 /** A scenario projected year by year, and what it comes to. */
 export interface Projection {
   years: HouseholdYear[];
+  /** The last projection year, or the balance date's year when there are no projection years. */
+  lastDeathYear: number;
   /**
    * The first year with a shortfall bigger than the investments hold. null when the money lasts: the investments
    * never reach $0 before the last death.
@@ -52,6 +54,7 @@ export function runScenario(
   }
   return {
     years,
+    lastDeathYear: deathsOf(profile, scenario).lastDeathYear,
     yearMoneyRunsOut: yearMoneyRunsOut(years),
     lowestPoint: lowestPoint(years),
     whatsLeft: whatsLeft(investments, years),

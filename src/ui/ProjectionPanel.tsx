@@ -22,11 +22,7 @@ export function ProjectionPanel({
   if (!projection) return null;
   return (
     <Stack spacing={2}>
-      <HeadlineCard
-        householdProfile={householdProfile}
-        scenario={scenario}
-        projection={projection}
-      />
+      <HeadlineCard projection={projection} />
       <Button
         variant="outlined"
         onClick={() => {
