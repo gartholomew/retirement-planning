@@ -3,8 +3,8 @@ import {
   expect,
   expectAccessible,
   isPhone,
+  openLevers,
   test,
-  waitForAnimations,
 } from "@e2e/fixtures";
 
 test.describe("the levers panel, in the example household,", () => {
@@ -200,12 +200,7 @@ async function exampleHouseholdLevers(page: Page) {
   await page
     .getByRole("button", { name: "Explore the example household" })
     .click();
-  if (!isPhone(page))
-    return page.getByRole("complementary", { name: "Levers" });
-  await page.getByRole("button", { name: "Levers" }).click();
-  // The sheet slides up, so a lever is where it stays only once the sheet stops.
-  await waitForAnimations(page);
-  return page.getByRole("dialog", { name: "Levers" });
+  return openLevers(page);
 }
 
 function alexRetirementDate(levers: Locator) {

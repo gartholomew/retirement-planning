@@ -45,6 +45,24 @@ export async function setUpHousehold(page: Page) {
   await page.getByRole("button", { name: "Open the workspace" }).click();
 }
 
+// Gives back the levers: the left panel, or on a phone, the bottom sheet, which this opens.
+export async function openLevers(page: Page) {
+  if (!isPhone(page))
+    return page.getByRole("complementary", { name: "Levers" });
+  await page.getByRole("button", { name: "Levers" }).click();
+  // The sheet slides up, so a lever is where it stays only once the sheet stops.
+  await waitForAnimations(page);
+  return leversSheet(page);
+}
+
+// On a phone, closes the levers' bottom sheet, which covers the tabs and the status chip.
+export async function closeLevers(page: Page) {
+  if (!isPhone(page)) return;
+  // The window's top left corner, above the sheet.
+  await page.mouse.click(0, 0);
+  await expect(leversSheet(page)).toBeHidden();
+}
+
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
@@ -64,7 +82,7 @@ export async function expectAccessible(page: Page) {
 }
 
 // Waits until every animation but a looping one has finished. A looping animation never ends.
-export async function waitForAnimations(page: Page) {
+async function waitForAnimations(page: Page) {
   await page.waitForFunction(() =>
     document
       .getAnimations()
@@ -73,3 +91,6 @@ export async function waitForAnimations(page: Page) {
       ),
   );
 }
+
+const leversSheet = (page: Page) =>
+  page.getByRole("dialog", { name: "Levers" });

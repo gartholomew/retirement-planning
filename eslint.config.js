@@ -75,8 +75,9 @@ if (engineModulesMissingFromImportOrder.length > 0)
   );
 
 export default defineConfig([
-  // Agent worktrees are other checkouts nested inside the main one.
-  globalIgnores(["dist", ".claude/worktrees"]),
+  // Agent worktrees are other checkouts nested inside the main one. The Playwright MCP's folder holds throwaway
+  // scripts and screenshots.
+  globalIgnores(["dist", ".claude/worktrees", ".playwright-mcp"]),
   {
     extends: [
       js.configs.recommended,

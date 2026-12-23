@@ -1,8 +1,10 @@
 import type { Page } from "@playwright/test";
 import {
+  closeLevers,
   expect,
   expectAccessible,
   isPhone,
+  openLevers,
   setUpHousehold,
   test,
 } from "@e2e/fixtures";
@@ -13,25 +15,28 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("the scenario tabs", () => {
-  test.skip(
-    ({ page }) => isPhone(page),
-    "On a phone, the levers' open bottom sheet covers the tabs.",
-  );
-
   test("show each scenario's own levers, after a reload too", async ({
     page,
   }) => {
     const spending = retirementSpending(page).getByRole("textbox");
+    await openLevers(page);
     await spending.fill("60000");
+    await closeLevers(page);
     await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await openLevers(page);
     await expect(spending).toHaveValue("$60,000");
     await spending.fill("72000");
+    await closeLevers(page);
     await scenarioTab(page, "Scenario 1").click();
+    await openLevers(page);
     await expect(spending).toHaveValue("$60,000");
 
     await page.reload();
+    await openLevers(page);
     await expect(spending).toHaveValue("$60,000");
+    await closeLevers(page);
     await scenarioTab(page, "Scenario 1 (copy)").click();
+    await openLevers(page);
     await expect(spending).toHaveValue("$72,000");
   });
 
@@ -42,11 +47,14 @@ test.describe("the scenario tabs", () => {
     const investmentReturn = page.getByRole("group", {
       name: "Investment return",
     });
+    await openLevers(page);
     for (const field of [retirementSpending(page), investmentReturn]) {
       await field.getByRole("textbox").fill("");
       await expect(field.getByText("Enter a number")).toBeVisible();
     }
+    await closeLevers(page);
     await scenarioTab(page, "Scenario 1").click();
+    await openLevers(page);
     for (const field of [retirementSpending(page), investmentReturn])
       await expect(field.getByText("Enter a number")).toBeHidden();
   });
@@ -54,6 +62,10 @@ test.describe("the scenario tabs", () => {
   test("keep a group of levers folded when another scenario is selected", async ({
     page,
   }) => {
+    test.skip(
+      isPhone(page),
+      "On a phone, the levers' bottom sheet unfolds every group each time it opens.",
+    );
     await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
     const assumptions = page.getByRole("button", { name: "Assumptions" });
     await assumptions.click();
@@ -239,13 +251,14 @@ test.describe('the "New scenario" button', () => {
   test("starts the scenario fresh, not from the one on screen", async ({
     page,
   }) => {
-    test.skip(
-      isPhone(page),
-      "On a phone, the levers' open bottom sheet covers the button.",
-    );
     const spending = retirementSpending(page).getByRole("textbox");
+    await openLevers(page);
     await spending.fill("72000");
+    await closeLevers(page);
     await page.getByRole("button", { name: "New scenario" }).click();
+    // Saves the suggested name, since a click while the name field is open only closes it.
+    await nameField(page).press("Enter");
+    await openLevers(page);
     // The household's spending while working.
     await expect(spending).toHaveValue("$56,000");
   });
