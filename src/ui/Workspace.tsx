@@ -6,7 +6,11 @@ import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
-import type { StoredPlan, StoredPlanAction } from "@/storedPlan";
+import {
+  sharingStatusOf,
+  type StoredPlan,
+  type StoredPlanAction,
+} from "@/storedPlan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { LeversPanel } from "@/ui/LeversPanel";
@@ -16,6 +20,7 @@ import { ScenarioTabs } from "@/ui/ScenarioTabs";
 import { SharePanel } from "@/ui/SharePanel";
 import { SharingBanner } from "@/ui/SharingBanner";
 import { SharingStatusChip } from "@/ui/SharingStatusChip";
+import { useStartOfToday } from "@/ui/useStartOfToday";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
@@ -28,6 +33,7 @@ export function Workspace({
   isExample: boolean;
 }) {
   const { householdProfile, scenarios } = storedPlan.plan;
+  const sharingStatus = sharingStatusOf(storedPlan, useStartOfToday());
   const [leversSheetOpen, setLeversSheetOpen] = useState(false);
   const [sharePanelOpen, setSharePanelOpen] = useState(false);
   const openSharePanel = () => {
@@ -61,7 +67,7 @@ export function Workspace({
           </Alert>
         ) : (
           <SharingBanner
-            storedPlan={storedPlan}
+            sharingStatus={sharingStatus}
             onOpenSharePanel={openSharePanel}
           />
         )}
@@ -77,7 +83,7 @@ export function Workspace({
           )}
           {!isExample && (
             <SharingStatusChip
-              storedPlan={storedPlan}
+              sharingStatus={sharingStatus}
               onClick={openSharePanel}
             />
           )}
@@ -132,6 +138,7 @@ export function Workspace({
           setSharePanelOpen(false);
         }}
         storedPlan={storedPlan}
+        sharingStatus={sharingStatus}
         onPassphraseSet={(passphraseKey) => {
           onStoredPlanAction({ type: "passphraseSet", passphraseKey });
         }}

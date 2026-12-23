@@ -1,5 +1,10 @@
 export { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 export { SCHEMA_VERSION } from "@/storedPlan/migrations";
+export {
+  sharingStatusOf,
+  type SharingStatus,
+  type PastTime,
+} from "@/storedPlan/sharingStatus";
 export type { StoredPlanCopy } from "@/storedPlan/storage";
 export {
   openStoredPlanFromLink,
@@ -13,4 +18,3 @@ export type {
   StoredPlan,
 } from "@/storedPlan/storedPlanSchema";
 export { inMemoryStoreOf, StoredPlanStore } from "@/storedPlan/storedPlanStore";
-export { unsharedChangesOf } from "@/storedPlan/unsharedChanges";

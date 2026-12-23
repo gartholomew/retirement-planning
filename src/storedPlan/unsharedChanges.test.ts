@@ -3,8 +3,8 @@ import {
   exampleStoredPlanWith,
   savedScenarioWith,
 } from "@/storedPlan/exampleStoredPlan.helpers.test";
+import { sharingStatusOf } from "@/storedPlan/sharingStatus";
 import type { SavedScenario } from "@/storedPlan/storedPlanSchema";
-import { unsharedChangesOf } from "@/storedPlan/unsharedChanges";
 
 const firstScenario = savedScenarioWith({
   id: "a",
@@ -25,6 +25,7 @@ const { plan: sharedPlan } = exampleStoredPlanWith({
   },
 });
 const lastShare = { at: Date.UTC(2026, 11, 1), plan: sharedPlan };
+const now = Date.UTC(2026, 11, 2);
 
 describe("the unshared changes", () => {
   test("count the household once, however much of it differs", () => {
@@ -38,7 +39,10 @@ describe("the unshared changes", () => {
       },
       lastShare,
     });
-    expect(unsharedChangesOf(storedPlan)).toEqual([{ kind: "household" }]);
+    expect(sharingStatusOf(storedPlan, now)).toHaveProperty(
+      "unsharedChanges.changes",
+      [{ kind: "household" }],
+    );
   });
 
   test.each<[string, SavedScenario[], string]>([
@@ -81,7 +85,10 @@ describe("the unshared changes", () => {
       plan: { householdProfile: sharedPlan.householdProfile, scenarios },
       lastShare,
     });
-    expect(unsharedChangesOf(storedPlan)).toEqual([{ kind: "scenario", name }]);
+    expect(sharingStatusOf(storedPlan, now)).toHaveProperty(
+      "unsharedChanges.changes",
+      [{ kind: "scenario", name }],
+    );
   });
 
   test("count the household and each scenario apart", () => {
@@ -92,10 +99,10 @@ describe("the unshared changes", () => {
       },
       lastShare,
     });
-    expect(unsharedChangesOf(storedPlan)).toEqual([
-      { kind: "household" },
-      { kind: "scenario", name: "Travel more" },
-    ]);
+    expect(sharingStatusOf(storedPlan, now)).toHaveProperty(
+      "unsharedChanges.changes",
+      [{ kind: "household" }, { kind: "scenario", name: "Travel more" }],
+    );
   });
 
   test("count nothing for the plan as last shared, though its fields are in another order", () => {
@@ -107,12 +114,15 @@ describe("the unshared changes", () => {
       },
       lastShare,
     });
-    expect(unsharedChangesOf(storedPlan)).toEqual([]);
+    expect(sharingStatusOf(storedPlan, now)).toHaveProperty(
+      "unsharedChanges",
+      null,
+    );
   });
 
   test("count nothing before the first share", () => {
     expect(
-      unsharedChangesOf(exampleStoredPlanWith({ lastShare: null })),
-    ).toEqual([]);
+      sharingStatusOf(exampleStoredPlanWith({ lastShare: null }), now),
+    ).toHaveProperty("unsharedChanges", null);
   });
 });

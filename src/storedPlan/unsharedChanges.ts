@@ -1,6 +1,6 @@
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
-type UnsharedChange =
+export type UnsharedChange =
   { kind: "household" } | { kind: "scenario"; name: string };
 
 /**

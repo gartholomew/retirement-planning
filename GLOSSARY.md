@@ -114,6 +114,10 @@ _Avoid_: Unsaved change, pending change
 The banner, amber chip and amber status box that ask the household to share the plan. They show when the plan was never shared, or has had an unshared change for more than 7 days.
 _Avoid_: Time to share, backup reminder, alert, nudge
 
+**Sharing status**:
+When the plan was last shared, what has changed since, and whether the share reminder is due.
+_Avoid_: Backup status, sync status
+
 **Plan passphrase**:
 The secret both partners know that opens a plan link.
 _Avoid_: Household passphrase, password, encryption key

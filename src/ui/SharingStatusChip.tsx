@@ -1,8 +1,6 @@
 import Chip from "@mui/material/Chip";
-import { unsharedChangesOf, type StoredPlan } from "@/storedPlan";
-import { daysAgoInWords } from "@/ui/daysAgo";
-import { isShareReminderDue } from "@/ui/isShareReminderDue";
-import { useStartOfToday } from "@/ui/startOfDay";
+import type { SharingStatus } from "@/storedPlan";
+import { daysAgoInWords } from "@/ui/daysAgoInWords";
 import { useIsPhone } from "@/ui/useIsPhone";
 
 /**
@@ -11,18 +9,17 @@ import { useIsPhone } from "@/ui/useIsPhone";
  * the share reminder is due.
  */
 export function SharingStatusChip({
-  storedPlan,
+  sharingStatus,
   onClick,
 }: {
-  storedPlan: StoredPlan;
+  sharingStatus: SharingStatus;
   onClick: () => void;
 }) {
-  const startOfToday = useStartOfToday();
   const isPhone = useIsPhone();
-  const isAmber = isShareReminderDue(storedPlan, startOfToday);
+  const isAmber = sharingStatus.shareReminderDue;
   return (
     <Chip
-      label={sharingStatusInWords(storedPlan, startOfToday, isPhone)}
+      label={sharingStatusInWords(sharingStatus, isPhone)}
       color={isAmber ? "warning" : "default"}
       variant={isAmber ? "filled" : "outlined"}
       aria-haspopup="dialog"
@@ -33,14 +30,13 @@ export function SharingStatusChip({
 
 /** Such as "Not shared yet", "Shared today" or "Shared 3 days ago · 2 changes since", or "2 unshared changes" on a phone. */
 function sharingStatusInWords(
-  storedPlan: StoredPlan,
-  startOfToday: number,
+  { lastShare, unsharedChanges }: SharingStatus,
   isPhone: boolean,
 ) {
-  if (!storedPlan.lastShare) return "Not shared yet";
-  const lastSharedInWords = `Shared ${daysAgoInWords(storedPlan.lastShare.at, startOfToday)}`;
-  const unsharedChangeCount = unsharedChangesOf(storedPlan).length;
-  if (unsharedChangeCount === 0) return lastSharedInWords;
+  if (!lastShare) return "Not shared yet";
+  const lastSharedInWords = `Shared ${daysAgoInWords(lastShare.daysAgo)}`;
+  if (!unsharedChanges) return lastSharedInWords;
+  const unsharedChangeCount = unsharedChanges.changes.length;
   const changeOrChanges = unsharedChangeCount === 1 ? "change" : "changes";
   return isPhone
     ? `${String(unsharedChangeCount)} unshared ${changeOrChanges}`

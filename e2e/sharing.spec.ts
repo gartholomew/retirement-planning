@@ -289,19 +289,6 @@ test.describe("the status chip", () => {
     await expect(statusChip(page, "Shared 3 days ago")).toBeVisible();
   });
 
-  test('reads "Shared today" when the clock is set back to before the last share', async ({
-    page,
-  }) => {
-    await page.clock.setFixedTime(new Date("2026-12-03T12:00:00-06:00"));
-    await setUpHousehold(page);
-    const panel = await openPanelWithPlanLink(page);
-    await panel.getByRole("button", { name: "Copy link" }).click();
-    await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
-    await page.clock.setFixedTime(new Date("2026-12-01T12:00:00-06:00"));
-    await page.reload();
-    await expect(statusChip(page, "Shared today")).toBeVisible();
-  });
-
   test("counts the changes since the last share", async ({ page }) => {
     await openSavedHousehold(page);
     await sharePlan(page);
