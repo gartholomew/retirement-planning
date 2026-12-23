@@ -8,8 +8,9 @@ export const STORAGE_KEY = "plan";
 
 /** What opening a stored plan finds: no stored plan, or one that opened, is from a newer version, or was refused. */
 export type StoredPlanCopy =
-  | { status: "none" }
-  | { status: "opened"; storedPlan: StoredPlan }
+  // PROTOTYPE: whether storage is blocked, and whether the stored plan was saved.
+  | { status: "none"; storageBlocked: boolean }
+  | { status: "opened"; storedPlan: StoredPlan; isSaved: boolean }
   | { status: "newer" }
   | { status: "refused" };
 
@@ -21,7 +22,7 @@ export function loadStoredPlan(
   storage: Pick<Storage, "getItem">,
 ): StoredPlanCopy {
   const text = storage.getItem(STORAGE_KEY);
-  if (text === null) return { status: "none" };
+  if (text === null) return { status: "none", storageBlocked: false };
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -66,5 +67,7 @@ export function openStoredPlan(
   const { schemaVersion } = wrapper.data;
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   const { storedPlan } = storedPlanCheck(upgrade(data, schemaVersion));
-  return storedPlan ? { status: "opened", storedPlan } : { status: "refused" };
+  return storedPlan
+    ? { status: "opened", storedPlan, isSaved: true }
+    : { status: "refused" };
 }

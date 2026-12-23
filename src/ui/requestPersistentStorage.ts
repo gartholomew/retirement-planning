@@ -4,5 +4,7 @@
  * later request after turning down an earlier one.
  */
 export async function requestPersistentStorage() {
+  // PROTOTYPE: never asks, since nothing real is stored.
+  if (location.hostname !== "") return;
   if (!(await navigator.storage.persisted())) await navigator.storage.persist();
 }

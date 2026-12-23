@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import {
   householdDraftCheck,
+  type HouseholdDraft,
   type HouseholdProfile,
   type YearMonth,
 } from "@/engine";
@@ -22,12 +23,17 @@ import { fieldsOf, topics } from "@/ui/householdSteps/topics";
  */
 export function HouseholdSteps({
   onFinish,
+  filledDraft,
 }: {
+  /** PROTOTYPE: opens setup at "Review" with this draft. */
+  filledDraft?: HouseholdDraft | undefined;
   onFinish: (householdProfile: HouseholdProfile) => void;
 }) {
   const [balanceDate, setBalanceDate] = useState(clockMonth);
-  const [draft, setDraft] = useState(blankDraft);
-  const [currentStep, setCurrentStep] = useState(0);
+  const [draft, setDraft] = useState(filledDraft ?? blankDraft);
+  const [currentStep, setCurrentStep] = useState(
+    filledDraft ? topics.length : 0,
+  );
   const [missingMarked, setMissingMarked] = useState(false);
   const refusals = refusalsOf(draft, balanceDate);
   const topic = topics[currentStep];

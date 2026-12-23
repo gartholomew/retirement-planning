@@ -20,15 +20,18 @@ import { ScenarioTabs } from "@/ui/ScenarioTabs";
 import { SharePanel } from "@/ui/SharePanel";
 import { SharingBanner } from "@/ui/SharingBanner";
 import { SharingStatusChip } from "@/ui/SharingStatusChip";
+import { UnsavedPlanBanner } from "@/ui/UnsavedPlanBanner";
 import { useStartOfToday } from "@/ui/useStartOfToday";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
   storedPlan,
+  isSaved,
   onStoredPlanAction,
   isExample,
 }: {
   storedPlan: StoredPlan;
+  isSaved: boolean;
   onStoredPlanAction: (action: StoredPlanAction) => void;
   isExample: boolean;
 }) {
@@ -65,8 +68,13 @@ export function Workspace({
           <Alert severity="info" square>
             This is the fictional example household. Edits aren't saved.
           </Alert>
-        ) : (
+        ) : isSaved ? (
           <SharingBanner
+            sharingStatus={sharingStatus}
+            onOpenSharePanel={openSharePanel}
+          />
+        ) : (
+          <UnsavedPlanBanner
             sharingStatus={sharingStatus}
             onOpenSharePanel={openSharePanel}
           />

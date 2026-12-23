@@ -1,74 +1,100 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { openPlanLink } from "@/planLink";
 import {
   exampleStoredPlan,
   inMemoryStoreOf,
-  StoredPlanStore,
+  type StoredPlanStore,
 } from "@/storedPlan";
 import { HouseholdSteps } from "@/ui/householdSteps";
-import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
+import { PrototypeBar } from "@/ui/prototype/PrototypeBar";
+import {
+  currentBrowser,
+  subscribeToBrowser,
+  type PretendBrowser,
+} from "@/ui/prototype/prototypeBrowser";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
 import { useStoredPlanCopy } from "@/ui/useStoredPlanCopy";
 import { Workspace } from "@/ui/Workspace";
 
 export function App() {
+  const browser = useSyncExternalStore(subscribeToBrowser, currentBrowser);
   return (
     // The chosen colour scheme goes in local storage under its own key, beside the stored plan. With noSsr,
     // MUI sets the scheme in the first render, so the first paint has it. Without, MUI waits a render
     // for hydration, which this page never does, and the light scheme shows for a frame or two.
     <ThemeProvider theme={theme} modeStorageKey="colorScheme" noSsr>
       <CssBaseline />
-      <CurrentScreen />
+      <CurrentScreen key={browser.pageNumber} browser={browser} />
     </ThemeProvider>
   );
 }
 
-function CurrentScreen() {
-  const [browserStore] = useState(() => StoredPlanStore.openFromBrowser());
-  // null until the example household is explored.
+// A draft has no balance date, and the planner refuses one with it.
+const { balanceDate: _balanceDate, ...filledDraft } =
+  exampleStoredPlan.plan.householdProfile;
+
+// PROTOTYPE for issue 330: the pretend browser takes the real one's place, with a bar to control it.
+function CurrentScreen({ browser }: { browser: PretendBrowser }) {
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
-    null,
+    () =>
+      browser.firstScreen === "example"
+        ? inMemoryStoreOf(exampleStoredPlan)
+        : null,
   );
-  const [settingUp, setSettingUp] = useState(false);
-  const store = exampleStore ?? browserStore;
+  const [settingUp, setSettingUp] = useState(
+    browser.firstScreen === "setupReview",
+  );
+  const store = exampleStore ?? browser.store;
   const storedPlanCopy = useStoredPlanCopy(store);
-  // Setup ends once there's a stored plan, made here or in another tab. If another tab then removes the plan, this tab
-  // shows the start screen.
   if (settingUp && storedPlanCopy.status !== "none") setSettingUp(false);
-  if (storedPlanCopy.status === "opened") {
-    return (
+  let screen;
+  if (storedPlanCopy.status === "opened")
+    screen = (
       <Workspace
         storedPlan={storedPlanCopy.storedPlan}
+        isSaved={storedPlanCopy.isSaved}
         onStoredPlanAction={(action) => {
           store.changeStoredPlan(action);
         }}
         isExample={exampleStore !== null}
       />
     );
-  }
-  if (settingUp) {
-    return (
+  else if (settingUp)
+    screen = (
       <HouseholdSteps
+        filledDraft={
+          browser.firstScreen === "setupReview" ? filledDraft : undefined
+        }
         onFinish={(householdProfile) => {
-          browserStore.startStoredPlan(householdProfile);
-          void requestPersistentStorage();
+          browser.store.startStoredPlan(householdProfile);
         }}
       />
     );
-  }
+  else
+    screen = (
+      <StartScreen
+        browserCopy={storedPlanCopy}
+        onSetUp={() => {
+          setSettingUp(true);
+        }}
+        onExploreExample={() => {
+          setExampleStore(inMemoryStoreOf(exampleStoredPlan));
+        }}
+      />
+    );
   return (
-    <StartScreen
-      browserCopy={storedPlanCopy}
-      onSetUp={() => {
-        setSettingUp(true);
-      }}
-      onExploreExample={() => {
-        setExampleStore(inMemoryStoreOf(exampleStoredPlan));
-      }}
-    />
+    <>
+      {screen}
+      <PrototypeBar
+        browser={browser}
+        onScreen={storedPlanCopy}
+        isExample={exampleStore !== null}
+        settingUp={settingUp}
+      />
+    </>
   );
 }
 

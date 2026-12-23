@@ -25,7 +25,12 @@ export class StoredPlanStore {
 
   constructor(storage: StoredPlanStorage) {
     this.storage = storage;
-    this.latestStoredPlanCopy = loadStoredPlan(storage);
+    // PROTOTYPE: blocked storage throws when it's read.
+    try {
+      this.latestStoredPlanCopy = loadStoredPlan(storage);
+    } catch {
+      this.latestStoredPlanCopy = { status: "none", storageBlocked: true };
+    }
   }
 
   /** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
@@ -80,9 +85,15 @@ export class StoredPlanStore {
 
   // TODO(https://github.com/gartholomew/retirement-planning/issues/330): shortcut: a failed save only throws, which no screen shows; tell the household.
   private setStoredPlan(storedPlan: StoredPlan) {
-    // Saved first, so a failed save leaves `storedPlanCopy` as it was.
-    saveStoredPlan(this.storage, storedPlan);
-    this.setStoredPlanCopy({ status: "opened", storedPlan });
+    // PROTOTYPE: a change the browser refuses to save stays on screen, marked as not saved.
+    let isSaved = true;
+    try {
+      saveStoredPlan(this.storage, storedPlan);
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error;
+      isSaved = false;
+    }
+    this.setStoredPlanCopy({ status: "opened", storedPlan, isSaved });
   }
 
   private setStoredPlanCopy(storedPlanCopy: StoredPlanCopy) {

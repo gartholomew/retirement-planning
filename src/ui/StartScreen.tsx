@@ -75,6 +75,12 @@ export function StartScreen({
             Reload this page to get the new version.
           </Alert>
         )}
+        {browserCopy.status === "none" && browserCopy.storageBlocked && (
+          <Alert severity="warning">
+            This browser is blocking storage, so it can&apos;t open or save a
+            plan.
+          </Alert>
+        )}
         {browserCopy.status === "refused" && (
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}
