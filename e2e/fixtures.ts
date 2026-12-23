@@ -81,8 +81,9 @@ export async function expectAccessible(page: Page) {
   ).toEqual([]);
 }
 
-// Jumps every animation to its end, except a looping one, which has none. Checks again on the next frame, since the end
-// of one animation can start another.
+// Jumps every CSS animation, such as the start screen photo's 6-second fade, to its end, except a looping one, which
+// has none. Waits out CSS transitions instead: MUI's are short, and MUI keeps a closed menu or tooltip in the page,
+// though invisible, until a timer as long as its transition runs out.
 async function finishAnimations(page: Page) {
   await page.waitForFunction(() => {
     const nonLoopingAnimations = document
@@ -90,7 +91,8 @@ async function finishAnimations(page: Page) {
       .filter(
         (animation) => animation.effect?.getTiming().iterations !== Infinity,
       );
-    for (const animation of nonLoopingAnimations) animation.finish();
+    for (const animation of nonLoopingAnimations)
+      if (animation instanceof CSSAnimation) animation.finish();
     return nonLoopingAnimations.length === 0;
   });
 }
