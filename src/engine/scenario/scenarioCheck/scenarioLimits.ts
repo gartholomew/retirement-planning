@@ -32,7 +32,7 @@ export function scenarioLimits(
 }
 
 /** The lowest and highest value each lever, assumption and one-time event's year can take. null where one doesn't apply. */
-interface ScenarioLimits {
+export interface ScenarioLimits {
   levers: LeverLimits;
   assumptions: AssumptionLimits;
   oneTimeEvents: OneTimeEventLimits;
