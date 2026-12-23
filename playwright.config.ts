@@ -29,12 +29,15 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    // Runs the image .image-id names. Locally, that's the one this checkout's `npm run image` built last, even if
-    // another checkout has built since. On CI, it's the one the `build` job built. Never reuses a server already on the port, which could be another checkout's build.
-    command: "npm run serve",
-    url: "http://localhost:8080",
-    // Playwright otherwise kills the docker CLI outright, which leaves the container holding the port.
-    gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
-  },
+  // CI's e2e jobs start the site themselves, in the "Start the site" step of .github/workflows/ci.yml, which says why.
+  webServer: process.env.CI
+    ? undefined
+    : {
+        // Runs the image .image-id names: the one this checkout's `npm run image` built last, even if another checkout
+        // has built since. Never reuses a server already on the port, which could be another checkout's build.
+        command: "npm run serve",
+        url: "http://localhost:8080",
+        // Playwright otherwise kills the docker CLI outright, which leaves the container holding the port.
+        gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
+      },
 });
