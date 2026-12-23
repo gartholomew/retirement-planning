@@ -102,6 +102,10 @@ _Avoid_: Lump sum, windfall, event
 A link that carries a plan, locked with the plan passphrase. It is how a plan moves between devices and partners, and the copy that survives if a browser loses its own.
 _Avoid_: Household link, share link, save file, export, backup
 
+**Share**:
+A plan and when the plan link that carries it was made.
+_Avoid_: Backup, export
+
 **Last share**:
 The plan as last shared, by copying or sending its plan link or showing its QR code, and when that link was made.
 _Avoid_: Last backup, last export

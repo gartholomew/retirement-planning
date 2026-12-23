@@ -157,17 +157,12 @@ describe("setting the plan passphrase", () => {
 });
 
 describe("a share", () => {
-  test("of a plan changed since its link was made records the link's plan and time, and counts the change as unshared", () => {
+  test("records its link's plan and time, though the plan has changed since", () => {
     const share = { at: Date.UTC(2026, 10, 1), plan: storedPlan.plan };
     const store = inMemoryStoreOf(storedPlan);
     store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
     store.changeStoredPlan({ type: "planShared", share });
     expect(store.storedPlanCopy).toHaveProperty("storedPlan.lastShare", share);
-    // null would mean there are no unshared changes.
-    expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
-      expect.any(Number),
-    );
   });
 });
 

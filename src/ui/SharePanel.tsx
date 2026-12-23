@@ -184,7 +184,7 @@ function PlanLinkSection({
 }) {
   const startOfToday = useStartOfToday();
   // The link stays on screen with its own share while the link for a changed plan is being made.
-  const [linkedShare, setLinkedShare] = useState<{
+  const [planLinkAndShare, setPlanLinkAndShare] = useState<{
     planLink: string;
     share: Share;
   } | null>(null);
@@ -194,7 +194,7 @@ function PlanLinkSection({
       const share = { at: Date.now(), plan };
       const linkFragment = await makePlanLink(share, passphraseKey);
       if (!planLinkOutdated)
-        setLinkedShare({
+        setPlanLinkAndShare({
           planLink: `${location.origin}${location.pathname}#${linkFragment}`,
           share,
         });
@@ -203,10 +203,11 @@ function PlanLinkSection({
     return () => {
       planLinkOutdated = true;
     };
-    // A share has the time its link was made. The link is made again each day, so that's also the day it's shared.
+    // A share has the time its link was made. The link is made again each day, so a panel left open overnight doesn't
+    // record yesterday's date.
   }, [plan, passphraseKey, startOfToday]);
-  if (!linkedShare) return null;
-  const { planLink, share } = linkedShare;
+  if (!planLinkAndShare) return null;
+  const { planLink, share } = planLinkAndShare;
   const recordShare = () => {
     onShare(share);
   };

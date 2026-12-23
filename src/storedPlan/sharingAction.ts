@@ -16,15 +16,15 @@ export function applySharingAction(
 ): StoredPlan {
   switch (action.type) {
     case "passphraseSet":
-      // Another tab may have set a passphrase first, and links already sent are locked with that one.
+      // Another tab may have set a passphrase first, and links may already be locked with that passphrase's key.
       if (storedPlan.passphraseKey) return storedPlan;
       return { ...storedPlan, passphraseKey: action.passphraseKey };
     case "planShared":
       return {
         ...storedPlan,
         lastShare: action.share,
-        // The link carried every change so far, except one made since the link was. `applyStoredPlanAction` gives that
-        // change the time of this action.
+        // The link carried every change so far, except a change made after the link was made. `applyStoredPlanAction`
+        // gives such a change the time of this action.
         firstUnsharedChangeAt: null,
       };
   }

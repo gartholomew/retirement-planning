@@ -14,8 +14,8 @@ import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 import { updateFirstUnsharedChangeAt } from "@/storedPlan/unsharedChanges";
 
-// New ids, the clock's month, a new passphrase key and a share's time come in the action, so the same action at the same time on the same
-// stored plan always gives the same result.
+// New ids, the clock's month, a new passphrase key and a share's time come in the action, so the same action at the same
+// time on the same stored plan always gives the same result.
 export type StoredPlanAction = HouseholdAction | ScenarioAction | SharingAction;
 
 /**
