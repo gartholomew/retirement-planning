@@ -24,3 +24,6 @@ export const openingYearOf = ({ year, month }: YearMonth) =>
 /** Age in whole years at the end of `date`'s month. */
 export const ageAt = (born: YearMonth, date: YearMonth) =>
   Math.floor((monthsSinceYearZero(date) - monthsSinceYearZero(born)) / 12);
+
+/** The age a person reaches in `year`, whichever month their birthday is in. */
+export const ageReachedIn = (born: YearMonth, year: number) => year - born.year;

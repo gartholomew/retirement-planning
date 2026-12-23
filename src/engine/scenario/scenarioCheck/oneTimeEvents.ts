@@ -1,5 +1,4 @@
-import { openingYearOf, type YearMonth } from "@/engine/dates";
-import { deathAgeToDieIn } from "@/engine/deathAge";
+import { ageReachedIn, openingYearOf, type YearMonth } from "@/engine/dates";
 import {
   eachPartner,
   otherPartner,
@@ -71,7 +70,7 @@ export function lowestDeathAgeByPerson(
   deaths: Deaths,
 ): PerPartner<number> {
   return eachPartner((partner) =>
-    deathAgeToDieIn(
+    ageReachedIn(
       people[partner].born,
       latestYearNeedingThemAlive(
         partner,

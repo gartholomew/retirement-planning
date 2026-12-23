@@ -1,5 +1,10 @@
-import { ageAt, monthsSinceYearZero, type YearMonth } from "@/engine/dates";
-import { deathAgeToDieIn, maxDeathAge } from "@/engine/deathAge";
+import {
+  ageAt,
+  ageReachedIn,
+  monthsSinceYearZero,
+  type YearMonth,
+} from "@/engine/dates";
+import { maxDeathAge } from "@/engine/deathAge";
 import {
   joinFieldPath,
   type HouseholdDraftRefusal,
@@ -13,6 +18,7 @@ import {
 import { interestPerPayment } from "@/engine/householdProfile/mortgage";
 import { partners, type Partner } from "@/engine/householdProfile/partners";
 import { schemaRefusals, type SchemaRefusalReason } from "@/engine/refusal";
+import { retirementYearLimits } from "@/engine/retirementDate";
 
 /** Why the planner refuses a value entered in a household draft. */
 export type EnteredValueRefusalReason =
@@ -42,7 +48,7 @@ type CrossFieldProfileRefusalReason =
   /** Reaches more than the highest death age, 120, in the balance date's year. */
   | { kind: "noDeathAgeLeft" }
   | { kind: "tooManyYearsAbroad"; yearsSince18: number }
-  /** Still working, and reaches 70 or more in the balance date's year. */
+  /** Still working, with no year left to retire in. */
   | { kind: "noRetirementDateLeft" }
   /** Employer shares last bought in a year after the balance date's. */
   | { kind: "purchasedAfterBalanceDate" }
@@ -81,7 +87,7 @@ function personRefusals(
         reason: { kind: "under18" },
       });
     // A death age is at least the age reached in the balance date's year, so this one would leave none.
-    else if (deathAgeToDieIn(born, balanceDate.year) > maxDeathAge)
+    else if (ageReachedIn(born, balanceDate.year) > maxDeathAge)
       refusals.push({
         path: `people.${partner}.born`,
         reason: { kind: "noDeathAgeLeft" },
@@ -91,8 +97,9 @@ function personRefusals(
         path: `people.${partner}.yearsAbroad`,
         reason: { kind: "tooManyYearsAbroad", yearsSince18 },
       });
-    // A retirement date is from the year after the balance date's to the year they turn 70.
-    if (!retired && balanceDate.year - born.year >= 70)
+    const { min: firstRetirementYear, max: lastRetirementYear } =
+      retirementYearLimits(born, balanceDate);
+    if (!retired && firstRetirementYear > lastRetirementYear)
       refusals.push({
         path: `people.${partner}.retired`,
         reason: { kind: "noRetirementDateLeft" },

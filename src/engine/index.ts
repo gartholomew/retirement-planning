@@ -1,4 +1,5 @@
 export {
+  ageReachedIn,
   monthsSinceYearZero,
   yearMonthSchema,
   type YearMonth,

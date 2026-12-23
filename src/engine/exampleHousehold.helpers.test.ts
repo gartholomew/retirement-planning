@@ -1,4 +1,4 @@
-import { deathAgeToDieIn } from "@/engine/deathAge";
+import { ageReachedIn } from "@/engine/dates";
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
 import {
   eachPartner,
@@ -48,7 +48,7 @@ export const bothDyingIn =
   (profile: HouseholdProfile): DeepPartial<Scenario> => ({
     assumptions: {
       deathAges: eachPartner((partner) =>
-        deathAgeToDieIn(profile.people[partner].born, year),
+        ageReachedIn(profile.people[partner].born, year),
       ),
     },
   });
