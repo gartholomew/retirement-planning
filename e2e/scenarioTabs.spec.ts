@@ -198,7 +198,8 @@ test.describe("a scenario's name field", () => {
 
   test("keeps the old name with Escape", async ({ page }) => {
     await chooseFromTabMenu(page, "Scenario 1", "Rename");
-    await nameField(page).fill("Retire early");
+    // A name no other test types, so Firefox has nothing to suggest. Firefox suggests names that earlier tests saved. While its list of suggestions is open, the first Escape closes only the list.
+    await nameField(page).fill("Work longer");
     await nameField(page).press("Escape");
     await expect(nameField(page)).toBeHidden();
     await expect(selectedTab(page)).toHaveText("Scenario 1");
