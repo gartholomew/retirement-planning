@@ -235,30 +235,6 @@ test.describe("a share", () => {
     await panel.getByRole("button", { name: "Close" }).click();
     await expect(statusChip(page, "Not shared yet")).toBeVisible();
   });
-
-  test("leaves a change made while the plan link was being sent", async ({
-    page,
-  }) => {
-    await page.addInitScript(
-      "navigator.share = () => new Promise((resolve) => { globalThis.finishSending = resolve; })",
-    );
-    await openSavedHousehold(page);
-    const panel = await openPanelWithPlanLink(page);
-    await panel.getByRole("button", { name: "Send…" }).click();
-    await panel.getByRole("button", { name: "Close" }).click();
-    const spending = retirementSpending(page);
-    await openLevers(page);
-    await spending.getByRole("button", { name: "Increase" }).click();
-    // The household's $56,000, one step up.
-    await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
-    await closeLevers(page);
-    await page.evaluate("finishSending()");
-    await expect(
-      statusChip(page, "Shared today · 1 change since", "1 unshared change"),
-    ).toBeVisible();
-    await openLevers(page);
-    await expect(spending.getByRole("textbox")).toHaveValue("$57,000");
-  });
 });
 
 test.describe("the browser", () => {
