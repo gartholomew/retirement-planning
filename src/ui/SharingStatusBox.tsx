@@ -1,39 +1,32 @@
 import Alert from "@mui/material/Alert";
-import { unsharedChangesOf, type StoredPlan } from "@/storedPlan";
-import { daysAgoInWords } from "@/ui/daysAgo";
-import { isShareReminderDue } from "@/ui/isShareReminderDue";
-import { useStartOfToday } from "@/ui/startOfDay";
+import type { SharingStatus, PastTime } from "@/storedPlan";
+import { daysAgoInWords } from "@/ui/daysAgoInWords";
 
 /**
  * Says when the plan was last shared, when it first changed since, and what changed. Amber when the share reminder is
  * due.
  */
-export function SharingStatusBox({ storedPlan }: { storedPlan: StoredPlan }) {
-  const startOfToday = useStartOfToday();
-  const { lastShare, firstUnsharedChangeAt } = storedPlan;
-  const daysAgoAndDate = (time: number) =>
-    `${daysAgoInWords(time, startOfToday)} (${dateFormat.format(time)})`;
+export function SharingStatusBox({
+  sharingStatus: { lastShared, unsharedChanges, shareReminderDue },
+}: {
+  sharingStatus: SharingStatus;
+}) {
   return (
-    <Alert
-      severity={
-        isShareReminderDue(storedPlan, startOfToday) ? "warning" : "info"
-      }
-      icon={false}
-    >
-      {lastShare ? (
-        <div>Last shared: {daysAgoAndDate(lastShare.at)}</div>
+    <Alert severity={shareReminderDue ? "warning" : "info"} icon={false}>
+      {lastShared ? (
+        <div>Last shared: {daysAgoAndDate(lastShared)}</div>
       ) : (
         "Not shared yet."
       )}
-      {firstUnsharedChangeAt !== null && (
+      {unsharedChanges && (
         <>
           <div>
             First change since last share:{" "}
-            {daysAgoAndDate(firstUnsharedChangeAt)}
+            {daysAgoAndDate(unsharedChanges.firstChange)}
           </div>
           <div>
             Changed since:{" "}
-            {unsharedChangesOf(storedPlan)
+            {unsharedChanges.changes
               .map((change) =>
                 change.kind === "household" ? "the household" : change.name,
               )
@@ -44,5 +37,8 @@ export function SharingStatusBox({ storedPlan }: { storedPlan: StoredPlan }) {
     </Alert>
   );
 }
+
+const daysAgoAndDate = ({ at, daysAgo }: PastTime) =>
+  `${daysAgoInWords(daysAgo)} (${dateFormat.format(at)})`;
 
 const dateFormat = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" });

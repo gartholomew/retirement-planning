@@ -6,12 +6,17 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import { derivePassphraseKey, makePlanLink } from "@/planLink";
-import type { PassphraseKey, Plan, StoredPlan } from "@/storedPlan";
+import type {
+  PassphraseKey,
+  Plan,
+  SharingStatus,
+  StoredPlan,
+} from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { PlanLinkQrCode } from "@/ui/PlanLinkQrCode";
 import { SharingStatusBox } from "@/ui/SharingStatusBox";
-import { useStartOfToday } from "@/ui/startOfDay";
 import { useIsPhone } from "@/ui/useIsPhone";
+import { useStartOfToday } from "@/ui/useStartOfToday";
 
 /**
  * The "Share the plan" panel: a side panel, or a bottom sheet on a phone. It shows when the plan was last shared and what
@@ -22,12 +27,14 @@ export function SharePanel({
   open,
   onClose,
   storedPlan,
+  sharingStatus,
   onPassphraseSet,
   onShare,
 }: {
   open: boolean;
   onClose: () => void;
   storedPlan: StoredPlan;
+  sharingStatus: SharingStatus;
   onPassphraseSet: (passphraseKey: PassphraseKey) => void;
   /** Called each time the plan link is copied or sent, or its QR code is shown, with the plan the link carries. */
   onShare: (sharedPlan: Plan) => void;
@@ -71,7 +78,7 @@ export function SharePanel({
             <CloseIcon />
           </IconButton>
         </Stack>
-        <SharingStatusBox storedPlan={storedPlan} />
+        <SharingStatusBox sharingStatus={sharingStatus} />
         {passphraseKey ? (
           <PlanLinkSection
             plan={plan}

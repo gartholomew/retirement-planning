@@ -1,20 +1,16 @@
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
-import type { StoredPlan } from "@/storedPlan";
-import { isShareReminderDue } from "@/ui/isShareReminderDue";
-import { useStartOfToday } from "@/ui/startOfDay";
+import type { SharingStatus } from "@/storedPlan";
 
 /** Asks the household to share the plan when the share reminder is due, so a recent copy exists outside the browser. */
 export function SharingBanner({
-  storedPlan,
+  sharingStatus: { unsharedChanges, shareReminderDue },
   onOpenSharePanel,
 }: {
-  storedPlan: StoredPlan;
+  sharingStatus: SharingStatus;
   onOpenSharePanel: () => void;
 }) {
-  const startOfToday = useStartOfToday();
-  if (!isShareReminderDue(storedPlan, startOfToday)) return null;
-  const { lastShare, firstUnsharedChangeAt } = storedPlan;
+  if (!shareReminderDue) return null;
   return (
     <Alert
       severity="warning"
@@ -25,8 +21,8 @@ export function SharingBanner({
         </Button>
       }
     >
-      {lastShare && firstUnsharedChangeAt !== null
-        ? `Changes since ${monthAndDay.format(firstUnsharedChangeAt)} aren't backed up yet.`
+      {unsharedChanges
+        ? `Changes since ${monthAndDay.format(unsharedChanges.firstChange.at)} aren't backed up yet.`
         : "The plan is only in this browser. Share it to make a backup."}
     </Alert>
   );
