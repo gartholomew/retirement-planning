@@ -41,6 +41,17 @@ export function ScenarioTabs({
     null,
   );
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  // Another tab can delete the selected scenario. Whatever was open on its tab closes, rather than rename or delete the
+  // scenario selected in its place.
+  const [latestSelectedId, setLatestSelectedId] = useState(selectedScenario.id);
+  if (latestSelectedId !== selectedScenario.id) {
+    setLatestSelectedId(selectedScenario.id);
+    if (!scenarios.some(({ id }) => id === latestSelectedId)) {
+      setMenuAnchor(null);
+      setNameFieldAnchor(null);
+      setDeleteDialogOpen(false);
+    }
+  }
   const selectedIndex = scenarios.indexOf(selectedScenario);
   // The next scenario, or the one before when the selected one is last. The only scenario has neither, and can't be
   // deleted.

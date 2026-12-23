@@ -12,5 +12,9 @@ export type {
   SavedScenario,
   StoredPlan,
 } from "@/storedPlan/storedPlanSchema";
-export { inMemoryStoreOf, StoredPlanStore } from "@/storedPlan/storedPlanStore";
+export {
+  inMemoryStoreOf,
+  openBrowserStore,
+  type StoredPlanStore,
+} from "@/storedPlan/storedPlanStore";
 export { unsharedChangesOf } from "@/storedPlan/unsharedChanges";

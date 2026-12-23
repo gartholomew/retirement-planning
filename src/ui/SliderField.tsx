@@ -39,7 +39,11 @@ export function SliderField({
   const [refused, setRefused] = useState<{
     value: number | null;
     text: string;
+    /** The field's value when this one was refused. */
+    valueBefore: number;
   } | null>(null);
+  // Another tab can change the value, which then replaces the refused one.
+  if (refused && refused.valueBefore !== value) setRefused(null);
   const valueFormat = new Intl.NumberFormat("en-CA", format);
   const change = (newValue: number | null) => {
     // A blank field holds no number. NaN stands in for it, which the planner refuses as it does any value that isn't one.
@@ -48,7 +52,11 @@ export function SliderField({
     setRefused(
       reason === undefined
         ? null
-        : { value: newValue, text: refusalText(reason, limits, valueFormat) },
+        : {
+            value: newValue,
+            text: refusalText(reason, limits, valueFormat),
+            valueBefore: value,
+          },
     );
     if (reason === undefined) onChange(checkedValue);
   };
