@@ -50,8 +50,8 @@ export async function openLevers(page: Page) {
   if (!isPhone(page))
     return page.getByRole("complementary", { name: "Levers" });
   await page.getByRole("button", { name: "Levers" }).click();
-  // The sheet slides up, so a lever is where it stays only once the sheet stops.
-  await waitForAnimations(page);
+  // The sheet slides up, so a lever is where it stays only once the slide has finished.
+  await finishAnimations(page);
   return leversSheet(page);
 }
 
@@ -66,7 +66,7 @@ export async function closeLevers(page: Page) {
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
-  await waitForAnimations(page);
+  await finishAnimations(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
   // Each rule broken, and for each element where it is and what to fix. axe's full report runs to
   // about 80 lines an element.
@@ -81,15 +81,18 @@ export async function expectAccessible(page: Page) {
   ).toEqual([]);
 }
 
-// Waits until every animation but a looping one has finished. A looping animation never ends.
-async function waitForAnimations(page: Page) {
-  await page.waitForFunction(() =>
-    document
+// Jumps every animation to its end, except a looping one, which has none. Checks again on the next frame, since the end
+// of one animation can start another.
+async function finishAnimations(page: Page) {
+  await page.waitForFunction(() => {
+    const nonLoopingAnimations = document
       .getAnimations()
-      .every(
-        (animation) => animation.effect?.getTiming().iterations === Infinity,
-      ),
-  );
+      .filter(
+        (animation) => animation.effect?.getTiming().iterations !== Infinity,
+      );
+    for (const animation of nonLoopingAnimations) animation.finish();
+    return nonLoopingAnimations.length === 0;
+  });
 }
 
 const leversSheet = (page: Page) =>
