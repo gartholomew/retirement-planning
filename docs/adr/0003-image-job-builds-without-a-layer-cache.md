@@ -1,3 +1,7 @@
+---
+status: superseded by ADR-0007
+---
+
 # The image job builds without a layer cache, on Playwright's default workers
 
 CI's image job builds the image with a plain `docker build` that starts from nothing, and runs the e2e tests on Playwright's default number of workers. It usually takes ~130s: ~50s to build and ~50s to test. Three speed-ups were tried on real CI runs, and none made the job faster. A local benchmark predicted one of them would help, so a speed-up counts only once CI runs show it.
