@@ -100,6 +100,19 @@ jobs:
           - { name: firefox-phone, browser: firefox, project: firefox phone }
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: Load the image
+        run: gunzip -c image.tar.gz | docker load
+      # Docker adds a network interface for the container, and Linux gives it an IPv6 address 1 to 2 seconds later.
+      # Chromium treats a new address as a network change, and fails every request still waiting for a connection, even
+      # to localhost. So the site starts before the npm packages and the browser are installed, which takes far longer
+      # than the address does.
+      - name: Start the site
+        run: |
+          docker run --detach -p 127.0.0.1:8080:80 retirement-planning
+          curl --fail --silent --show-error --output /dev/null --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8080
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -111,14 +124,6 @@ jobs:
       - name: Install the browser
         timeout-minutes: 5
         run: npx playwright install --only-shell ${{ matrix.browser }}
-      - uses: actions/download-artifact@v8
-        with:
-          name: image
-      # `npm run serve` runs the image that .image-id names.
-      - name: Load the image
-        run: |
-          gunzip -c image.tar.gz | docker load
-          echo retirement-planning > .image-id
       # Slow tests are a warning, not a failure: GitHub's slower runners would fail a hard limit at random.
       # Failed tests stop the step before the warning, since a test that times out is slow for another reason.
       - name: Run the e2e tests
