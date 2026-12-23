@@ -19,6 +19,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ageReachedIn,
   deathsOf,
   defaultAssumptions,
   minimumPrepayment,
@@ -68,7 +69,7 @@ export function LeversPanel(props: LeversPanelProps) {
                 path={`levers.people.${partner}.plannedRetirementYear`}
                 label="Retirement date"
                 helperTextOf={({ value }) =>
-                  `Turns ${String(value - born.year)} that year`
+                  `Turns ${String(ageReachedIn(born, value))} that year`
                 }
                 format={calendarYearFormat}
                 step={1}

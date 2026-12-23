@@ -6,6 +6,7 @@ import {
   type Person,
   type PerPartner,
 } from "@/engine/householdProfile";
+import { retirementYearLimits } from "@/engine/retirementDate";
 import type { Levers, PersonLevers } from "@/engine/scenario/scenario";
 import {
   clamp,
@@ -83,7 +84,7 @@ function personLeverLimits(
     };
   return {
     ...fixedLimits.personLevers,
-    plannedRetirementYear: { min: balanceDate.year + 1, max: born.year + 70 },
+    plannedRetirementYear: retirementYearLimits(born, balanceDate),
     // Part-time pay is never more than career pay.
     partTimePay: { min: 0, max: pay },
   };

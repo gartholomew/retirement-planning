@@ -1,4 +1,4 @@
-import { deathAgeToDieIn } from "@/engine/deathAge";
+import { ageReachedIn } from "@/engine/dates";
 import { eachPartner, type HouseholdProfile } from "@/engine/householdProfile";
 import type { Scenario } from "@/engine/scenario/scenario";
 import {
@@ -40,7 +40,7 @@ function plainScenarioInsideLimits(
   // So that a one-time event past a new death year has its year changed rather than raising the death age, the death
   // ages first come inside limits that count no one-time event.
   const ageInBalanceDateYearByPerson = eachPartner((partner) =>
-    deathAgeToDieIn(people[partner].born, balanceDate.year),
+    ageReachedIn(people[partner].born, balanceDate.year),
   );
   const withLeversAndAssumptionsInside = {
     ...scenario,
