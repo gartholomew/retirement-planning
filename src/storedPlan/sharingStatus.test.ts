@@ -77,7 +77,7 @@ describe("the days since the last share", () => {
       lastShare: { at, plan: sharedPlan },
     });
     expect(sharingStatusOf(storedPlan, Date.parse(now))).toHaveProperty(
-      "lastShare",
+      "lastShared",
       { at, daysAgo },
     );
   });

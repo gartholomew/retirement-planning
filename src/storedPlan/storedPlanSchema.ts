@@ -20,7 +20,9 @@ export interface StoredPlan {
   lastShare: LastShare | null;
   /**
    * When the first unshared change was made, in milliseconds since 1970, or the last share's time when the change's own
-   * isn't known. null when there are no unshared changes.
+   * isn't known. The planner records null when there are no unshared changes. The stored plan check also accepts null
+   * with unshared changes, and a time without any, so `sharingStatusOf` finds the unshared changes by comparing the plan
+   * with the plan as last shared.
    */
   firstUnsharedChangeAt: number | null;
   /** null until the plan passphrase is set. */

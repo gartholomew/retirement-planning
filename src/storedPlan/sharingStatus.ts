@@ -7,7 +7,7 @@ import {
 /** When the plan was last shared, what has changed since, and whether the share reminder is due. */
 export interface SharingStatus {
   /** null if the plan was never shared. */
-  lastShare: PastTime | null;
+  lastShared: PastTime | null;
   /** null if there are none. */
   unsharedChanges: {
     changes: UnsharedChange[];
@@ -31,7 +31,7 @@ export function sharingStatusOf(
 ): SharingStatus {
   const { lastShare, firstUnsharedChangeAt } = storedPlan;
   if (!lastShare)
-    return { lastShare: null, unsharedChanges: null, shareReminderDue: true };
+    return { lastShared: null, unsharedChanges: null, shareReminderDue: true };
   const changes = unsharedChangesOf(storedPlan);
   const unsharedChanges =
     changes.length === 0
@@ -43,7 +43,7 @@ export function sharingStatusOf(
           firstChange: pastTimeOf(firstUnsharedChangeAt ?? lastShare.at, now),
         };
   return {
-    lastShare: pastTimeOf(lastShare.at, now),
+    lastShared: pastTimeOf(lastShare.at, now),
     unsharedChanges,
     shareReminderDue:
       unsharedChanges !== null && unsharedChanges.firstChange.daysAgo > 7,

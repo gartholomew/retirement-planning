@@ -30,11 +30,11 @@ export function SharingStatusChip({
 
 /** Such as "Not shared yet", "Shared today" or "Shared 3 days ago · 2 changes since", or "2 unshared changes" on a phone. */
 function sharingStatusInWords(
-  { lastShare, unsharedChanges }: SharingStatus,
+  { lastShared, unsharedChanges }: SharingStatus,
   isPhone: boolean,
 ) {
-  if (!lastShare) return "Not shared yet";
-  const lastSharedInWords = `Shared ${daysAgoInWords(lastShare.daysAgo)}`;
+  if (!lastShared) return "Not shared yet";
+  const lastSharedInWords = `Shared ${daysAgoInWords(lastShared.daysAgo)}`;
   if (!unsharedChanges) return lastSharedInWords;
   const unsharedChangeCount = unsharedChanges.changes.length;
   const changeOrChanges = unsharedChangeCount === 1 ? "change" : "changes";

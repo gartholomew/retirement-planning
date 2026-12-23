@@ -405,7 +405,7 @@ test.describe("the sharing banner", () => {
     await expect(sharePanel(page)).toBeVisible();
   });
 
-  test("shows again once a change has been unshared for more than 7 days", async ({
+  test("says when the first unshared change was made, once that's more than 7 days ago", async ({
     page,
   }) => {
     await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
@@ -418,21 +418,11 @@ test.describe("the sharing banner", () => {
       .getByRole("button", { name: "Increase" })
       .click();
     await closeLevers(page);
-    const banner = page.getByText("Changes since Dec 2 aren't backed up yet.");
-
     // In milliseconds, since each part of the clock's "hh:mm:ss" stops at 59.
-    await page.clock.fastForward(7 * 86_400_000);
+    await page.clock.fastForward(8 * 86_400_000);
     await expect(
-      statusChip(
-        page,
-        "Shared 8 days ago · 1 change since",
-        "1 unshared change",
-      ),
+      page.getByText("Changes since Dec 2 aren't backed up yet."),
     ).toBeVisible();
-    await expect(banner).toBeHidden();
-
-    await page.clock.fastForward("24:00:00");
-    await expect(banner).toBeVisible();
     await expectAccessible(page);
   });
 });

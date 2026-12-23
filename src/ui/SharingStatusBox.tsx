@@ -7,14 +7,14 @@ import { daysAgoInWords } from "@/ui/daysAgoInWords";
  * due.
  */
 export function SharingStatusBox({
-  sharingStatus: { lastShare, unsharedChanges, shareReminderDue },
+  sharingStatus: { lastShared, unsharedChanges, shareReminderDue },
 }: {
   sharingStatus: SharingStatus;
 }) {
   return (
     <Alert severity={shareReminderDue ? "warning" : "info"} icon={false}>
-      {lastShare ? (
-        <div>Last shared: {daysAgoAndDate(lastShare)}</div>
+      {lastShared ? (
+        <div>Last shared: {daysAgoAndDate(lastShared)}</div>
       ) : (
         "Not shared yet."
       )}
