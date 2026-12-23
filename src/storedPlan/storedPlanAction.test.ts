@@ -141,6 +141,29 @@ describe("setting the plan passphrase", () => {
       }),
     );
   });
+
+  test("keeps the first key when another tab sets a passphrase too, since links may already be locked with it", () => {
+    // "first" and "second", each with "salt", in base64url.
+    const firstKey = { key: "Zmlyc3Q", salt: "c2FsdA" };
+    const secondKey = { key: "c2Vjb25k", salt: "c2FsdA" };
+    const store = inMemoryStoreOf(storedPlan);
+    store.changeStoredPlan({ type: "passphraseSet", passphraseKey: firstKey });
+    store.changeStoredPlan({ type: "passphraseSet", passphraseKey: secondKey });
+    expect(store.storedPlanCopy).toHaveProperty(
+      "storedPlan.passphraseKey",
+      firstKey,
+    );
+  });
+});
+
+describe("a share", () => {
+  test("records its link's plan and time, though the plan has changed since", () => {
+    const share = { at: Date.UTC(2026, 10, 1), plan: storedPlan.plan };
+    const store = inMemoryStoreOf(storedPlan);
+    store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
+    store.changeStoredPlan({ type: "planShared", share });
+    expect(store.storedPlanCopy).toHaveProperty("storedPlan.lastShare", share);
+  });
 });
 
 describe("the first unshared change", () => {
@@ -202,14 +225,17 @@ describe("the first unshared change", () => {
     );
   });
 
-  test("is timed at a new share, when it was made while the plan link was being sent", () => {
+  test("is timed when the plan link has been sent, if it was made while the link was being sent", () => {
     const store = inMemoryStoreOf(changedStoredPlan);
-    const newShareAt = Date.UTC(2026, 10, 9);
-    vi.setSystemTime(newShareAt);
-    store.changeStoredPlan({ type: "planShared", sharedPlan });
+    const linkSentAt = Date.UTC(2026, 10, 9);
+    vi.setSystemTime(linkSentAt);
+    store.changeStoredPlan({
+      type: "planShared",
+      share: { at: Date.UTC(2026, 10, 8), plan: sharedPlan },
+    });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.firstUnsharedChangeAt",
-      newShareAt,
+      linkSentAt,
     );
   });
 

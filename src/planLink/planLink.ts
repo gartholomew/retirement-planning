@@ -11,8 +11,8 @@ import {
   openStoredPlanFromLink,
   SCHEMA_VERSION,
   type PassphraseKey,
-  type Plan,
   type PlanLinkContents,
+  type Share,
   type StoredPlan,
 } from "@/storedPlan";
 
@@ -46,16 +46,15 @@ export async function derivePassphraseKey(
   return { key: encodeBase64url(new Uint8Array(key)), salt };
 }
 
-/** The part of a plan link after the "#". The plan is compressed, then encrypted with a new random IV. */
+/** The part of a plan link after the "#". The share is compressed, then encrypted with a new random IV. */
 export async function makePlanLink(
-  plan: Plan,
+  share: Share,
   passphraseKey: PassphraseKey,
-  sharedAt: number,
 ): Promise<string> {
   const contents: PlanLinkContents = {
     schemaVersion: SCHEMA_VERSION,
-    sharedAt,
-    plan,
+    sharedAt: share.at,
+    plan: share.plan,
   };
   const header = [
     LINK_VERSION,
