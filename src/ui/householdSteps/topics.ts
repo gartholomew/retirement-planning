@@ -82,11 +82,11 @@ export const topics: Topic[] = [
       return [
         yearsRead === 0
           ? "no earnings record"
-          : `${yearsInWords(yearsRead)} of earnings read`,
+          : `${years.format(yearsRead)} of earnings read`,
         ...(yearsAbroad === null
           ? []
           : [
-              `${yearsInWords(yearsAbroad)} lived outside Canada since turning 18`,
+              `${years.format(yearsAbroad)} lived outside Canada since turning 18`,
             ]),
       ];
     },
@@ -114,5 +114,8 @@ const monthYear = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",
 });
 
-const yearsInWords = (years: number) =>
-  `${String(years)} ${years === 1 ? "year" : "years"}`;
+const years = new Intl.NumberFormat("en-CA", {
+  style: "unit",
+  unit: "year",
+  unitDisplay: "long",
+});
