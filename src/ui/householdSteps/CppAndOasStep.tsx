@@ -1,3 +1,4 @@
+import Link from "@mui/material/Link";
 import {
   PersonGroups,
   type PersonFieldsProps,
@@ -26,8 +27,19 @@ function CppAndOasFields({
       min={0}
       error={refusal !== undefined}
       helperText={
-        refusal ?? "OAS pays in full after 40 years in Canada from 18"
+        refusal ?? (
+          <>
+            OAS pays in full after{" "}
+            <Link href={oasAmountUrl} target="_blank" rel="noreferrer">
+              40 years in Canada
+            </Link>{" "}
+            from 18
+          </>
+        )
       }
     />
   );
 }
+
+const oasAmountUrl =
+  "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/benefit-amount.html";
