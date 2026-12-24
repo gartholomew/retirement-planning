@@ -1,3 +1,4 @@
+import Link from "@mui/material/Link";
 import { EarningsTableField } from "@/ui/householdSteps/EarningsTableField";
 import {
   PersonGroups,
@@ -37,10 +38,20 @@ function CppAndOasFields({
         min={0}
         error={yearsAbroadRefusal !== undefined}
         helperText={
-          yearsAbroadRefusal ??
-          "OAS pays in full after 40 years in Canada from 18"
+          yearsAbroadRefusal ?? (
+            <>
+              OAS pays in full after{" "}
+              <Link href={oasAmountUrl} target="_blank" rel="noreferrer">
+                40 years in Canada
+              </Link>{" "}
+              from 18
+            </>
+          )
         }
       />
     </>
   );
 }
+
+const oasAmountUrl =
+  "https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/benefit-amount.html";
