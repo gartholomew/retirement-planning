@@ -2,9 +2,9 @@
 
 How the planner's on-screen text reads: headings, labels, help text, buttons, status lines and refusal messages. Draft copy this way, so review is about substance, and review checks every string a change adds or edits against it.
 
-## Drafting
+## Humanizer
 
-Call the Skill tool with `humanizer` on every string a change adds or edits, wording copied from the spec included. The skill makes the text read naturally. This file holds what the skill can't know about the planner, and wins where the two disagree. The skill lets a rewrite add facts, but every figure and claim on screen comes from the spec or a cited source.
+The standards review calls the Skill tool with `humanizer` on every string a change adds or edits, wording copied from the spec included, and reports each rewrite as a finding. The skill makes the text read naturally. This file holds what the skill can't know about the planner, and wins where the two disagree. The skill lets a rewrite add facts, but every figure and claim on screen comes from the spec or a cited source.
 
 ## Voice
 
