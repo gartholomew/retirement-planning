@@ -3,48 +3,44 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import { partners, type HouseholdDraft, type YearMonth } from "@/engine";
+import { personLabel } from "@/ui/householdSteps/householdDraft";
+import type { FieldRefusal, Topic } from "@/ui/householdSteps/stepLogic";
 import {
-  partners,
-  type FieldPath,
-  type HouseholdDraft,
-  type YearMonth,
-} from "@/engine";
-import {
-  personLabel,
-  type FieldRefusal,
-} from "@/ui/householdSteps/householdDraft";
-import { fieldsOf, topics, type Topic } from "@/ui/householdSteps/topics";
+  topicContents,
+  type TopicContent,
+} from "@/ui/householdSteps/topicContents";
 
 /** One card for each topic: a line for each person, and each refusal that blocks results. */
 export function ReviewStep({
+  topics,
   draft,
   balanceDate,
-  refusals,
+  refusalsIn,
   onChangeStep,
 }: {
+  topics: readonly Topic[];
   draft: HouseholdDraft;
   balanceDate: YearMonth;
-  refusals: Map<FieldPath<HouseholdDraft>, FieldRefusal>;
+  refusalsIn: (topic: Topic) => FieldRefusal[];
   /** Goes back to the step at this index. */
   onChangeStep: (step: number) => void;
 }) {
   return (
     <Stack spacing={2}>
       {topics.map((topic, step) => {
-        const refusalLines = fieldsOf(topic).flatMap(({ path, partner }) => {
-          const text = refusals.get(path)?.text;
-          if (text === undefined) return [];
-          return partner ? [`${personLabel(draft, partner)}: ${text}`] : [text];
-        });
+        const refusalLines = refusalsIn(topic).map(({ partner, text }) =>
+          partner ? `${personLabel(draft, partner)}: ${text}` : text,
+        );
         return (
-          <Card key={topic.title}>
+          <Card key={topic}>
             <CardContent>
               <Stack
                 direction="row"
                 sx={{ justifyContent: "space-between", alignItems: "center" }}
               >
                 <Typography variant="h6" component="h2">
-                  {topic.title}
+                  {topic}
                 </Typography>
                 <Button
                   onClick={() => {
@@ -54,9 +50,11 @@ export function ReviewStep({
                   Change
                 </Button>
               </Stack>
-              {summaryLines(topic, draft, balanceDate).map((line) => (
-                <Typography key={line}>{line}</Typography>
-              ))}
+              {summaryLines(topicContents[topic], draft, balanceDate).map(
+                (line) => (
+                  <Typography key={line}>{line}</Typography>
+                ),
+              )}
               {refusalLines.map((line) => (
                 <Typography key={line} color="error">
                   {line}
@@ -72,7 +70,7 @@ export function ReviewStep({
 
 /** A topic's lines: one for each person it says something about, then the household's. */
 const summaryLines = (
-  { personFacts, householdFacts }: Topic,
+  { personFacts, householdFacts }: TopicContent,
   draft: HouseholdDraft,
   balanceDate: YearMonth,
 ) => [

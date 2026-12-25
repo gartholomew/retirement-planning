@@ -4,7 +4,7 @@ import {
   PersonGroups,
   type PersonFieldsProps,
 } from "@/ui/householdSteps/PersonGroups";
-import type { StepProps } from "@/ui/householdSteps/topics";
+import type { StepProps } from "@/ui/householdSteps/topicContents";
 import { NumberField } from "@/ui/NumberField";
 
 /** What each person's CPP and OAS pensions are worked out from. */
