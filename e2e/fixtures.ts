@@ -8,13 +8,17 @@ import {
 
 export { expect };
 
-// Every e2e test fails on a console error or an uncaught exception in any tab it opens. Chromium and Firefox both log
-// what the CSP blocks as a console error.
+// Every e2e test fails on an uncaught exception in any tab it opens, or on a console error, except the one Firefox logs
+// for a cancelled font download. Chromium and Firefox both log what the CSP blocks as a console error.
 export const test = base.extend({
   context: async ({ context }, use) => {
     const problems: string[] = [];
     context.on("console", (message) => {
-      if (message.type() === "error") problems.push(message.text());
+      if (
+        message.type() === "error" &&
+        !isCancelledFontDownload(message.text())
+      )
+        problems.push(message.text());
     });
     context.on("weberror", (webError) =>
       problems.push(webError.error().message),
@@ -124,6 +128,13 @@ async function finishAnimations(page: Page) {
     return nonLoopingAnimations.length === 0;
   });
 }
+
+// Firefox logs a console error when leaving a page cancels its font download. A test that reloads a page early does this,
+// and the reloaded page downloads the font again.
+// Status 2152398850 is Firefox's NS_BINDING_ABORTED, 0x804B0002. A missing font has another status. A font the CSP
+// blocks has another message.
+const isCancelledFontDownload = (consoleError: string) =>
+  /downloadable font: download failed .* status=2152398850 /.test(consoleError);
 
 const leversSheet = (page: Page) =>
   page.getByRole("dialog", { name: "Levers" });
