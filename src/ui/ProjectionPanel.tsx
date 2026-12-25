@@ -1,14 +1,17 @@
+import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 import type { HouseholdProfile, Scenario } from "@/engine";
 import { AuditView } from "@/ui/AuditView";
 import { HeadlineCard } from "@/ui/HeadlineCard";
+import { ReloadButton } from "@/ui/ReloadButton";
 import { useProjection } from "@/ui/useProjection";
 
 /**
  * A scenario's projection: its headline card, and "Year by year", which opens its audit view. Shows nothing until the
- * projection arrives.
+ * first projection arrives or fails. From a failure until the next projection arrives, shows a message with "Reload"
+ * instead.
  */
 export function ProjectionPanel({
   householdProfile,
@@ -17,9 +20,20 @@ export function ProjectionPanel({
   householdProfile: HouseholdProfile;
   scenario: Scenario;
 }) {
-  const projection = useProjection(householdProfile, scenario);
+  const latestProjection = useProjection(householdProfile, scenario);
   const [auditViewOpen, setAuditViewOpen] = useState(false);
-  if (!projection) return null;
+  if (latestProjection.status === "none") return null;
+  if (latestProjection.status === "failed") {
+    // The message replaces an open audit view, which would otherwise open again by itself when a projection arrives.
+    if (auditViewOpen) setAuditViewOpen(false);
+    return (
+      <Alert severity="error" action={<ReloadButton />}>
+        The planner couldn't work out the results. Reload this page to try
+        again.
+      </Alert>
+    );
+  }
+  const { projection } = latestProjection;
   return (
     <Stack spacing={2}>
       <HeadlineCard projection={projection} />

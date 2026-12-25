@@ -79,6 +79,33 @@ for (const colorScheme of ["light", "dark"] as const) {
       ).toBeVisible();
       await expectAccessible(page);
     });
+
+    test('shows a message with "Reload" when a projection fails', async ({
+      page,
+    }) => {
+      // As when the site changes while the start screen is open: the worker's file loads only when the workspace opens,
+      // and the new version doesn't have the old file.
+      await page.route("**/assets/worker-*.js", (route) =>
+        route.fulfill({ status: 404 }),
+      );
+      await page.goto("/");
+      await page
+        .getByRole("button", { name: "Explore the example household" })
+        .click();
+
+      await expect(
+        page.getByText(
+          "The planner couldn't work out the results. Reload this page to try again.",
+        ),
+      ).toBeVisible();
+      await expectAccessible(page);
+
+      // The example household isn't saved, so a reload goes back to the start screen.
+      await page.getByRole("button", { name: "Reload" }).click();
+      await expect(
+        page.getByRole("button", { name: "Explore the example household" }),
+      ).toBeVisible();
+    });
   });
 }
 

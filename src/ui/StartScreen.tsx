@@ -6,6 +6,7 @@ import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import type { StoredPlanCopy } from "@/storedPlan";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
+import { ReloadButton } from "@/ui/ReloadButton";
 import photo from "@/ui/startScreenPhoto.webp";
 
 /** What the planner shows while this browser has no stored plan open. */
@@ -58,19 +59,7 @@ export function StartScreen({
         </Typography>
         <Typography>Everything entered stays in this browser.</Typography>
         {browserCopy.status === "newer" && (
-          <Alert
-            severity="warning"
-            action={
-              <Button
-                color="inherit"
-                onClick={() => {
-                  location.reload();
-                }}
-              >
-                Reload
-              </Button>
-            }
-          >
+          <Alert severity="warning" action={<ReloadButton />}>
             This browser's plan was saved by a newer version of the planner.
             Reload this page to get the new version.
           </Alert>
