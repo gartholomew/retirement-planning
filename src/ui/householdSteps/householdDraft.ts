@@ -17,7 +17,10 @@ export interface FieldRefusal {
   isMissing: boolean;
 }
 
-/** The household draft before any step: every field blank, including those no step asks for yet. */
+/**
+ * The household draft before any step: every field blank, including those no step asks for yet. Only years abroad starts
+ * filled in, at 0, since most people have none.
+ */
 export const blankDraft: HouseholdDraft = {
   people: eachPartner(() => ({
     name: "",
@@ -25,7 +28,7 @@ export const blankDraft: HouseholdDraft = {
     retired: false,
     pay: null,
     cppEarningsTable: "",
-    yearsAbroad: null,
+    yearsAbroad: 0,
     rrsp: { balance: null, roomLeft: null },
     tfsa: { balance: null, roomLeft: null },
     nonRegistered: { balance: null, bookValue: null },
