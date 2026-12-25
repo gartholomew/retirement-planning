@@ -51,7 +51,7 @@ describe('a typed "year amount" line', () => {
   );
 });
 
-describe("a flagged row", () => {
+describe("a flagged earnings table row", () => {
   test.each([
     // A statement's row for each year has one more or one fewer dollar amount.
     ["2018 $1,500.00 $33,000.00", 3, 2],
@@ -140,7 +140,7 @@ describe("a flagged row", () => {
 });
 
 describe("the earnings record", () => {
-  test("ignores header lines, code letters and the balance date's year, whatever it holds", () => {
+  test("ignores header lines, code letters and the row for the balance date's year, whatever amounts that row has", () => {
     expect(
       readEarningsTable(
         [
@@ -177,7 +177,7 @@ describe("the earnings record", () => {
     );
   });
 
-  test("has the last row's earnings for a year with more than one", () => {
+  test("has the last row's earnings for a year with more than one row", () => {
     expect(
       readEarningsTable(
         ["2017 31000", "2018 33000", "2017 32000", "2017 32500"].join("\n"),
@@ -192,7 +192,7 @@ describe("the earnings record", () => {
     });
   });
 
-  test("is missing each year with no row between its first and last", () => {
+  test("is missing each year with no row between its first year and its last year", () => {
     expect(
       readEarningsTable(
         // 2015 has a row, though the planner can't read it.
@@ -202,7 +202,7 @@ describe("the earnings record", () => {
     ).toEqual([2013, 2016, 2017]);
   });
 
-  test("is missing no year before its first year or after its last", () => {
+  test("is missing no year before its first year or after its last year", () => {
     expect(
       readEarningsTable(
         ["9999 1", "2017 32000", "2018 33000", "2020 50k"].join("\n"),

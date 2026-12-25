@@ -277,7 +277,7 @@ describe("each person", () => {
     expect(pasted("2018 33k\n2026 20k")).toEqual([
       {
         path: "people.second.cppEarningsTable",
-        reason: { kind: "flaggedEarningsRows" },
+        reason: { kind: "flaggedEarningsTableRows" },
       },
     ]);
   });

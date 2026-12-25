@@ -1,6 +1,6 @@
 export {
   readEarningsTable,
-  type FlaggedRow,
+  type FlaggedEarningsTableRow,
 } from "@/engine/householdProfile/earningsTable";
 export {
   householdProfileSchema,

@@ -176,8 +176,8 @@ _Avoid_: Earnings history, contribution history, CPP statement
 The text an earnings record is read from: the table pasted from the Statement of Contributions, or typed lines of a year and an amount.
 _Avoid_: Paste, raw record
 
-**Flagged row**:
-A row of an earnings table the planner can't read. The earnings table is refused until every flagged row is fixed or the table is cleared.
+**Flagged earnings table row**:
+A row of an earnings table the planner can't read. The earnings table is refused until every such row is fixed or the table is cleared.
 _Avoid_: Bad line, invalid row, error
 
 **Post-retirement benefit**:

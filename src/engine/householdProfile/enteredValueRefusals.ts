@@ -50,7 +50,7 @@ type CrossFieldProfileRefusalReason =
   | { kind: "noDeathAgeLeft" }
   | { kind: "tooManyYearsAbroad"; yearsSince18: number }
   /** An earnings table with a row the planner can't read. */
-  | { kind: "flaggedEarningsRows" }
+  | { kind: "flaggedEarningsTableRows" }
   /** Still working, with no year left to retire in. */
   | { kind: "noRetirementDateLeft" }
   /** Employer shares last bought in a year after the balance date's. */
@@ -132,7 +132,7 @@ const earningsTableRefusals = (
     ? [
         {
           path: `people.${partner}.cppEarningsTable`,
-          reason: { kind: "flaggedEarningsRows" },
+          reason: { kind: "flaggedEarningsTableRows" },
         },
       ]
     : [];

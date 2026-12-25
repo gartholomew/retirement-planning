@@ -16,7 +16,7 @@ export {
   perPartner,
   readEarningsTable,
   type FieldPath,
-  type FlaggedRow,
+  type FlaggedEarningsTableRow,
   type HouseholdDraft,
   type HouseholdDraftRefusalReason,
   type HouseholdProfile,

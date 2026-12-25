@@ -3,7 +3,11 @@ import Link from "@mui/material/Link";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { readEarningsTable, type FlaggedRow, type YearMonth } from "@/engine";
+import {
+  readEarningsTable,
+  type FlaggedEarningsTableRow,
+  type YearMonth,
+} from "@/engine";
 
 /** The box for a person's earnings record, pasted or typed, above what the planner read from it. */
 export function EarningsTableField({
@@ -53,7 +57,7 @@ export function EarningsTableField({
             <Typography key={row.lineNumber} variant="body2">
               Line {row.lineNumber}
               {row.year !== null && `, ${String(row.year)}`}:{" "}
-              {flaggedRowText(row)}
+              {flaggedEarningsTableRowText(row)}
             </Typography>
           ))}
         </Alert>
@@ -91,7 +95,9 @@ export function EarningsTableField({
 }
 
 /** The planner's words for why it can't read a row. */
-function flaggedRowText({ reason }: FlaggedRow): string {
+function flaggedEarningsTableRowText({
+  reason,
+}: FlaggedEarningsTableRow): string {
   switch (reason.kind) {
     case "unreadableYear":
       return "doesn't start with a year";

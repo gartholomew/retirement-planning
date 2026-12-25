@@ -80,7 +80,7 @@ function refusalText(reason: HouseholdDraftRefusalReason): string {
       return "Check the year";
     case "tooManyYearsAbroad":
       return `At most ${String(reason.yearsSince18)}`;
-    case "flaggedEarningsRows":
+    case "flaggedEarningsTableRows":
       return "Some lines of the earnings record can't be read. Fix them or clear the box.";
     case "noRetirementDateLeft":
       return "Must be retired by the year they turn 70";

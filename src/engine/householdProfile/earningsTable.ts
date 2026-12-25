@@ -4,23 +4,23 @@ import type { YearMonth } from "@/engine/dates";
 export interface EarningsTableReading {
   /** Pensionable earnings by year. */
   earningsRecord: Map<number, number>;
-  /** Each year with more than one row that can be read. The last one counts. */
+  /** Each year with more than one row that can be read. The last row counts. */
   duplicateYears: number[];
-  /** Each year between the first and the last in the earnings record that has no row. */
+  /** Each year with no row, between the earnings record's first year and its last year. */
   missingYears: number[];
-  flaggedRows: FlaggedRow[];
+  flaggedRows: FlaggedEarningsTableRow[];
 }
 
 /** A row the planner can't read, so it isn't in the earnings record. */
-export interface FlaggedRow {
+export interface FlaggedEarningsTableRow {
   /** The row's line in the table, from 1. */
   lineNumber: number;
-  /** null when it doesn't start with a year. */
+  /** null when the row doesn't start with a year. */
   year: number | null;
-  reason: FlaggedRowReason;
+  reason: FlaggedEarningsTableRowReason;
 }
 
-type FlaggedRowReason =
+type FlaggedEarningsTableRowReason =
   | { kind: "unreadableYear" }
   /** Before CPP began, or after the balance date's year. */
   | { kind: "yearOutOfRange"; earliest: number; latest: number }
@@ -38,10 +38,10 @@ export function readEarningsTable(
 ): EarningsTableReading {
   const earningsRecord = new Map<number, number>();
   const duplicateYears = new Set<number>();
-  const flaggedRows: FlaggedRow[] = [];
+  const flaggedRows: FlaggedEarningsTableRow[] = [];
   for (const [index, line] of cppEarningsTable.split(lineBreak).entries()) {
     const row = line.trim();
-    // A row starts with its year. One with a damaged year still starts with a digit or has a dollar amount.
+    // A row starts with its year. A row with a damaged year still starts with a digit or has a dollar amount.
     if (!/^\d|\$/.test(row)) continue;
     const lineNumber = index + 1;
     const [, yearText, cells = ""] = /^(\d{4})\b(.*)$/.exec(row) ?? [];
@@ -75,7 +75,7 @@ function readEarnings(
   year: number,
   cells: string,
   balanceDate: YearMonth,
-): number | FlaggedRowReason {
+): number | FlaggedEarningsTableRowReason {
   if (year < firstCppYear || year > balanceDate.year)
     return {
       kind: "yearOutOfRange",
