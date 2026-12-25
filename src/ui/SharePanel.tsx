@@ -9,6 +9,7 @@ import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type {
   PassphraseKey,
   Plan,
+  Share,
   SharingStatus,
   StoredPlan,
 } from "@/storedPlan";
@@ -36,8 +37,8 @@ export function SharePanel({
   storedPlan: StoredPlan;
   sharingStatus: SharingStatus;
   onPassphraseSet: (passphraseKey: PassphraseKey) => void;
-  /** Called each time the plan link is copied or sent, or its QR code is shown, with the plan the link carries. */
-  onShare: (sharedPlan: Plan) => void;
+  /** Called each time the plan link is copied or sent, or its QR code is shown, with the share the link carries. */
+  onShare: (share: Share) => void;
 }) {
   const { plan, passphraseKey } = storedPlan;
   const [derivingKey, setDerivingKey] = useState(false);
@@ -83,9 +84,7 @@ export function SharePanel({
           <PlanLinkSection
             plan={plan}
             passphraseKey={passphraseKey}
-            onShare={() => {
-              onShare(plan);
-            }}
+            onShare={onShare}
           />
         ) : (
           <PassphraseForm
@@ -181,24 +180,37 @@ function PlanLinkSection({
 }: {
   plan: Plan;
   passphraseKey: PassphraseKey;
-  onShare: () => void;
+  onShare: (share: Share) => void;
 }) {
   const startOfToday = useStartOfToday();
-  const [planLink, setPlanLink] = useState<string | null>(null);
+  // The link stays on screen with its own share while the link for a changed plan is being made.
+  const [planLinkAndShare, setPlanLinkAndShare] = useState<{
+    planLink: string;
+    share: Share;
+  } | null>(null);
   useEffect(() => {
     let planLinkOutdated = false;
     const updatePlanLink = async () => {
-      const linkFragment = await makePlanLink(plan, passphraseKey, Date.now());
+      const share = { at: Date.now(), plan };
+      const linkFragment = await makePlanLink(share, passphraseKey);
       if (!planLinkOutdated)
-        setPlanLink(`${location.origin}${location.pathname}#${linkFragment}`);
+        setPlanLinkAndShare({
+          planLink: `${location.origin}${location.pathname}#${linkFragment}`,
+          share,
+        });
     };
     void updatePlanLink();
     return () => {
       planLinkOutdated = true;
     };
-    // A link records when it was made. Made again each day, it has the same date as the share this browser records.
+    // A share has the time its link was made. The link is made again each day, so a panel left open overnight doesn't
+    // record yesterday's date.
   }, [plan, passphraseKey, startOfToday]);
-  if (!planLink) return null;
+  if (!planLinkAndShare) return null;
+  const { planLink, share } = planLinkAndShare;
+  const recordShare = () => {
+    onShare(share);
+  };
   const sendPlanLink = async () => {
     try {
       await navigator.share({ url: planLink });
@@ -208,11 +220,11 @@ function PlanLinkSection({
     }
     // On Windows a cancelled send counts as a share too, since the browser reports success once its share window opens:
     // https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
-    onShare();
+    recordShare();
   };
   return (
     <>
-      <PlanLinkQrCode key={planLink} planLink={planLink} onShow={onShare} />
+      <PlanLinkQrCode key={planLink} planLink={planLink} onShow={recordShare} />
       <TextField
         label="Plan link"
         size="small"
@@ -228,7 +240,7 @@ function PlanLinkSection({
           label="Copy link"
           text={planLink}
           variant="contained"
-          onCopied={onShare}
+          onCopied={recordShare}
         />
         {"share" in navigator && (
           <Button

@@ -142,11 +142,8 @@ export function Workspace({
         onPassphraseSet={(passphraseKey) => {
           onStoredPlanAction({ type: "passphraseSet", passphraseKey });
         }}
-        onShare={(sharedPlan) => {
-          onStoredPlanAction({
-            type: "planShared",
-            sharedPlan,
-          });
+        onShare={(share) => {
+          onStoredPlanAction({ type: "planShared", share });
           void requestPersistentStorage();
         }}
       />
