@@ -12,8 +12,9 @@ describe("a statement row's earnings", () => {
     expect(earningsRecord).toEqual(new Map([[2018, 33_000]]));
   });
 
-  // The first additional portion covers the same range of earnings as the base portion, and the second covers earnings
-  // above it: https://www.canada.ca/en/services/benefits/publicpensions/cpp/cpp-enhancement.html
+  // The first additional portion covers the same range of earnings as the base portion, and the second additional portion
+  // covers earnings above that range:
+  // https://www.canada.ca/en/services/benefits/publicpensions/cpp/cpp-enhancement.html
   test("from 2019 to 2023 are the base portion of its last 2 dollar amounts, which cover the same earnings", () => {
     const { earningsRecord } = readEarningsTable(
       [
@@ -30,7 +31,7 @@ describe("a statement row's earnings", () => {
     );
   });
 
-  test("from 2024 add the second additional portion, the last of its 7 dollar amounts", () => {
+  test("from 2024 are the base portion plus the second additional portion, the last of its 7 dollar amounts", () => {
     const { earningsRecord } = readEarningsTable(
       "2024\t$3,200.00\t$650.00\t$160.00\t$4,010.00\t$68,500.00\t$68,500.00\t$4,000.00",
       balanceDate,
@@ -45,7 +46,7 @@ describe('a typed "year amount" line', () => {
     (line) => {
       expect(readEarningsTable(line, balanceDate)).toMatchObject({
         earningsRecord: new Map([[2024, 72_500]]),
-        flaggedRows: [],
+        flaggedEarningsTableRows: [],
       });
     },
   );
@@ -53,7 +54,7 @@ describe('a typed "year amount" line', () => {
 
 describe("a flagged earnings table row", () => {
   test.each([
-    // A statement's row for each year has one more or one fewer dollar amount.
+    // A statement's row, with more or fewer dollar amounts than the statement has for that year.
     ["2018 $1,500.00 $33,000.00", 3, 2],
     ["2018 $1,500.00 $0.00 $1,500.00 $33,000.00", 3, 4],
     ["2023 $2,200.00 $450.00 $2,650.00 $49,000.00", 5, 4],
@@ -66,7 +67,7 @@ describe("a flagged earnings table row", () => {
     (row, expected, found) => {
       expect(readEarningsTable(row, balanceDate)).toMatchObject({
         earningsRecord: new Map(),
-        flaggedRows: [
+        flaggedEarningsTableRows: [
           { reason: { kind: "unexpectedAmountCount", expected, found } },
         ],
       });
@@ -87,13 +88,13 @@ describe("a flagged earnings table row", () => {
   ])("has an amount that can't be read: %s", (row) => {
     expect(readEarningsTable(row, balanceDate)).toMatchObject({
       earningsRecord: new Map(),
-      flaggedRows: [{ reason: { kind: "unreadableAmount" } }],
+      flaggedEarningsTableRows: [{ reason: { kind: "unreadableAmount" } }],
     });
   });
 
   // CPP began in 1966, and a statement has no row for a year still to come.
   test("is for a year before 1966 or after the balance date's year", () => {
-    const { earningsRecord, flaggedRows } = readEarningsTable(
+    const { earningsRecord, flaggedEarningsTableRows } = readEarningsTable(
       ["1965 4000", "1966 5000", "2025 60000", "2027 65000"].join("\n"),
       balanceDate,
     );
@@ -103,7 +104,7 @@ describe("a flagged earnings table row", () => {
         [2025, 60_000],
       ]),
     );
-    expect(flaggedRows).toEqual([
+    expect(flaggedEarningsTableRows).toEqual([
       {
         lineNumber: 1,
         year: 1965,
@@ -122,7 +123,7 @@ describe("a flagged earnings table row", () => {
     (row) => {
       expect(readEarningsTable(row, balanceDate)).toMatchObject({
         earningsRecord: new Map(),
-        flaggedRows: [
+        flaggedEarningsTableRows: [
           { lineNumber: 1, year: null, reason: { kind: "unreadableYear" } },
         ],
       });
@@ -132,7 +133,7 @@ describe("a flagged earnings table row", () => {
   test("is found by its line number and year", () => {
     expect(
       readEarningsTable("2017 32000\n\n2018 50k\n2019 34000", balanceDate)
-        .flaggedRows,
+        .flaggedEarningsTableRows,
     ).toEqual([
       { lineNumber: 3, year: 2018, reason: { kind: "unreadableAmount" } },
     ]);
@@ -160,7 +161,7 @@ describe("the earnings record", () => {
       ]),
       duplicateYears: [],
       missingYears: [],
-      flaggedRows: [],
+      flaggedEarningsTableRows: [],
     });
   });
 

@@ -269,7 +269,7 @@ describe("each person", () => {
     ]);
   });
 
-  test("has no flagged row in their earnings table", () => {
+  test("has no flagged earnings table row", () => {
     const pasted = (cppEarningsTable: string) =>
       refusalsWith({ people: { second: { cppEarningsTable } } });
     // The row for 2026, the balance date's year, is ignored.

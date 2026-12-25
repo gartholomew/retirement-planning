@@ -128,7 +128,8 @@ const earningsTableRefusals = (
   { cppEarningsTable }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] =>
-  readEarningsTable(cppEarningsTable, balanceDate).flaggedRows.length > 0
+  readEarningsTable(cppEarningsTable, balanceDate).flaggedEarningsTableRows
+    .length > 0
     ? [
         {
           path: `people.${partner}.cppEarningsTable`,

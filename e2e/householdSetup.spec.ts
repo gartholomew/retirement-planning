@@ -107,7 +107,7 @@ test.describe("setting up the household", () => {
     await expect(noRecordNote).toBeVisible();
     await expect(skip).toBeVisible();
 
-    // An invented table in the statement's layout, without 2016 and with 2017 twice.
+    // An invented table in the statement's layout, with no row for 2016 and two rows for 2017.
     const tableWith2018Row = (row2018: string) =>
       [
         "Year\tYour contributions\tYour pensionable earnings",
@@ -126,7 +126,7 @@ test.describe("setting up the household", () => {
     );
     await expect(flaggedLine).toBeVisible();
     await page.getByRole("button", { name: "Next" }).click();
-    // Still on the step.
+    // "Next" didn't leave the "CPP and OAS" step.
     await expect(flaggedLine).toBeVisible();
     await expect(
       alex.getByText(

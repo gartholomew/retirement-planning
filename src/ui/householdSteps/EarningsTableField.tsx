@@ -21,8 +21,12 @@ export function EarningsTableField({
   balanceDate: YearMonth;
   refusal: string | undefined;
 }) {
-  const { earningsRecord, missingYears, duplicateYears, flaggedRows } =
-    readEarningsTable(value, balanceDate);
+  const {
+    earningsRecord,
+    missingYears,
+    duplicateYears,
+    flaggedEarningsTableRows,
+  } = readEarningsTable(value, balanceDate);
   const yearsRead = [...earningsRecord.keys()];
   return (
     <>
@@ -51,9 +55,9 @@ export function EarningsTableField({
         // A row of the statement stays on one line, and the box scrolls sideways.
         slotProps={{ htmlInput: { wrap: "off" } }}
       />
-      {flaggedRows.length > 0 && (
+      {flaggedEarningsTableRows.length > 0 && (
         <Alert severity="error">
-          {flaggedRows.map((row) => (
+          {flaggedEarningsTableRows.map((row) => (
             <Typography key={row.lineNumber} variant="body2">
               Line {row.lineNumber}
               {row.year !== null && `, ${String(row.year)}`}:{" "}
@@ -84,7 +88,7 @@ export function EarningsTableField({
             {duplicateYears.join(", ")}
           </Typography>
         )}
-        {yearsRead.length === 0 && flaggedRows.length === 0 && (
+        {yearsRead.length === 0 && flaggedEarningsTableRows.length === 0 && (
           <Typography variant="body2">
             With no earnings record, every past year counts as zero.
           </Typography>
