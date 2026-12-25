@@ -12,9 +12,14 @@ import {
   type YearMonth,
 } from "@/engine";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
-import { blankDraft, refusalsOf } from "@/ui/householdSteps/householdDraft";
+import { blankDraft } from "@/ui/householdSteps/householdDraft";
 import { ReviewStep } from "@/ui/householdSteps/ReviewStep";
-import { fieldsOf, topics } from "@/ui/householdSteps/topics";
+import {
+  householdStepsAt,
+  setupTopics,
+  type HouseholdStepsProgress,
+} from "@/ui/householdSteps/stepLogic";
+import { topicContents } from "@/ui/householdSteps/topicContents";
 
 /**
  * Setting up the household: one topic per step, both people side by side, then "Review". "Next" checks the step and
@@ -27,21 +32,22 @@ export function HouseholdSteps({
 }) {
   const [balanceDate, setBalanceDate] = useState(clockMonth);
   const [draft, setDraft] = useState(blankDraft);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [missingMarked, setMissingMarked] = useState(false);
-  const refusals = refusalsOf(draft, balanceDate);
-  const topic = topics[currentStep];
-  const titles = [...topics.map(({ title }) => title), "Review"];
+  const [progress, setProgress] = useState<HouseholdStepsProgress>({
+    currentStep: 0,
+    missingFieldsMarked: false,
+  });
+  const { refusals } = householdDraftCheck(draft, balanceDate);
+  const steps = householdStepsAt(progress, setupTopics, refusals);
+  const { currentStep } = progress;
+  const topicContent = steps.currentTopic && topicContents[steps.currentTopic];
+  const titles = [...setupTopics, "Review"];
 
   const goTo = (step: number) => {
-    setMissingMarked(false);
-    setCurrentStep(step);
+    setProgress(steps.goTo(step));
   };
   const next = () => {
-    if (topic) {
-      const blocked = fieldsOf(topic).some(({ path }) => refusals.has(path));
-      if (blocked) setMissingMarked(true);
-      else goTo(currentStep + 1);
+    if (steps.currentTopic) {
+      setProgress(steps.next());
       return;
     }
     // Setup marks every balance as updated in the month it finishes. If the setup finish month refuses something,
@@ -87,23 +93,19 @@ export function HouseholdSteps({
             next();
           }}
         >
-          {topic ? (
-            <topic.Form
+          {topicContent ? (
+            <topicContent.Form
               draft={draft}
               balanceDate={balanceDate}
               onDraftChange={setDraft}
-              refusalAt={(path) => {
-                const refusal = refusals.get(path);
-                return refusal && (!refusal.isMissing || missingMarked)
-                  ? refusal.text
-                  : undefined;
-              }}
+              refusalAt={steps.refusalAt}
             />
           ) : (
             <ReviewStep
+              topics={setupTopics}
               draft={draft}
               balanceDate={balanceDate}
-              refusals={refusals}
+              refusalsIn={steps.refusalsIn}
               onChangeStep={goTo}
             />
           )}
@@ -121,11 +123,11 @@ export function HouseholdSteps({
                 Back
               </Button>
             )}
-            {topic?.isSkippable?.(draft) && (
+            {topicContent?.isSkippable?.(draft) && (
               <Button type="submit">Skip for now</Button>
             )}
             <Button type="submit" variant="contained">
-              {topic ? "Next" : "Open the workspace"}
+              {steps.currentTopic ? "Next" : "Open the workspace"}
             </Button>
           </Stack>
         </form>

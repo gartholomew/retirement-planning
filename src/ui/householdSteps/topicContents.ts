@@ -4,15 +4,14 @@ import {
   readEarningsTable,
   type FieldPath,
   type HouseholdDraft,
-  type Partner,
   type PersonDraft,
   type YearMonth,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
 import { CppAndOasStep } from "@/ui/householdSteps/CppAndOasStep";
-import { personPath } from "@/ui/householdSteps/householdDraft";
 import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
+import type { Topic } from "@/ui/householdSteps/stepLogic";
 
 /** What a step's form gets to show and change the draft. */
 export interface StepProps {
@@ -23,13 +22,8 @@ export interface StepProps {
   refusalAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
 }
 
-/** A step's subject: the household profile's fields it asks for, its form, and its lines on "Review". */
-export interface Topic {
-  title: string;
-  /** Asked once for each person, such as `born`. */
-  personFields: FieldPath<PersonDraft>[];
-  /** Asked once for the household, such as `spendingWhileWorking`. */
-  householdFields: FieldPath<Omit<HouseholdDraft, "people">>[];
+/** What a topic's step shows: its form, and its lines on "Review". */
+export interface TopicContent {
   Form: (props: StepProps) => ReactNode;
   /** What "Review" says about a person, in one line after their name. */
   personFacts: (person: PersonDraft, balanceDate: YearMonth) => string[];
@@ -39,26 +33,8 @@ export interface Topic {
   isSkippable?: (draft: HouseholdDraft) => boolean;
 }
 
-/** Each field a topic asks for: its path in the household draft, and whose it is, or null for the household's. */
-export const fieldsOf = ({
-  personFields,
-  householdFields,
-}: Topic): { path: FieldPath<HouseholdDraft>; partner: Partner | null }[] => [
-  ...partners.flatMap((partner) =>
-    personFields.map((field) => ({
-      path: personPath(partner, field),
-      partner,
-    })),
-  ),
-  ...householdFields.map((path) => ({ path, partner: null })),
-];
-
-/** The topics setup asks about, in order. "Review" follows them. */
-export const topics: Topic[] = [
-  {
-    title: "Ages and pay",
-    personFields: ["name", "born", "retired", "pay"],
-    householdFields: [],
+export const topicContents: Record<Topic, TopicContent> = {
+  "Ages and pay": {
     Form: AgesAndPayStep,
     personFacts: ({ born, retired, pay }) => [
       ...(born
@@ -71,10 +47,7 @@ export const topics: Topic[] = [
     ],
     householdFacts: () => [],
   },
-  {
-    title: "CPP and OAS",
-    personFields: ["cppEarningsTable", "yearsAbroad"],
-    householdFields: [],
+  "CPP and OAS": {
     Form: CppAndOasStep,
     personFacts: ({ cppEarningsTable, yearsAbroad }, balanceDate) => {
       const yearsRead = readEarningsTable(cppEarningsTable, balanceDate)
@@ -94,10 +67,7 @@ export const topics: Topic[] = [
     isSkippable: ({ people }) =>
       partners.every((partner) => !people[partner].cppEarningsTable.trim()),
   },
-  {
-    title: "Spending",
-    personFields: [],
-    householdFields: ["spendingWhileWorking"],
+  Spending: {
     Form: SpendingStep,
     personFacts: () => [],
     householdFacts: ({ spendingWhileWorking }) =>
@@ -107,7 +77,7 @@ export const topics: Topic[] = [
             `Spending while working: ${dollars.format(spendingWhileWorking)} a year`,
           ],
   },
-];
+};
 
 const monthYear = new Intl.DateTimeFormat("en-CA", {
   month: "long",

@@ -9,7 +9,7 @@ import {
   PersonGroups,
   type PersonFieldsProps,
 } from "@/ui/householdSteps/PersonGroups";
-import type { StepProps } from "@/ui/householdSteps/topics";
+import type { StepProps } from "@/ui/householdSteps/topicContents";
 import { MonthField } from "@/ui/MonthField";
 import { NumberField } from "@/ui/NumberField";
 
