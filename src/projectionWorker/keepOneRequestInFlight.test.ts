@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { keepOneRequestInFlight } from "@/projectionWorker/keepOneRequestInFlight";
 
 describe("a request to the worker", () => {
@@ -48,12 +48,21 @@ describe("a request to the worker", () => {
     sendReply("first's reply");
     expect(repliesPassedOn).toEqual(["first's reply"]);
   });
+
+  test("has its failure passed on, even with a later one waiting", () => {
+    const { makeRequest, failRequest, onFailure } = requestsToStandInWorker();
+    makeRequest("first");
+    makeRequest("second");
+    failRequest();
+    expect(onFailure).toHaveBeenCalledOnce();
+  });
 });
 
 // Requests to a stand-in worker, which keeps each request it's sent, and replies or fails only when a test says so.
 function requestsToStandInWorker() {
   const requestsReceived: string[] = [];
   const repliesPassedOn: string[] = [];
+  const onFailure = vi.fn();
   const worker: Parameters<typeof keepOneRequestInFlight<string, string>>[0] = {
     onmessage: null,
     onerror: null,
@@ -61,8 +70,11 @@ function requestsToStandInWorker() {
       requestsReceived.push(request);
     },
   };
-  const makeRequest = keepOneRequestInFlight(worker, (reply: string) => {
-    repliesPassedOn.push(reply);
+  const makeRequest = keepOneRequestInFlight(worker, {
+    onReply: (reply: string) => {
+      repliesPassedOn.push(reply);
+    },
+    onFailure,
   });
   return {
     makeRequest,
@@ -74,5 +86,6 @@ function requestsToStandInWorker() {
     },
     requestsReceived,
     repliesPassedOn,
+    onFailure,
   };
 }
