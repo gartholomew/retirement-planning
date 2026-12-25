@@ -33,7 +33,7 @@ function CppAndOasFields({
             <Link href={oasAmountUrl} target="_blank" rel="noreferrer">
               40 years in Canada
             </Link>{" "}
-            from 18
+            from age 18
           </>
         )
       }
