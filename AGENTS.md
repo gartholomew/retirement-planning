@@ -34,7 +34,7 @@ When an issue will run past about 400 lines, count its ideas before writing code
 
 Act on every finding the `mattpocock-skills:code-review` skill reports, judgement calls included, before opening the pull request. Fix a finding whose fix stays in code the change already touches, however small the gain: the owner has overruled most findings declined as not worth it, and fixing one found a bug. A finding you think is mistaken, one whose fix reaches code the change doesn't touch, one that disputes a choice the issue made, or a name the reviewer couldn't improve goes to the owner in the message that hands over the open pull request, with the code left as it is until they answer. A name nobody can improve is a design question, not a naming one.
 
-Answer a review in one round: act on or reply to every comment, then run the `mattpocock-skills:code-review` skill's Standards axis on the new commits before pushing them. Push the fixes as new commits on top of the reviewed ones, so the owner reviews only what changed; squash-merging tidies them up. Force-push only to rebase a branch onto the one below it, such as a stack's layer onto main once the layer under it merges.
+Answer a review in one round: act on or reply to every comment, then run the `mattpocock-skills:code-review` skill's Standards axis on the new commits before pushing them. Fixes for the skill's own findings, before the pull request opens or after, go up without another review. Push the fixes as new commits on top of the reviewed ones, so the owner reviews only what changed; squash-merging tidies them up. Force-push only to rebase a branch onto the one below it, such as a stack's layer onto main once the layer under it merges.
 
 ## Agent skills
 

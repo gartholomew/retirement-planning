@@ -8,7 +8,7 @@ Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceD
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
-A name answers "what?" on its own, in words a reader already knows, even where the function around it names the subject: `householdBalance`, not `held`; `shortfallLeft`, not `uncovered`; `unroundedRrspDollarLimit`, not `unrounded`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired.
+A name answers "what?" on its own, in words a reader already knows, even where the function around it names the subject: `householdBalance`, not `held`; `shortfallLeft`, not `uncovered`; `unroundedRrspDollarLimit`, not `unrounded`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. An exported name is judged at its import, away from its file: `FlaggedEarningsTableRow`, not `FlaggedRow`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired.
 
 A rename retires the old word, and narrowing a glossary entry retires the meaning it drops: once `AccountFlows` became `AccountYear`, no name kept "flows", and once "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
@@ -56,7 +56,7 @@ A change that takes a function out of its module's index moves its tests to an i
 
 Shared test data that must be valid is built through the check the app uses, such as `householdDraftCheck`, and never gets a test of its own.
 
-A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`.
+A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. A test's name leaves nothing for the reader to fill in: "a year with more than one row", not "more than one".
 
 An e2e test goes in the spec for its feature, such as `e2e/colorScheme.spec.ts`, or starts that feature's spec. It runs at every screen size, and skips one only where the screen lacks what it tests, such as "Hide levers" on a phone. A sheet that's in the way gets closed first, as `closeLevers` does.
 
