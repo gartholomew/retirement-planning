@@ -269,6 +269,19 @@ describe("each person", () => {
     ]);
   });
 
+  test("has no flagged earnings table row", () => {
+    const pasted = (cppEarningsTable: string) =>
+      refusalsWith({ people: { second: { cppEarningsTable } } });
+    // The row for 2026, the balance date's year, is ignored.
+    expect(pasted("2018 33000\n2026 20k")).toEqual([]);
+    expect(pasted("2018 33k\n2026 20k")).toEqual([
+      {
+        path: "people.second.cppEarningsTable",
+        reason: { kind: "flaggedEarningsTableRows" },
+      },
+    ]);
+  });
+
   test("still working, reaches at most 69 in the balance date's year", () => {
     const bornIn = (year: number, retired: boolean) =>
       refusalsWith({

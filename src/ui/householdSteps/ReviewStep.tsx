@@ -3,7 +3,12 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { partners, type FieldPath, type HouseholdDraft } from "@/engine";
+import {
+  partners,
+  type FieldPath,
+  type HouseholdDraft,
+  type YearMonth,
+} from "@/engine";
 import {
   personLabel,
   type FieldRefusal,
@@ -13,10 +18,12 @@ import { fieldsOf, topics, type Topic } from "@/ui/householdSteps/topics";
 /** One card for each topic: a line for each person, and each refusal that blocks results. */
 export function ReviewStep({
   draft,
+  balanceDate,
   refusals,
   onChangeStep,
 }: {
   draft: HouseholdDraft;
+  balanceDate: YearMonth;
   refusals: Map<FieldPath<HouseholdDraft>, FieldRefusal>;
   /** Goes back to the step at this index. */
   onChangeStep: (step: number) => void;
@@ -47,7 +54,7 @@ export function ReviewStep({
                   Change
                 </Button>
               </Stack>
-              {summaryLines(topic, draft).map((line) => (
+              {summaryLines(topic, draft, balanceDate).map((line) => (
                 <Typography key={line}>{line}</Typography>
               ))}
               {refusalLines.map((line) => (
@@ -67,9 +74,10 @@ export function ReviewStep({
 const summaryLines = (
   { personFacts, householdFacts }: Topic,
   draft: HouseholdDraft,
+  balanceDate: YearMonth,
 ) => [
   ...partners.flatMap((partner) => {
-    const facts = personFacts(draft.people[partner]);
+    const facts = personFacts(draft.people[partner], balanceDate);
     return facts.length > 0
       ? [`${personLabel(draft, partner)}: ${facts.join(", ")}`]
       : [];

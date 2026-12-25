@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import {
   partners,
+  readEarningsTable,
   type FieldPath,
   type HouseholdDraft,
   type Partner,
   type PersonDraft,
+  type YearMonth,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
@@ -15,6 +17,7 @@ import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
 /** What a step's form gets to show and change the draft. */
 export interface StepProps {
   draft: HouseholdDraft;
+  balanceDate: YearMonth;
   onDraftChange: (draft: HouseholdDraft) => void;
   /** The refusal's text to mark a field with, by its path in the household draft, or undefined to leave it unmarked. */
   refusalAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
@@ -29,9 +32,11 @@ export interface Topic {
   householdFields: FieldPath<Omit<HouseholdDraft, "people">>[];
   Form: (props: StepProps) => ReactNode;
   /** What "Review" says about a person, in one line after their name. */
-  personFacts: (person: PersonDraft) => string[];
+  personFacts: (person: PersonDraft, balanceDate: YearMonth) => string[];
   /** What "Review" says about the household, a line each. */
   householdFacts: (draft: HouseholdDraft) => string[];
+  /** Whether the step offers "Skip for now", which does what "Next" does. */
+  isSkippable?: (draft: HouseholdDraft) => boolean;
 }
 
 /** Each field a topic asks for: its path in the household draft, and whose it is, or null for the household's. */
@@ -68,16 +73,26 @@ export const topics: Topic[] = [
   },
   {
     title: "CPP and OAS",
-    personFields: ["yearsAbroad"],
+    personFields: ["cppEarningsTable", "yearsAbroad"],
     householdFields: [],
     Form: CppAndOasStep,
-    personFacts: ({ yearsAbroad }) =>
-      yearsAbroad === null
-        ? []
-        : [
-            `${String(yearsAbroad)} ${yearsAbroad === 1 ? "year" : "years"} lived outside Canada since turning 18`,
-          ],
+    personFacts: ({ cppEarningsTable, yearsAbroad }, balanceDate) => {
+      const yearsRead = readEarningsTable(cppEarningsTable, balanceDate)
+        .earningsRecord.size;
+      return [
+        yearsRead === 0
+          ? "no earnings record"
+          : `${years.format(yearsRead)} of earnings read`,
+        ...(yearsAbroad === null
+          ? []
+          : [
+              `${years.format(yearsAbroad)} lived outside Canada since turning 18`,
+            ]),
+      ];
+    },
     householdFacts: () => [],
+    isSkippable: ({ people }) =>
+      partners.every((partner) => !people[partner].cppEarningsTable.trim()),
   },
   {
     title: "Spending",
@@ -97,4 +112,10 @@ export const topics: Topic[] = [
 const monthYear = new Intl.DateTimeFormat("en-CA", {
   month: "long",
   year: "numeric",
+});
+
+const years = new Intl.NumberFormat("en-CA", {
+  style: "unit",
+  unit: "year",
+  unitDisplay: "long",
 });
