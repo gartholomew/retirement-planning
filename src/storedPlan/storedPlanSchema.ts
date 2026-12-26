@@ -82,8 +82,8 @@ export const storedPlanSchema = z.strictObject({
     .nullable(),
   passphraseKey: z
     .strictObject({
-      // 32 bytes in base64url, an AES-256 key. AES also takes a 16-byte or 24-byte key, which would lock links with weaker
-      // encryption. A key of any other length throws when a link is made or opened.
+      // 32 bytes in base64url, an AES-256 key. A 16-byte key would lock links with AES-128, which is weaker. A key of a
+      // length AES doesn't take would throw when a link is made, or when a link with this salt is opened.
       key: z.base64url().length(43),
       // 16 bytes in base64url, the length of the salt in a plan link.
       salt: z.base64url().length(22),

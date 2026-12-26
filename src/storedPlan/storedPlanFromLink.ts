@@ -15,7 +15,7 @@ export function openStoredPlanFromLink(
 ): Exclude<StoredPlanCopy, { status: "none" }> {
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   // The last share is built before the upgrades, so they upgrade both the plan and the plan as last shared. The stored
-  // plan they upgrade has no balances last updated or passphrase key yet.
+  // plan they upgrade has no balances last updated, first unshared change or passphrase key yet.
   const upgraded = upgradedStoredPlan.safeParse(
     upgrade(
       { schemaVersion, plan, lastShare: { at: sharedAt, plan } },

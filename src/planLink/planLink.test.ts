@@ -125,7 +125,8 @@ describe("a plan link", () => {
   });
 
   test("asks for its passphrase when the link has another salt than this browser's stored passphrase key", async () => {
-    expect(await openPlanLink(exampleLink, examplePassphraseKey)).toEqual({
+    const keyWithAnotherSalt = examplePassphraseKey;
+    expect(await openPlanLink(exampleLink, keyWithAnotherSalt)).toEqual({
       status: "passphraseNeeded",
     });
   });

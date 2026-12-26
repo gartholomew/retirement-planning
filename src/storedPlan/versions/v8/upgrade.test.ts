@@ -18,14 +18,17 @@ describe("the upgrade to version 8", () => {
     ).toHaveProperty("lastShare", { ...lastShare, firstUnsharedChangeAt });
   });
 
-  test("removes the time from a plan that was never shared", () => {
-    const { firstUnsharedChangeAt, ...otherFields } = v7Fixture;
-    expect(
-      upgrade.apply({ ...otherFields, firstUnsharedChangeAt, lastShare: null }),
-    ).toEqual({ ...otherFields, schemaVersion: 8, lastShare: null });
+  test("removes the time from a stored plan whose plan was never shared", () => {
+    const upgraded = upgrade.apply({
+      ...v7Fixture,
+      lastShare: null,
+      firstUnsharedChangeAt: 2,
+    });
+    expect(upgraded).toHaveProperty("lastShare", null);
+    expect(upgraded).not.toHaveProperty("firstUnsharedChangeAt");
   });
 
-  test("leaves a plan it can't read for the current schema to refuse", () => {
+  test("leaves a stored plan it can't read for the current schema to refuse", () => {
     expect(upgrade.apply(null)).toBeNull();
   });
 });

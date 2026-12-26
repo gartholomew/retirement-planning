@@ -23,7 +23,7 @@ export const savedScenarioWith = (facts: DeepPartial<SavedScenario>) =>
     facts,
   );
 
-/** A passphrase key of the lengths the planner derives: 32 zero bytes, with a salt of 16 zero bytes, in base64url. */
+/** A passphrase key of the lengths the planner makes: 32 zero bytes, with a salt of 16 zero bytes, in base64url. */
 export const examplePassphraseKey: PassphraseKey = {
   key: "A".repeat(43),
   salt: "A".repeat(22),

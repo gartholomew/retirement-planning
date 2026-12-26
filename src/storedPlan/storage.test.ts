@@ -2,28 +2,26 @@ import { describe, expect, test } from "vitest";
 import { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 import { examplePassphraseKey } from "@/storedPlan/exampleStoredPlan.helpers.test";
 import { SCHEMA_VERSION } from "@/storedPlan/migrations";
-import { storageHolding } from "@/storedPlan/storage.helpers.test";
+import {
+  storageHolding,
+  storedPlanFixtures,
+} from "@/storedPlan/storage.helpers.test";
 import type { PassphraseKey } from "@/storedPlan/storedPlanSchema";
 import { StoredPlanStore } from "@/storedPlan/storedPlanStore";
 
-// One fictional stored plan for each schema version, as the text a browser stores.
-const fixtures = import.meta.glob<string>(
-  "/src/storedPlan/versions/*/fixture.json",
-  { eager: true, query: "?raw", import: "default" },
-);
-
 describe("a committed fixture", () => {
   test("exists for the current schema version", () => {
-    expect(Object.keys(fixtures)).toContain(
+    expect(Object.keys(storedPlanFixtures)).toContain(
       `/src/storedPlan/versions/v${String(SCHEMA_VERSION)}/fixture.json`,
     );
   });
 
-  test.each(Object.entries(fixtures))(
+  test.each(Object.entries(storedPlanFixtures))(
     "%s opens through the upgrades",
     (_path, fixture) => {
       expect(
-        new StoredPlanStore(storageHolding(fixture)).storedPlanCopy.status,
+        new StoredPlanStore(storageHolding(JSON.stringify(fixture)))
+          .storedPlanCopy.status,
       ).toBe("opened");
     },
   );
