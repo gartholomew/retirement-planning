@@ -25,6 +25,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("menuitemradio", { name: "System", checked: true }),
       ).toBeVisible();
+      await expectAccessible(page);
       await page
         .getByRole("menuitemradio", {
           name: { light: "Light", dark: "Dark" }[chosen],

@@ -99,6 +99,7 @@ test.describe("a scenario tab's menu", () => {
   test("opens from the keyboard, on the selected tab", async ({ page }) => {
     await scenarioTab(page, "Scenario 1").press("Enter");
     await expect(page.getByRole("menu")).toBeVisible();
+    await expectAccessible(page);
   });
 
   test("duplicates the scenario", async ({ page }) => {

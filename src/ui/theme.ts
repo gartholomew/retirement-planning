@@ -59,6 +59,10 @@ export const theme = createTheme({
   },
   components: {
     MuiCard: { defaultProps: { variant: "outlined" } },
+    // MUI puts an open menu at the end of <body>. That's outside every landmark, which breaks axe's `region` rule. This
+    // keeps a menu where its component renders it, inside the landmark there. A screen reader still reaches the menu:
+    // MUI hides the rest of the page from it, but not the elements the menu is inside.
+    MuiMenu: { defaultProps: { disablePortal: true } },
     // MUI lightens dark-mode paper by its elevation. The planner's paper keeps its own colour.
     MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
     // A step's circle fills its icon edge to edge. The 15px font size puts the icon on fractional pixels.
