@@ -184,9 +184,25 @@ _Avoid_: Paste, raw record
 A row of an earnings table the planner can't read. The earnings table is refused until every such row is fixed or the table is cleared.
 _Avoid_: Bad line, invalid row, error
 
+**Contributory period**:
+The months a CPP pension is worked out over: from the month after a person's 18th birthday, or January 1966 if later, to the month before the pension starts, and never past the month they turn 70.
+_Avoid_: Contribution years, working years
+
 **Base part**, **first additional part**, **second additional part**:
 The three parts of a CPP pension. The base part counts earnings up to the YMPE in every year, the first additional part counts the same earnings from 2019, and the second counts earnings between the YMPE and the YAMPE from 2024.
 _Avoid_: Enhanced CPP, CPP2
+
+**Drop-out**:
+The months with the lowest earnings that the base part leaves out of its average: one for each month after 65, the over-65 drop-out, then 17% of the rest, the general drop-out.
+_Avoid_: Excluded years
+
+**Start-age factor**:
+What starting CPP at an age multiplies the pension by: 1 at 65, 0.6% less for each month before and 0.7% more for each month after.
+_Avoid_: Actuarial adjustment, early or late penalty
+
+**CPP at 65**:
+The monthly CPP pension a person's earnings record alone gives, as if it started this January at the age-65 factor. It compares with the age-65 estimate in My Service Canada Account.
+_Avoid_: CPP estimate, projected CPP
 
 **Post-retirement benefit**:
 A lifelong top-up to a person's CPP pension, earned by each year they work while receiving it.

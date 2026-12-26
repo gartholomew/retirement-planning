@@ -26,6 +26,7 @@ function CppAndOasFields({
         onChange={(cppEarningsTable) => {
           onPersonChange({ cppEarningsTable });
         }}
+        born={person.born}
         balanceDate={balanceDate}
         refusal={refusalAt("cppEarningsTable")}
       />

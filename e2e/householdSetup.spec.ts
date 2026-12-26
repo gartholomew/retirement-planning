@@ -120,6 +120,8 @@ test.describe("setting up the household", () => {
       "Line 6, 2018: 2 dollar amounts where the statement has 3",
     );
     await expect(flaggedLine).toBeVisible();
+    const cppAt65Line = alex.getByText(/^CPP at 65: /);
+    await expect(cppAt65Line).toBeHidden();
     await page.getByRole("button", { name: "Next" }).click();
     // "Next" didn't leave the "CPP and OAS" step.
     await expect(flaggedLine).toBeVisible();
@@ -140,6 +142,12 @@ test.describe("setting up the household", () => {
       "Years with more than one line, last line used: 2017",
     ])
       await expect(alex.getByText(line)).toBeVisible();
+    await expect(cppAt65Line).toBeVisible();
+    await expect(
+      alex.getByText(
+        "Compare it with the age-65 estimate in My Service Canada Account.",
+      ),
+    ).toBeVisible();
     await expectAccessible(page);
     await page.getByRole("button", { name: "Next" }).click();
     await expect(
