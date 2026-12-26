@@ -4,20 +4,24 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import {
+  cppAt65,
   readEarningsTable,
   type FlaggedEarningsTableRow,
   type YearMonth,
 } from "@/engine";
+import { dollars } from "@/ui/dollarFormat";
 
-/** The box for a person's earnings record, pasted or typed, above what the planner read from it. */
+/** The box for a person's earnings record, pasted or typed, above what the planner read from it and the CPP at 65 it gives. */
 export function EarningsTableField({
   value,
   onChange,
+  born,
   balanceDate,
   refusal,
 }: {
   value: string;
   onChange: (value: string) => void;
+  born: YearMonth | null;
   balanceDate: YearMonth;
   refusal: string | undefined;
 }) {
@@ -67,7 +71,6 @@ export function EarningsTableField({
         </Alert>
       )}
       <Stack>
-        {/* TODO(https://github.com/gartholomew/retirement-planning/issues/73): shortcut: leaves out the pension the record gives; show "CPP at 65" here. */}
         {value.trim() !== "" && yearsRead.length === 0 && (
           <Typography variant="body2">Years read: 0</Typography>
         )}
@@ -88,6 +91,22 @@ export function EarningsTableField({
             {duplicateYears.join(", ")}
           </Typography>
         )}
+        {/* A row the planner can't read would leave its year's earnings out of the pension. */}
+        {born &&
+          yearsRead.length > 0 &&
+          flaggedEarningsTableRows.length === 0 && (
+            <>
+              <Typography variant="body2">
+                CPP at 65:{" "}
+                {dollars.format(cppAt65({ born, earningsRecord, balanceDate }))}{" "}
+                a month
+              </Typography>
+              <Typography variant="body2" color="textSecondary">
+                Compare it with the age-65 estimate in My Service Canada
+                Account.
+              </Typography>
+            </>
+          )}
         {yearsRead.length === 0 && flaggedEarningsTableRows.length === 0 && (
           <Typography variant="body2">
             With no earnings record, every past year counts as zero.

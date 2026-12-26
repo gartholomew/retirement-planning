@@ -11,25 +11,17 @@ import {
 } from "@/engine/rules/cpp";
 import type { WageGrowth } from "@/engine/rules/yearlyFigures";
 
-/**
- * Every year's yearly figures under one set of indexation assumptions.
- *
- * @internal
- */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: RuleBook and ruleBook are tagged
-// @internal, since only tests use them; the projection reads each year's RRSP dollar limit and RRIF factor from the
-// rule book.
+/** Every year's yearly figures under one set of indexation assumptions. */
 export interface RuleBook {
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read these; the projection
+  // reads each year's RRSP dollar limit and RRIF factor from the rule book.
   yearlyFiguresIn(year: number): YearlyFigures;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/73): shortcut: only tests read the CPP figures and the
-  // MPEA; a person's CPP at 65 reads them.
   /** The CPP figures for any year from 1966, since a pension counts a whole career's earnings. */
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
   mpeaIn(year: number): number;
 }
 
-/** @internal */
 export const ruleBook = (
   indexationAssumptions: IndexationAssumptions,
 ): RuleBook => ({

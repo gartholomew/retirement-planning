@@ -34,6 +34,7 @@ const uiLibraries = {
 const engineModulesInImportOrder = [
   "rules",
   "householdProfile",
+  "benefits",
   "scenario",
   "projection",
 ];

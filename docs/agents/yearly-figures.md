@@ -14,6 +14,8 @@ The last published tax year follows from the figures that grow: it's the last ye
 | CPP basic exemption                   | `cpp/cppFigures.ts`                  | [CPP Act s.20](https://laws-lois.justice.gc.ca/eng/acts/C-8/section-20.html)                                                                                                                                                                                                                                             | Fixed                                                                       | Only when the law changes it                            |
 | First additional part's phase-in rate | `cpp/cppFigures.ts`                  | [CPP Act s.51(1.1)](https://laws-lois.justice.gc.ca/eng/acts/C-8/section-51.html)                                                                                                                                                                                                                                        | Fixed                                                                       | Only when the law changes it                            |
 
+The maximum CPP pension isn't a figure in the rule book. It's what the `benefits` module's formula gives someone who earned the YAMPE or more in every year.
+
 ## Default assumptions
 
 Each assumption's default, but each person's death age, is in `defaultAssumptions.ts`, with the source the levers panel shows.
