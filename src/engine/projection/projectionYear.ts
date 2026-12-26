@@ -64,7 +64,7 @@ function projectionYearIn(
   const { balanceDate } = profile;
   return {
     year,
-    inCareerJob: inCareerJobIn(year, scenario),
+    inCareerJob: inCareerJobByPerson(year, scenario),
     retirementStarted: retirementDatesOf(scenario).retirementStartedIn(year),
     ...growthIn(
       { year, months: projectionYearMonths(balanceDate, year) },
@@ -78,7 +78,7 @@ function projectionYearIn(
   };
 }
 
-const inCareerJobIn = (year: number, scenario: Scenario) =>
+const inCareerJobByPerson = (year: number, scenario: Scenario) =>
   eachPartner(
     (partner) => !retirementDatesOf(scenario).isRetiredIn(partner, year),
   );
@@ -93,7 +93,7 @@ function rrspRoomAddedIn(
 ): PerPartner<number> {
   // All 12 months of the year before count, even when the projection starts partway through it.
   const yearBefore = {
-    inCareerJob: inCareerJobIn(year - 1, scenario),
+    inCareerJob: inCareerJobByPerson(year - 1, scenario),
     ...growthIn(
       { year: year - 1, months: 12 },
       profile.balanceDate,
