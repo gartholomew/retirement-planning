@@ -382,6 +382,10 @@ _Avoid_: Tax band, tax tier
 What each dollar of a credit's amount takes off a person's tax: the lowest tax bracket's rate.
 _Avoid_: Appropriate percentage
 
+**Non-refundable credits**:
+A person's credit amounts added up and multiplied by the credit rate. They come off the person's tax, and never take it below $0.
+_Avoid_: Tax refund
+
 **Basic personal amount**:
 The credit amount everyone gets, which leaves about that much of their income untaxed. The federal one falls from a maximum to a minimum as net income passes through the fourth tax bracket.
 _Avoid_: Personal exemption, tax-free amount

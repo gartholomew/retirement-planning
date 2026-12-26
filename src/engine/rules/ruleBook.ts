@@ -39,8 +39,6 @@ export interface RuleBook {
   // adds each year's TFSA dollar limit to TFSA room.
   /** The most a year adds to TFSA room, not counting the year before's withdrawals, for any year from 2009. */
   tfsaDollarLimitIn(year: number): number;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: only tests read these; the projection
-  // works out each person's tax from them.
   /** The figures federal tax is worked out from, for any year from 2026. */
   federalTaxFiguresIn(year: number): FederalTaxFigures;
   /** The figures BC tax is worked out from, for any year from 2026. */

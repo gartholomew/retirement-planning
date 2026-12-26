@@ -11,3 +11,8 @@ export {
   ruleBook,
   type RuleBook,
 } from "@/engine/rules/ruleBook";
+export type {
+  BcTaxFigures,
+  FederalTaxFigures,
+  TaxBracket,
+} from "@/engine/rules/tax";
