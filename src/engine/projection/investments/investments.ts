@@ -16,10 +16,10 @@ import {
 import { contributionsFor } from "@/engine/projection/investments/savingOrder";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
-/** What each person's accounts hold, and the contribution room left in their RRSPs. */
+/** What each person's accounts hold, and the room left in their RRSPs and TFSAs. */
 export type Investments = PerPartner<{
   rrsp: Person["rrsp"];
-  tfsa: Pick<Person["tfsa"], "balance">;
+  tfsa: Person["tfsa"];
   nonRegistered: Pick<Person["nonRegistered"], "balance">;
 }>;
 
@@ -38,7 +38,7 @@ export function investmentsYear(
   investments: Investments,
   netCash: number,
   pay: PerPartner<number>,
-  { halfYearGrowth, rrspRoomAdded }: ProjectionYear,
+  { halfYearGrowth, roomAdded }: ProjectionYear,
 ): {
   accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
@@ -46,10 +46,11 @@ export function investmentsYear(
 } {
   const surplus = Math.max(netCash, 0);
   const shortfall = Math.max(-netCash, 0);
-  const rrspRoom = eachPartner(
-    (partner) => investments[partner].rrsp.roomLeft + rrspRoomAdded[partner],
-  );
-  const contributions = contributionsFor(surplus, pay, rrspRoom);
+  const room = eachPartner((partner) => ({
+    rrsp: investments[partner].rrsp.roomLeft + roomAdded[partner].rrsp,
+    tfsa: investments[partner].tfsa.roomLeft + roomAdded[partner].tfsa,
+  }));
+  const contributions = contributionsFor(surplus, pay, room);
   const { withdrawals, shortfallLeft } = withdrawalsFor(
     shortfall,
     investments,
@@ -69,7 +70,8 @@ export function investmentsYear(
     );
     return {
       ...personAccountYears,
-      rrsp: { ...personAccountYears.rrsp, room: rrspRoom[partner] },
+      rrsp: { ...personAccountYears.rrsp, room: room[partner].rrsp },
+      tfsa: { ...personAccountYears.tfsa, room: room[partner].tfsa },
     };
   });
   return {
@@ -97,10 +99,15 @@ export const rrspTotal = (investments: Investments) =>
 export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
   investmentsTotal(eachPartner((partner) => endAccounts(people[partner])));
 
-/** What a person's accounts hold at the end of a year, and the RRSP room they have left. */
+/** What a person's accounts hold at the end of a year, and the room left for the next year. */
 const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
   rrsp: { balance: rrsp.end, roomLeft: rrsp.room - rrsp.contributions },
-  tfsa: { balance: tfsa.end },
+  tfsa: {
+    balance: tfsa.end,
+    // ITA s.207.01(1) "unused TFSA contribution room" B, 2026: a withdrawal is room again the next year.
+    // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
+    roomLeft: tfsa.room - tfsa.contributions + tfsa.withdrawals,
+  },
   nonRegistered: { balance: nonRegistered.end },
 });
 

@@ -21,7 +21,7 @@ import {
   type HouseholdYear,
   type PersonYear,
   type Projection,
-  type RrspYear,
+  type RegisteredAccountYear,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 
@@ -203,8 +203,8 @@ function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
         label: name,
         columns: householdYearColumns(personColumns, personYearOf),
       },
-      accountGroup("rrsp", "RRSP/RRIF", rrspColumns),
-      accountGroup("tfsa", "TFSA", accountColumns),
+      accountGroup("rrsp", "RRSP/RRIF", registeredAccountColumns),
+      accountGroup("tfsa", "TFSA", registeredAccountColumns),
       accountGroup("nonRegistered", "non-registered account", accountColumns),
     ];
   });
@@ -246,7 +246,7 @@ const accountColumns: Column<AccountYear>[] = [
   { label: "End", amount: (accountYear) => accountYear.end },
 ];
 
-const rrspColumns: Column<RrspYear>[] = [
+const registeredAccountColumns: Column<RegisteredAccountYear>[] = [
   { label: "Room", amount: (accountYear) => accountYear.room },
   ...accountColumns,
 ];

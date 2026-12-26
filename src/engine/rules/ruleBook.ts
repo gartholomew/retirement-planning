@@ -35,8 +35,6 @@ export interface RuleBook {
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
   mpeaIn(year: number): number;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read it; the projection
-  // adds each year's TFSA dollar limit to TFSA room.
   /** The most a year adds to TFSA room, not counting the year before's withdrawals, for any year from 2009. */
   tfsaDollarLimitIn(year: number): number;
   /** The figures federal tax is worked out from, for any year from 2026. */
