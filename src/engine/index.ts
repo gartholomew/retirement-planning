@@ -33,7 +33,7 @@ export {
   type HouseholdYear,
   type PersonYear,
   type Projection,
-  type RrspYear,
+  type RegisteredAccountYear,
 } from "@/engine/projection";
 export { schemaRefusals, type Refusal } from "@/engine/refusal";
 export {

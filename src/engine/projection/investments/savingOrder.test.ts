@@ -36,24 +36,58 @@ describe("the saving order", () => {
     });
   });
 
-  test("puts the rest of the surplus in non-registered once all RRSP room is full, split by each person's pay", () => {
+  test("fills TFSA room once all RRSP room is full, split evenly", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
-        first: { rrsp: { roomLeft: 5_000 } },
-        second: { rrsp: { roomLeft: 5_000 } },
+        first: { rrsp: { roomLeft: 0 }, tfsa: { roomLeft: 50_000 } },
+        second: { rrsp: { roomLeft: 10_000 }, tfsa: { roomLeft: 50_000 } },
       },
     });
-    const [y2026] = runScenario(
-      profile,
-      newScenarioWith(profile, bothRetiringIn(2050)),
-    ).years;
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026] = runScenario(profile, scenario).years;
+    // $30,000 left after the RRSP room.
+    expect(y2026?.people.first).toMatchObject({
+      tfsa: { contributions: 15_000 },
+      nonRegistered: { contributions: 0 },
+    });
+    expect(y2026?.people.second).toMatchObject({
+      rrsp: { contributions: 10_000 },
+      tfsa: { contributions: 15_000 },
+      nonRegistered: { contributions: 0 },
+    });
+  });
+
+  test("gives one person's TFSA more than half of its part of the surplus once the other person's TFSA room is full", () => {
+    const profile = exampleProfileWith(bothWorking, surplusOf40000, {
+      people: {
+        first: { rrsp: { roomLeft: 0 }, tfsa: { roomLeft: 5_000 } },
+        second: { rrsp: { roomLeft: 0 }, tfsa: { roomLeft: 50_000 } },
+      },
+    });
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026] = runScenario(profile, scenario).years;
+    expect(y2026?.people.first.tfsa.contributions).toBe(5_000);
+    expect(y2026?.people.second.tfsa.contributions).toBe(35_000);
+  });
+
+  test("puts the rest of the surplus in non-registered once all RRSP and TFSA room is full, split by each person's pay", () => {
+    const profile = exampleProfileWith(bothWorking, surplusOf40000, {
+      people: {
+        first: { rrsp: { roomLeft: 2_000 }, tfsa: { roomLeft: 1_000 } },
+        second: { rrsp: { roomLeft: 3_000 }, tfsa: { roomLeft: 4_000 } },
+      },
+    });
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026] = runScenario(profile, scenario).years;
     // $30,000 left, split 20:30.
     expect(y2026?.people.first).toMatchObject({
-      rrsp: { contributions: 5_000 },
+      rrsp: { contributions: 2_000 },
+      tfsa: { contributions: 1_000 },
       nonRegistered: { contributions: 12_000 },
     });
     expect(y2026?.people.second).toMatchObject({
-      rrsp: { contributions: 5_000 },
+      rrsp: { contributions: 3_000 },
+      tfsa: { contributions: 4_000 },
       nonRegistered: { contributions: 18_000 },
     });
   });

@@ -1,9 +1,11 @@
 import { describe, expect, test } from "vitest";
 import {
+  bothRetired,
   bothRetiringIn,
   bothWorking,
   exampleProfileWith,
   newScenarioWith,
+  noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
@@ -94,5 +96,81 @@ describe("a person's RRSP room", () => {
     expect(y2026?.people.first.rrsp.contributions).toBe(20_000);
     // $5,000 left, and 18% of 2026's $40,000.
     expect(y2027?.people.first.rrsp.room).toBeCloseTo(12_200);
+  });
+});
+
+describe("a person's TFSA room", () => {
+  test("starts from the room left at the balance date", () => {
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2026, month: 9 },
+      people: { first: { tfsa: { roomLeft: 1_000 } } },
+    });
+    const [y2026] = runScenario(profile, newScenarioWith(profile)).years;
+    expect(y2026?.people.first.tfsa.room).toBe(1_000);
+  });
+
+  test("gains the year's TFSA dollar limit each 1 January, estimated with the scenario's inflation", () => {
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
+      balanceDate: { year: 2026, month: 9 },
+      // Enough non-registered to pay every year's spending, so no TFSA is touched.
+      people: {
+        first: {
+          tfsa: { roomLeft: 1_000 },
+          nonRegistered: { balance: 1_000_000 },
+        },
+      },
+    });
+    const scenario = newScenarioWith(profile, {
+      levers: { retirementSpending: 30_000 },
+      assumptions: { inflation: 0.06, wageGrowth: 0 },
+    });
+    const [, y2027, y2028] = runScenario(profile, scenario).years;
+    // CRA's published limit for 2027 is $7,500.
+    // https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+    expect(y2027?.people.first.tfsa.room).toBe(8_500);
+    // The federal indexation factors to 2027 bring the rule's $5,000 to about $7,372. 6% more is about $7,814, so
+    // 2028's limit is $8,000, to the nearest $500.
+    // https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
+    expect(y2028?.people.first.tfsa.room).toBe(16_500);
+  });
+
+  test("gets a withdrawal back the next 1 January, and not before", () => {
+    const profile = exampleProfileWith(bothRetired, noInvestments, {
+      balanceDate: { year: 2026, month: 9 },
+      people: { first: { tfsa: { balance: 500_000, roomLeft: 1_000 } } },
+    });
+    const scenario = newScenarioWith(profile, {
+      levers: { retirementSpending: 40_000 },
+      assumptions: { inflation: 0 },
+    });
+    const [y2026, y2027] = runScenario(profile, scenario).years;
+    // October to December's spending: 3/12 × $40,000.
+    expect(y2026?.people.first.tfsa).toMatchObject({
+      withdrawals: 10_000,
+      room: 1_000,
+    });
+    // $1,000, the $10,000 withdrawn and 2027's limit of $7,500.
+    expect(y2027?.people.first.tfsa.room).toBe(18_500);
+  });
+
+  test("falls by the year's contributions", () => {
+    const profile = exampleProfileWith(bothWorking, {
+      balanceDate: { year: 2026, month: 6 },
+      spendingWhileWorking: 0,
+      people: {
+        first: {
+          pay: 40_000,
+          rrsp: { roomLeft: 0 },
+          tfsa: { roomLeft: 25_000 },
+        },
+        second: { pay: 0, rrsp: { roomLeft: 0 }, tfsa: { roomLeft: 0 } },
+      },
+    });
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026, y2027] = runScenario(profile, scenario).years;
+    // July to December's pay: 6/12 × $40,000.
+    expect(y2026?.people.first.tfsa.contributions).toBe(20_000);
+    // $5,000 left, and 2027's limit of $7,500.
+    expect(y2027?.people.first.tfsa.room).toBe(12_500);
   });
 });

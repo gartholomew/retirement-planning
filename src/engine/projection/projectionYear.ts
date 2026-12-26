@@ -4,7 +4,10 @@ import {
   type HouseholdProfile,
   type PerPartner,
 } from "@/engine/householdProfile";
-import { rrspRoomFromEarnedIncome } from "@/engine/projection/contributionRoom";
+import {
+  rrspRoomFromEarnedIncome,
+  type RoomByAccount,
+} from "@/engine/projection/contributionRoom";
 import { careerPay } from "@/engine/projection/person";
 import { ruleBook, type RuleBook } from "@/engine/rules";
 import {
@@ -16,7 +19,7 @@ import {
 
 /**
  * What a projection year is like before any money moves: who is in their career job, how prices, wages and investments
- * grow, and the RRSP room the year adds.
+ * grow, and the room the year adds.
  */
 export interface ProjectionYear {
   year: number;
@@ -30,8 +33,11 @@ export interface ProjectionYear {
   amount(yearly: number, risesWith: "prices" | "wages"): number;
   /** What a dollar invested grows to over half the year's months. */
   halfYearGrowth: number;
-  /** What 1 January adds to each person's RRSP room. $0 in the balance date's year, whose room left already has it. */
-  rrspRoomAdded: PerPartner<number>;
+  /**
+   * What 1 January adds to each person's room, not counting the year before's TFSA withdrawals. $0 in the balance
+   * date's year, whose room left already has it.
+   */
+  roomAdded: PerPartner<RoomByAccount>;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -71,10 +77,7 @@ function projectionYearIn(
       balanceDate,
       scenario.assumptions,
     ),
-    rrspRoomAdded:
-      year === balanceDate.year
-        ? { first: 0, second: 0 }
-        : rrspRoomAddedIn(year, profile, scenario, rules),
+    roomAdded: roomAddedIn(year, profile, scenario, rules),
   };
 }
 
@@ -85,12 +88,14 @@ const inCareerJobIn = (year: number, scenario: Scenario) =>
 
 // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts only career pay as earned
 // income; count part-time pay too.
-function rrspRoomAddedIn(
+function roomAddedIn(
   year: number,
   profile: HouseholdProfile,
   scenario: Scenario,
   rules: RuleBook,
-): PerPartner<number> {
+): PerPartner<RoomByAccount> {
+  if (year === profile.balanceDate.year)
+    return eachPartner(() => ({ rrsp: 0, tfsa: 0 }));
   // All 12 months of the year before count, even when the projection starts partway through it.
   const yearBefore = {
     inCareerJob: inCareerJobIn(year - 1, scenario),
@@ -100,12 +105,13 @@ function rrspRoomAddedIn(
       scenario.assumptions,
     ),
   };
-  return eachPartner((partner) =>
-    rrspRoomFromEarnedIncome(
+  return eachPartner((partner) => ({
+    rrsp: rrspRoomFromEarnedIncome(
       careerPay(profile, partner, yearBefore),
       rules.yearlyFiguresIn(year).rrspDollarLimit,
     ),
-  );
+    tfsa: rules.tfsaDollarLimitIn(year),
+  }));
 }
 
 /** How prices, wages and investments grow in a year, over this many of its months. */
