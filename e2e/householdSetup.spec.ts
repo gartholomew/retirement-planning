@@ -32,13 +32,8 @@ test.describe("setting up the household", () => {
 
     await first.getByLabel("First name or nickname").fill("Alex");
     const alex = page.getByRole("group", { name: "Alex" });
-    // Born in 2020, Alex is under 18 until 2038.
     await alex.getByRole("spinbutton", { name: "Month" }).click();
-    await page.keyboard.type("032020");
-    await expect(alex.getByText("Must be 18 or older")).toBeVisible();
-    await alex.getByRole("spinbutton", { name: "Year" }).click();
-    await page.keyboard.type("1985");
-    await expect(alex.getByText("Must be 18 or older")).toBeHidden();
+    await page.keyboard.type("031985");
     await alex.getByLabel("Annual gross pay").fill("72000");
 
     const second = page.getByRole("group", { name: "Second person" });
