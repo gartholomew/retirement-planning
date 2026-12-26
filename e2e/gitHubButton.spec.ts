@@ -2,24 +2,14 @@ import type { Page } from "@playwright/test";
 import { expect, openExampleHousehold, test } from "@e2e/fixtures";
 
 test.describe("the GitHub button", () => {
-  test("opens the repository in a new tab, without the planner's address", async ({
-    page,
-    context,
-  }) => {
-    // Answers in GitHub's place, so the test doesn't depend on it.
-    await context.route("https://github.com/**", (route) =>
-      route.fulfill({ contentType: "text/html", body: "The repository" }),
-    );
-    await page.goto("/");
-    const repositoryRequest = context.waitForEvent("request", (request) =>
-      request.url().startsWith("https://github.com/"),
-    );
-    const newTab = context.waitForEvent("page");
-    await gitHubButton(page).click();
-    await expect((await newTab).getByText("The repository")).toBeVisible();
-    expect(await (await repositoryRequest).allHeaders()).not.toHaveProperty(
-      "referer",
-    );
+  test("opens the repository in a new tab", async ({ page }) => {
+    const { newTab } = await openRepository(page);
+    await expect(newTab.getByText("The repository")).toBeVisible();
+  });
+
+  test("doesn't send GitHub the planner's address", async ({ page }) => {
+    const { request } = await openRepository(page);
+    expect(await request.allHeaders()).not.toHaveProperty("referer");
   });
 
   test("shows on the start screen, in setup and in the workspace", async ({
@@ -36,3 +26,23 @@ test.describe("the GitHub button", () => {
 
 const gitHubButton = (page: Page) =>
   page.getByRole("link", { name: "Source code on GitHub" });
+
+// Presses the GitHub button on the start screen, and gives back the tab it opens and that tab's request.
+async function openRepository(page: Page) {
+  const repositoryUrl = "https://github.com/gartholomew/retirement-planning";
+  // Answers in GitHub's place, so the tests don't depend on it.
+  await page
+    .context()
+    .route(repositoryUrl, (route) =>
+      route.fulfill({ contentType: "text/html", body: "The repository" }),
+    );
+  await page.goto("/");
+  const [newTab, request] = await Promise.all([
+    page.context().waitForEvent("page"),
+    page
+      .context()
+      .waitForEvent("request", (sent) => sent.url() === repositoryUrl),
+    gitHubButton(page).click(),
+  ]);
+  return { newTab, request };
+}

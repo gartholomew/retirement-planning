@@ -24,7 +24,6 @@ export function ColorSchemeMenu() {
           onClick={(event) => {
             setAnchor(event.currentTarget);
           }}
-          sx={{ px: 1 }}
         >
           {current.icon}
         </Button>

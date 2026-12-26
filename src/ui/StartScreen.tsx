@@ -7,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import type { StoredPlanCopy } from "@/storedPlan";
-import { HeaderButtons } from "@/ui/HeaderButtons";
+import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { productName } from "@/ui/productName";
 import { ReloadButton } from "@/ui/ReloadButton";
 import photo from "@/ui/startScreenPhoto.webp";
@@ -50,7 +50,7 @@ export function StartScreen({
         direction="row"
         sx={{ justifyContent: "flex-end", p: 1 }}
       >
-        <HeaderButtons />
+        <GitHubAndColorSchemeButtons />
       </Stack>
       <Stack
         component="main"
@@ -85,46 +85,70 @@ export function StartScreen({
             Explore the example household
           </Button>
         </Stack>
-        <Typography variant="h5" component="h2" sx={{ pt: 2 }}>
-          How it works
-        </Typography>
-        <Stack component="ol" spacing={2} sx={{ listStyle: "none", p: 0 }}>
-          {howItWorksSteps.map(({ title, text }, index) => (
-            <Stack key={title} component="li" direction="row" spacing={2}>
-              <Avatar
-                sx={{
-                  width: 28,
-                  height: 28,
-                  bgcolor: "primary.main",
-                  color: "primary.contrastText",
-                  fontSize: "1rem",
-                }}
-              >
-                {index + 1}
-              </Avatar>
-              <div>
-                <Typography component="h3" sx={{ fontWeight: 600 }}>
-                  {title}
-                </Typography>
-                <Typography>{text}</Typography>
-              </div>
-            </Stack>
-          ))}
-        </Stack>
+        <HowItWorks />
         <Divider />
-        <Stack spacing={1} sx={{ color: "text.secondary" }}>
-          <Typography>
-            The results are estimates, not financial advice.
-          </Typography>
-          {/* Temporary: a change that builds one of these parts takes it out of the paragraph. */}
-          <Typography>
-            The planner is still being built. Results leave out tax, CPP, OAS
-            and mortgage payments. Setup doesn't ask for savings yet, and plan
-            links can't be opened yet.
-          </Typography>
-        </Stack>
+        <ResultsNotice />
       </Stack>
     </>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <>
+      <Typography variant="h5" component="h2" sx={{ pt: 2 }}>
+        How it works
+      </Typography>
+      <Stack component="ol" spacing={2} sx={{ listStyle: "none", p: 0 }}>
+        {howItWorksSteps.map(({ title, text }, index) => (
+          <Stack key={title} component="li" direction="row" spacing={2}>
+            <Avatar
+              sx={{
+                width: 28,
+                height: 28,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                fontSize: "1rem",
+              }}
+            >
+              {index + 1}
+            </Avatar>
+            <div>
+              <Typography component="h3" sx={{ fontWeight: 600 }}>
+                {title}
+              </Typography>
+              <Typography>{text}</Typography>
+            </div>
+          </Stack>
+        ))}
+      </Stack>
+    </>
+  );
+}
+
+/** What to know before trusting the results: that they're estimates, and what the planner doesn't do yet. */
+// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: says results leave out tax; take that
+// out once the projection pays it.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/70): shortcut: says setup doesn't ask for savings;
+// take that out once it does.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: says results leave out CPP; take that
+// out once the projection pays it.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: says results leave out OAS; take that
+// out once the projection pays it.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: says results leave out mortgage
+// payments; take that out once the projection makes them.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: says plan links can't be opened; take
+// that out once they can.
+function ResultsNotice() {
+  return (
+    <Stack spacing={1} sx={{ color: "text.secondary" }}>
+      <Typography>The results are estimates, not financial advice.</Typography>
+      <Typography>
+        The planner is still being built. Results leave out tax, CPP, OAS and
+        mortgage payments. Setup doesn't ask for savings yet, and plan links
+        can't be opened yet.
+      </Typography>
+    </Stack>
   );
 }
 

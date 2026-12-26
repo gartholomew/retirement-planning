@@ -4,6 +4,7 @@ import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrow
 import KeyboardDoubleArrowRightIcon from "@mui/icons-material/KeyboardDoubleArrowRight";
 import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
+import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 import {
@@ -12,7 +13,7 @@ import {
   type StoredPlanAction,
 } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
-import { HeaderButtons } from "@/ui/HeaderButtons";
+import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { LeversPanel } from "@/ui/LeversPanel";
 import { productName } from "@/ui/productName";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";
@@ -74,23 +75,48 @@ export function Workspace({
             onOpenSharePanel={openSharePanel}
           />
         )}
-        <Box sx={{ display: "flex", alignItems: "center", pr: 1 }}>
-          {selectedScenario && (
-            <ScenarioTabs
-              householdProfile={householdProfile}
-              scenarios={scenarios}
-              selectedScenario={selectedScenario}
-              onSelect={setSelectedScenarioId}
-              onStoredPlanAction={onStoredPlanAction}
-            />
-          )}
-          {!isExample && (
-            <SharingStatusChip
-              sharingStatus={sharingStatus}
-              onClick={openSharePanel}
-            />
-          )}
-          <HeaderButtons />
+        <Box
+          sx={{
+            display: "flex",
+            // On a phone, the sharing status chip and the buttons go above the tabs, since the chip would leave the
+            // tabs too little room. The example household has no chip.
+            flexDirection: {
+              xs: isExample ? "row" : "column-reverse",
+              md: "row",
+            },
+          }}
+        >
+          <Box
+            sx={{ display: "flex", alignItems: "center", flex: 1, minWidth: 0 }}
+          >
+            {selectedScenario && (
+              <ScenarioTabs
+                householdProfile={householdProfile}
+                scenarios={scenarios}
+                selectedScenario={selectedScenario}
+                onSelect={setSelectedScenarioId}
+                onStoredPlanAction={onStoredPlanAction}
+              />
+            )}
+          </Box>
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              alignItems: "center",
+              justifyContent: "space-between",
+              px: 1,
+              py: 0.5,
+            }}
+          >
+            {!isExample && (
+              <SharingStatusChip
+                sharingStatus={sharingStatus}
+                onClick={openSharePanel}
+              />
+            )}
+            <GitHubAndColorSchemeButtons />
+          </Stack>
         </Box>
       </Box>
       <Box

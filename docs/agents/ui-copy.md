@@ -10,7 +10,7 @@ The standards review calls the Skill tool with `humanizer` on every string a cha
 
 Text on screen never says "we", "us" or "our": "when each person can stop working". Headings say "the household".
 
-The product's name is "Are We There Yet?", question mark included. It's a title only, as on the browser tab and the start page. In a sentence the planner calls itself "the planner", or the sentence has no subject.
+The product's name is "Are We There Yet?", question mark included. It's a title only, as on the browser tab and the start screen. In a sentence the planner calls itself "the planner", or the sentence has no subject.
 
 ## Help text
 

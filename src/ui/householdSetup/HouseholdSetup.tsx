@@ -11,7 +11,7 @@ import {
   type HouseholdProfile,
   type YearMonth,
 } from "@/engine";
-import { HeaderButtons } from "@/ui/HeaderButtons";
+import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { blankDraft } from "@/ui/householdSetup/householdDraft";
 import { ReviewStep } from "@/ui/householdSetup/ReviewStep";
 import {
@@ -66,7 +66,7 @@ export function HouseholdSetup({
         direction="row"
         sx={{ justifyContent: "flex-end", p: 1 }}
       >
-        <HeaderButtons />
+        <GitHubAndColorSchemeButtons />
       </Stack>
       <Container component="main" maxWidth="lg" sx={{ pb: 4 }}>
         <Typography variant="h4" component="h1">
