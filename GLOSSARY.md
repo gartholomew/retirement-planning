@@ -160,6 +160,10 @@ _Avoid_: Deficit, gap
 The part of a year's shortfall the investments can't pay, because they have run out.
 _Avoid_: Unpaid spending, unfunded spending
 
+**Registered account**:
+An RRSP, a RRIF or a TFSA: an account whose contributions the law limits. A non-registered account has no limit.
+_Avoid_: Tax-sheltered account, plan
+
 **Room**:
 The most a person can still contribute to their RRSP or their TFSA. RRSP room and TFSA room are separate, and each can grow on 1 January.
 _Avoid_: Contribution limit, allowance

@@ -10,15 +10,16 @@ export interface AccountYear {
   end: number;
 }
 
-/** An RRSP's year. */
-export interface RrspYear extends AccountYear {
+/** A registered account's year. */
+export interface RegisteredAccountYear extends AccountYear {
   /** Contribution room before the year's contributions: 1 January's, or the room left at the balance date. */
   room: number;
 }
 
 /** Each of a person's accounts in a year. */
 export interface AccountYears extends PerAccount<AccountYear> {
-  rrsp: RrspYear;
+  rrsp: RegisteredAccountYear;
+  tfsa: RegisteredAccountYear;
 }
 
 /** Contributions and withdrawals land halfway through the year, the average for amounts spread evenly through it. */
