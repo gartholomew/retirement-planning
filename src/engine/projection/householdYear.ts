@@ -6,7 +6,7 @@ import {
 import type { Scenario } from "@/engine/scenario";
 import {
   investmentsYear,
-  type AccountYear,
+  type AccountYears,
   type Investments,
 } from "@/engine/projection/investments";
 import { careerPay } from "@/engine/projection/person";
@@ -26,12 +26,9 @@ export interface HouseholdYear extends Pick<
 }
 
 /** A person's pay and accounts in a projection year. */
-export interface PersonYear {
+export interface PersonYear extends AccountYears {
   /** Career pay. */
   pay: number;
-  rrsp: AccountYear;
-  tfsa: AccountYear;
-  nonRegistered: AccountYear;
 }
 
 /**

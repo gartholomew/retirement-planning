@@ -53,6 +53,17 @@ export const bothDyingIn =
     },
   });
 
+/** Both people retiring at the start of `year`. */
+export const bothRetiringIn = (year: number) =>
+  ({
+    levers: {
+      people: {
+        first: { plannedRetirementYear: year },
+        second: { plannedRetirementYear: year },
+      },
+    },
+  }) satisfies DeepPartial<Scenario>;
+
 /** Every account of both people empty, for a test that sets the balances it depends on in a later fact. */
 export const noInvestments = {
   people: {

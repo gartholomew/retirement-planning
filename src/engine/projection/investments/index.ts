@@ -1,6 +1,7 @@
 export type {
-  AccountKind,
   AccountYear,
+  AccountYears,
+  RrspYear,
 } from "@/engine/projection/investments/accounts";
 export {
   endInvestmentsTotal,

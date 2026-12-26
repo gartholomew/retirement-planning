@@ -28,8 +28,8 @@ import {
 
 /** Every year's yearly figures under one set of indexation assumptions. */
 export interface RuleBook {
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read these; the projection
-  // reads each year's RRSP dollar limit and RRIF factor from the rule book.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read the RRIF factor; the
+  // projection takes each RRIF's minimum with it.
   yearlyFiguresIn(year: number): YearlyFigures;
   /** The CPP figures for any year from 1966, since a pension counts a whole career's earnings. */
   cppFiguresIn(year: number): CppFigures;

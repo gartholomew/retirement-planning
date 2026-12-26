@@ -160,6 +160,14 @@ _Avoid_: Deficit, gap
 The part of a year's shortfall the investments can't pay, because they have run out.
 _Avoid_: Unpaid spending, unfunded spending
 
+**Room**:
+The most a person can still contribute to their RRSP or their TFSA. RRSP room and TFSA room are separate, and each can grow on 1 January.
+_Avoid_: Contribution limit, allowance
+
+**Earned income**:
+The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP room, up to the RRSP dollar limit.
+_Avoid_: Employment income, salary
+
 **Drawdown strategy**:
 The rule for which accounts fund a year's shortfall, and in what order.
 _Avoid_: Income strategy, withdrawal order, decumulation plan

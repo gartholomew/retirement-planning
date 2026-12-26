@@ -47,6 +47,31 @@ describe.each(Object.entries(testHouseholds))(
       }
     });
 
+    test("never contributes more to an RRSP than its room", () => {
+      for (const { year, people } of years)
+        for (const partner of partners) {
+          const { contributions, room } = people[partner].rrsp;
+          expect(
+            contributions,
+            `${String(year)} ${partner}`,
+          ).toBeLessThanOrEqual(room);
+        }
+    });
+
+    test("fills all RRSP room before non-registered", () => {
+      for (const { year, people } of years)
+        if (
+          partners.some(
+            (partner) => people[partner].nonRegistered.contributions > 0,
+          )
+        )
+          for (const partner of partners)
+            expect(
+              people[partner].rrsp.contributions,
+              `${String(year)} ${partner}`,
+            ).toBeCloseTo(people[partner].rrsp.room);
+    });
+
     test("never takes an account below $0", () => {
       for (const { year, people } of years)
         for (const partner of partners)
