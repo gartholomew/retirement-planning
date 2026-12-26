@@ -45,6 +45,9 @@ function CurrentScreen() {
         onStoredPlanAction={(action) => {
           store.changeStoredPlan(action);
         }}
+        onRemovePlan={() => {
+          store.removeStoredPlan();
+        }}
         isExample={exampleStore !== null}
       />
     );

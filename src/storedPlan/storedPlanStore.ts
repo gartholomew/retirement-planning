@@ -74,6 +74,14 @@ export class StoredPlanStore {
     if (changedStoredPlan !== storedPlan) this.setStoredPlan(changedStoredPlan);
   }
 
+  /** Removes the stored plan, with the key made from the plan passphrase. Throws unless a stored plan is open. */
+  removeStoredPlan() {
+    if (this.latestStoredPlanCopy.status !== "opened")
+      throw new Error("Can't remove the stored plan: no stored plan is open");
+    this.storage.removeItem(STORAGE_KEY);
+    this.setStoredPlanCopy({ status: "none" });
+  }
+
   private reloadStoredPlan() {
     this.setStoredPlanCopy(loadStoredPlan(this.storage));
   }

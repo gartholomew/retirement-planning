@@ -26,10 +26,12 @@ import { useStartOfToday } from "@/ui/useStartOfToday";
 export function Workspace({
   storedPlan,
   onStoredPlanAction,
+  onRemovePlan,
   isExample,
 }: {
   storedPlan: StoredPlan;
   onStoredPlanAction: (action: StoredPlanAction) => void;
+  onRemovePlan: () => void;
   isExample: boolean;
 }) {
   const { householdProfile, scenarios } = storedPlan.plan;
@@ -146,6 +148,7 @@ export function Workspace({
           onStoredPlanAction({ type: "planShared", share });
           void requestPersistentStorage();
         }}
+        onRemovePlan={onRemovePlan}
       />
     </Box>
   );

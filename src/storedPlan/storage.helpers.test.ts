@@ -8,5 +8,8 @@ export function storageHolding(text: string | null) {
     setItem(_key: string, newText: string) {
       this.text = newText;
     },
+    removeItem() {
+      this.text = null;
+    },
   };
 }
