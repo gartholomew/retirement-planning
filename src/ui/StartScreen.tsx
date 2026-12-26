@@ -137,6 +137,8 @@ function HowItWorks() {
 // out once the projection pays it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: says results leave out mortgage
 // payments; take that out once the projection makes them.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: says results leave out part-time pay;
+// take that out once the projection counts it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: says plan links can't be opened; take
 // that out once they can.
 function ResultsNotice() {
@@ -144,9 +146,9 @@ function ResultsNotice() {
     <Stack spacing={1} sx={{ color: "text.secondary" }}>
       <Typography>The results are estimates, not financial advice.</Typography>
       <Typography>
-        The planner is still being built. Results leave out tax, CPP, OAS and
-        mortgage payments. Setup doesn't ask for savings yet, and plan links
-        can't be opened yet.
+        The planner is still being built. Results leave out tax, CPP, OAS,
+        part-time pay and mortgage payments. Setup doesn't ask for savings, and
+        plan links can't be opened.
       </Typography>
     </Stack>
   );
@@ -159,11 +161,11 @@ const howItWorksSteps = [
   },
   {
     title: "Try scenarios",
-    text: "Change when each person retires and how much the household spends, and see if the money lasts.",
+    text: "Change when each person retires and how much the household spends to see if the money lasts.",
   },
   {
     title: "Share the plan",
-    text: "Copy a link to the plan, locked with a passphrase, to open it on another device.",
+    text: "Copy a link, locked with a passphrase, that opens the plan on another device.",
   },
 ];
 
