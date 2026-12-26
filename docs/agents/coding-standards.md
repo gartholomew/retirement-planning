@@ -70,6 +70,8 @@ Every engine rule, every yearly figure and every reference value a test checks a
 // ITA s.117.1(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
 ```
 
+Justice Laws refuses automated requests. Read and check a cited section in Justice Canada's XML copy of the same text, such as https://raw.githubusercontent.com/justicecanada/laws-lois-xml/main/eng/acts/C-8.xml for the CPP Act and `eng/regulations/C.R.C.,_c._385.xml` for its regulations. The citation still links the Justice Laws page.
+
 Arithmetic that follows from the glossary's definitions, such as compounding a return or working out the real return, needs no source, and neither does a worked example of it.
 
 A default assumption's source is data the screen shows, as `docs/agents/ui-copy.md` describes. It is the citation for the default and for each figure it names, such as the smallest prepayment, so no comment repeats it.
