@@ -4,7 +4,7 @@ import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { derivePassphraseKey, makePlanLink } from "@/planLink";
 import type {
   PassphraseKey,
@@ -15,6 +15,7 @@ import type {
 } from "@/storedPlan";
 import { DialogDrawer } from "@/ui/DialogDrawer";
 import { PlanLinkQrCode } from "@/ui/PlanLinkQrCode";
+import { RemovePlanSection } from "@/ui/RemovePlanSection";
 import { SharingStatusBox } from "@/ui/SharingStatusBox";
 import { useIsPhone } from "@/ui/useIsPhone";
 import { useStartOfToday } from "@/ui/useStartOfToday";
@@ -22,7 +23,7 @@ import { useStartOfToday } from "@/ui/useStartOfToday";
 /**
  * The "Share the plan" panel: a side panel, or a bottom sheet on a phone. It shows when the plan was last shared and what
  * changed since. Below that, it asks for the plan passphrase until one is set, then shows the plan link and the ways to
- * share it.
+ * share it. At its foot, it offers to remove the plan from this browser.
  */
 export function SharePanel({
   open,
@@ -31,6 +32,7 @@ export function SharePanel({
   sharingStatus,
   onPassphraseSet,
   onShare,
+  onRemovePlan,
 }: {
   open: boolean;
   onClose: () => void;
@@ -39,9 +41,18 @@ export function SharePanel({
   onPassphraseSet: (passphraseKey: PassphraseKey) => void;
   /** Called each time the plan link is copied or sent, or its QR code is shown, with the share the link carries. */
   onShare: (share: Share) => void;
+  /** Called once the household confirms removing the plan. */
+  onRemovePlan: () => void;
 }) {
   const { plan, passphraseKey } = storedPlan;
   const [derivingKey, setDerivingKey] = useState(false);
+  const passphraseFieldRef = useRef<HTMLInputElement>(null);
+  const copyLinkButtonRef = useRef<HTMLButtonElement>(null);
+  const focusNextSharingStep = () => {
+    // Setting the passphrase replaces its field with "Copy link". In the moment before the plan link is made, neither is
+    // on the page, and the focus stays where it is.
+    (copyLinkButtonRef.current ?? passphraseFieldRef.current)?.focus();
+  };
   const isPhone = useIsPhone();
   const setPlanPassphrase = async (passphrase: string) => {
     setDerivingKey(true);
@@ -84,10 +95,12 @@ export function SharePanel({
           <PlanLinkSection
             plan={plan}
             passphraseKey={passphraseKey}
+            copyLinkButtonRef={copyLinkButtonRef}
             onShare={onShare}
           />
         ) : (
           <PassphraseForm
+            passphraseFieldRef={passphraseFieldRef}
             derivingKey={derivingKey}
             onSubmit={(passphrase) => {
               void setPlanPassphrase(passphrase);
@@ -95,6 +108,14 @@ export function SharePanel({
             onCancel={onClose}
           />
         )}
+        <RemovePlanSection
+          // Waits, like "Close", until a passphrase being set is saved. A removed plan has nowhere to save it.
+          disabled={derivingKey}
+          savedScenarioCount={plan.scenarios.length}
+          sharingStatus={sharingStatus}
+          onShareFirst={focusNextSharingStep}
+          onRemove={onRemovePlan}
+        />
       </Stack>
     </DialogDrawer>
   );
@@ -102,10 +123,12 @@ export function SharePanel({
 
 /** Asks for the plan passphrase, in plain text so a typo shows. */
 function PassphraseForm({
+  passphraseFieldRef,
   derivingKey,
   onSubmit,
   onCancel,
 }: {
+  passphraseFieldRef: Ref<HTMLInputElement>;
   /** Whether the key is being derived from the submitted passphrase, which can take long enough to notice. */
   derivingKey: boolean;
   onSubmit: (passphrase: string) => void;
@@ -132,6 +155,7 @@ function PassphraseForm({
         </Typography>
         <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
           <TextField
+            inputRef={passphraseFieldRef}
             label="Passphrase"
             size="small"
             fullWidth
@@ -176,10 +200,12 @@ function PassphraseForm({
 function PlanLinkSection({
   plan,
   passphraseKey,
+  copyLinkButtonRef,
   onShare,
 }: {
   plan: Plan;
   passphraseKey: PassphraseKey;
+  copyLinkButtonRef: Ref<HTMLButtonElement>;
   onShare: (share: Share) => void;
 }) {
   const startOfToday = useStartOfToday();
@@ -237,6 +263,7 @@ function PlanLinkSection({
       <Stack direction="row" spacing={1}>
         <CopyButton
           key={planLink}
+          ref={copyLinkButtonRef}
           label="Copy link"
           text={planLink}
           variant="contained"
@@ -259,11 +286,13 @@ function PlanLinkSection({
 
 /** Copies the text, and says in its label whether that worked. A `key` of the text brings the label back for new text. */
 function CopyButton({
+  ref,
   label,
   text,
   variant,
   onCopied,
 }: {
+  ref?: Ref<HTMLButtonElement>;
   label: string;
   text: string;
   variant?: "contained";
@@ -282,6 +311,7 @@ function CopyButton({
   };
   return (
     <Button
+      ref={ref}
       variant={variant}
       disabled={text === ""}
       onClick={() => {

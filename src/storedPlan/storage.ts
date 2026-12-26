@@ -13,8 +13,11 @@ export type StoredPlanCopy =
   | { status: "newer" }
   | { status: "refused" };
 
-/** What a stored plan is loaded from and saved to, such as a browser's local storage. */
-export type StoredPlanStorage = Pick<Storage, "getItem" | "setItem">;
+/** What a stored plan is loaded from, saved to and removed from, such as a browser's local storage. */
+export type StoredPlanStorage = Pick<
+  Storage,
+  "getItem" | "setItem" | "removeItem"
+>;
 
 /** Opens this browser's stored plan. A refused copy is left as it was. */
 export function loadStoredPlan(
@@ -51,6 +54,9 @@ export function memoryStorage(): StoredPlanStorage {
     getItem: (key) => items.get(key) ?? null,
     setItem: (key, value) => {
       items.set(key, value);
+    },
+    removeItem: (key) => {
+      items.delete(key);
     },
   };
 }

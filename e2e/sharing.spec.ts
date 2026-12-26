@@ -7,6 +7,7 @@ import {
   openExampleHousehold,
   openSavedHousehold,
   openLevers,
+  scenarioNameField,
   setUpHousehold,
   sliderField,
   test,
@@ -471,6 +472,118 @@ test.describe("the sharing banner", () => {
   });
 });
 
+test.describe("removing the plan", () => {
+  test.use({ timezoneId: "America/Regina" });
+
+  test("goes back to the start screen", async ({ page }) => {
+    await openSavedHousehold(page);
+    await openSharePanel(page);
+    const dialog = await openRemoveDialog(page);
+    await dialog.getByRole("button", { name: "Remove" }).click();
+    await expect(
+      page.getByRole("button", { name: "Set up the household" }),
+    ).toBeEnabled();
+    await expectAccessible(page);
+  });
+
+  test("needs no warning once the plan is shared", async ({ page }) => {
+    await openSavedHousehold(page);
+    const panel = await openPanelWithPlanLink(page);
+    await panel.getByRole("button", { name: "Copy link" }).click();
+    await expect(panel.getByRole("button", { name: "Copied" })).toBeVisible();
+    const dialog = await openRemoveDialog(page);
+    await expect(
+      dialog.getByText(
+        "This deletes the household and its 1 saved scenario from this browser. Other devices, and links already sent, keep theirs.",
+      ),
+    ).toBeVisible();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    await expect(
+      dialog.getByRole("button", { name: "Share first" }),
+    ).toHaveCount(0);
+    await expectAccessible(page);
+    await dialog.getByRole("button", { name: "Remove" }).click();
+    await expect(
+      page.getByRole("button", { name: "Set up the household" }),
+    ).toBeEnabled();
+  });
+
+  test("warns that a plan never shared will be lost", async ({ page }) => {
+    await openSavedHousehold(page);
+    await openSharePanel(page);
+    const dialog = await openRemoveDialog(page);
+    await expect(
+      dialog.getByText("The plan has never been shared, so it'll be lost."),
+    ).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('leads from "Share first" to the next step of sharing', async ({
+    page,
+  }) => {
+    await openSavedHousehold(page);
+    const panel = await openSharePanel(page);
+    const dialog = await openRemoveDialog(page);
+    const shareFirstButton = dialog.getByRole("button", {
+      name: "Share first",
+    });
+    await shareFirstButton.click();
+    await expect(dialog).toBeHidden();
+    await expect(panel.getByLabel("Passphrase")).toBeFocused();
+
+    await setPassphrase(panel);
+    await openRemoveDialog(page);
+    await shareFirstButton.click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      panel.getByRole("button", { name: "Copy link" }),
+    ).toBeFocused();
+  });
+
+  test("warns of the changes since the last share", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    await setUpHousehold(page);
+    await sharePlan(page);
+    // A day later than the share, so the warning's date is the change's.
+    await page.clock.fastForward("24:00:00");
+    await page.getByRole("button", { name: "New scenario" }).click();
+    await scenarioNameField(page).press("Enter");
+    await statusChip(
+      page,
+      "Shared yesterday · 1 change since",
+      "1 unshared change",
+    ).click();
+    const dialog = await openRemoveDialog(page);
+    await expect(
+      dialog.getByText(
+        "Changes since Dec 2 aren't in any link, so they'll be lost.",
+      ),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Share first" }),
+    ).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("says how many saved scenarios go", async ({ page }) => {
+    await openSavedHousehold(page);
+    await saveMoreScenarios(page, 2);
+    await openSharePanel(page);
+    const dialog = await openRemoveDialog(page);
+    await expect(dialog.getByText("its 3 saved scenarios")).toBeVisible();
+  });
+
+  test('is called off by "Cancel"', async ({ page }) => {
+    await openSavedHousehold(page);
+    const panel = await openSharePanel(page);
+    const dialog = await openRemoveDialog(page);
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+  });
+});
+
 // The theme's warning colour, #ffa726.
 const amber = "rgb(255, 167, 38)";
 
@@ -527,6 +640,16 @@ async function saveMoreScenarios(page: Page, count: number) {
 async function openSharePanel(page: Page) {
   await page.getByRole("button", { name: "Not shared yet" }).click();
   return sharePanel(page);
+}
+
+// From the "Share the plan" panel, opens the "Remove the plan from this browser?" dialog, and gives it back.
+async function openRemoveDialog(page: Page) {
+  await sharePanel(page)
+    .getByRole("button", { name: "Remove the plan from this browser" })
+    .click();
+  return page.getByRole("dialog", {
+    name: "Remove the plan from this browser?",
+  });
 }
 
 const sharePanel = (page: Page) =>

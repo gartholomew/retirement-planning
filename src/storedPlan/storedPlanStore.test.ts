@@ -25,6 +25,12 @@ const renaming = {
 const newerText = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 });
 const refusedText = "{}";
 
+const storageWithNoPlanToOpen = [
+  ["there's none", null],
+  ["it's newer", newerText],
+  ["it's refused", refusedText],
+] as const;
+
 describe("a change", () => {
   test("is saved before subscribers hear of it", () => {
     const storage = memoryStorage();
@@ -91,11 +97,7 @@ describe("a change", () => {
 });
 
 describe("a change with no stored plan open", () => {
-  test.each([
-    ["there's none", null],
-    ["it's newer", newerText],
-    ["it's refused", refusedText],
-  ])("throws, when %s", (_case, text) => {
+  test.each(storageWithNoPlanToOpen)("throws, when %s", (_case, text) => {
     const store = new StoredPlanStore(storageHolding(text));
     expect(() => {
       store.changeStoredPlan(renaming);
@@ -116,6 +118,36 @@ describe("starting a new stored plan", () => {
     }).toThrow("already has a stored plan");
     expect(storage.text).toBe(text);
   });
+});
+
+describe("removing the stored plan", () => {
+  test("leaves nothing in storage, not even the key made from the plan passphrase", () => {
+    const storage = storageHolding(
+      JSON.stringify({
+        ...storedPlan,
+        passphraseKey: { key: "a2V5", salt: "c2FsdA" },
+      }),
+    );
+    const store = new StoredPlanStore(storage);
+    const subscriber = vi.fn();
+    store.subscribe(subscriber);
+    store.removeStoredPlan();
+    expect(storage.text).toBeNull();
+    expect(store.storedPlanCopy).toEqual({ status: "none" });
+    expect(subscriber).toHaveBeenCalledOnce();
+  });
+
+  test.each(storageWithNoPlanToOpen)(
+    "throws and leaves storage as it was, when %s",
+    (_case, text) => {
+      const storage = storageHolding(text);
+      const store = new StoredPlanStore(storage);
+      expect(() => {
+        store.removeStoredPlan();
+      }).toThrow("no stored plan is open");
+      expect(storage.text).toBe(text);
+    },
+  );
 });
 
 describe("a change another tab makes", () => {
