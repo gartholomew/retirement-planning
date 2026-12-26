@@ -84,8 +84,9 @@ function RemovePlanDialog({
       <DialogContent>
         <DialogContentText>
           This deletes the household and its {savedScenarioCount} saved{" "}
-          {scenarioOrScenarios} from this browser. Other devices, and links
-          already sent, keep theirs.
+          {scenarioOrScenarios} from this browser.
+          {sharingStatus.lastShared &&
+            " Other devices and links already sent will keep their copies."}
         </DialogContentText>
         {lossWarning && (
           <Alert severity="warning" sx={{ mt: 2 }}>

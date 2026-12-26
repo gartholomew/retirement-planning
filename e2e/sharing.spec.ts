@@ -494,7 +494,7 @@ test.describe("removing the plan", () => {
     const dialog = await openRemoveDialog(page);
     await expect(
       dialog.getByText(
-        "This deletes the household and its 1 saved scenario from this browser. Other devices, and links already sent, keep theirs.",
+        "This deletes the household and its 1 saved scenario from this browser. Other devices and links already sent will keep their copies.",
       ),
     ).toBeVisible();
     await expect(dialog.getByRole("alert")).toHaveCount(0);
@@ -515,6 +515,7 @@ test.describe("removing the plan", () => {
     await expect(
       dialog.getByText("The plan has never been shared, so it'll be lost."),
     ).toBeVisible();
+    await expect(dialog.getByText("links already sent")).toHaveCount(0);
     await expectAccessible(page);
   });
 
