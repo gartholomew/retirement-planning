@@ -312,6 +312,10 @@ _Avoid_: Rule data, parameter, constant
 The yearly increase the law applies to a yearly figure, in line with prices or wages.
 _Avoid_: Inflation adjustment, escalation
 
+**Indexation factor**:
+How much a year's indexation raises an amount that grows with prices, as a share of the year before's: 2% for federal amounts in 2026. Each jurisdiction publishes its own.
+_Avoid_: Indexation rate, inflation factor
+
 **Rule book**:
 Every year's yearly figures under the inflation and wage growth assumed for each year: as published up to their last published year, and estimated after it.
 _Avoid_: Rule set, tax tables
@@ -343,6 +347,14 @@ _Avoid_: CPP minimum
 **RRSP dollar limit**:
 The most a year adds to a person's RRSP room, whatever their earned income the year before.
 _Avoid_: RRSP limit, contribution limit
+
+**TFSA dollar limit**:
+The most a year adds to a person's TFSA room, not counting the year before's withdrawals.
+_Avoid_: TFSA limit, contribution limit
+
+**TFSA rule**:
+How the law sets a year's TFSA dollar limit: $5,000 raised by each year's federal indexation factor since 2009, then rounded to the nearest $500. A change in the law can set a year's limit apart from it, as it did for 2015.
+_Avoid_: TFSA formula
 
 **RRIF factor**:
 The share of a RRIF's value at the start of a year that its owner must withdraw during the year, set by their age then.

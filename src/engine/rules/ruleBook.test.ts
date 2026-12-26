@@ -12,6 +12,7 @@ describe("the last published tax year", () => {
       ...book.yearlyFiguresIn(year),
       ...book.cppFiguresIn(year),
       mpea: book.mpeaIn(year),
+      tfsaDollarLimit: book.tfsaDollarLimitIn(year),
     });
     expect(figuresIn(lastPublishedTaxYear, tenPercentGrowth)).toEqual(
       figuresIn(lastPublishedTaxYear, noGrowth),

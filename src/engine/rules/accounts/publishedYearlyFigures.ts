@@ -9,6 +9,39 @@ export const rrspDollarLimits: PublishedYearlyFigures<number> = new Map([
   [2028, 36_390],
 ]);
 
+/** Each tax year's TFSA dollar limit that the TFSA rule gives: every published one but the exceptions. */
+export const tfsaDollarLimitsFromRule: PublishedYearlyFigures<number> = new Map(
+  [
+    // ITA s.207.01(1) "TFSA dollar limit", 2009 to 2027: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
+    // From CRA's table: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+    [2009, 5_000],
+    [2010, 5_000],
+    [2011, 5_000],
+    [2012, 5_000],
+    [2013, 5_500],
+    [2014, 5_500],
+    [2016, 5_500],
+    [2017, 5_500],
+    [2018, 5_500],
+    [2019, 6_000],
+    [2020, 6_000],
+    [2021, 6_000],
+    [2022, 6_000],
+    [2023, 6_500],
+    [2024, 7_000],
+    [2025, 7_000],
+    [2026, 7_000],
+    [2027, 7_500],
+  ],
+);
+
+/** The TFSA dollar limits a change in the law set, in place of the ones the TFSA rule gives. */
+export const tfsaDollarLimitExceptions: PublishedYearlyFigures<number> =
+  new Map([
+    // ITA s.207.01(1) "TFSA dollar limit" (c), 2015: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
+    [2015, 10_000],
+  ]);
+
 /** Each tax year's RRIF factors, by the owner's age in whole years at the start of the year. */
 export const rrifFactors: PublishedYearlyFigures<
   (ageAtStartOfYear: number) => number
