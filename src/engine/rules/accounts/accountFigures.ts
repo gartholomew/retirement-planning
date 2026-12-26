@@ -1,24 +1,21 @@
 import {
   rrifFactors,
   rrspDollarLimits,
-  tfsaDollarLimitExceptions,
-  tfsaDollarLimitsFromRule,
 } from "@/engine/rules/accounts/publishedYearlyFigures";
-import { tfsaDollarLimitFromRuleIn } from "@/engine/rules/accounts/tfsaRule";
+import {
+  tfsaDollarLimitFromRuleIn,
+  tfsaDollarLimits,
+} from "@/engine/rules/accounts/tfsaDollarLimits";
 import { roundHalfUp } from "@/engine/rules/rounding";
 import {
   lastPublishedTaxYearOf,
+  publishedOrEstimatedYearlyFigureIn,
   publishedYearlyFigureIn,
   wageIndexedYearlyFigureIn,
   type Inflation,
   type PublishedYearlyFigures,
   type WageGrowth,
 } from "@/engine/rules/yearlyFigures";
-
-const tfsaDollarLimits: PublishedYearlyFigures<number> = new Map([
-  ...tfsaDollarLimitsFromRule,
-  ...tfsaDollarLimitExceptions,
-]);
 
 /**
  * The last tax year whose account figures are all published. RRIF factors hold until the law changes them, so only
@@ -43,9 +40,9 @@ export const rrspDollarLimitIn = (year: number, wageGrowth: WageGrowth) =>
 
 /** The TFSA dollar limit for any year from 2009: as published, then as the TFSA rule gives it. */
 export const tfsaDollarLimitIn = (year: number, inflation: Inflation) =>
-  year <= lastPublishedTaxYearOf(tfsaDollarLimits)
-    ? publishedYearlyFigureIn(tfsaDollarLimits, year)
-    : tfsaDollarLimitFromRuleIn(year, inflation);
+  publishedOrEstimatedYearlyFigureIn(tfsaDollarLimits, year, () =>
+    tfsaDollarLimitFromRuleIn(year, inflation),
+  );
 
 /** RRIF factors hold until the law changes them, so later years have the last published ones. */
 export const rrifFactorIn = (year: number) =>

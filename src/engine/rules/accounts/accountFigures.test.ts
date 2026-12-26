@@ -2,10 +2,12 @@ import { describe, expect, test } from "vitest";
 import {
   rrifFactors,
   rrspDollarLimits,
-  tfsaDollarLimitExceptions,
   tfsaDollarLimitsFromRule,
 } from "@/engine/rules/accounts/publishedYearlyFigures";
-import { tfsaDollarLimitFromRuleIn } from "@/engine/rules/accounts/tfsaRule";
+import {
+  tfsaDollarLimitFromRuleIn,
+  tfsaDollarLimits,
+} from "@/engine/rules/accounts/tfsaDollarLimits";
 import { ruleBook, type RuleBook } from "@/engine/rules";
 import {
   lastPublishedTaxYearOf,
@@ -172,12 +174,21 @@ describe("the RRIF factor", () => {
 
 // ITA s.207.01(1) "TFSA dollar limit", 2009 on: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
 describe("the TFSA dollar limit", () => {
-  const publishedTfsaDollarLimits = new Map([
-    ...tfsaDollarLimitsFromRule,
-    ...tfsaDollarLimitExceptions,
-  ]);
+  const lastPublishedTfsaDollarLimitYear =
+    lastPublishedTaxYearOf(tfsaDollarLimits);
+  const lastPublishedTfsaDollarLimit = publishedYearlyFigureIn(
+    tfsaDollarLimits,
+    lastPublishedTfsaDollarLimitYear,
+  );
+  const tfsaDollarLimitAfter = (
+    ruleBookUnderTest: RuleBook,
+    yearsAfterLastPublishedYear: number,
+  ) =>
+    ruleBookUnderTest.tfsaDollarLimitIn(
+      lastPublishedTfsaDollarLimitYear + yearsAfterLastPublishedYear,
+    );
 
-  test.each([...publishedTfsaDollarLimits])(
+  test.each([...tfsaDollarLimits])(
     "is the published one in %i",
     (year, tfsaDollarLimit) => {
       // Inflation this high would show a TFSA dollar limit grown by assumed inflation.
@@ -194,8 +205,8 @@ describe("the TFSA dollar limit", () => {
     "is $5,000 grown by the federal indexation factors since 2009, to the nearest $500, in %i",
     (year, tfsaDollarLimit) => {
       // Not a number, so a year with no stored federal indexation factor fails.
-      const noAssumedInflation = () => NaN;
-      expect(tfsaDollarLimitFromRuleIn(year, noAssumedInflation)).toBe(
+      const unknownInflation = () => NaN;
+      expect(tfsaDollarLimitFromRuleIn(year, unknownInflation)).toBe(
         tfsaDollarLimit,
       );
     },
@@ -204,19 +215,37 @@ describe("the TFSA dollar limit", () => {
   test("grows with the inflation of the year before, after its last published year", () => {
     // Prices double in the last published year and halve in the next. Wages don't grow, so a TFSA dollar limit that
     // followed them would stay where it was.
-    const lastPublishedYear = lastPublishedTaxYearOf(publishedTfsaDollarLimits);
-    const lastPublishedTfsaDollarLimit = publishedYearlyFigureIn(
-      publishedTfsaDollarLimits,
-      lastPublishedYear,
-    );
     const pricesDoubleThenHalve = ruleBook({
-      inflation: (year) => (year === lastPublishedYear ? 1 : -0.5),
+      inflation: (year) =>
+        year === lastPublishedTfsaDollarLimitYear ? 1 : -0.5,
       wageGrowth: () => 0,
     });
-    expect(
-      pricesDoubleThenHalve.tfsaDollarLimitIn(lastPublishedYear + 1),
-    ).toBeGreaterThan(lastPublishedTfsaDollarLimit);
-    expect(pricesDoubleThenHalve.tfsaDollarLimitIn(lastPublishedYear + 2)).toBe(
+    expect(tfsaDollarLimitAfter(pricesDoubleThenHalve, 1)).toBeGreaterThan(
+      lastPublishedTfsaDollarLimit,
+    );
+    expect(tfsaDollarLimitAfter(pricesDoubleThenHalve, 2)).toBe(
+      lastPublishedTfsaDollarLimit,
+    );
+  });
+
+  test("grows from its unrounded amount, not from the last published TFSA dollar limit", () => {
+    // Prices this much higher turn what rounding added or took away, even a dollar of it, into more than $500.
+    const pricesRiseThousandfold = ruleBook({
+      inflation: () => 999,
+      wageGrowth: () => 0,
+    });
+    expect(tfsaDollarLimitAfter(pricesRiseThousandfold, 1)).not.toBe(
+      1_000 * lastPublishedTfsaDollarLimit,
+    );
+  });
+
+  test("counts assumed inflation too low to show in a factor rounded to 0.1%", () => {
+    // 0.04% a year would round to nothing. Over 500 years it raises prices by 22%.
+    const pricesCreepUp = ruleBook({
+      inflation: () => 0.0004,
+      wageGrowth: () => 0,
+    });
+    expect(tfsaDollarLimitAfter(pricesCreepUp, 500)).toBeGreaterThan(
       lastPublishedTfsaDollarLimit,
     );
   });

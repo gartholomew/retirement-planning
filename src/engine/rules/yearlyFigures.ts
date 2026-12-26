@@ -18,6 +18,16 @@ export function publishedYearlyFigureIn<T>(
   return yearlyFigure;
 }
 
+/** The yearly figure published for `year`, or `estimatedYearlyFigure`'s after the last published year. */
+export const publishedOrEstimatedYearlyFigureIn = (
+  publishedYearlyFigures: PublishedYearlyFigures<number>,
+  year: number,
+  estimatedYearlyFigure: () => number,
+) =>
+  year <= lastPublishedTaxYearOf(publishedYearlyFigures)
+    ? publishedYearlyFigureIn(publishedYearlyFigures, year)
+    : estimatedYearlyFigure();
+
 /** How much wages grow in each year, as a fraction: 0.031 is 3.1%. */
 export type WageGrowth = (year: number) => number;
 
@@ -65,8 +75,8 @@ export function wageIndexedYearlyFigureIn(
 }
 
 /**
- * An amount that grows with prices, before any rounding: `baseAmount` in `baseYear`, then grown by each year's
- * indexation factor.
+ * An amount that grows with prices, before any rounding, for any year from `baseYear`: `baseAmount` that year, then
+ * grown by each year's indexation factor.
  */
 export function priceIndexedAmountIn(
   year: number,
@@ -91,12 +101,13 @@ export function priceIndexedAmountIn(
 
 // ITA s.117.1(1), 2026: a year's factor compares prices in the 12 months to 30 September of the year before with the
 // 12 months before those, so it follows the year before's inflation: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
-// The law rounds a factor to the nearest 0.1%. Assumed inflation stands for an average over many years, so it isn't.
+// The law rounds an official factor to the nearest 0.1%. Assumed inflation isn't rounded, since one assumed for every
+// year would then be rounded the same way every year, and the difference would build up.
 const indexationFactorIn = (
   year: number,
   indexationFactors: PublishedYearlyFigures<number>,
   inflation: Inflation,
 ) =>
-  year <= lastPublishedTaxYearOf(indexationFactors)
-    ? publishedYearlyFigureIn(indexationFactors, year)
-    : inflation(year - 1);
+  publishedOrEstimatedYearlyFigureIn(indexationFactors, year, () =>
+    inflation(year - 1),
+  );
