@@ -20,13 +20,6 @@ export interface FlaggedEarningsTableRow {
   reason: FlaggedEarningsTableRowReason;
 }
 
-type FlaggedEarningsTableRowReason =
-  | { kind: "unreadableYear" }
-  /** Before CPP began, or after the balance date's year. */
-  | { kind: "yearOutOfRange"; earliest: number; latest: number }
-  | { kind: "unexpectedAmountCount"; expected: number; found: number }
-  | { kind: "unreadableAmount" };
-
 /**
  * Read the earnings table pasted from the Statement of Contributions, or typed as "year amount" lines. A line that
  * holds no row, such as a header, is ignored. The row for the balance date's year is ignored too, since that year's
@@ -70,6 +63,13 @@ export function readEarningsTable(
     flaggedEarningsTableRows,
   };
 }
+
+type FlaggedEarningsTableRowReason =
+  | { kind: "unreadableYear" }
+  /** Before CPP began, or after the balance date's year. */
+  | { kind: "yearOutOfRange"; earliest: number; latest: number }
+  | { kind: "unexpectedAmountCount"; expected: number; found: number }
+  | { kind: "unreadableAmount" };
 
 /** The earnings in a row's cells, or why the planner can't read them. */
 function readEarnings(

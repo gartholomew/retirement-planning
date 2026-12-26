@@ -24,16 +24,6 @@ export interface LeverLimits {
   people: PerPartner<PersonLeverLimits>;
 }
 
-interface PersonLeverLimits {
-  /** null for someone already retired, whose retirement date is past. */
-  plannedRetirementYear: Limits | null;
-  partTimeYears: Limits;
-  /** null for someone already retired, who is paid their household profile's part-time pay. */
-  partTimePay: Limits | null;
-  cppStartAge: Limits;
-  oasStartAge: Limits;
-}
-
 export function leverLimits({
   people,
   balanceDate,
@@ -69,6 +59,16 @@ export function leversCheck(
       ),
     ),
   });
+}
+
+interface PersonLeverLimits {
+  /** null for someone already retired, whose retirement date is past. */
+  plannedRetirementYear: Limits | null;
+  partTimeYears: Limits;
+  /** null for someone already retired, who is paid their household profile's part-time pay. */
+  partTimePay: Limits | null;
+  cppStartAge: Limits;
+  oasStartAge: Limits;
 }
 
 function personLeverLimits(

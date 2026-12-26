@@ -36,7 +36,7 @@ A long file is a smell to check, not a fault by itself. Past about 300 lines, re
 
 ## Order within a file
 
-Read top-down, a file goes from most visible to least: what it exports first, then what it keeps private. The exception is a value built from private values as the file loads, such as a schema assembled from private parts: a `const` can't be read before its line runs, so it comes after its parts. A private value used only inside functions goes at the bottom.
+Read top-down, a file goes from most visible to least: what it exports first, then what it keeps private. The exception is a value built from private values as the file loads, such as a schema assembled from private parts: a `const` can't be read before its line runs, so it comes after its parts. A private value used only inside functions goes at the bottom. Lint checks the order of types and functions, but only between one file-level value and the next. Review checks the rest: where values go, and a private type or function that a value separates from an export below it.
 
 A function reads top-down too: a long body becomes a short list of named parts, like a table of contents, each part a function below it. A value worked out in steps gives each step its own named line.
 
