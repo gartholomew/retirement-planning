@@ -1,5 +1,11 @@
 import type { Page } from "@playwright/test";
-import { expect, expectAccessible, isPhone, test } from "@e2e/fixtures";
+import {
+  expect,
+  expectAccessible,
+  isPhone,
+  openExampleHousehold,
+  test,
+} from "@e2e/fixtures";
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`the example household, with the system in ${colorScheme} mode,`, () => {
@@ -58,10 +64,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
 
     test("shows whether the money lasts", async ({ page }) => {
-      await page.goto("/");
-      await page
-        .getByRole("button", { name: "Explore the example household" })
-        .click();
+      await openExampleHousehold(page);
 
       await expect(
         page.getByRole("heading", { level: 2, name: "Does the money last?" }),
@@ -88,10 +91,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.route("**/assets/worker-*.js", (route) =>
         route.fulfill({ status: 404 }),
       );
-      await page.goto("/");
-      await page
-        .getByRole("button", { name: "Explore the example household" })
-        .click();
+      await openExampleHousehold(page);
 
       await expect(
         page.getByText(

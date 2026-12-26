@@ -3,6 +3,7 @@ import {
   test as base,
   expect,
   type BrowserContextOptions,
+  type Locator,
   type Page,
 } from "@playwright/test";
 
@@ -44,6 +45,14 @@ export async function openSavedHousehold(page: Page) {
   }
   await page.context().setStorageState(savedHousehold);
   await page.goto("/");
+}
+
+// Opens the example household from the start screen, which this loads first.
+export async function openExampleHousehold(page: Page) {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Explore the example household" })
+    .click();
 }
 
 // Clicks through setup for a fictional household, with only what setup requires, up to its workspace.
@@ -94,6 +103,27 @@ export async function closeLevers(page: Page) {
   await page.mouse.click(0, 0);
   await expect(leversSheet(page)).toBeHidden();
 }
+
+// A lever's or an assumption's whole field: its text box, its slider and its buttons.
+export const sliderField = (container: Page | Locator, label: string) =>
+  container.getByRole("group", { name: label, exact: true });
+
+// Chooses an item from a scenario tab's menu. Opens the menu from the keyboard, which works only on the selected tab, so
+// it selects the tab first.
+export async function chooseFromTabMenu(
+  page: Page,
+  scenarioName: string,
+  menuItem: string,
+) {
+  const tab = page.getByRole("tab", { name: scenarioName, exact: true });
+  if ((await tab.getAttribute("aria-selected")) !== "true") await tab.click();
+  await tab.press("Enter");
+  await page.getByRole("menuitem", { name: menuItem }).click();
+}
+
+// The field over a scenario's tab while the scenario is being named.
+export const scenarioNameField = (page: Page) =>
+  page.getByRole("textbox", { name: "Scenario name" });
 
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {

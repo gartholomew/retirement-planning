@@ -3,7 +3,9 @@ import {
   expect,
   expectAccessible,
   isPhone,
+  openExampleHousehold,
   openLevers,
+  sliderField,
   test,
 } from "@e2e/fixtures";
 
@@ -17,7 +19,7 @@ test.describe("the levers panel, in the example household,", () => {
     await alexRetirementDate(levers).getByRole("textbox").fill("2030");
     await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
 
-    const spending = levers.getByRole("group", { name: "Retirement spending" });
+    const spending = sliderField(levers, "Retirement spending");
     const thumb = await spending.getByRole("slider").boundingBox();
     const panel = await levers.boundingBox();
     if (!thumb || !panel) throw new Error("The levers aren't on screen");
@@ -62,7 +64,7 @@ test.describe("the levers panel, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    const spending = levers.getByRole("group", { name: "Retirement spending" });
+    const spending = sliderField(levers, "Retirement spending");
     await spending.getByRole("textbox").fill("");
     await expect(spending.getByText("Enter a number")).toBeVisible();
     // The scenario schema refuses spending below $0 before its limits are checked. The refusal still reads as the
@@ -80,7 +82,7 @@ test.describe("the levers panel, in the example household,", () => {
       "On a phone, the levers open in a bottom sheet instead.",
     );
     const levers = await exampleHouseholdLevers(page);
-    const spending = levers.getByRole("group", { name: "Retirement spending" });
+    const spending = sliderField(levers, "Retirement spending");
     await levers.getByRole("button", { name: "Hide levers" }).click();
     await expect(spending).toBeHidden();
     await expectAccessible(page);
@@ -104,9 +106,7 @@ test.describe("the levers panel, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    const investmentReturn = levers.getByRole("group", {
-      name: "Investment return",
-    });
+    const investmentReturn = sliderField(levers, "Investment return");
     // The example has the default 4.8% return and 2.1% inflation: 1.048 ÷ 1.021 − 1 is 2.6%.
     await expect(investmentReturn.getByText("Real return: 2.6%")).toBeVisible();
     await investmentReturn.getByRole("textbox").fill("6");
@@ -121,8 +121,7 @@ test.describe("the levers panel, in the example household,", () => {
     const levers = await exampleHouseholdLevers(page);
     await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
     // With no return, the example's money runs out.
-    await levers
-      .getByRole("group", { name: "Investment return" })
+    await sliderField(levers, "Investment return")
       .getByRole("textbox")
       .fill("0");
     await expect(page.getByText("Nope.", { exact: true })).toBeVisible();
@@ -150,9 +149,7 @@ test.describe("the levers panel, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    const investmentReturn = levers.getByRole("group", {
-      name: "Investment return",
-    });
+    const investmentReturn = sliderField(levers, "Investment return");
     await investmentReturn.getByRole("textbox").fill("6");
     // The default return is 4.8%.
     await investmentReturn
@@ -168,9 +165,7 @@ test.describe("the levers panel, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    const investmentReturn = levers.getByRole("group", {
-      name: "Investment return",
-    });
+    const investmentReturn = sliderField(levers, "Investment return");
     await investmentReturn.getByRole("textbox").fill("6");
     const reset = investmentReturn.getByRole("button", {
       name: "Reset investment return to 4.8%",
@@ -186,7 +181,7 @@ test.describe("the levers panel, in the example household,", () => {
 
   test("keep their changes out of local storage", async ({ page }) => {
     const levers = await exampleHouseholdLevers(page);
-    const spending = levers.getByRole("group", { name: "Retirement spending" });
+    const spending = sliderField(levers, "Retirement spending");
     await spending.getByRole("button", { name: "Increase" }).click();
     // The example's $60,000, one step up.
     await expect(spending.getByRole("textbox")).toHaveValue("$61,000");
@@ -196,15 +191,9 @@ test.describe("the levers panel, in the example household,", () => {
 
 // Opens the example household and gives back its levers: the left panel, or on a phone, the bottom sheet.
 async function exampleHouseholdLevers(page: Page) {
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Explore the example household" })
-    .click();
+  await openExampleHousehold(page);
   return openLevers(page);
 }
 
-function alexRetirementDate(levers: Locator) {
-  return levers
-    .getByRole("region", { name: "Alex" })
-    .getByRole("group", { name: "Retirement date" });
-}
+const alexRetirementDate = (levers: Locator) =>
+  sliderField(levers.getByRole("region", { name: "Alex" }), "Retirement date");
