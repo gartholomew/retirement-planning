@@ -22,8 +22,8 @@ export function PlanLinkQrCode({
         This link is too long for a QR code. It has{" "}
         {wholeNumber.format(planLink.length)} characters, and a QR code holds
         about {wholeNumber.format(longestQrCodeLinkLength)}. Copy the link and
-        send it by chat instead. Deleting saved scenarios we no longer need
-        makes it shorter.
+        send it by chat instead. Deleting saved scenarios that are no longer
+        needed makes it shorter.
       </Typography>
     );
   if (qrCodeShown) return <QrCode link={planLink} />;

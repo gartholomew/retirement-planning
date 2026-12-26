@@ -8,7 +8,9 @@ The standards review calls the Skill tool with `humanizer` on every string a cha
 
 ## Voice
 
-The household speaks as "we" and "us": "When can each of us stop working". Headings say "the household". The planner calls itself "the planner", or the sentence has no subject.
+Text on screen never says "we", "us" or "our": "when each person can stop working". Headings say "the household".
+
+The product's name is "Are We There Yet?", question mark included. It's a title only, as on the browser tab and the start page. In a sentence the planner calls itself "the planner", or the sentence has no subject.
 
 ## Help text
 

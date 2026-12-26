@@ -22,6 +22,13 @@ test("the server sends the CSP and caching headers", async ({ page }) => {
   });
 });
 
+test("the server sends the favicon", async ({ page }) => {
+  await page.goto("/");
+  const href = await page.locator('link[rel="icon"]').getAttribute("href");
+  const favicon = await page.request.get(href ?? "");
+  expect(favicon.headers()["content-type"]).toBe("image/svg+xml");
+});
+
 test("the server asks search engines to leave the page out", async ({
   page,
 }) => {

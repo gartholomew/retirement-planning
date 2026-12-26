@@ -18,7 +18,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("heading", {
           level: 1,
-          name: "When can each of us stop working, and how much can we spend?",
+          name: "Are We There Yet?",
         }),
       ).toBeVisible();
       expect(await loadedFontFamilies(page)).toEqual([

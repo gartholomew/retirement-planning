@@ -11,9 +11,10 @@ import {
   type StoredPlan,
   type StoredPlanAction,
 } from "@/storedPlan";
-import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
 import { DialogDrawer } from "@/ui/DialogDrawer";
+import { HeaderButtons } from "@/ui/HeaderButtons";
 import { LeversPanel } from "@/ui/LeversPanel";
+import { productName } from "@/ui/productName";
 import { ProjectionPanel } from "@/ui/ProjectionPanel";
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { ScenarioTabs } from "@/ui/ScenarioTabs";
@@ -61,7 +62,7 @@ export function Workspace({
       <Box component="header" sx={{ borderBottom: 1, borderColor: "divider" }}>
         {/* Each page needs a level-one heading. The workspace has no title on screen. */}
         <Typography component="h1" sx={visuallyHidden}>
-          Retirement planner
+          {productName}
         </Typography>
         {isExample ? (
           <Alert severity="info" square>
@@ -89,7 +90,7 @@ export function Workspace({
               onClick={openSharePanel}
             />
           )}
-          <ColorSchemeMenu />
+          <HeaderButtons />
         </Box>
       </Box>
       <Box
