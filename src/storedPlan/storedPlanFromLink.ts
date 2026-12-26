@@ -15,7 +15,7 @@ export function openStoredPlanFromLink(
 ): Exclude<StoredPlanCopy, { status: "none" }> {
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   // The last share is built before the upgrades, so they upgrade both the plan and the plan as last shared. The stored
-  // plan they upgrade has no balances last updated, first unshared change or passphrase key yet.
+  // plan they upgrade has no latest change, balances last updated, first unshared change or passphrase key yet.
   const upgraded = upgradedStoredPlan.safeParse(
     upgrade(
       { schemaVersion, plan, lastShare: { at: sharedAt, plan } },
@@ -23,9 +23,12 @@ export function openStoredPlanFromLink(
     ),
   );
   if (!upgraded.success) return { status: "refused" };
-  // A link carries no balances last updated, so every balance counts as updated in the month of the link's balance date.
   return openStoredPlan({
     ...upgraded.data,
+    // A link carries no time for its plan's latest change, which was made before the link.
+    latestChangeAt: sharedAt,
+    // A link carries no balances last updated, so every balance counts as updated in the month of the link's balance
+    // date.
     balancesLastUpdated: markBalancesUpdatedAtBalanceDate(
       upgraded.data.plan.householdProfile,
     ),

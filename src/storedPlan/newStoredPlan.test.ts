@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { newScenario } from "@/engine";
 import {
   exampleProfileWith,
@@ -10,6 +10,10 @@ import { StoredPlanStore } from "@/storedPlan/storedPlanStore";
 const balanceDate = { year: 2026, month: 11 };
 
 describe("a new stored plan", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test.each([
     ["without a mortgage", null],
     ["with a mortgage", fcacExampleMortgage],
@@ -53,5 +57,16 @@ describe("a new stored plan", () => {
         },
       ],
     });
+  });
+
+  test("counts as last changed when it's started", () => {
+    const startedAt = Date.UTC(2026, 10, 3);
+    vi.useFakeTimers({ now: startedAt });
+    const store = new StoredPlanStore(memoryStorage());
+    store.startStoredPlan(exampleProfileWith({ balanceDate }));
+    expect(store.storedPlanCopy).toHaveProperty(
+      "storedPlan.latestChangeAt",
+      startedAt,
+    );
   });
 });

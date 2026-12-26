@@ -10,6 +10,7 @@ import {
   applySharingAction,
   type SharingAction,
 } from "@/storedPlan/sharingAction";
+import { holdsSameData } from "@/storedPlan/holdsSameData";
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 import { updateFirstUnsharedChangeAt } from "@/storedPlan/unsharedChanges";
@@ -27,8 +28,14 @@ export function applyStoredPlanAction(
   action: StoredPlanAction,
   changedAt: number,
 ): StoredPlan {
+  const storedPlanAfterAction = storedPlanAfter(storedPlan, action);
+  const withLatestChange = updateLatestChangeAt(
+    storedPlan,
+    storedPlanAfterAction,
+    changedAt,
+  );
   const changedStoredPlan = updateFirstUnsharedChangeAt(
-    storedPlanAfter(storedPlan, action),
+    withLatestChange,
     changedAt,
   );
   const { refusals } = storedPlanCheck(changedStoredPlan);
@@ -59,4 +66,15 @@ function storedPlanAfter(
     case "planShared":
       return applySharingAction(storedPlan, action);
   }
+}
+
+/** The stored plan after an action, with the latest change timed at `changedAt` if the action changed the plan. */
+function updateLatestChangeAt(
+  storedPlanBefore: StoredPlan,
+  storedPlanAfterAction: StoredPlan,
+  changedAt: number,
+): StoredPlan {
+  return holdsSameData(storedPlanBefore.plan, storedPlanAfterAction.plan)
+    ? storedPlanAfterAction
+    : { ...storedPlanAfterAction, latestChangeAt: changedAt };
 }
