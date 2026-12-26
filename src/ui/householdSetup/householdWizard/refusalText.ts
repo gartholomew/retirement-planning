@@ -1,68 +1,7 @@
-import {
-  eachPartner,
-  householdDraftCheck,
-  type FieldPath,
-  type HouseholdDraft,
-  type HouseholdDraftRefusalReason,
-  type Partner,
-  type PersonDraft,
-  type RequiredField,
-  type YearMonth,
-} from "@/engine";
-
-/** A value the household profile can't take yet. */
-export interface FieldRefusal {
-  text: string;
-  /** A missing field is marked only once "Next" is pressed. Any other refusal is marked as it's typed. */
-  isMissing: boolean;
-}
-
-/**
- * The household draft before any step: every field blank, including those no step asks for yet. Only years abroad starts
- * filled in, at 0, since most people have none.
- */
-export const blankDraft: HouseholdDraft = {
-  people: eachPartner(() => ({
-    name: "",
-    born: null,
-    retired: false,
-    pay: null,
-    cppEarningsTable: "",
-    yearsAbroad: 0,
-    rrsp: { balance: null, roomLeft: null },
-    tfsa: { balance: null, roomLeft: null },
-    nonRegistered: { balance: null, bookValue: null },
-    employerShares: null,
-  })),
-  spendingWhileWorking: null,
-  mortgage: null,
-};
-
-/** Each field refused, keyed by its path in the household draft, such as `people.first.born`. */
-export const refusalsOf = (
-  draft: HouseholdDraft,
-  balanceDate: YearMonth,
-): Map<FieldPath<HouseholdDraft>, FieldRefusal> =>
-  new Map(
-    householdDraftCheck(draft, balanceDate).refusals.map(({ path, reason }) => [
-      path,
-      { text: refusalText(reason), isMissing: reason.kind === "missing" },
-    ]),
-  );
-
-/** A person's field's path in the household draft, such as `people.first.born`. */
-export const personPath = (
-  partner: Partner,
-  field: FieldPath<PersonDraft>,
-): FieldPath<HouseholdDraft> => `people.${partner}.${field}`;
-
-/** A person's first name or nickname, or which person they are until it's entered. */
-export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
-  people[partner].name.trim() ||
-  (partner === "first" ? "First person" : "Second person");
+import type { HouseholdDraftRefusalReason, RequiredField } from "@/engine";
 
 /** The planner's words for why it refuses a value in the household profile. */
-function refusalText(reason: HouseholdDraftRefusalReason): string {
+export function refusalText(reason: HouseholdDraftRefusalReason): string {
   switch (reason.kind) {
     case "notANumber":
       return "Enter a number";

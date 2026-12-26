@@ -12,36 +12,43 @@ import {
   type YearMonth,
 } from "@/engine";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
-import { blankDraft, refusalsOf } from "@/ui/householdSteps/householdDraft";
-import { ReviewStep } from "@/ui/householdSteps/ReviewStep";
-import { fieldsOf, topics } from "@/ui/householdSteps/topics";
+import { blankDraft } from "@/ui/householdSetup/householdDraft";
+import { ReviewStep } from "@/ui/householdSetup/ReviewStep";
+import {
+  householdWizard,
+  householdSetupTopics,
+  type HouseholdWizardProgress,
+} from "@/ui/householdSetup/householdWizard";
+import { topicContents } from "@/ui/householdSetup/topicContents";
 
 /**
  * Setting up the household: one topic per step, both people side by side, then "Review". "Next" checks the step and
  * won't continue until it passes.
  */
-export function HouseholdSteps({
+export function HouseholdSetup({
   onFinish,
 }: {
   onFinish: (householdProfile: HouseholdProfile) => void;
 }) {
   const [balanceDate, setBalanceDate] = useState(clockMonth);
   const [draft, setDraft] = useState(blankDraft);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [missingMarked, setMissingMarked] = useState(false);
-  const refusals = refusalsOf(draft, balanceDate);
-  const topic = topics[currentStep];
-  const titles = [...topics.map(({ title }) => title), "Review"];
+  const [progress, setProgress] = useState<HouseholdWizardProgress>({
+    currentStep: 0,
+    missingFieldsMarked: false,
+  });
+  const { refusals } = householdDraftCheck(draft, balanceDate);
+  const wizard = householdWizard(progress, householdSetupTopics, refusals);
+  const { currentStep } = progress;
+  const topicContent =
+    wizard.currentTopic && topicContents[wizard.currentTopic];
+  const titles = [...householdSetupTopics, "Review"];
 
   const goTo = (step: number) => {
-    setMissingMarked(false);
-    setCurrentStep(step);
+    setProgress(wizard.goTo(step));
   };
   const next = () => {
-    if (topic) {
-      const blocked = fieldsOf(topic).some(({ path }) => refusals.has(path));
-      if (blocked) setMissingMarked(true);
-      else goTo(currentStep + 1);
+    if (wizard.currentTopic) {
+      setProgress(wizard.next());
       return;
     }
     // Setup marks every balance as updated in the month it finishes. If the setup finish month refuses something,
@@ -87,23 +94,19 @@ export function HouseholdSteps({
             next();
           }}
         >
-          {topic ? (
-            <topic.Form
+          {topicContent ? (
+            <topicContent.Form
               draft={draft}
               balanceDate={balanceDate}
               onDraftChange={setDraft}
-              refusalAt={(path) => {
-                const refusal = refusals.get(path);
-                return refusal && (!refusal.isMissing || missingMarked)
-                  ? refusal.text
-                  : undefined;
-              }}
+              refusalAt={wizard.refusalAt}
             />
           ) : (
             <ReviewStep
+              topics={householdSetupTopics}
               draft={draft}
               balanceDate={balanceDate}
-              refusals={refusals}
+              refusalsIn={wizard.refusalsIn}
               onChangeStep={goTo}
             />
           )}
@@ -121,11 +124,11 @@ export function HouseholdSteps({
                 Back
               </Button>
             )}
-            {topic?.isSkippable?.(draft) && (
+            {topicContent?.isSkippable?.(draft) && (
               <Button type="submit">Skip for now</Button>
             )}
             <Button type="submit" variant="contained">
-              {topic ? "Next" : "Open the workspace"}
+              {wizard.currentTopic ? "Next" : "Open the workspace"}
             </Button>
           </Stack>
         </form>

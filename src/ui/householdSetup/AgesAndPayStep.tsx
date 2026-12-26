@@ -8,8 +8,8 @@ import { dollarFormat } from "@/ui/dollarFormat";
 import {
   PersonGroups,
   type PersonFieldsProps,
-} from "@/ui/householdSteps/PersonGroups";
-import type { StepProps } from "@/ui/householdSteps/topics";
+} from "@/ui/householdSetup/PersonGroups";
+import type { StepProps } from "@/ui/householdSetup/topicContents";
 import { MonthField } from "@/ui/MonthField";
 import { NumberField } from "@/ui/NumberField";
 

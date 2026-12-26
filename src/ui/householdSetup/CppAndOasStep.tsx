@@ -1,10 +1,10 @@
 import Link from "@mui/material/Link";
-import { EarningsTableField } from "@/ui/householdSteps/EarningsTableField";
+import { EarningsTableField } from "@/ui/householdSetup/EarningsTableField";
 import {
   PersonGroups,
   type PersonFieldsProps,
-} from "@/ui/householdSteps/PersonGroups";
-import type { StepProps } from "@/ui/householdSteps/topics";
+} from "@/ui/householdSetup/PersonGroups";
+import type { StepProps } from "@/ui/householdSetup/topicContents";
 import { NumberField } from "@/ui/NumberField";
 
 /** What each person's CPP and OAS pensions are worked out from. */
