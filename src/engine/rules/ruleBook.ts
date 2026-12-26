@@ -10,7 +10,16 @@ import {
   mpeaIn,
   type CppFigures,
 } from "@/engine/rules/cpp";
-import { federalIndexationFactors } from "@/engine/rules/indexationFactors";
+import {
+  bcIndexationFactors,
+  federalIndexationFactors,
+} from "@/engine/rules/indexationFactors";
+import {
+  bcTaxFiguresIn,
+  federalTaxFiguresIn,
+  type BcTaxFigures,
+  type FederalTaxFigures,
+} from "@/engine/rules/tax";
 import {
   lastPublishedTaxYearOf,
   type Inflation,
@@ -30,6 +39,12 @@ export interface RuleBook {
   // adds each year's TFSA dollar limit to TFSA room.
   /** The most a year adds to TFSA room, not counting the year before's withdrawals, for any year from 2009. */
   tfsaDollarLimitIn(year: number): number;
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: only tests read these; the projection
+  // works out each person's tax from them.
+  /** The figures federal tax is worked out from, for any year from 2026. */
+  federalTaxFiguresIn(year: number): FederalTaxFigures;
+  /** The figures BC tax is worked out from, for any year from 2026. */
+  bcTaxFiguresIn(year: number): BcTaxFigures;
 }
 
 export const ruleBook = (
@@ -43,6 +58,10 @@ export const ruleBook = (
   mpeaIn: (year) => mpeaIn(year, indexationAssumptions.wageGrowth),
   tfsaDollarLimitIn: (year) =>
     tfsaDollarLimitIn(year, indexationAssumptions.inflation),
+  federalTaxFiguresIn: (year) =>
+    federalTaxFiguresIn(year, indexationAssumptions.inflation),
+  bcTaxFiguresIn: (year) =>
+    bcTaxFiguresIn(year, indexationAssumptions.inflation),
 });
 
 /**
@@ -57,6 +76,7 @@ export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOfAccountFigures,
   lastPublishedTaxYearOfCppFigures,
   lastPublishedTaxYearOf(federalIndexationFactors),
+  lastPublishedTaxYearOf(bcIndexationFactors),
 );
 
 /** The yearly figures for one tax year. */

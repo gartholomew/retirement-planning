@@ -25,8 +25,7 @@ export const tfsaDollarLimits: PublishedYearlyFigures<number> = new Map([
 export const tfsaDollarLimitFromRuleIn = (year: number, inflation: Inflation) =>
   roundHalfUp(
     priceIndexedAmountIn(year, {
-      baseAmount: 5_000,
-      baseYear: 2009,
+      baseAmount: { amount: 5_000, year: 2009 },
       indexationFactors: federalIndexationFactors,
       inflation,
     }),

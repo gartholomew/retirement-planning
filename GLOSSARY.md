@@ -362,6 +362,34 @@ _Avoid_: RRIF rate, withdrawal rate
 
 ### Tax
 
+**Net income**:
+A person's income for a year as the tax return counts it, with half of any capital gain. It decides how much of a shrinking credit a person keeps.
+_Avoid_: Take-home pay, after-tax income
+
+**Taxable income**:
+A person's net income less the return's last deductions, such as the lifetime capital gains exemption. The tax brackets apply to it.
+_Avoid_: Assessable income
+
+**Capital gains inclusion rate**:
+The share of a capital gain that counts as income: half.
+_Avoid_: Taxable portion
+
+**Tax bracket**:
+A slice of taxable income taxed at one rate. Its threshold is the taxable income it starts above.
+_Avoid_: Tax band, tax tier
+
+**Credit rate**:
+What each dollar of a credit's amount takes off a person's tax: the lowest tax bracket's rate.
+_Avoid_: Appropriate percentage
+
+**Basic personal amount**:
+The credit amount everyone gets, which leaves about that much of their income untaxed. The federal one falls from a maximum to a minimum as net income passes through the fourth tax bracket.
+_Avoid_: Personal exemption, tax-free amount
+
+**BC tax reduction credit**:
+A credit that takes a set number of dollars off BC tax for a person with a low net income, and shrinks to nothing as net income rises.
+_Avoid_: Low-income credit
+
 **OAS recovery tax**:
 The tax that takes back part or all of a person's OAS pension when their net income for the year is above a set threshold.
 _Avoid_: OAS clawback, clawback
