@@ -18,5 +18,8 @@ dist/
 playwright-report/
 test-results/
 
+# Copies of the code that `npm run mutate` breaks, removed when it ends
+.stryker-tmp/
+
 # The ID of the image this checkout built last, which `npm run serve` runs
 .image-id

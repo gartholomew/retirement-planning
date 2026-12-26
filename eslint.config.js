@@ -84,8 +84,13 @@ if (engineModulesMissingFromImportOrder.length > 0)
 
 export default defineConfig([
   // Agent worktrees are other checkouts nested inside the main one. The Playwright MCP's folder holds throwaway
-  // scripts and screenshots.
-  globalIgnores(["dist", ".claude/worktrees", ".playwright-mcp"]),
+  // scripts and screenshots, and Stryker's holds copies of the code while `npm run mutate` runs.
+  globalIgnores([
+    "dist",
+    ".claude/worktrees",
+    ".playwright-mcp",
+    ".stryker-tmp",
+  ]),
   {
     extends: [
       js.configs.recommended,
@@ -143,8 +148,8 @@ export default defineConfig([
     },
   },
   {
-    // No tsconfig includes this file, so type-aware rules can't run on it.
-    files: ["eslint.config.js"],
+    // No tsconfig includes these files, so type-aware rules can't run on them.
+    files: ["eslint.config.js", "stryker.config.js"],
     extends: [tseslint.configs.disableTypeChecked],
   },
   {

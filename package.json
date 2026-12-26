@@ -14,6 +14,7 @@
     "e2e": "npm run image && npm run e2e:no-build",
     "e2e:no-build": "playwright test",
     "build": "tsc -b && vite build --logLevel warn",
+    "mutate": "sh scripts/mutate.sh",
     "check": "sh scripts/check.sh",
     "check:lint": "exec eslint --max-warnings 0 .",
     "check:no-lint": "prettier --check . && knip && knip --production && npm run build && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
@@ -42,6 +43,8 @@
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
