@@ -10,8 +10,8 @@ trap 'exit 1' HUP INT TERM
 
 failed_gates=
 for gate in check:format check:unused-code build check:tests check:frozen-versions check:scripts; do
-  npm run "$gate" || failed_gates="$failed_gates_gates $gate"
+  npm run "$gate" || failed_gates="$failed_gates $gate"
 done
-wait "$lint_pid" || failed_gates="$failed_gates_gates check:lint"
+wait "$lint_pid" || failed_gates="$failed_gates check:lint"
 cat "$lint_output"
 [ -z "$failed_gates" ] || { echo "Failed:$failed_gates" >&2; exit 1; }
