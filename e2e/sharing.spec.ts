@@ -4,9 +4,11 @@ import {
   expect,
   expectAccessible,
   isPhone,
+  openExampleHousehold,
   openSavedHousehold,
   openLevers,
   setUpHousehold,
+  sliderField,
   test,
 } from "@e2e/fixtures";
 
@@ -110,10 +112,7 @@ test.describe('the "Share the plan" panel', () => {
   });
 
   test("isn't offered for the example household", async ({ page }) => {
-    await page.goto("/");
-    await page
-      .getByRole("button", { name: "Explore the example household" })
-      .click();
+    await openExampleHousehold(page);
     await expect(page.getByRole("tab", { name: "Retire at 65" })).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Not shared yet" }),
@@ -330,7 +329,7 @@ test.describe("the status chip", () => {
   test("counts nothing once a change is undone", async ({ page }) => {
     await openSavedHousehold(page);
     await sharePlan(page);
-    const spending = retirementSpending(page);
+    const spending = sliderField(page, "Retirement spending");
     await openLevers(page);
     await spending.getByRole("button", { name: "Increase" }).click();
     await closeLevers(page);
@@ -381,7 +380,7 @@ test.describe("the status box", () => {
 
     await page.clock.fastForward("48:00:00");
     await openLevers(page);
-    await retirementSpending(page)
+    await sliderField(page, "Retirement spending")
       .getByRole("button", { name: "Increase" })
       .click();
     await closeLevers(page);
@@ -459,7 +458,7 @@ test.describe("the sharing banner", () => {
     // A day later than the share, so the banner's date is the change's.
     await page.clock.fastForward("24:00:00");
     await openLevers(page);
-    await retirementSpending(page)
+    await sliderField(page, "Retirement spending")
       .getByRole("button", { name: "Increase" })
       .click();
     await closeLevers(page);
@@ -523,9 +522,6 @@ async function saveMoreScenarios(page: Page, count: number) {
   }`);
   await page.reload();
 }
-
-const retirementSpending = (page: Page) =>
-  page.getByRole("group", { name: "Retirement spending" });
 
 // Opens the "Share the plan" panel from the status chip, and gives it back.
 async function openSharePanel(page: Page) {

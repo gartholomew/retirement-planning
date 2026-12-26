@@ -1,13 +1,15 @@
-import { expect, expectAccessible, test } from "@e2e/fixtures";
+import {
+  expect,
+  expectAccessible,
+  openExampleHousehold,
+  test,
+} from "@e2e/fixtures";
 
 test.describe("the audit view, for the example household,", () => {
   test("shows future dollars until switched to today's dollars", async ({
     page,
   }) => {
-    await page.goto("/");
-    await page
-      .getByRole("button", { name: "Explore the example household" })
-      .click();
+    await openExampleHousehold(page);
     await page.getByRole("button", { name: "Year by year" }).click();
     const auditView = page.getByRole("dialog", { name: "Year by year" });
     await expect(

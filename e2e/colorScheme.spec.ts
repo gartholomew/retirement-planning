@@ -1,4 +1,9 @@
-import { expect, expectAccessible, test } from "@e2e/fixtures";
+import {
+  expect,
+  expectAccessible,
+  openExampleHousehold,
+  test,
+} from "@e2e/fixtures";
 
 for (const colorScheme of ["light", "dark"] as const) {
   test.describe(`the colour scheme, with the system in ${colorScheme} mode,`, () => {
@@ -13,9 +18,8 @@ for (const colorScheme of ["light", "dark"] as const) {
         "background-color",
         pageColours[colorScheme],
       );
-      await page
-        .getByRole("button", { name: "Explore the example household" })
-        .click();
+      // Loads the start screen a second time, which changes nothing here: no colour scheme is chosen yet.
+      await openExampleHousehold(page);
 
       await page.getByRole("button", { name: "Colour scheme" }).click();
       await expect(

@@ -1,10 +1,13 @@
 import type { Page } from "@playwright/test";
 import {
+  chooseFromScenarioTabMenu,
   expect,
   expectAccessible,
   openLevers,
   openSavedHousehold,
+  scenarioNameField,
   setUpHousehold,
+  sliderField,
   test,
 } from "@e2e/fixtures";
 
@@ -13,18 +16,22 @@ test.describe("a tab opened earlier", () => {
     await openSavedHousehold(page);
     const otherTab = await openAnotherTab(page);
     await openLevers(otherTab);
-    await retirementSpending(otherTab).fill("72000");
+    await sliderFieldTextBox(otherTab, "Retirement spending").fill("72000");
 
     await openLevers(page);
-    await expect(retirementSpending(page)).toHaveValue("$72,000");
-    await inflation(page).fill("3");
+    await expect(sliderFieldTextBox(page, "Retirement spending")).toHaveValue(
+      "$72,000",
+    );
+    await sliderFieldTextBox(page, "Inflation").fill("3");
     await expectAccessible(page);
 
     for (const tab of [page, otherTab]) {
       await tab.reload();
       await openLevers(tab);
-      await expect(retirementSpending(tab)).toHaveValue("$72,000");
-      await expect(inflation(tab)).toHaveValue("3%");
+      await expect(sliderFieldTextBox(tab, "Retirement spending")).toHaveValue(
+        "$72,000",
+      );
+      await expect(sliderFieldTextBox(tab, "Inflation")).toHaveValue("3%");
     }
   });
 
@@ -33,15 +40,17 @@ test.describe("a tab opened earlier", () => {
   }) => {
     await openSavedHousehold(page);
     await openLevers(page);
-    await retirementSpending(page).fill("");
+    await sliderFieldTextBox(page, "Retirement spending").fill("");
     // The field keeps what's typed in it until it loses the focus.
-    await retirementSpending(page).blur();
+    await sliderFieldTextBox(page, "Retirement spending").blur();
     await expect(page.getByText("Enter a number")).toBeVisible();
 
     const otherTab = await openAnotherTab(page);
     await openLevers(otherTab);
-    await retirementSpending(otherTab).fill("72000");
-    await expect(retirementSpending(page)).toHaveValue("$72,000");
+    await sliderFieldTextBox(otherTab, "Retirement spending").fill("72000");
+    await expect(sliderFieldTextBox(page, "Retirement spending")).toHaveValue(
+      "$72,000",
+    );
     await expect(page.getByText("Enter a number")).toBeHidden();
   });
 
@@ -50,31 +59,31 @@ test.describe("a tab opened earlier", () => {
   }) => {
     await openSavedHousehold(page);
     await page.getByRole("button", { name: "New scenario" }).click();
-    await expect(nameField(page)).toHaveValue("Scenario 2");
+    await expect(scenarioNameField(page)).toHaveValue("Scenario 2");
 
     await deleteScenario(await openAnotherTab(page), "Scenario 2");
-    await expect(nameField(page)).toBeHidden();
+    await expect(scenarioNameField(page)).toBeHidden();
     await expect(page.getByRole("tab")).toHaveText(["Scenario 1"]);
   });
 
   test("shows another tab's rename in an open name field", async ({ page }) => {
     await openSavedHousehold(page);
     await page.getByRole("button", { name: "New scenario" }).click();
-    await expect(nameField(page)).toHaveValue("Scenario 2");
+    await expect(scenarioNameField(page)).toHaveValue("Scenario 2");
 
     const otherTab = await openAnotherTab(page);
-    await chooseFromTabMenu(otherTab, "Scenario 2", "Rename");
-    await nameField(otherTab).fill("Retire early");
-    await nameField(otherTab).press("Enter");
-    await expect(nameField(page)).toHaveValue("Retire early");
+    await chooseFromScenarioTabMenu(otherTab, "Scenario 2", "Rename");
+    await scenarioNameField(otherTab).fill("Retire early");
+    await scenarioNameField(otherTab).press("Enter");
+    await expect(scenarioNameField(page)).toHaveValue("Retire early");
   });
 
   test("forgets a deletion it was asking about once another tab leaves only that scenario", async ({
     page,
   }) => {
     await openSavedHousehold(page);
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Delete…");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
@@ -139,30 +148,10 @@ async function openAnotherTab(page: Page) {
   return otherTab;
 }
 
-const retirementSpending = (page: Page) =>
-  page.getByRole("group", { name: "Retirement spending" }).getByRole("textbox");
-
-const inflation = (page: Page) =>
-  page
-    .getByRole("group", { name: "Inflation", exact: true })
-    .getByRole("textbox");
-
-const nameField = (page: Page) =>
-  page.getByRole("textbox", { name: "Scenario name" });
-
-// Opens the menu from the keyboard, which works only on the selected tab, so it selects the tab first.
-async function chooseFromTabMenu(
-  page: Page,
-  scenarioName: string,
-  menuItem: string,
-) {
-  const tab = page.getByRole("tab", { name: scenarioName, exact: true });
-  if ((await tab.getAttribute("aria-selected")) !== "true") await tab.click();
-  await tab.press("Enter");
-  await page.getByRole("menuitem", { name: menuItem }).click();
-}
+const sliderFieldTextBox = (page: Page, label: string) =>
+  sliderField(page, label).getByRole("textbox");
 
 async function deleteScenario(page: Page, scenarioName: string) {
-  await chooseFromTabMenu(page, scenarioName, "Delete…");
+  await chooseFromScenarioTabMenu(page, scenarioName, "Delete…");
   await page.getByRole("button", { name: "Delete" }).click();
 }
