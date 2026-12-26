@@ -34,13 +34,6 @@ import type { SavedScenario } from "@/storedPlan";
 import { dollarFormat, dollars } from "@/ui/dollarFormat";
 import { SliderField } from "@/ui/SliderField";
 
-interface LeversPanelProps {
-  householdProfile: HouseholdProfile;
-  scenario: SavedScenario;
-  /** Called with the whole changed scenario, for each change the planner takes. */
-  onScenarioChange: (scenario: SavedScenario) => void;
-}
-
 /** The levers and assumptions of the scenario on screen. */
 export function LeversPanel(props: LeversPanelProps) {
   return (
@@ -82,6 +75,13 @@ export function LeversPanel(props: LeversPanelProps) {
       <AssumptionsGroup {...props} />
     </Stack>
   );
+}
+
+interface LeversPanelProps {
+  householdProfile: HouseholdProfile;
+  scenario: SavedScenario;
+  /** Called with the whole changed scenario, for each change the planner takes. */
+  onScenarioChange: (scenario: SavedScenario) => void;
 }
 
 /** Every assumption: each rate and share with its default and source, and each person's death age. */
