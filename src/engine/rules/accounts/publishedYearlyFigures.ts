@@ -1,22 +1,4 @@
-/** The yearly figures of one kind, such as the RRSP dollar limits, for each tax year they're published for. */
-export type PublishedYearlyFigures<T> = ReadonlyMap<number, T>;
-
-export function lastPublishedTaxYearOf(
-  publishedYearlyFigures: PublishedYearlyFigures<unknown>,
-) {
-  return Math.max(...publishedYearlyFigures.keys());
-}
-
-/** The yearly figure published for `year`. It throws for a year with none. */
-export function publishedYearlyFigureIn<T>(
-  publishedYearlyFigures: PublishedYearlyFigures<T>,
-  year: number,
-): T {
-  const yearlyFigure = publishedYearlyFigures.get(year);
-  if (yearlyFigure === undefined)
-    throw new RangeError(`No yearly figure is published for ${String(year)}`);
-  return yearlyFigure;
-}
+import type { PublishedYearlyFigures } from "@/engine/rules/yearlyFigures";
 
 /** Each tax year's RRSP dollar limit: the money purchase limit for the year before. */
 export const rrspDollarLimits: PublishedYearlyFigures<number> = new Map([
