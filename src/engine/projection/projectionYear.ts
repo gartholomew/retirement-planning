@@ -9,6 +9,7 @@ import {
   type RoomByAccount,
 } from "@/engine/projection/contributionRoom";
 import { careerPay } from "@/engine/projection/person";
+import { rrifMinimumShareIn } from "@/engine/projection/rrif";
 import { ruleBook, type RuleBook } from "@/engine/rules";
 import {
   deathsOf,
@@ -19,7 +20,8 @@ import {
 
 /**
  * What a projection year is like before any money moves: who is in their career job, how prices, wages and investments
- * grow, and the room the year adds.
+ * grow, the room the year adds, and the least each RRIF
+ * must pay.
  */
 export interface ProjectionYear {
   year: number;
@@ -38,6 +40,11 @@ export interface ProjectionYear {
    * date's year, whose room left already has it.
    */
   roomAdded: PerPartner<RoomByAccount>;
+  /**
+   * The share of each person's RRIF, as its value starts the projection year, that they must withdraw during the year.
+   * null while it's still an RRSP.
+   */
+  rrifMinimumShare: PerPartner<number | null>;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -67,17 +74,24 @@ function projectionYearIn(
   scenario: Scenario,
   rules: RuleBook,
 ): ProjectionYear {
-  const { balanceDate } = profile;
+  const { balanceDate, people } = profile;
+  const months = projectionYearMonths(balanceDate, year);
+  const retirementDates = retirementDatesOf(scenario);
   return {
     year,
     inCareerJob: inCareerJobIn(year, scenario),
-    retirementStarted: retirementDatesOf(scenario).retirementStartedIn(year),
-    ...growthIn(
-      { year, months: projectionYearMonths(balanceDate, year) },
-      balanceDate,
-      scenario.assumptions,
-    ),
+    retirementStarted: retirementDates.retirementStartedIn(year),
+    ...growthIn({ year, months }, balanceDate, scenario.assumptions),
     roomAdded: roomAddedIn(year, profile, scenario, rules),
+    rrifMinimumShare: eachPartner((partner) =>
+      rrifMinimumShareIn({
+        year,
+        months,
+        born: people[partner].born,
+        retirementYear: retirementDates.yearByPerson[partner],
+        rrifFactor: rules.yearlyFiguresIn(year).rrifFactor,
+      }),
+    ),
   };
 }
 

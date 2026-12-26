@@ -233,6 +233,7 @@ const amountIn = (
 
 const personColumns: Column<PersonYear>[] = [
   { label: "Career pay", amount: ({ pay }) => pay },
+  { label: "RRIF minimum", amount: ({ rrifMinimum }) => rrifMinimum },
 ];
 
 const accountColumns: Column<AccountYear>[] = [

@@ -23,16 +23,29 @@ export interface AccountYears extends PerAccount<AccountYear> {
 }
 
 /** Contributions and withdrawals land halfway through the year, the average for amounts spread evenly through it. */
-export function accountYear(
-  start: number,
-  contributions: number,
-  withdrawals: number,
-  halfYearGrowth: number,
-): AccountYear {
+export function accountYear({
+  start,
+  rrifMinimum,
+  contributions,
+  shortfallWithdrawal,
+  halfYearGrowth,
+}: {
+  start: number;
+  rrifMinimum: number;
+  contributions: number;
+  /** Withdrawn to cover a shortfall, beyond the RRIF minimum. */
+  shortfallWithdrawal: number;
+  halfYearGrowth: number;
+}): AccountYear {
   // Pay is saved at month ends and spending withdrawn at month starts, so this mid-year return runs a little high.
+  // Subtracting the RRIF minimum first leaves an account that pays all it holds at exactly $0.
   const end =
-    (balanceAtMidYear(start, halfYearGrowth) + contributions - withdrawals) *
+    (balanceAtMidYear(start, halfYearGrowth) -
+      rrifMinimum +
+      contributions -
+      shortfallWithdrawal) *
     halfYearGrowth;
+  const withdrawals = rrifMinimum + shortfallWithdrawal;
   return {
     start,
     contributions,

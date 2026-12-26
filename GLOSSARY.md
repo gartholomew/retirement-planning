@@ -172,6 +172,14 @@ _Avoid_: Contribution limit, allowance
 The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
 
+**RRIF conversion**:
+A person's RRSP becoming a RRIF, on 1 January of the year they turn 65 or reach their retirement date, whichever is later, and no later than the year they turn 71. From then on it takes no contributions.
+_Avoid_: Rollover, maturity
+
+**RRIF minimum**:
+The least a person must withdraw from their RRIF in a year: its value at the start of the year times the RRIF factor. There's none in the year of the RRIF conversion.
+_Avoid_: Mandatory withdrawal, minimum payment
+
 **Drawdown strategy**:
 The rule for which accounts fund a year's shortfall, and in what order.
 _Avoid_: Income strategy, withdrawal order, decumulation plan

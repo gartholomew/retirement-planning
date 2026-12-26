@@ -1,11 +1,18 @@
 import { ageReachedIn } from "@/engine/dates";
-import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
+import {
+  exampleHouseholdProfile,
+  exampleScenario,
+} from "@/engine/exampleHousehold";
 import {
   eachPartner,
   householdDraftCheck,
   type HouseholdProfile,
 } from "@/engine/householdProfile";
-import { newScenario, type Scenario } from "@/engine/scenario";
+import {
+  newScenario,
+  scenarioRefusals,
+  type Scenario,
+} from "@/engine/scenario";
 
 // Test helpers. A test names every fact its expectations depend on, by value or by a name such as `bothRetired`. The
 // example household's profile, and the new scenario for the profile a test builds, fill in the rest. The example
@@ -97,31 +104,54 @@ export const fcacExampleMortgage: NonNullable<HouseholdProfile["mortgage"]> = {
 validProfileWith({ mortgage: fcacExampleMortgage });
 
 /**
- * Fictional households at the edges the engine handles, for the tests of what holds in every household. Each
- * passes validation, so an invalid one fails at import.
+ * Fictional households at the edges the engine handles, each with a scenario, for the tests of what holds in every
+ * household. Each passes validation, so an invalid one fails at import.
  */
 export const testHouseholds = {
-  "the example household": validProfileWith(),
-  "a large age gap": validProfileWith({
+  "the example household": validHousehold(validProfileWith(), exampleScenario),
+  "a large age gap": testHouseholdWith({
     people: {
       first: { born: { year: 1960, month: 5 }, retired: false },
       second: { born: { year: 1990, month: 1 } },
     },
   }),
+  "both retiring before 60": testHouseholdWith(
+    {
+      people: {
+        first: { born: { year: 1985, month: 3 }, retired: false },
+        second: { born: { year: 1987, month: 8 }, retired: false },
+      },
+    },
+    {
+      levers: {
+        people: {
+          // They retire at 55 and 57.
+          first: { plannedRetirementYear: 2040 },
+          second: { plannedRetirementYear: 2044 },
+        },
+      },
+    },
+  ),
   // Reaches 69 in the balance date's year, the oldest someone still working can be.
-  "a partner working at 69": validProfileWith({
+  "a partner working at 69": testHouseholdWith({
     balanceDate: { year: 2026, month: 9 },
     people: { first: { born: { year: 1957, month: 12 }, retired: false } },
   }),
-  "an already-retired partner": validProfileWith({
+  "an already-retired partner": testHouseholdWith({
     people: { first: { retired: true } },
   }),
-  "both retired": validProfileWith(bothRetired),
-  "no mortgage": validProfileWith({ mortgage: null }),
-  "no employer shares": validProfileWith({
+  "both retired": testHouseholdWith(bothRetired),
+  "both retired with a RRIF": testHouseholdWith({
+    people: {
+      first: { born: { year: 1950, month: 4 }, retired: true },
+      second: { born: { year: 1953, month: 11 }, retired: true },
+    },
+  }),
+  "no mortgage": testHouseholdWith({ mortgage: null }),
+  "no employer shares": testHouseholdWith({
     people: { first: { employerShares: null } },
   }),
-  "a December balance date": validProfileWith({
+  "a December balance date": testHouseholdWith({
     balanceDate: { year: 2026, month: 12 },
   }),
 };
@@ -152,6 +182,23 @@ function validProfileWith(...facts: DeepPartial<HouseholdProfile>[]) {
       `The household profile has refusals: ${JSON.stringify(refusals)}`,
     );
   return profile;
+}
+
+/** The example household with these facts, and its new scenario with these. Both must pass validation. */
+function testHouseholdWith(
+  profileFacts: DeepPartial<HouseholdProfile>,
+  scenarioFacts: DeepPartial<Scenario> = {},
+) {
+  const profile = validProfileWith(profileFacts);
+  return validHousehold(profile, newScenarioWith(profile, scenarioFacts));
+}
+
+/** A household profile and a scenario for it, which must pass validation. */
+function validHousehold(profile: HouseholdProfile, scenario: Scenario) {
+  const refusals = scenarioRefusals(profile, scenario);
+  if (refusals.length > 0)
+    throw new Error(`The scenario has refusals: ${JSON.stringify(refusals)}`);
+  return { profile, scenario };
 }
 
 // Function declarations, so the test households can use them as the file loads.
