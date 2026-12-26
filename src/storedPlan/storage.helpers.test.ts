@@ -13,3 +13,12 @@ export function storageHolding(text: string | null) {
     },
   };
 }
+
+/** One fictional stored plan for each schema version, by its file's path. */
+export const storedPlanFixtures = import.meta.glob<{
+  schemaVersion: number;
+  plan: unknown;
+}>("/src/storedPlan/versions/*/fixture.json", {
+  eager: true,
+  import: "default",
+});

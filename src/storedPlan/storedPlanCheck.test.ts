@@ -133,6 +133,7 @@ describe("the plan as last shared", () => {
             savedScenarioWith({ id: "a" }),
           ],
         },
+        firstUnsharedChangeAt: null,
       },
     });
     expect(storedPlanCheck(storedPlan)).toEqual({

@@ -15,7 +15,7 @@ export function openStoredPlanFromLink(
 ): Exclude<StoredPlanCopy, { status: "none" }> {
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   // The last share is built before the upgrades, so they upgrade both the plan and the plan as last shared. The stored
-  // plan they upgrade has no balances last updated or passphrase key yet.
+  // plan they upgrade has no balances last updated, first unshared change or passphrase key yet.
   const upgraded = upgradedStoredPlan.safeParse(
     upgrade(
       { schemaVersion, plan, lastShare: { at: sharedAt, plan } },
@@ -30,7 +30,7 @@ export function openStoredPlanFromLink(
       upgraded.data.plan.householdProfile,
     ),
     // The plan is exactly the plan as last shared.
-    firstUnsharedChangeAt: null,
+    lastShare: { ...upgraded.data.lastShare, firstUnsharedChangeAt: null },
     passphraseKey,
   });
 }
@@ -45,7 +45,8 @@ export interface PlanLinkContents {
   plan: unknown;
 }
 
-// Only the household profile is read before the load boundary checks the whole stored plan.
+// Only the household profile and the last share are read before the load boundary checks the whole stored plan.
 const upgradedStoredPlan = z.looseObject({
   plan: z.looseObject({ householdProfile: householdProfileSchema }),
+  lastShare: z.looseObject({}),
 });

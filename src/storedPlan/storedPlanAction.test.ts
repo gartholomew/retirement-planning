@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { exampleScenario } from "@/engine";
 import { withFacts } from "@/engine/exampleHousehold.helpers.test";
 import {
+  examplePassphraseKey,
   exampleStoredPlanWith,
   savedScenarioWith,
 } from "@/storedPlan/exampleStoredPlan.helpers.test";
@@ -129,23 +130,23 @@ describe("deleting a scenario", () => {
 
 describe("setting the plan passphrase", () => {
   test("keeps the key derived from it, leaving the rest of the stored plan alone", () => {
-    // "key" and "salt" in base64url.
-    const passphraseKey = { key: "a2V5", salt: "c2FsdA" };
     const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan({ type: "passphraseSet", passphraseKey });
+    store.changeStoredPlan({
+      type: "passphraseSet",
+      passphraseKey: examplePassphraseKey,
+    });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan",
       exampleStoredPlanWith({
         plan: { scenarios: [first, second, third] },
-        passphraseKey,
+        passphraseKey: examplePassphraseKey,
       }),
     );
   });
 
   test("keeps the first key when another tab sets a passphrase too, since links may already be locked with it", () => {
-    // "first" and "second", each with "salt", in base64url.
-    const firstKey = { key: "Zmlyc3Q", salt: "c2FsdA" };
-    const secondKey = { key: "c2Vjb25k", salt: "c2FsdA" };
+    const firstKey = { ...examplePassphraseKey, key: "A".repeat(43) };
+    const secondKey = { ...examplePassphraseKey, key: "B".repeat(43) };
     const store = inMemoryStoreOf(storedPlan);
     store.changeStoredPlan({ type: "passphraseSet", passphraseKey: firstKey });
     store.changeStoredPlan({ type: "passphraseSet", passphraseKey: secondKey });
@@ -162,7 +163,9 @@ describe("a share", () => {
     const store = inMemoryStoreOf(storedPlan);
     store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
     store.changeStoredPlan({ type: "planShared", share });
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan.lastShare", share);
+    expect(store.storedPlanCopy).toMatchObject({
+      storedPlan: { lastShare: share },
+    });
   });
 });
 
@@ -182,13 +185,16 @@ describe("the first unshared change", () => {
   });
   const sharedStoredPlan = exampleStoredPlanWith({
     plan: sharedPlan,
-    lastShare: { at: Date.UTC(2026, 10, 1), plan: sharedPlan },
-    firstUnsharedChangeAt: null,
+    lastShare: {
+      at: Date.UTC(2026, 10, 1),
+      plan: sharedPlan,
+      firstUnsharedChangeAt: null,
+    },
   });
   // The second scenario was renamed at `changedAt`.
   const changedStoredPlan = withFacts(sharedStoredPlan, {
     plan: { scenarios: [first, { ...second, name: "Travel more" }] },
-    firstUnsharedChangeAt: changedAt,
+    lastShare: { firstUnsharedChangeAt: changedAt },
   });
   const renaming = (name: string): StoredPlanAction => ({
     type: "scenarioRenamed",
@@ -200,7 +206,7 @@ describe("the first unshared change", () => {
     const store = inMemoryStoreOf(sharedStoredPlan);
     store.changeStoredPlan(renaming("Travel more"));
     expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
+      "storedPlan.lastShare.firstUnsharedChangeAt",
       changedAt,
     );
   });
@@ -210,7 +216,7 @@ describe("the first unshared change", () => {
     vi.setSystemTime(Date.UTC(2026, 10, 5));
     store.changeStoredPlan({ type: "scenarioDeleted", id: "a" });
     expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
+      "storedPlan.lastShare.firstUnsharedChangeAt",
       changedAt,
     );
   });
@@ -220,7 +226,7 @@ describe("the first unshared change", () => {
     vi.setSystemTime(Date.UTC(2026, 10, 5));
     store.changeStoredPlan(renaming(second.name));
     expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
+      "storedPlan.lastShare.firstUnsharedChangeAt",
       null,
     );
   });
@@ -234,7 +240,7 @@ describe("the first unshared change", () => {
       share: { at: Date.UTC(2026, 10, 8), plan: sharedPlan },
     });
     expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
+      "storedPlan.lastShare.firstUnsharedChangeAt",
       linkSentAt,
     );
   });
@@ -246,23 +252,8 @@ describe("the first unshared change", () => {
     vi.setSystemTime(beforeLastShare);
     store.changeStoredPlan(renaming("Travel most"));
     expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
+      "storedPlan.lastShare.firstUnsharedChangeAt",
       beforeLastShare,
-    );
-  });
-
-  test("isn't recorded before the plan is first shared", () => {
-    const store = inMemoryStoreOf(
-      exampleStoredPlanWith({
-        plan: { scenarios: [first, second] },
-        lastShare: null,
-        firstUnsharedChangeAt: null,
-      }),
-    );
-    store.changeStoredPlan(renaming("Travel more"));
-    expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.firstUnsharedChangeAt",
-      null,
     );
   });
 });

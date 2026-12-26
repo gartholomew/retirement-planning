@@ -22,10 +22,9 @@ export function applySharingAction(
     case "planShared":
       return {
         ...storedPlan,
-        lastShare: action.share,
         // The link carried every change so far, except a change made after the link was made. `applyStoredPlanAction`
         // gives such a change the time of this action.
-        firstUnsharedChangeAt: null,
+        lastShare: { ...action.share, firstUnsharedChangeAt: null },
       };
   }
 }
