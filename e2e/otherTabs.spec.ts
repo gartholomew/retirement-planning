@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
-  chooseFromTabMenu,
+  chooseFromScenarioTabMenu,
   expect,
   expectAccessible,
   openLevers,
@@ -72,7 +72,7 @@ test.describe("a tab opened earlier", () => {
     await expect(scenarioNameField(page)).toHaveValue("Scenario 2");
 
     const otherTab = await openAnotherTab(page);
-    await chooseFromTabMenu(otherTab, "Scenario 2", "Rename");
+    await chooseFromScenarioTabMenu(otherTab, "Scenario 2", "Rename");
     await scenarioNameField(otherTab).fill("Retire early");
     await scenarioNameField(otherTab).press("Enter");
     await expect(scenarioNameField(page)).toHaveValue("Retire early");
@@ -82,8 +82,8 @@ test.describe("a tab opened earlier", () => {
     page,
   }) => {
     await openSavedHousehold(page);
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Delete…");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
@@ -152,6 +152,6 @@ const sliderFieldTextBox = (page: Page, label: string) =>
   sliderField(page, label).getByRole("textbox");
 
 async function deleteScenario(page: Page, scenarioName: string) {
-  await chooseFromTabMenu(page, scenarioName, "Delete…");
+  await chooseFromScenarioTabMenu(page, scenarioName, "Delete…");
   await page.getByRole("button", { name: "Delete" }).click();
 }

@@ -108,9 +108,9 @@ export async function closeLevers(page: Page) {
 export const sliderField = (container: Page | Locator, label: string) =>
   container.getByRole("group", { name: label, exact: true });
 
-// Chooses an item from a scenario tab's menu. Opens the menu from the keyboard, which works only on the selected tab, so
-// it selects the tab first.
-export async function chooseFromTabMenu(
+// Opens the menu from the keyboard, since a click on the tab's arrow has to wait until the tabs stop scrolling. The
+// keyboard opens only the selected tab's menu, so this selects the tab first.
+export async function chooseFromScenarioTabMenu(
   page: Page,
   scenarioName: string,
   menuItem: string,

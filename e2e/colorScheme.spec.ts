@@ -18,6 +18,7 @@ for (const colorScheme of ["light", "dark"] as const) {
         "background-color",
         pageColours[colorScheme],
       );
+      // Loads the start screen a second time, which changes nothing here: no colour scheme is chosen yet.
       await openExampleHousehold(page);
 
       await page.getByRole("button", { name: "Colour scheme" }).click();

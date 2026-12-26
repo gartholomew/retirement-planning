@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
-  chooseFromTabMenu,
+  chooseFromScenarioTabMenu,
   closeLevers,
   expect,
   expectAccessible,
@@ -27,7 +27,7 @@ test.describe("the scenario tabs", () => {
     await openLevers(page);
     await spending.fill("60000");
     await closeLevers(page);
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
     await openLevers(page);
     await expect(spending).toHaveValue("$60,000");
     await spending.fill("72000");
@@ -48,20 +48,20 @@ test.describe("the scenario tabs", () => {
   test("leave a refused value behind when another scenario is selected", async ({
     page,
   }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    const fields = [
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    const clearedFields = [
       sliderField(page, "Retirement spending"),
       sliderField(page, "Investment return"),
     ];
     await openLevers(page);
-    for (const field of fields) {
+    for (const field of clearedFields) {
       await field.getByRole("textbox").fill("");
       await expect(field.getByText("Enter a number")).toBeVisible();
     }
     await closeLevers(page);
     await scenarioTab(page, "Scenario 1").click();
     await openLevers(page);
-    for (const field of fields)
+    for (const field of clearedFields)
       await expect(field.getByText("Enter a number")).toBeHidden();
   });
 
@@ -72,7 +72,7 @@ test.describe("the scenario tabs", () => {
       isPhone(page),
       "On a phone, the levers' bottom sheet unfolds every group each time it opens.",
     );
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
     const assumptions = page.getByRole("button", { name: "Assumptions" });
     await assumptions.click();
     await scenarioTab(page, "Scenario 1").click();
@@ -84,13 +84,13 @@ test.describe("a scenario tab's menu", () => {
   test("opens from the arrow of a tab that isn't selected", async ({
     page,
   }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
     await openTabMenu(page, "Scenario 1");
     await expect(page.getByRole("menu")).toBeVisible();
   });
 
   test("selects the scenario whose arrow opened it", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
     await openTabMenu(page, "Scenario 1");
     await page.keyboard.press("Escape");
     await expect(selectedTab(page)).toHaveText("Scenario 1");
@@ -102,7 +102,7 @@ test.describe("a scenario tab's menu", () => {
   });
 
   test("duplicates the scenario", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
     await expect(page.getByRole("tab")).toHaveText([
       "Scenario 1",
       "Scenario 1 (copy)",
@@ -111,7 +111,7 @@ test.describe("a scenario tab's menu", () => {
   });
 
   test("switches to the scenario's copy", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
     await expect(selectedTab(page)).toHaveText("Scenario 1 (copy)");
     await expect(selectedTab(page)).toBeFocused();
   });
@@ -126,8 +126,8 @@ test.describe("a scenario tab's menu", () => {
   });
 
   test("asks before it deletes the scenario", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Delete…");
     await expect(
       page.getByRole("dialog", { name: 'Delete "Scenario 1"?' }),
     ).toBeVisible();
@@ -137,8 +137,8 @@ test.describe("a scenario tab's menu", () => {
   test("leaves the scenario when its deletion is cancelled", async ({
     page,
   }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Delete…");
     await page.getByRole("button", { name: "Cancel" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("tab")).toHaveText([
@@ -148,15 +148,15 @@ test.describe("a scenario tab's menu", () => {
   });
 
   test("deletes the scenario", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Delete…");
     await page.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByRole("tab")).toHaveText(["Scenario 1 (copy)"]);
   });
 
   test("switches to the scenario after the deleted one", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Delete…");
     await page.getByRole("button", { name: "Delete" }).click();
     await expect(selectedTab(page)).toHaveText("Scenario 1 (copy)");
     await expect(selectedTab(page)).toBeFocused();
@@ -165,8 +165,8 @@ test.describe("a scenario tab's menu", () => {
   test("switches to the scenario before the deleted one when none comes after it", async ({
     page,
   }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Duplicate");
-    await chooseFromTabMenu(page, "Scenario 1 (copy)", "Delete…");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Duplicate");
+    await chooseFromScenarioTabMenu(page, "Scenario 1 (copy)", "Delete…");
     await page.getByRole("button", { name: "Delete" }).click();
     await expect(selectedTab(page)).toHaveText("Scenario 1");
   });
@@ -181,7 +181,7 @@ test.describe("a scenario tab's menu", () => {
 
 test.describe("a scenario's name field", () => {
   test("saves the new name with Enter", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Rename");
     await expect(scenarioNameField(page)).toHaveValue("Scenario 1");
     await expectAccessible(page);
     await scenarioNameField(page).fill("Retire early");
@@ -203,7 +203,7 @@ test.describe("a scenario's name field", () => {
   });
 
   test("keeps the old name with Escape", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Rename");
     // A name no other test types, so Firefox has nothing to suggest. Firefox suggests names that earlier tests saved. While its list of suggestions is open, the first Escape closes only the list.
     await scenarioNameField(page).fill("Work longer");
     await scenarioNameField(page).press("Escape");
@@ -215,7 +215,7 @@ test.describe("a scenario's name field", () => {
   test("stays open when Escape only closes an input method's suggestions", async ({
     page,
   }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Rename");
     await scenarioNameField(page).dispatchEvent("keydown", {
       key: "Escape",
       isComposing: true,
@@ -224,7 +224,7 @@ test.describe("a scenario's name field", () => {
   });
 
   test("stays open when the window loses the focus", async ({ page }) => {
-    await chooseFromTabMenu(page, "Scenario 1", "Rename");
+    await chooseFromScenarioTabMenu(page, "Scenario 1", "Rename");
     // What a browser sends as the window loses the focus. The field is still the page's active element.
     await scenarioNameField(page).dispatchEvent("focusout");
     await expect(scenarioNameField(page)).toBeFocused();
