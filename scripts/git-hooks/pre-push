@@ -1,13 +1,17 @@
 #!/bin/sh
 # Refuse a push that carries a fixup!, squash! or amend! commit, so one never reaches a pull request unsquashed.
+carries_commits=
 while read -r _ local _ _; do
   # A deleted ref's sha is all zeros, and it carries no commits.
-  case $local in *[!0]*) ;; *) continue ;; esac
+  case $local in *[!0]*) carries_commits=yes ;; *) continue ;; esac
   if git log --format=%s "$local" --not --remotes | grep -Eq '^(fixup|squash|amend)! '; then
     echo "Push blocked: fold the fixup! commits in first, with git rebase --autosquash <base>." >&2
     exit 1
   fi
 done
+
+# Git runs this hook even when every branch is already up to date.
+[ -n "$carries_commits" ] || exit 0
 
 # Run the local gates before anything leaves this machine; CI runs them again.
 npm run check
