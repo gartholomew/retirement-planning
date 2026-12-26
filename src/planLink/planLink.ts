@@ -111,7 +111,7 @@ export async function openPlanLink(
 }
 
 /** What opening a plan link finds. */
-type PlanLinkOpenResult =
+export type PlanLinkOpenResult =
   | { status: "opened"; storedPlan: StoredPlan }
   // The link has another salt than this browser's stored passphrase key, and no passphrase was typed for it.
   | { status: "passphraseNeeded" }

@@ -62,6 +62,18 @@ export class StoredPlanStore {
     );
   }
 
+  /**
+   * Keeps the stored plan opened from a plan link, in place of any stored plan here. Throws if the one here is from a
+   * newer version of the planner, which reloading the page would open.
+   */
+  takeStoredPlanFromLink(storedPlan: StoredPlan) {
+    if (this.latestStoredPlanCopy.status === "newer")
+      throw new Error(
+        "Can't take a link's plan: this browser's stored plan is from a newer version",
+      );
+    this.setStoredPlan(storedPlan);
+  }
+
   /** Applies an action to the latest stored plan, as made now. Throws unless a stored plan is open. */
   changeStoredPlan(action: StoredPlanAction) {
     if (this.latestStoredPlanCopy.status !== "opened")

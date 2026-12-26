@@ -7,7 +7,7 @@ import Stack from "@mui/material/Stack";
 import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
 import type { StoredPlanCopy } from "@/storedPlan";
-import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
+import { NarrowPage } from "@/ui/NarrowPage";
 import { productName } from "@/ui/productName";
 import { ReloadButton } from "@/ui/ReloadButton";
 import photo from "@/ui/startScreenPhoto.webp";
@@ -45,18 +45,7 @@ export function StartScreen({
           (theme) => theme.applyStyles("dark", { opacity: 0.045 }),
         ]}
       />
-      <Stack
-        component="header"
-        direction="row"
-        sx={{ justifyContent: "flex-end", p: 1 }}
-      >
-        <GitHubAndColorSchemeButtons />
-      </Stack>
-      <Stack
-        component="main"
-        spacing={3}
-        sx={{ maxWidth: 560, mx: "auto", px: 2, py: 8 }}
-      >
+      <NarrowPage>
         <Typography component="h1" sx={{ typography: { xs: "h4", sm: "h3" } }}>
           {productName}
         </Typography>
@@ -88,7 +77,7 @@ export function StartScreen({
         <HowItWorks />
         <Divider />
         <ResultsNotice />
-      </Stack>
+      </NarrowPage>
     </>
   );
 }
@@ -139,16 +128,13 @@ function HowItWorks() {
 // payments; take that out once the projection makes them.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: says results leave out part-time pay;
 // take that out once the projection counts it.
-// TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: says plan links can't be opened; take
-// that out once they can.
 function ResultsNotice() {
   return (
     <Stack spacing={1} sx={{ color: "text.secondary" }}>
       <Typography>The results are estimates, not financial advice.</Typography>
       <Typography>
         The planner is still being built. Results leave out tax, CPP, OAS,
-        part-time pay and mortgage payments. Setup doesn't ask for savings, and
-        plan links can't be opened.
+        part-time pay and mortgage payments. Setup doesn't ask for savings.
       </Typography>
     </Stack>
   );

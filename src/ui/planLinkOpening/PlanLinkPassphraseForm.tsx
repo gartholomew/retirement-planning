@@ -1,0 +1,66 @@
+import Button from "@mui/material/Button";
+import Stack from "@mui/material/Stack";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { useState } from "react";
+
+/** Asks for the passphrase that opens a plan link. */
+export function PlanLinkPassphraseForm({
+  passphraseWasWrong,
+  opening,
+  onSubmit,
+  onDismiss,
+}: {
+  /** Whether the passphrase submitted last didn't open the link. */
+  passphraseWasWrong: boolean;
+  /** Whether the link is being opened with the submitted passphrase, which can take long enough to notice. */
+  opening: boolean;
+  onSubmit: (passphrase: string) => void;
+  onDismiss: () => void;
+}) {
+  const [passphrase, setPassphrase] = useState("");
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit(passphrase);
+      }}
+    >
+      <Stack spacing={2}>
+        <Typography>
+          This link holds a plan, locked with its passphrase.
+        </Typography>
+        <TextField
+          label="Passphrase"
+          // Lets a password manager fill it in.
+          type="password"
+          autoComplete="current-password"
+          size="small"
+          fullWidth
+          value={passphrase}
+          onChange={(event) => {
+            setPassphrase(event.target.value);
+          }}
+          error={passphraseWasWrong}
+          helperText={
+            passphraseWasWrong
+              ? "That passphrase doesn't open this link, or the link is incomplete."
+              : "The one chosen when the plan was first shared"
+          }
+          slotProps={{ htmlInput: { readOnly: opening } }}
+        />
+        <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
+          <Button onClick={onDismiss}>Not now</Button>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={passphrase === ""}
+            loading={opening}
+          >
+            Open
+          </Button>
+        </Stack>
+      </Stack>
+    </form>
+  );
+}

@@ -7,8 +7,12 @@ import {
   openExampleHousehold,
   openSavedHousehold,
   openLevers,
+  openPanelWithPlanLink,
+  openSharePanel,
   scenarioNameField,
+  setPassphrase,
   setUpHousehold,
+  sharePanel,
   sliderField,
   test,
 } from "@e2e/fixtures";
@@ -607,23 +611,6 @@ const statusChip = (page: Page, status: string, statusOnPhone = status) =>
     exact: true,
   });
 
-// From the workspace, sets the passphrase, and gives back the "Share the plan" panel, showing the plan link.
-async function openPanelWithPlanLink(page: Page, passphrase?: string) {
-  const panel = await openSharePanel(page);
-  await setPassphrase(panel, passphrase);
-  return panel;
-}
-
-// Sets the passphrase in the "Share the plan" panel, up to its plan link.
-async function setPassphrase(
-  panel: Locator,
-  passphrase = "a fictional passphrase",
-) {
-  await panel.getByLabel("Passphrase").fill(passphrase);
-  await panel.getByRole("button", { name: "Set passphrase" }).click();
-  await expect(panel.getByLabel("Plan link")).toBeVisible();
-}
-
 // From the workspace and back to it, sets the passphrase and shares the plan by copying the plan link.
 async function sharePlan(page: Page) {
   await copyPlanLinkAndClose(await openPanelWithPlanLink(page));
@@ -646,12 +633,6 @@ async function saveMoreScenarios(page: Page, count: number) {
   await page.reload();
 }
 
-// Opens the "Share the plan" panel from the status chip, and gives it back.
-async function openSharePanel(page: Page) {
-  await page.getByRole("button", { name: "Not shared yet" }).click();
-  return sharePanel(page);
-}
-
 // From the "Share the plan" panel, opens the "Remove the plan from this browser?" dialog, and gives it back.
 async function openRemoveDialog(page: Page) {
   await sharePanel(page)
@@ -661,6 +642,3 @@ async function openRemoveDialog(page: Page) {
     name: "Remove the plan from this browser?",
   });
 }
-
-const sharePanel = (page: Page) =>
-  page.getByRole("dialog", { name: "Share the plan" });

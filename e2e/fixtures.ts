@@ -125,6 +125,32 @@ export async function chooseFromScenarioTabMenu(
 export const scenarioNameField = (page: Page) =>
   page.getByRole("textbox", { name: "Scenario name" });
 
+// Opens the "Share the plan" panel from the status chip, and gives it back.
+export async function openSharePanel(page: Page) {
+  await page.getByRole("button", { name: "Not shared yet" }).click();
+  return sharePanel(page);
+}
+
+// From the workspace, sets the passphrase, and gives back the "Share the plan" panel, showing the plan link.
+export async function openPanelWithPlanLink(page: Page, passphrase?: string) {
+  const panel = await openSharePanel(page);
+  await setPassphrase(panel, passphrase);
+  return panel;
+}
+
+// Sets the passphrase in the "Share the plan" panel, up to its plan link.
+export async function setPassphrase(
+  panel: Locator,
+  passphrase = "a fictional passphrase",
+) {
+  await panel.getByLabel("Passphrase").fill(passphrase);
+  await panel.getByRole("button", { name: "Set passphrase" }).click();
+  await expect(panel.getByLabel("Plan link")).toBeVisible();
+}
+
+export const sharePanel = (page: Page) =>
+  page.getByRole("dialog", { name: "Share the plan" });
+
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
 export async function expectAccessible(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
