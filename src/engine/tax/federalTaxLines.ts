@@ -1,0 +1,59 @@
+import type { FederalTaxFigures } from "@/engine/rules";
+import type { NetAndTaxableIncome } from "@/engine/tax/netAndTaxableIncome";
+import { taxOnBrackets } from "@/engine/tax/taxOnBrackets";
+
+/** A person's federal tax for a year, by line of the return's Step 5. */
+export interface FederalTaxLines {
+  /** Line 40400: the tax on taxable income. */
+  taxBeforeCredits: number;
+  /** Line 30000. */
+  basicPersonalAmount: number;
+  /** Line 35000: every credit amount at the credit rate. */
+  nonRefundableCredits: number;
+  /** Line 42000: net federal tax. */
+  tax: number;
+}
+
+// The 2025 return for BC, Step 5: https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5010-r/5010-r-25e.pdf
+export function federalTaxLines(
+  { netIncome, taxableIncome }: NetAndTaxableIncome,
+  figures: FederalTaxFigures,
+): FederalTaxLines {
+  const taxBeforeCredits = taxOnBrackets(taxableIncome, figures.taxBrackets);
+  const basicPersonalAmount = basicPersonalAmountAt(
+    netIncome,
+    figures.basicPersonalAmount,
+  );
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/64): shortcut: counts no credit for CPP, EI or
+  // employment; add each one's amount.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: counts no age amount or pension income
+  // amount; add both.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/68): shortcut: counts no spouse amount and no amounts
+  // transferred from a partner; add them.
+  const nonRefundableCredits = basicPersonalAmount * figures.creditRate;
+  return {
+    taxBeforeCredits,
+    basicPersonalAmount,
+    nonRefundableCredits,
+    tax: Math.max(taxBeforeCredits - nonRefundableCredits, 0),
+  };
+}
+
+// ITA s.118(1.1), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+function basicPersonalAmountAt(
+  netIncome: number,
+  {
+    maximum,
+    minimum,
+    fullUpToNetIncome,
+    minimumFromNetIncome,
+  }: FederalTaxFigures["basicPersonalAmount"],
+) {
+  const fallingRange = minimumFromNetIncome - fullUpToNetIncome;
+  const netIncomeIntoRange = Math.min(
+    Math.max(netIncome - fullUpToNetIncome, 0),
+    fallingRange,
+  );
+  const shareOfFall = netIncomeIntoRange / fallingRange;
+  return maximum - (maximum - minimum) * shareOfFall;
+}
