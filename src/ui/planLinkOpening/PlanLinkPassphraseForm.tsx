@@ -27,9 +27,7 @@ export function PlanLinkPassphraseForm({
       }}
     >
       <Stack spacing={2}>
-        <Typography>
-          This link holds a plan, locked with its passphrase.
-        </Typography>
+        <Typography>The plan is locked with a passphrase.</Typography>
         <TextField
           label="Passphrase"
           // Lets a password manager fill it in.
