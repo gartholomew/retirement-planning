@@ -12,15 +12,19 @@ test.describe("the GitHub button", () => {
     expect(await request.allHeaders()).not.toHaveProperty("referer");
   });
 
-  test("shows on the start screen, in setup and in the workspace", async ({
+  test("is grouped with the colour scheme button on the start screen, in setup and in the workspace", async ({
     page,
   }) => {
+    const colorSchemeButton = page
+      .getByRole("group")
+      .filter({ has: gitHubButton(page) })
+      .getByRole("button", { name: "Colour scheme" });
     await page.goto("/");
-    await expect(gitHubButton(page)).toBeVisible();
+    await expect(colorSchemeButton).toBeVisible();
     await page.getByRole("button", { name: "Set up the household" }).click();
-    await expect(gitHubButton(page)).toBeVisible();
+    await expect(colorSchemeButton).toBeVisible();
     await openExampleHousehold(page);
-    await expect(gitHubButton(page)).toBeVisible();
+    await expect(colorSchemeButton).toBeVisible();
   });
 });
 

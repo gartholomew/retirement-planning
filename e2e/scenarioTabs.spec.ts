@@ -18,6 +18,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("the scenario tabs", () => {
+  test("have room for a whole tab on a narrow phone", async ({ page }) => {
+    test.skip(!isPhone(page), "Only a phone is short of room for the tabs.");
+    await page.setViewportSize({ width: 360, height: 640 });
+    // Not 1, since a fraction of a pixel can fall outside.
+    await expect(scenarioTab(page, "Scenario 1")).toBeInViewport({
+      ratio: 0.99,
+    });
+  });
+
   test("show each scenario's own levers, after a reload too", async ({
     page,
   }) => {

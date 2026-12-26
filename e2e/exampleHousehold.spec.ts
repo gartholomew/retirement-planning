@@ -21,6 +21,7 @@ for (const colorScheme of ["light", "dark"] as const) {
           name: "Are We There Yet?",
         }),
       ).toBeVisible();
+      await expect(page).toHaveTitle("Are We There Yet?");
       expect(await loadedFontFamilies(page)).toEqual([
         "Source Sans 3 Variable",
         "Source Serif 4 Variable",
@@ -38,6 +39,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("tab", { name: "Retire at 65", selected: true }),
       ).toBeVisible();
+      // Only screen readers find the workspace's heading.
+      await expect(
+        page.getByRole("heading", { level: 1, name: "Are We There Yet?" }),
+      ).toBeAttached();
       await expectAccessible(page);
 
       // On a phone, the levers move from the left panel to a bottom sheet.

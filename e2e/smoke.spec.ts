@@ -27,6 +27,7 @@ test("the server sends the favicon", async ({ page }) => {
   const href = await page.locator('link[rel="icon"]').getAttribute("href");
   const favicon = await page.request.get(href ?? "");
   expect(favicon.headers()["content-type"]).toBe("image/svg+xml");
+  expect(new URL(favicon.url()).origin).toBe(new URL(page.url()).origin);
 });
 
 test("the server asks search engines to leave the page out", async ({
