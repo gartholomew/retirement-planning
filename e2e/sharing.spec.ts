@@ -515,8 +515,17 @@ test.describe("removing the plan", () => {
     await expect(
       dialog.getByText("The plan has never been shared, so it'll be lost."),
     ).toBeVisible();
-    await expect(dialog.getByText("links already sent")).toHaveCount(0);
     await expectAccessible(page);
+  });
+
+  test("mentions no links already sent for a plan never shared", async ({
+    page,
+  }) => {
+    await openSavedHousehold(page);
+    await openSharePanel(page);
+    const dialog = await openRemoveDialog(page);
+    await expect(dialog.getByText("This deletes the household")).toBeVisible();
+    await expect(dialog.getByText("links already sent")).toHaveCount(0);
   });
 
   test('leads from "Share first" to the next step of sharing', async ({
