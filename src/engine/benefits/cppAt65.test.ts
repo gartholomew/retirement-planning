@@ -24,7 +24,7 @@ describe("CPP at 65", () => {
       cppAt65({
         born: { year: 1960, month: 12 },
         earningsRecord: sameEarningsEachYear(1979, 2025, aboveEveryCeiling),
-        balanceDate: { year: 2026, month: 9 },
+        balanceDate: { year: 2025, month: 12 },
       }),
     ).toBe(1_507.65);
   });
@@ -114,7 +114,7 @@ describe("CPP at 65", () => {
     cppAt65({
       born: { year: 1961, month: 1 },
       earningsRecord,
-      balanceDate: { year: 2026, month: 9 },
+      balanceDate: { year: 2025, month: 12 },
     });
 
   test.each([
@@ -145,7 +145,7 @@ describe("CPP at 65", () => {
       cppAt65({
         born: { year: 2007, month: 6 },
         earningsRecord: new Map([[2025, earnings]]),
-        balanceDate: { year: 2026, month: 9 },
+        balanceDate: { year: 2025, month: 12 },
       });
     expect(cppWithEarningsIn2025(1_750)).toBe(0);
     expect(cppWithEarningsIn2025(1_800)).toBeGreaterThan(0);
@@ -176,7 +176,7 @@ describe("CPP at 65", () => {
       cppAt65({
         born: { year: 2007, month: 12 },
         earningsRecord: new Map([[2025, aboveEveryCeiling]]),
-        balanceDate: { year: 2026, month: 9 },
+        balanceDate: { year: 2025, month: 12 },
       }),
     ).toBe(0);
   });
@@ -187,7 +187,7 @@ describe("CPP at 65", () => {
       cppAt65({
         born: { year: 2007, month: birthMonth },
         earningsRecord: new Map([[2025, aboveEveryCeiling]]),
-        balanceDate: { year: 2026, month: 9 },
+        balanceDate: { year: 2025, month: 12 },
       }) /
       (12 - birthMonth);
     expect(cppPerMonthInPeriod(6)).toBeCloseTo(cppPerMonthInPeriod(1), 2);
@@ -197,10 +197,23 @@ describe("CPP at 65", () => {
   const cppIn2018 = (
     born: { year: number; month: number },
     earningsRecord: ReadonlyMap<number, number>,
-  ) => cppAt65({ born, earningsRecord, balanceDate: { year: 2018, month: 9 } });
+  ) =>
+    cppAt65({ born, earningsRecord, balanceDate: { year: 2017, month: 12 } });
   // Service Canada's maximum at 65 for a pension that starts in 2018:
   // https://www.canada.ca/en/employment-social-development/programs/pensions/pension/statistics/2018-quarterly-january-march.html
   const maximumIn2018 = 1_134.17;
+
+  test("starts the month after the balance date", () => {
+    // 18 in December 1992, so 305 months from January 1993 to May 2018, and 52 drop. The 60 from 1993 to 1997 and the 5
+    // in 2018 are at zero, so 240 of the 253 left are at the ceiling.
+    expect(
+      cppAt65({
+        born: { year: 1974, month: 12 },
+        earningsRecord: sameEarningsEachYear(1998, 2017, aboveEveryCeiling),
+        balanceDate: { year: 2018, month: 5 },
+      }),
+    ).toBeCloseTo((maximumIn2018 * 240) / 253, 1);
+  });
 
   test("averages over at least 120 months", () => {
     // CPP Act s.48(1): 18 in December 2012, so 60 months from 2013 to 2017.

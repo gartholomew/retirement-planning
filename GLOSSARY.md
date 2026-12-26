@@ -201,7 +201,7 @@ What starting CPP at an age multiplies the pension by: 1 at 65, 0.6% less for ea
 _Avoid_: Actuarial adjustment, early or late penalty
 
 **CPP at 65**:
-The monthly CPP pension a person's earnings record alone gives, as if it started this January at the age-65 factor. It compares with the age-65 estimate in My Service Canada Account.
+The monthly CPP pension a person's earnings record alone gives, as if it started the month after the balance date at the age-65 factor. The months of the balance date's year count as having no earnings. It compares with the age-65 estimate in My Service Canada Account.
 _Avoid_: CPP estimate, projected CPP
 
 **Post-retirement benefit**:
