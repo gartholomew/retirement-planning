@@ -3,6 +3,7 @@ import {
   rrifFactorIn,
   rrspDollarLimitIn,
 } from "@/engine/rules/accounts";
+import type { WageGrowth } from "@/engine/rules/yearlyFigures";
 
 /**
  * Every year's yearly figures under one set of indexation assumptions.
@@ -47,5 +48,5 @@ interface YearlyFigures {
 /** The inflation and wage growth assumed in each year, which index yearly figures after their last published year. */
 interface IndexationAssumptions {
   inflation: (year: number) => number;
-  wageGrowth: (year: number) => number;
+  wageGrowth: WageGrowth;
 }

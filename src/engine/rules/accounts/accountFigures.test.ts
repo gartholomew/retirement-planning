@@ -1,11 +1,13 @@
 import { describe, expect, test } from "vitest";
 import {
-  lastPublishedTaxYearOf,
-  publishedYearlyFigureIn,
   rrifFactors,
   rrspDollarLimits,
 } from "@/engine/rules/accounts/publishedYearlyFigures";
 import { ruleBook, type RuleBook } from "@/engine/rules";
+import {
+  lastPublishedTaxYearOf,
+  publishedYearlyFigureIn,
+} from "@/engine/rules/yearlyFigures";
 
 describe("the RRSP dollar limit", () => {
   const lastPublishedRrspDollarLimitYear =
