@@ -9,8 +9,8 @@ import {
   type PersonDraft,
   type YearMonth,
 } from "@/engine";
-import { personLabel, personPath } from "@/ui/householdSteps/householdDraft";
-import type { StepProps } from "@/ui/householdSteps/topicContents";
+import { personLabel, personPath } from "@/ui/householdSetup/householdDraft";
+import type { StepProps } from "@/ui/householdSetup/topicContents";
 
 /** What one person's fields in a step get to show and change that person. */
 export interface PersonFieldsProps {

@@ -7,7 +7,7 @@ import {
   inMemoryStoreOf,
   StoredPlanStore,
 } from "@/storedPlan";
-import { HouseholdSteps } from "@/ui/householdSteps";
+import { HouseholdSetup } from "@/ui/householdSetup";
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
@@ -51,7 +51,7 @@ function CurrentScreen() {
   }
   if (settingUp) {
     return (
-      <HouseholdSteps
+      <HouseholdSetup
         onFinish={(householdProfile) => {
           browserStore.startStoredPlan(householdProfile);
           void requestPersistentStorage();

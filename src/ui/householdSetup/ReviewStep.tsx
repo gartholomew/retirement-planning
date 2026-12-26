@@ -4,15 +4,15 @@ import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { partners, type HouseholdDraft, type YearMonth } from "@/engine";
-import { personLabel } from "@/ui/householdSteps/householdDraft";
+import { personLabel } from "@/ui/householdSetup/householdDraft";
 import type {
   FieldRefusal,
   HouseholdSetupTopic,
-} from "@/ui/householdSteps/stepLogic";
+} from "@/ui/householdSetup/householdWizard";
 import {
   topicContents,
   type TopicContent,
-} from "@/ui/householdSteps/topicContents";
+} from "@/ui/householdSetup/topicContents";
 
 /** One card for each topic: a line for each person, and each refusal that blocks results. */
 export function ReviewStep({

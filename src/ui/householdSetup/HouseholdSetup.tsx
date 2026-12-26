@@ -12,42 +12,43 @@ import {
   type YearMonth,
 } from "@/engine";
 import { ColorSchemeMenu } from "@/ui/ColorSchemeMenu";
-import { blankDraft } from "@/ui/householdSteps/householdDraft";
-import { ReviewStep } from "@/ui/householdSteps/ReviewStep";
+import { blankDraft } from "@/ui/householdSetup/householdDraft";
+import { ReviewStep } from "@/ui/householdSetup/ReviewStep";
 import {
-  householdStepsAt,
+  householdWizard,
   householdSetupTopics,
-  type HouseholdStepsProgress,
-} from "@/ui/householdSteps/stepLogic";
-import { topicContents } from "@/ui/householdSteps/topicContents";
+  type HouseholdWizardProgress,
+} from "@/ui/householdSetup/householdWizard";
+import { topicContents } from "@/ui/householdSetup/topicContents";
 
 /**
  * Setting up the household: one topic per step, both people side by side, then "Review". "Next" checks the step and
  * won't continue until it passes.
  */
-export function HouseholdSteps({
+export function HouseholdSetup({
   onFinish,
 }: {
   onFinish: (householdProfile: HouseholdProfile) => void;
 }) {
   const [balanceDate, setBalanceDate] = useState(clockMonth);
   const [draft, setDraft] = useState(blankDraft);
-  const [progress, setProgress] = useState<HouseholdStepsProgress>({
+  const [progress, setProgress] = useState<HouseholdWizardProgress>({
     currentStep: 0,
     missingFieldsMarked: false,
   });
   const { refusals } = householdDraftCheck(draft, balanceDate);
-  const steps = householdStepsAt(progress, householdSetupTopics, refusals);
+  const wizard = householdWizard(progress, householdSetupTopics, refusals);
   const { currentStep } = progress;
-  const topicContent = steps.currentTopic && topicContents[steps.currentTopic];
+  const topicContent =
+    wizard.currentTopic && topicContents[wizard.currentTopic];
   const titles = [...householdSetupTopics, "Review"];
 
   const goTo = (step: number) => {
-    setProgress(steps.goTo(step));
+    setProgress(wizard.goTo(step));
   };
   const next = () => {
-    if (steps.currentTopic) {
-      setProgress(steps.next());
+    if (wizard.currentTopic) {
+      setProgress(wizard.next());
       return;
     }
     // Setup marks every balance as updated in the month it finishes. If the setup finish month refuses something,
@@ -98,14 +99,14 @@ export function HouseholdSteps({
               draft={draft}
               balanceDate={balanceDate}
               onDraftChange={setDraft}
-              refusalAt={steps.refusalAt}
+              refusalAt={wizard.refusalAt}
             />
           ) : (
             <ReviewStep
               topics={householdSetupTopics}
               draft={draft}
               balanceDate={balanceDate}
-              refusalsIn={steps.refusalsIn}
+              refusalsIn={wizard.refusalsIn}
               onChangeStep={goTo}
             />
           )}
@@ -127,7 +128,7 @@ export function HouseholdSteps({
               <Button type="submit">Skip for now</Button>
             )}
             <Button type="submit" variant="contained">
-              {steps.currentTopic ? "Next" : "Open the workspace"}
+              {wizard.currentTopic ? "Next" : "Open the workspace"}
             </Button>
           </Stack>
         </form>

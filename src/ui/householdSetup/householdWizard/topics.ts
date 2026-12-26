@@ -4,7 +4,7 @@ import {
   type HouseholdDraft,
   type PersonDraft,
 } from "@/engine";
-import { personPath } from "@/ui/householdSteps/householdDraft";
+import { personPath } from "@/ui/householdSetup/householdDraft";
 
 /** The topics setup asks about, a step each, in order. "Review" follows them. */
 export const householdSetupTopics = [

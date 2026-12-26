@@ -5,14 +5,14 @@ import type {
   Partner,
   Refusal,
 } from "@/engine";
-import { refusalText } from "@/ui/householdSteps/stepLogic/refusalText";
+import { refusalText } from "@/ui/householdSetup/householdWizard/refusalText";
 import {
   householdDraftFields,
   type HouseholdSetupTopic,
-} from "@/ui/householdSteps/stepLogic/topics";
+} from "@/ui/householdSetup/householdWizard/topics";
 
-/** How far the household is through the steps. */
-export interface HouseholdStepsProgress {
+/** How far the household is through the wizard's steps. */
+export interface HouseholdWizardProgress {
   /** The step's index among the topics. "Review" follows the last one. */
   currentStep: number;
   /** Whether the step's missing fields are marked, as they are once "Next" is pressed and the step has a refusal. */
@@ -25,9 +25,12 @@ export interface FieldRefusal {
   text: string;
 }
 
-/** The steps through these topics, at this progress and with these refusals of the household draft. */
-export function householdStepsAt(
-  progress: HouseholdStepsProgress,
+/**
+ * A form in steps, one for each of these topics and then "Review", at this progress and with these refusals of the
+ * household draft.
+ */
+export function householdWizard(
+  progress: HouseholdWizardProgress,
   topics: readonly HouseholdSetupTopic[],
   refusals: Refusal<HouseholdDraftRefusalReason, FieldPath<HouseholdDraft>>[],
 ) {
@@ -43,7 +46,7 @@ export function householdStepsAt(
         ? [{ partner: field.partner, text: refusalText(reason) }]
         : [];
     });
-  const goTo = (step: number): HouseholdStepsProgress => ({
+  const goTo = (step: number): HouseholdWizardProgress => ({
     currentStep: step,
     missingFieldsMarked: false,
   });
@@ -66,7 +69,7 @@ export function householdStepsAt(
      * The progress after "Next": the step after this one, or this one with its missing fields marked while it has a
      * refusal. "Review" has no "Next".
      */
-    next: (): HouseholdStepsProgress => {
+    next: (): HouseholdWizardProgress => {
       const isBlocked =
         currentTopic !== undefined && refusalsIn(currentTopic).length > 0;
       return isBlocked

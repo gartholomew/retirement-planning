@@ -8,10 +8,10 @@ import {
   type YearMonth,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
-import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
-import { CppAndOasStep } from "@/ui/householdSteps/CppAndOasStep";
-import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
-import type { HouseholdSetupTopic } from "@/ui/householdSteps/stepLogic";
+import { AgesAndPayStep } from "@/ui/householdSetup/AgesAndPayStep";
+import { CppAndOasStep } from "@/ui/householdSetup/CppAndOasStep";
+import { SpendingStep } from "@/ui/householdSetup/SpendingStep";
+import type { HouseholdSetupTopic } from "@/ui/householdSetup/householdWizard";
 
 /** What a step's form gets to show and change the draft. */
 export interface StepProps {
