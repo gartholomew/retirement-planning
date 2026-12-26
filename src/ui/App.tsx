@@ -6,9 +6,14 @@ import {
   exampleStoredPlan,
   inMemoryStoreOf,
   StoredPlanStore,
+  type StoredPlan,
 } from "@/storedPlan";
 import { HouseholdSetup } from "@/ui/householdSetup";
-import { OpenSharedPlanPage, useArrivedPlanLink } from "@/ui/planLinkOpening";
+import {
+  OpenPlanDialog,
+  OpenSharedPlanPage,
+  useArrivedPlanLink,
+} from "@/ui/planLinkOpening";
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
@@ -42,14 +47,16 @@ function CurrentScreen() {
   // shows the start screen.
   if (settingUp && storedPlanCopy.status !== "none") setSettingUp(false);
   // A plan link stays in the address bar while this browser's plan is from a newer version of the planner. The start
-  // screen asks for the reload that opens that plan, so the example household gives way to it.
+  // screen asks for the reload that opens both, so the example household gives way to it.
   if (planLink !== null && browserCopy.status === "newer") {
     setExampleStore(null);
     dismissPlanLink();
   }
-
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/91): shortcut: ignores a plan link when this browser has
-  // a plan; ask which plan to keep.
+  const takePlanFromLink = (storedPlan: StoredPlan) => {
+    browserStore.takeStoredPlanFromLink(storedPlan);
+    setExampleStore(null);
+    dismissPlanLink();
+  };
   const sharedPlanPage = planLink !== null &&
     (browserCopy.status === "none" || browserCopy.status === "refused") && (
       <OpenSharedPlanPage
@@ -57,11 +64,7 @@ function CurrentScreen() {
         key={arrivalCount}
         planLink={planLink}
         replacesRefusedPlan={browserCopy.status === "refused"}
-        onOpened={(storedPlan) => {
-          browserStore.takeStoredPlanFromLink(storedPlan);
-          setExampleStore(null);
-          dismissPlanLink();
-        }}
+        onOpened={takePlanFromLink}
         onDismiss={dismissPlanLink}
       />
     );
@@ -79,16 +82,27 @@ function CurrentScreen() {
   if (sharedPlanPage) return sharedPlanPage;
   if (storedPlanCopy.status === "opened") {
     return (
-      <Workspace
-        storedPlan={storedPlanCopy.storedPlan}
-        onStoredPlanAction={(action) => {
-          store.changeStoredPlan(action);
-        }}
-        onRemovePlan={() => {
-          store.removeStoredPlan();
-        }}
-        isExample={exampleStore !== null}
-      />
+      <>
+        <Workspace
+          storedPlan={storedPlanCopy.storedPlan}
+          onStoredPlanAction={(action) => {
+            store.changeStoredPlan(action);
+          }}
+          onRemovePlan={() => {
+            store.removeStoredPlan();
+          }}
+          isExample={exampleStore !== null}
+        />
+        {planLink !== null && browserCopy.status === "opened" && (
+          <OpenPlanDialog
+            key={arrivalCount}
+            planLink={planLink}
+            storedPlan={browserCopy.storedPlan}
+            onReplace={takePlanFromLink}
+            onDismiss={dismissPlanLink}
+          />
+        )}
+      </>
     );
   }
   return (

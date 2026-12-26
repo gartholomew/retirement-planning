@@ -1,9 +1,9 @@
 export { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 export { SCHEMA_VERSION } from "@/storedPlan/migrations";
+export { pastTimeOf, type PastTime } from "@/storedPlan/pastTime";
 export {
   sharingStatusOf,
   type SharingStatus,
-  type PastTime,
 } from "@/storedPlan/sharingStatus";
 export type { StoredPlanCopy } from "@/storedPlan/storage";
 export {

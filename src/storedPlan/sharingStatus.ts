@@ -1,3 +1,4 @@
+import { pastTimeOf, type PastTime } from "@/storedPlan/pastTime";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 import {
   unsharedChangesOf,
@@ -15,13 +16,6 @@ export interface SharingStatus {
     firstChange: PastTime;
   } | null;
   shareReminderDue: boolean;
-}
-
-export interface PastTime {
-  /** Milliseconds since 1970. */
-  at: number;
-  /** Calendar days, in this browser's time zone. A time after today counts as today. */
-  daysAgo: number;
 }
 
 /** A stored plan's sharing status on the day `now` falls in. `now` is in milliseconds since 1970. */
@@ -52,14 +46,3 @@ export function sharingStatusOf(
       unsharedChanges !== null && unsharedChanges.firstChange.daysAgo > 7,
   };
 }
-
-function pastTimeOf(at: number, now: number): PastTime {
-  // Rounded, since the day the clocks change is an hour shorter or longer.
-  const calendarDaysSince = Math.round(
-    (startOfDay(now) - startOfDay(at)) / 86_400_000,
-  );
-  return { at, daysAgo: Math.max(0, calendarDaysSince) };
-}
-
-/** The midnight a time's day started at, in this browser's time zone. */
-const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);

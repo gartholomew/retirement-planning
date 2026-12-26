@@ -1,5 +1,6 @@
 import Chip from "@mui/material/Chip";
 import type { SharingStatus } from "@/storedPlan";
+import { changeOrChanges } from "@/ui/changeOrChanges";
 import { daysAgoInWords } from "@/ui/daysAgoInWords";
 import { useIsPhone } from "@/ui/useIsPhone";
 
@@ -37,8 +38,8 @@ function sharingStatusInWords(
   const lastSharedInWords = `Shared ${daysAgoInWords(lastShared.daysAgo)}`;
   if (!unsharedChanges) return lastSharedInWords;
   const unsharedChangeCount = unsharedChanges.changes.length;
-  const changeOrChanges = unsharedChangeCount === 1 ? "change" : "changes";
+  const changeWord = changeOrChanges(unsharedChangeCount);
   return isPhone
-    ? `${String(unsharedChangeCount)} unshared ${changeOrChanges}`
-    : `${lastSharedInWords} · ${String(unsharedChangeCount)} ${changeOrChanges} since`;
+    ? `${String(unsharedChangeCount)} unshared ${changeWord}`
+    : `${lastSharedInWords} · ${String(unsharedChangeCount)} ${changeWord} since`;
 }

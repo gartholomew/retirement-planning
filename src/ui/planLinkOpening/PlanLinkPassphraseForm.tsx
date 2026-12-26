@@ -9,6 +9,7 @@ export function PlanLinkPassphraseForm({
   passphraseWasWrong,
   opening,
   onSubmit,
+  dismissLabel,
   onDismiss,
 }: {
   /** Whether the passphrase submitted last didn't open the link. */
@@ -16,6 +17,7 @@ export function PlanLinkPassphraseForm({
   /** Whether the link is being opened with the submitted passphrase, which can take long enough to notice. */
   opening: boolean;
   onSubmit: (passphrase: string) => void;
+  dismissLabel: string;
   onDismiss: () => void;
 }) {
   const [passphrase, setPassphrase] = useState("");
@@ -48,7 +50,7 @@ export function PlanLinkPassphraseForm({
           slotProps={{ htmlInput: { readOnly: opening } }}
         />
         <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
-          <Button onClick={onDismiss}>Not now</Button>
+          <Button onClick={onDismiss}>{dismissLabel}</Button>
           <Button
             type="submit"
             variant="contained"

@@ -1,6 +1,6 @@
 import Alert from "@mui/material/Alert";
-import type { SharingStatus, PastTime } from "@/storedPlan";
-import { daysAgoInWords } from "@/ui/daysAgoInWords";
+import type { SharingStatus } from "@/storedPlan";
+import { pastTimeInWords } from "@/ui/pastTimeInWords";
 
 /**
  * Says when the plan was last shared, when it first changed since, and what changed. Amber when the share reminder is
@@ -14,7 +14,7 @@ export function SharingStatusBox({
   return (
     <Alert severity={shareReminderDue ? "warning" : "info"} icon={false}>
       {lastShared ? (
-        <div>Last shared: {daysAgoAndDate(lastShared)}</div>
+        <div>Last shared: {pastTimeInWords(lastShared)}</div>
       ) : (
         "Not shared yet."
       )}
@@ -22,7 +22,7 @@ export function SharingStatusBox({
         <>
           <div>
             First change since last share:{" "}
-            {daysAgoAndDate(unsharedChanges.firstChange)}
+            {pastTimeInWords(unsharedChanges.firstChange)}
           </div>
           <div>
             Changed since:{" "}
@@ -37,8 +37,3 @@ export function SharingStatusBox({
     </Alert>
   );
 }
-
-const daysAgoAndDate = ({ at, daysAgo }: PastTime) =>
-  `${daysAgoInWords(daysAgo)} (${dateFormat.format(at)})`;
-
-const dateFormat = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" });
