@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { exampleProfileWith } from "@/engine/exampleHousehold.helpers.test";
 import { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 import {
+  examplePassphraseKey,
   exampleStoredPlanWith,
   savedScenarioWith,
 } from "@/storedPlan/exampleStoredPlan.helpers.test";
@@ -125,7 +126,7 @@ describe("removing the stored plan", () => {
     const storage = storageHolding(
       JSON.stringify({
         ...storedPlan,
-        passphraseKey: { key: "a2V5", salt: "c2FsdA" },
+        passphraseKey: examplePassphraseKey,
       }),
     );
     const store = new StoredPlanStore(storage);

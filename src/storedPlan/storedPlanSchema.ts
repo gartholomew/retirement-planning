@@ -16,16 +16,8 @@ export interface StoredPlan {
   schemaVersion: typeof SCHEMA_VERSION;
   plan: Plan;
   balancesLastUpdated: BalancesLastUpdated;
-  /** What unshared changes are counted against. null until the plan is first shared. */
-  lastShare: Share | null;
-  /**
-   * When the first unshared change was made, in milliseconds since 1970. A change made after a plan link, but before that
-   * link was shared, has the time of sharing. A change in a stored plan upgraded from version 6 has the last share's time.
-   * The planner records null when there are no unshared changes. The stored plan check also accepts null with unshared
-   * changes, and a time without any, so `sharingStatusOf` finds the unshared changes by comparing the plan with the plan
-   * as last shared.
-   */
-  firstUnsharedChangeAt: number | null;
+  /** null until the plan is first shared. */
+  lastShare: LastShare | null;
   /** null until the plan passphrase is set. */
   passphraseKey: PassphraseKey | null;
 }
@@ -55,6 +47,18 @@ export interface PassphraseKey {
   salt: string;
 }
 
+/** What unshared changes are counted against. */
+interface LastShare extends Share {
+  /**
+   * When the first unshared change was made, in milliseconds since 1970. A change made after a plan link, but before that
+   * link was shared, has the time of sharing. A change in a stored plan upgraded from version 6 has the last share's time.
+   * The planner records null when there are no unshared changes. The stored plan check also accepts null with unshared
+   * changes, and a time without any, so `sharingStatusOf` finds the unshared changes by comparing the plan with the plan
+   * as last shared.
+   */
+  firstUnsharedChangeAt: number | null;
+}
+
 const savedScenarioSchema = scenarioSchema.extend({
   id: z.string().min(1),
   name: z.string().regex(/\S/),
@@ -70,10 +74,19 @@ export const storedPlanSchema = z.strictObject({
   plan: planSchema,
   balancesLastUpdated: balancesLastUpdatedSchema,
   lastShare: z
-    .strictObject({ at: z.int().nonnegative(), plan: planSchema })
+    .strictObject({
+      at: z.int().nonnegative(),
+      plan: planSchema,
+      firstUnsharedChangeAt: z.int().nonnegative().nullable(),
+    })
     .nullable(),
-  firstUnsharedChangeAt: z.int().nonnegative().nullable(),
   passphraseKey: z
-    .strictObject({ key: z.base64url(), salt: z.base64url() })
+    .strictObject({
+      // 32 bytes in base64url, an AES-256 key. AES also takes a 16-byte or 24-byte key, which would lock links with weaker
+      // encryption. A key of any other length throws when a link is made or opened.
+      key: z.base64url().length(43),
+      // 16 bytes in base64url, the length of the salt in a plan link.
+      salt: z.base64url().length(22),
+    })
     .nullable(),
 });

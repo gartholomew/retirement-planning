@@ -24,7 +24,11 @@ const { plan: sharedPlan } = exampleStoredPlanWith({
     scenarios: [firstScenario, secondScenario],
   },
 });
-const lastShare = { at: Date.UTC(2026, 11, 1), plan: sharedPlan };
+const lastShare = {
+  at: Date.UTC(2026, 11, 1),
+  plan: sharedPlan,
+  firstUnsharedChangeAt: null,
+};
 const now = Date.UTC(2026, 11, 2);
 
 describe("the unshared changes", () => {

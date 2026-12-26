@@ -30,7 +30,7 @@ export function openStoredPlanFromLink(
       upgraded.data.plan.householdProfile,
     ),
     // The plan is exactly the plan as last shared.
-    firstUnsharedChangeAt: null,
+    lastShare: { ...upgraded.data.lastShare, firstUnsharedChangeAt: null },
     passphraseKey,
   });
 }
@@ -45,7 +45,8 @@ export interface PlanLinkContents {
   plan: unknown;
 }
 
-// Only the household profile is read before the load boundary checks the whole stored plan.
+// Only the household profile and the last share are read before the load boundary checks the whole stored plan.
 const upgradedStoredPlan = z.looseObject({
   plan: z.looseObject({ householdProfile: householdProfileSchema }),
+  lastShare: z.looseObject({}),
 });

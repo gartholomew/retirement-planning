@@ -26,8 +26,11 @@ describe("the share reminder", () => {
   ])("%s after the first unshared change", (_case, now, due) => {
     const storedPlan = exampleStoredPlanWith({
       plan: changedPlan,
-      lastShare: { at: Date.parse("2026-11-20T12:00"), plan: sharedPlan },
-      firstUnsharedChangeAt: Date.parse("2026-12-01T12:00"),
+      lastShare: {
+        at: Date.parse("2026-11-20T12:00"),
+        plan: sharedPlan,
+        firstUnsharedChangeAt: Date.parse("2026-12-01T12:00"),
+      },
     });
     expect(sharingStatusOf(storedPlan, Date.parse(now))).toHaveProperty(
       "shareReminderDue",
@@ -74,7 +77,7 @@ describe("the days since the last share", () => {
   ])("are counted %s", (_case, sharedAt, now, daysAgo) => {
     const at = Date.parse(sharedAt);
     const storedPlan = exampleStoredPlanWith({
-      lastShare: { at, plan: sharedPlan },
+      lastShare: { at, plan: sharedPlan, firstUnsharedChangeAt: null },
     });
     expect(sharingStatusOf(storedPlan, Date.parse(now))).toHaveProperty(
       "lastShared",
@@ -88,8 +91,11 @@ describe("unshared changes", () => {
     const sharedAt = Date.parse("2026-12-01T12:00");
     const storedPlan = exampleStoredPlanWith({
       plan: changedPlan,
-      lastShare: { at: sharedAt, plan: sharedPlan },
-      firstUnsharedChangeAt: null,
+      lastShare: {
+        at: sharedAt,
+        plan: sharedPlan,
+        firstUnsharedChangeAt: null,
+      },
     });
     expect(
       sharingStatusOf(storedPlan, Date.parse("2026-12-04T12:00")),
@@ -101,11 +107,14 @@ describe("unshared changes", () => {
 });
 
 describe("a plan that's the same as last shared", () => {
-  test("has nothing to share, though the stored plan has a time for a first unshared change", () => {
+  test("has nothing to share, though the last share has a time for a first unshared change", () => {
     const storedPlan = exampleStoredPlanWith({
       plan: sharedPlan,
-      lastShare: { at: Date.parse("2026-12-01T12:00"), plan: sharedPlan },
-      firstUnsharedChangeAt: Date.parse("2026-12-02T12:00"),
+      lastShare: {
+        at: Date.parse("2026-12-01T12:00"),
+        plan: sharedPlan,
+        firstUnsharedChangeAt: Date.parse("2026-12-02T12:00"),
+      },
     });
     // More than 7 days after that time, so the share reminder would be due if the time decided it.
     expect(

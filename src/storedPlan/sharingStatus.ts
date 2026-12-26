@@ -29,7 +29,7 @@ export function sharingStatusOf(
   storedPlan: StoredPlan,
   now: number,
 ): SharingStatus {
-  const { lastShare, firstUnsharedChangeAt } = storedPlan;
+  const { lastShare } = storedPlan;
   if (!lastShare)
     return { lastShared: null, unsharedChanges: null, shareReminderDue: true };
   const changes = unsharedChangesOf(storedPlan);
@@ -40,7 +40,10 @@ export function sharingStatusOf(
           changes,
           // The stored plan check accepts unshared changes without a time for the first one. Unshared changes without
           // that time count from the last share, since none can have been made before it.
-          firstChange: pastTimeOf(firstUnsharedChangeAt ?? lastShare.at, now),
+          firstChange: pastTimeOf(
+            lastShare.firstUnsharedChangeAt ?? lastShare.at,
+            now,
+          ),
         };
   return {
     lastShared: pastTimeOf(lastShare.at, now),

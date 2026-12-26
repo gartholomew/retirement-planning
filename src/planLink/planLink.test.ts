@@ -6,7 +6,10 @@ import {
 } from "@/planLink/planLink";
 import { LINK_VERSION } from "@/planLink/planLinkSchema";
 import { exampleStoredPlan } from "@/storedPlan";
-import { savedScenarioWith } from "@/storedPlan/exampleStoredPlan.helpers.test";
+import {
+  examplePassphraseKey,
+  savedScenarioWith,
+} from "@/storedPlan/exampleStoredPlan.helpers.test";
 
 const passphrase = "a fictional passphrase";
 // Set once, as the plan passphrase is set the first time the plan is shared.
@@ -122,9 +125,7 @@ describe("a plan link", () => {
   });
 
   test("asks for its passphrase when the link has another salt than this browser's stored passphrase key", async () => {
-    // "key" and "salt" in base64url.
-    const keyFromAnotherPassphrase = { key: "a2V5", salt: "c2FsdA" };
-    expect(await openPlanLink(exampleLink, keyFromAnotherPassphrase)).toEqual({
+    expect(await openPlanLink(exampleLink, examplePassphraseKey)).toEqual({
       status: "passphraseNeeded",
     });
   });

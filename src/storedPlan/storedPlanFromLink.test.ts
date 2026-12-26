@@ -1,14 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { fcacExampleMortgage } from "@/engine/exampleHousehold.helpers.test";
 import { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
-import { exampleStoredPlanWith } from "@/storedPlan/exampleStoredPlan.helpers.test";
+import {
+  examplePassphraseKey as passphraseKey,
+  exampleStoredPlanWith,
+} from "@/storedPlan/exampleStoredPlan.helpers.test";
 import { SCHEMA_VERSION } from "@/storedPlan/migrations";
 import { openStoredPlanFromLink } from "@/storedPlan/storedPlanFromLink";
 import v5Fixture from "@/storedPlan/versions/v5/fixture.json";
 import v6Fixture from "@/storedPlan/versions/v6/fixture.json";
 
-// "key" and "salt" in base64url.
-const passphraseKey = { key: "a2V5", salt: "c2FsdA" };
+// One fictional stored plan for each schema version.
+const fixtures = import.meta.glob<{ schemaVersion: number; plan: unknown }>(
+  "/src/storedPlan/versions/*/fixture.json",
+  { eager: true, import: "default" },
+);
 const sharedAt = Date.UTC(2026, 11, 1);
 
 describe("the stored plan opened from a link", () => {
@@ -19,8 +25,24 @@ describe("the stored plan opened from a link", () => {
       passphraseKey,
     );
     expect(copy).toHaveProperty("storedPlan.plan", plan);
-    expect(copy).toHaveProperty("storedPlan.lastShare", { at: sharedAt, plan });
+    expect(copy).toHaveProperty("storedPlan.lastShare", {
+      at: sharedAt,
+      plan,
+      firstUnsharedChangeAt: null,
+    });
   });
+
+  test.each(Object.values(fixtures))(
+    "has no first unshared change when the link's schema version is $schemaVersion",
+    ({ schemaVersion, plan }) => {
+      expect(
+        openStoredPlanFromLink(
+          { schemaVersion, sharedAt, plan },
+          passphraseKey,
+        ),
+      ).toHaveProperty("storedPlan.lastShare.firstUnsharedChangeAt", null);
+    },
+  );
 
   test("keeps the passphrase key that opened the link", () => {
     expect(
