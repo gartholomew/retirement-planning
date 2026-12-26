@@ -1,7 +1,7 @@
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LightModeOutlined from "@mui/icons-material/LightModeOutlined";
 import SettingsBrightnessOutlined from "@mui/icons-material/SettingsBrightnessOutlined";
-import IconButton from "@mui/material/IconButton";
+import Button from "@mui/material/Button";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
 import Menu from "@mui/material/Menu";
@@ -10,7 +10,7 @@ import Tooltip from "@mui/material/Tooltip";
 import { useColorScheme } from "@mui/material/styles";
 import { useState } from "react";
 
-/** An icon button opening a choice of the system's colour scheme, the default, or light or dark. */
+/** A button, for a button group, opening a choice of the system's colour scheme, the default, or light or dark. */
 export function ColorSchemeMenu() {
   const { mode, setMode } = useColorScheme();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -18,7 +18,7 @@ export function ColorSchemeMenu() {
   return (
     <>
       <Tooltip title="Colour scheme">
-        <IconButton
+        <Button
           aria-haspopup="menu"
           aria-expanded={anchor !== null}
           onClick={(event) => {
@@ -26,7 +26,7 @@ export function ColorSchemeMenu() {
           }}
         >
           {current.icon}
-        </IconButton>
+        </Button>
       </Tooltip>
       <Menu
         anchorEl={anchor}

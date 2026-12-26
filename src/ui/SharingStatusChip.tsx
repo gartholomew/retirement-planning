@@ -5,8 +5,8 @@ import { useIsPhone } from "@/ui/useIsPhone";
 
 /**
  * Says when the plan was last shared and how many changes there are since, and opens the "Share the plan" panel. Once
- * there are unshared changes, the chip on a phone says only how many, to leave room for the scenario tabs. Amber when
- * the share reminder is due.
+ * there are unshared changes, the chip on a phone says only how many, so it fits beside the GitHub and colour
+ * scheme buttons. Amber when the share reminder is due.
  */
 export function SharingStatusChip({
   sharingStatus,

@@ -161,7 +161,7 @@ test.describe("a plan link too long for a QR code", () => {
     const panel = await openSharePanel(page);
     await expect(
       panel.getByText(
-        /^This link is too long for a QR code\. It has \d,\d{3} characters, and a QR code holds about 2,900\. Copy the link and send it by chat instead\. Deleting saved scenarios we no longer need makes it shorter\.$/,
+        /^This link is too long for a QR code\. It has \d,\d{3} characters, and a QR code holds about 2,900\. Copy the link and send it by chat instead\. To make it shorter, delete saved scenarios the household no longer needs\.$/,
       ),
     ).toBeVisible();
     await expect(

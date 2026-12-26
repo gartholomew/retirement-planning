@@ -33,9 +33,8 @@ test.describe("the start screen's photo", () => {
   });
 });
 
-// The photo is the start screen's only image.
 function photoResponse(page: Page) {
-  return page.waitForResponse(
-    (response) => response.request().resourceType() === "image",
+  return page.waitForResponse((response) =>
+    new URL(response.url()).pathname.startsWith("/assets/startScreenPhoto"),
   );
 }
