@@ -2,6 +2,7 @@ import {
   rrifFactors,
   rrspDollarLimits,
 } from "@/engine/rules/accounts/publishedYearlyFigures";
+import { roundHalfUp } from "@/engine/rules/rounding";
 import {
   lastPublishedTaxYearOf,
   publishedYearlyFigureIn,
@@ -42,8 +43,3 @@ const fixedYearlyFigureIn = <T>(
     publishedYearlyFigures,
     Math.min(year, lastPublishedTaxYearOf(publishedYearlyFigures)),
   );
-
-/** `amount` to the nearest multiple of `step`, or the higher one when it's halfway between two. */
-const roundHalfUp = (amount: number, step: number) =>
-  // Floating point can put an amount meant to be halfway just under it, so it's first rounded to 12 significant digits.
-  Math.round(Number((amount / step).toPrecision(12))) * step;

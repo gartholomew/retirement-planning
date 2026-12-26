@@ -3,6 +3,12 @@ import {
   rrifFactorIn,
   rrspDollarLimitIn,
 } from "@/engine/rules/accounts";
+import {
+  cppFiguresIn,
+  lastPublishedTaxYearOfCppFigures,
+  mpeaIn,
+  type CppFigures,
+} from "@/engine/rules/cpp";
 import type { WageGrowth } from "@/engine/rules/yearlyFigures";
 
 /**
@@ -15,6 +21,12 @@ import type { WageGrowth } from "@/engine/rules/yearlyFigures";
 // rule book.
 export interface RuleBook {
   yearlyFiguresIn(year: number): YearlyFigures;
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/73): shortcut: only tests read the CPP figures and the
+  // MPEA; a person's CPP at 65 reads them.
+  /** The CPP figures for any year from 1966, since a pension counts a whole career's earnings. */
+  cppFiguresIn(year: number): CppFigures;
+  /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
+  mpeaIn(year: number): number;
 }
 
 /** @internal */
@@ -25,6 +37,8 @@ export const ruleBook = (
     rrspDollarLimit: rrspDollarLimitIn(year, indexationAssumptions.wageGrowth),
     rrifFactor: rrifFactorIn(year),
   }),
+  cppFiguresIn: (year) => cppFiguresIn(year, indexationAssumptions.wageGrowth),
+  mpeaIn: (year) => mpeaIn(year, indexationAssumptions.wageGrowth),
 });
 
 /**
@@ -35,7 +49,10 @@ export const ruleBook = (
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: tagged @internal, since only tests use
 // it; the planner names the last published tax year.
-export const lastPublishedTaxYear = lastPublishedTaxYearOfAccountFigures;
+export const lastPublishedTaxYear = Math.min(
+  lastPublishedTaxYearOfAccountFigures,
+  lastPublishedTaxYearOfCppFigures,
+);
 
 /** The yearly figures for one tax year. */
 interface YearlyFigures {

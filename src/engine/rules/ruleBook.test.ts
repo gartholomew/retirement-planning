@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { lastPublishedTaxYear, ruleBook } from "@/engine/rules";
+import { lastPublishedTaxYear, ruleBook, type RuleBook } from "@/engine/rules";
 
 describe("the last published tax year", () => {
   test("is the last year whose figures don't depend on assumed inflation or wage growth", () => {
@@ -8,11 +8,16 @@ describe("the last published tax year", () => {
       inflation: () => 0.1,
       wageGrowth: () => 0.1,
     });
-    expect(tenPercentGrowth.yearlyFiguresIn(lastPublishedTaxYear)).toEqual(
-      noGrowth.yearlyFiguresIn(lastPublishedTaxYear),
+    const figuresIn = (year: number, book: RuleBook) => ({
+      ...book.yearlyFiguresIn(year),
+      ...book.cppFiguresIn(year),
+      mpea: book.mpeaIn(year),
+    });
+    expect(figuresIn(lastPublishedTaxYear, tenPercentGrowth)).toEqual(
+      figuresIn(lastPublishedTaxYear, noGrowth),
     );
-    expect(
-      tenPercentGrowth.yearlyFiguresIn(lastPublishedTaxYear + 1),
-    ).not.toEqual(noGrowth.yearlyFiguresIn(lastPublishedTaxYear + 1));
+    expect(figuresIn(lastPublishedTaxYear + 1, tenPercentGrowth)).not.toEqual(
+      figuresIn(lastPublishedTaxYear + 1, noGrowth),
+    );
   });
 });

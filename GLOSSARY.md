@@ -184,6 +184,10 @@ _Avoid_: Paste, raw record
 A row of an earnings table the planner can't read. The earnings table is refused until every such row is fixed or the table is cleared.
 _Avoid_: Bad line, invalid row, error
 
+**Base part**, **first additional part**, **second additional part**:
+The three parts of a CPP pension. The base part counts earnings up to the YMPE in every year, the first additional part counts the same earnings from 2019, and the second counts earnings between the YMPE and the YAMPE from 2024.
+_Avoid_: Enhanced CPP, CPP2
+
 **Post-retirement benefit**:
 A lifelong top-up to a person's CPP pension, earned by each year they work while receiving it.
 _Avoid_: PRB, CPP top-up
@@ -299,6 +303,26 @@ _Avoid_: Rule set, tax tables
 **Last published tax year**:
 The last tax year whose yearly figures are all published. Later years' figures are estimated.
 _Avoid_: Current tax year, latest year
+
+**YMPE**:
+The year's maximum pensionable earnings: the most of a year's earnings that the base part and the first additional part of CPP count.
+_Avoid_: CPP limit, earnings cap
+
+**YAMPE**:
+The year's additional maximum pensionable earnings: the most of a year's earnings that the second additional part of CPP counts, from 2024.
+_Avoid_: Second ceiling
+
+**MPEA**:
+The maximum pensionable earnings average: the average YMPE of the year a CPP pension starts and the four years before. Each past year's earnings are revalued to it.
+_Avoid_: Average wage
+
+**Phase-in rate**:
+The share of a year's earnings up to the YMPE that the first additional part of CPP counts: 15% in 2019, rising each year to all of them from 2023.
+_Avoid_: Ramp, transition rate
+
+**Basic exemption**:
+The earnings a year must be above to count for CPP. A year at or below it counts as zero.
+_Avoid_: CPP minimum
 
 **RRSP dollar limit**:
 The most a year adds to a person's RRSP room, whatever their earned income the year before.
