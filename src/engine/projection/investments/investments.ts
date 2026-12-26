@@ -46,6 +46,9 @@ export function investmentsYear(
     investments,
     halfYearGrowth,
   );
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: grows a non-registered account like
+  // an RRSP or TFSA, so its book value and the share of its growth taxed as interest are ignored; tax that share each
+  // year, and the rest as a capital gain on withdrawal.
   const accountYears = eachPartner((partner) =>
     eachAccount((kind) =>
       accountYear(

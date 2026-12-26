@@ -25,7 +25,7 @@ import {
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 
-/** A projection's audit view, in a pop-up titled "Year by year". Full screen on a phone. */
+/** A projection's audit view, in a pop-up titled "Year by year". Full screen in a window below 600px wide. */
 export function AuditView({
   householdProfile,
   projection,
@@ -38,7 +38,9 @@ export function AuditView({
   onClose: () => void;
 }) {
   const [dollarsShown, setDollarsShown] = useState<DollarsShown>("future");
-  const isPhone = useMediaQuery((theme: Theme) => theme.breakpoints.down("sm"));
+  const isFullScreen = useMediaQuery((theme: Theme) =>
+    theme.breakpoints.down("sm"),
+  );
   const titleId = useId();
   const groups = columnGroupsOf(householdProfile);
   const columns = groups.flatMap(({ key, columns }) =>
@@ -52,7 +54,7 @@ export function AuditView({
     <Dialog
       open={open}
       onClose={onClose}
-      fullScreen={isPhone}
+      fullScreen={isFullScreen}
       fullWidth
       maxWidth="xl"
       aria-labelledby={titleId}

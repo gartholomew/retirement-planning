@@ -44,10 +44,23 @@ export function projectYear(
   projectionYear: ProjectionYear,
   investments: Investments,
 ): { householdYear: HouseholdYear; endInvestments: Investments } {
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
+  // the last death, so whoever dies first keeps any career pay they'd have had, and survivor spending is ignored; end a
+  // person's pay at their death, and use survivor spending after the first death.
   const pay = eachPartner((partner) =>
     careerPay(profile, partner, projectionYear),
   );
   const spending = householdSpending(profile, scenario, projectionYear);
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
+  // earnings record and CPP start age are ignored; add each person's CPP pension.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: counts no OAS, so each person's years
+  // lived outside Canada and OAS start age are ignored; add each person's OAS.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: counts no mortgage payments, so the
+  // mortgage and its renewal rate are ignored; subtract the year's payments.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: counts no prepayments, so they and
+  // the prepayment privilege are ignored; subtract the year's prepayment, up to what the privilege allows that year.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts no part-time pay, whether
+  // after a retirement date or for someone already retired; add each person's part-time pay.
   const netCash = pay.first + pay.second - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,

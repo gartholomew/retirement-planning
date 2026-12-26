@@ -47,7 +47,7 @@ function missingFieldText(field: RequiredField): string {
       return "Enter the month and year of birth";
     case "pay":
       return "Enter pay, or mark them as retired";
-    // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: words the missing purchase year with drafted text no step shows; the employer shares step's text.
+    // TODO(https://github.com/gartholomew/retirement-planning/issues/70): shortcut: words the missing purchase year with drafted text no step shows; the Savings step's text.
     case "employerShares.purchaseYear":
       return "Enter the year of the most recent purchase";
     case "spendingWhileWorking":
