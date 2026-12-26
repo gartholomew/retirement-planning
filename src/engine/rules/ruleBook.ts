@@ -2,6 +2,7 @@ import {
   lastPublishedTaxYearOfAccountFigures,
   rrifFactorIn,
   rrspDollarLimitIn,
+  tfsaDollarLimitIn,
 } from "@/engine/rules/accounts";
 import {
   cppFiguresIn,
@@ -9,7 +10,12 @@ import {
   mpeaIn,
   type CppFigures,
 } from "@/engine/rules/cpp";
-import type { WageGrowth } from "@/engine/rules/yearlyFigures";
+import { federalIndexationFactors } from "@/engine/rules/indexationFactors";
+import {
+  lastPublishedTaxYearOf,
+  type Inflation,
+  type WageGrowth,
+} from "@/engine/rules/yearlyFigures";
 
 /** Every year's yearly figures under one set of indexation assumptions. */
 export interface RuleBook {
@@ -20,6 +26,10 @@ export interface RuleBook {
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
   mpeaIn(year: number): number;
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read it; the projection
+  // adds each year's TFSA dollar limit to TFSA room.
+  /** The most a year adds to TFSA room, not counting the year before's withdrawals, for any year from 2009. */
+  tfsaDollarLimitIn(year: number): number;
 }
 
 export const ruleBook = (
@@ -31,6 +41,8 @@ export const ruleBook = (
   }),
   cppFiguresIn: (year) => cppFiguresIn(year, indexationAssumptions.wageGrowth),
   mpeaIn: (year) => mpeaIn(year, indexationAssumptions.wageGrowth),
+  tfsaDollarLimitIn: (year) =>
+    tfsaDollarLimitIn(year, indexationAssumptions.inflation),
 });
 
 /**
@@ -44,6 +56,7 @@ export const ruleBook = (
 export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOfAccountFigures,
   lastPublishedTaxYearOfCppFigures,
+  lastPublishedTaxYearOf(federalIndexationFactors),
 );
 
 /** The yearly figures for one tax year. */
@@ -56,6 +69,6 @@ interface YearlyFigures {
 
 /** The inflation and wage growth assumed in each year, which index yearly figures after their last published year. */
 interface IndexationAssumptions {
-  inflation: (year: number) => number;
+  inflation: Inflation;
   wageGrowth: WageGrowth;
 }

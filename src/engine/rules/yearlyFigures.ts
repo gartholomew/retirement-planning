@@ -18,8 +18,21 @@ export function publishedYearlyFigureIn<T>(
   return yearlyFigure;
 }
 
+/** The yearly figure published for `year`, or `estimatedYearlyFigure`'s after the last published year. */
+export const publishedOrEstimatedYearlyFigureIn = (
+  publishedYearlyFigures: PublishedYearlyFigures<number>,
+  year: number,
+  estimatedYearlyFigure: () => number,
+) =>
+  year <= lastPublishedTaxYearOf(publishedYearlyFigures)
+    ? publishedYearlyFigureIn(publishedYearlyFigures, year)
+    : estimatedYearlyFigure();
+
 /** How much wages grow in each year, as a fraction: 0.031 is 3.1%. */
 export type WageGrowth = (year: number) => number;
+
+/** How much prices rise in each year, as a fraction: 0.021 is 2.1%. */
+export type Inflation = (year: number) => number;
 
 /**
  * A yearly figure that grows with wages: as published up to its last published year, then grown by each year's wage
@@ -60,3 +73,41 @@ export function wageIndexedYearlyFigureIn(
   }
   return yearlyFigure;
 }
+
+/**
+ * An amount that grows with prices, before any rounding, for any year from `baseYear`: `baseAmount` that year, then
+ * grown by each year's indexation factor.
+ */
+export function priceIndexedAmountIn(
+  year: number,
+  {
+    baseAmount,
+    baseYear,
+    indexationFactors,
+    inflation,
+  }: {
+    baseAmount: number;
+    baseYear: number;
+    /** The jurisdiction's official ones, for every year after `baseYear` up to the last published. */
+    indexationFactors: PublishedYearlyFigures<number>;
+    inflation: Inflation;
+  },
+) {
+  let amount = baseAmount;
+  for (let indexedYear = baseYear + 1; indexedYear <= year; indexedYear++)
+    amount *= 1 + indexationFactorIn(indexedYear, indexationFactors, inflation);
+  return amount;
+}
+
+// ITA s.117.1(1), 2026: a year's factor compares prices in the 12 months to 30 September of the year before with the
+// 12 months before those, so it follows the year before's inflation: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+// The law rounds an official factor to the nearest 0.1%. Assumed inflation isn't rounded, since one assumed for every
+// year would then be rounded the same way every year, and the difference would build up.
+const indexationFactorIn = (
+  year: number,
+  indexationFactors: PublishedYearlyFigures<number>,
+  inflation: Inflation,
+) =>
+  publishedOrEstimatedYearlyFigureIn(indexationFactors, year, () =>
+    inflation(year - 1),
+  );

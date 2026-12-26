@@ -2,21 +2,29 @@ import {
   rrifFactors,
   rrspDollarLimits,
 } from "@/engine/rules/accounts/publishedYearlyFigures";
+import {
+  tfsaDollarLimitFromRuleIn,
+  tfsaDollarLimits,
+} from "@/engine/rules/accounts/tfsaDollarLimits";
 import { roundHalfUp } from "@/engine/rules/rounding";
 import {
   lastPublishedTaxYearOf,
+  publishedOrEstimatedYearlyFigureIn,
   publishedYearlyFigureIn,
   wageIndexedYearlyFigureIn,
+  type Inflation,
   type PublishedYearlyFigures,
   type WageGrowth,
 } from "@/engine/rules/yearlyFigures";
 
 /**
  * The last tax year whose account figures are all published. RRIF factors hold until the law changes them, so only
- * the RRSP dollar limit counts.
+ * the RRSP and TFSA dollar limits count.
  */
-export const lastPublishedTaxYearOfAccountFigures =
-  lastPublishedTaxYearOf(rrspDollarLimits);
+export const lastPublishedTaxYearOfAccountFigures = Math.min(
+  lastPublishedTaxYearOf(rrspDollarLimits),
+  lastPublishedTaxYearOf(tfsaDollarLimits),
+);
 
 // ITA s.147.1(1) "money purchase limit", 2026: the 2009 limit times the growth in average wages since, rounded to the
 // nearest $10, and never below the year before's: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-147.1.html
@@ -29,6 +37,12 @@ export const rrspDollarLimitIn = (year: number, wageGrowth: WageGrowth) =>
     round: (unroundedRrspDollarLimit) =>
       roundHalfUp(unroundedRrspDollarLimit, 10),
   });
+
+/** The TFSA dollar limit for any year from 2009: as published, then as the TFSA rule gives it. */
+export const tfsaDollarLimitIn = (year: number, inflation: Inflation) =>
+  publishedOrEstimatedYearlyFigureIn(tfsaDollarLimits, year, () =>
+    tfsaDollarLimitFromRuleIn(year, inflation),
+  );
 
 /** RRIF factors hold until the law changes them, so later years have the last published ones. */
 export const rrifFactorIn = (year: number) =>
