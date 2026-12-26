@@ -2,27 +2,33 @@ import {
   eachPartner,
   partners,
   type HouseholdProfile,
+  type Person,
   type PerPartner,
 } from "@/engine/householdProfile";
 import {
   accountYear,
   eachAccount,
   balanceAtMidYear,
-  endInvestments,
   type AccountKind,
-  type AccountYear,
+  type AccountYears,
   type PerAccount,
 } from "@/engine/projection/investments/accounts";
+import { contributionsFor } from "@/engine/projection/investments/savingOrder";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
-/** What each person's accounts hold. */
-export type Investments = PerPartner<PerAccount<number>>;
+/** What each person's accounts hold, and the contribution room left in their RRSPs. */
+export type Investments = PerPartner<{
+  rrsp: Person["rrsp"];
+  tfsa: Pick<Person["tfsa"], "balance">;
+  nonRegistered: Pick<Person["nonRegistered"], "balance">;
+}>;
 
 /** The investments at the balance date. */
 export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
-  eachPartner((partner) =>
-    eachAccount((kind) => people[partner][kind].balance),
-  );
+  eachPartner((partner) => {
+    const { rrsp, tfsa, nonRegistered } = people[partner];
+    return { rrsp, tfsa, nonRegistered };
+  });
 
 /**
  * A year's net cash moved through the investments: each person's year for each account, how much of the shortfall
@@ -32,15 +38,18 @@ export function investmentsYear(
   investments: Investments,
   netCash: number,
   pay: PerPartner<number>,
-  { halfYearGrowth }: ProjectionYear,
+  { halfYearGrowth, rrspRoomAdded }: ProjectionYear,
 ): {
-  accountYears: PerPartner<PerAccount<AccountYear>>;
+  accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
   endInvestments: Investments;
 } {
   const surplus = Math.max(netCash, 0);
   const shortfall = Math.max(-netCash, 0);
-  const contributions = contributionsFor(surplus, pay);
+  const rrspRoom = eachPartner(
+    (partner) => investments[partner].rrsp.roomLeft + rrspRoomAdded[partner],
+  );
+  const contributions = contributionsFor(surplus, pay, rrspRoom);
   const { withdrawals, shortfallLeft } = withdrawalsFor(
     shortfall,
     investments,
@@ -49,50 +58,51 @@ export function investmentsYear(
   // TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: grows a non-registered account like
   // an RRSP or TFSA, so its book value and the share of its growth taxed as interest are ignored; tax that share each
   // year, and the rest as a capital gain on withdrawal.
-  const accountYears = eachPartner((partner) =>
-    eachAccount((kind) =>
+  const accountYears = eachPartner((partner) => {
+    const personAccountYears = eachAccount((kind) =>
       accountYear(
-        investments[partner][kind],
+        investments[partner][kind].balance,
         contributions[partner][kind],
         withdrawals[partner][kind],
         halfYearGrowth,
       ),
-    ),
-  );
+    );
+    return {
+      ...personAccountYears,
+      rrsp: { ...personAccountYears.rrsp, room: rrspRoom[partner] },
+    };
+  });
   return {
     accountYears,
     shortfallLeft,
-    endInvestments: endInvestments(accountYears),
+    endInvestments: eachPartner((partner) =>
+      endAccounts(accountYears[partner]),
+    ),
   };
 }
 
 /** What every account of both partners holds. */
 export const investmentsTotal = (investments: Investments) =>
-  total(partners.flatMap((partner) => Object.values(investments[partner])));
+  total(
+    partners.flatMap((partner) =>
+      Object.values(investments[partner]).map(({ balance }) => balance),
+    ),
+  );
 
 /** What both partners' RRSPs hold. */
 export const rrspTotal = (investments: Investments) =>
-  total(partners.map((partner) => investments[partner].rrsp));
+  total(partners.map((partner) => investments[partner].rrsp.balance));
 
 /** What every account of both partners holds at the end of a household year. */
-export const endInvestmentsTotal = (
-  people: PerPartner<PerAccount<AccountYear>>,
-) => investmentsTotal(endInvestments(people));
+export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
+  investmentsTotal(eachPartner((partner) => endAccounts(people[partner])));
 
-/** Each person's contributions from a year's surplus. */
-function contributionsFor(
-  surplus: number,
-  pay: PerPartner<number>,
-): PerPartner<PerAccount<number>> {
-  const totalPay = pay.first + pay.second;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: a surplus goes to non-registered,
-  // split by pay; replace with the saving order.
-  return eachPartner((partner) => ({
-    rrsp: 0,
-    tfsa: 0,
-    nonRegistered: surplus > 0 ? (surplus * pay[partner]) / totalPay : 0,
-  }));
-}
+/** What a person's accounts hold at the end of a year, and the RRSP room they have left. */
+const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
+  rrsp: { balance: rrsp.end, roomLeft: rrsp.room - rrsp.contributions },
+  tfsa: { balance: tfsa.end },
+  nonRegistered: { balance: nonRegistered.end },
+});
 
 /**
  * Each partner's withdrawals to cover a shortfall, in the drawdown order, each kind of account drawn from both
@@ -110,7 +120,8 @@ function withdrawalsFor(
   let leftToWithdraw = shortfall;
   for (const accountKind of drawdownOrder) {
     const householdBalanceAtMidYear = balanceAtMidYear(
-      investments.first[accountKind] + investments.second[accountKind],
+      investments.first[accountKind].balance +
+        investments.second[accountKind].balance,
       halfYearGrowth,
     );
     const householdWithdrawal = Math.min(
@@ -124,7 +135,10 @@ function withdrawalsFor(
     for (const partner of partners)
       withdrawals[partner][accountKind] =
         shareWithdrawn *
-        balanceAtMidYear(investments[partner][accountKind], halfYearGrowth);
+        balanceAtMidYear(
+          investments[partner][accountKind].balance,
+          halfYearGrowth,
+        );
     leftToWithdraw -= householdWithdrawal;
   }
   return { withdrawals, shortfallLeft: leftToWithdraw };

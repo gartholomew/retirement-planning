@@ -33,4 +33,27 @@ test.describe("the audit view, for the example household,", () => {
     await expect(retirementSpending).toBeVisible();
     await expectAccessible(page);
   });
+
+  test("shows each person's RRSP room in the opening year", async ({
+    page,
+  }) => {
+    await openExampleHousehold(page);
+    await page.getByRole("button", { name: "Year by year" }).click();
+    const auditView = page.getByRole("dialog", { name: "Year by year" });
+    const openingYear = auditView.getByRole("row").filter({
+      has: page.getByRole("rowheader", { name: "2026", exact: true }),
+    });
+    await expect(openingYear).toBeVisible();
+    // The second row of headings has one for each cell in a year's row.
+    const columnLabels = await auditView
+      .getByRole("row")
+      .nth(1)
+      .getByRole("columnheader")
+      .allTextContents();
+    const amounts = await openingYear.getByRole("cell").allTextContents();
+    // The room left Alex and then Sam entered for their RRSPs.
+    expect(
+      amounts.filter((_, index) => columnLabels[index] === "Room"),
+    ).toEqual(["$21,400", "$34,800"]);
+  });
 });

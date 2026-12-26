@@ -1,5 +1,3 @@
-import { eachPartner, type PerPartner } from "@/engine/householdProfile";
-
 export type AccountKind = "rrsp" | "tfsa" | "nonRegistered";
 export type PerAccount<T> = Record<AccountKind, T>;
 
@@ -10,6 +8,17 @@ export interface AccountYear {
   return: number;
   withdrawals: number;
   end: number;
+}
+
+/** An RRSP's year. */
+export interface RrspYear extends AccountYear {
+  /** Contribution room before the year's contributions: 1 January's, or the room left at the balance date. */
+  room: number;
+}
+
+/** Each of a person's accounts in a year. */
+export interface AccountYears extends PerAccount<AccountYear> {
+  rrsp: RrspYear;
 }
 
 /** Contributions and withdrawals land halfway through the year, the average for amounts spread evenly through it. */
@@ -35,10 +44,6 @@ export function accountYear(
 /** What an account holds halfway through the year, before that year's contributions and withdrawals land. */
 export const balanceAtMidYear = (start: number, halfYearGrowth: number) =>
   start * halfYearGrowth;
-
-/** What each person's accounts hold at the end of a year. */
-export const endInvestments = (people: PerPartner<PerAccount<AccountYear>>) =>
-  eachPartner((partner) => eachAccount((kind) => people[partner][kind].end));
 
 export const eachAccount = <T>(
   value: (kind: AccountKind) => T,

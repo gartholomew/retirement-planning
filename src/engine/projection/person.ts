@@ -5,7 +5,7 @@ import type { ProjectionYear } from "@/engine/projection/projectionYear";
 export function careerPay(
   { people }: HouseholdProfile,
   partner: Partner,
-  projectionYear: ProjectionYear,
+  projectionYear: Pick<ProjectionYear, "inCareerJob" | "amount">,
 ): number {
   if (!projectionYear.inCareerJob[partner]) return 0;
   return projectionYear.amount(people[partner].pay, "wages");

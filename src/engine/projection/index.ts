@@ -1,4 +1,4 @@
-export type { AccountKind, AccountYear } from "@/engine/projection/investments";
+export type { AccountYear, RrspYear } from "@/engine/projection/investments";
 export type {
   HouseholdYear,
   PersonYear,

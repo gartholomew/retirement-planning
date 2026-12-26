@@ -4,6 +4,9 @@ import {
   type HouseholdProfile,
   type PerPartner,
 } from "@/engine/householdProfile";
+import { rrspRoomFromEarnedIncome } from "@/engine/projection/contributionRoom";
+import { careerPay } from "@/engine/projection/person";
+import { ruleBook, type RuleBook } from "@/engine/rules";
 import {
   deathsOf,
   retirementDatesOf,
@@ -12,8 +15,8 @@ import {
 } from "@/engine/scenario";
 
 /**
- * What a projection year is like before any money moves: who is in their career job, and how prices, wages and
- * investments grow.
+ * What a projection year is like before any money moves: who is in their career job, how prices, wages and investments
+ * grow, and the RRSP room the year adds.
  */
 export interface ProjectionYear {
   year: number;
@@ -27,6 +30,8 @@ export interface ProjectionYear {
   amount(yearly: number, risesWith: "prices" | "wages"): number;
   /** What a dollar invested grows to over half the year's months. */
   halfYearGrowth: number;
+  /** What 1 January adds to each person's RRSP room. $0 in the balance date's year, whose room left already has it. */
+  rrspRoomAdded: PerPartner<number>;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -34,29 +39,81 @@ export function projectionYears(
   profile: HouseholdProfile,
   scenario: Scenario,
 ): ProjectionYear[] {
-  const { balanceDate } = profile;
-  const retirementDates = retirementDatesOf(scenario);
+  const { inflation, wageGrowth } = scenario.assumptions;
+  const rules = ruleBook({
+    inflation: () => inflation,
+    wageGrowth: () => wageGrowth,
+  });
   const { lastDeathYear } = deathsOf(profile, scenario);
   const years: ProjectionYear[] = [];
-  for (let year = openingYearOf(balanceDate); year <= lastDeathYear; year++)
-    years.push({
-      year,
-      inCareerJob: eachPartner(
-        (partner) => !retirementDates.isRetiredIn(partner, year),
-      ),
-      retirementStarted: retirementDates.retirementStartedIn(year),
-      ...growthIn(balanceDate, scenario.assumptions, year),
-    });
+  for (
+    let year = openingYearOf(profile.balanceDate);
+    year <= lastDeathYear;
+    year++
+  )
+    years.push(projectionYearIn(year, profile, scenario, rules));
   return years;
 }
 
-/** How prices, wages and investments grow in a year. */
+function projectionYearIn(
+  year: number,
+  profile: HouseholdProfile,
+  scenario: Scenario,
+  rules: RuleBook,
+): ProjectionYear {
+  const { balanceDate } = profile;
+  return {
+    year,
+    inCareerJob: inCareerJobIn(year, scenario),
+    retirementStarted: retirementDatesOf(scenario).retirementStartedIn(year),
+    ...growthIn(
+      { year, months: projectionYearMonths(balanceDate, year) },
+      balanceDate,
+      scenario.assumptions,
+    ),
+    rrspRoomAdded:
+      year === balanceDate.year
+        ? { first: 0, second: 0 }
+        : rrspRoomAddedIn(year, profile, scenario, rules),
+  };
+}
+
+const inCareerJobIn = (year: number, scenario: Scenario) =>
+  eachPartner(
+    (partner) => !retirementDatesOf(scenario).isRetiredIn(partner, year),
+  );
+
+// TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts only career pay as earned
+// income; count part-time pay too.
+function rrspRoomAddedIn(
+  year: number,
+  profile: HouseholdProfile,
+  scenario: Scenario,
+  rules: RuleBook,
+): PerPartner<number> {
+  // All 12 months of the year before count, even when the projection starts partway through it.
+  const yearBefore = {
+    inCareerJob: inCareerJobIn(year - 1, scenario),
+    ...growthIn(
+      { year: year - 1, months: 12 },
+      profile.balanceDate,
+      scenario.assumptions,
+    ),
+  };
+  return eachPartner((partner) =>
+    rrspRoomFromEarnedIncome(
+      careerPay(profile, partner, yearBefore),
+      rules.yearlyFiguresIn(year).rrspDollarLimit,
+    ),
+  );
+}
+
+/** How prices, wages and investments grow in a year, over this many of its months. */
 function growthIn(
+  { year, months }: { year: number; months: number },
   balanceDate: YearMonth,
   { inflation, wageGrowth, investmentReturn }: Assumptions,
-  year: number,
 ): Pick<ProjectionYear, "priceIndex" | "amount" | "halfYearGrowth"> {
-  const months = projectionYearMonths(balanceDate, year);
   const yearsSinceBalanceDateYear = year - balanceDate.year;
   const risen = {
     prices: (1 + inflation) ** yearsSinceBalanceDateYear,
