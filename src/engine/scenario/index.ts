@@ -2,6 +2,10 @@ export { deathsOf } from "@/engine/scenario/deaths";
 export { newScenario } from "@/engine/scenario/newScenario";
 export { realReturn } from "@/engine/scenario/realReturn";
 export {
+  retirementDatesOf,
+  type RetirementDates,
+} from "@/engine/scenario/retirementDates";
+export {
   scenarioSchema,
   type Assumptions,
   type Scenario,

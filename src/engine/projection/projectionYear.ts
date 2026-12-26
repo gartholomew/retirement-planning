@@ -4,7 +4,12 @@ import {
   type HouseholdProfile,
   type PerPartner,
 } from "@/engine/householdProfile";
-import { deathsOf, type Assumptions, type Scenario } from "@/engine/scenario";
+import {
+  deathsOf,
+  retirementDatesOf,
+  type Assumptions,
+  type Scenario,
+} from "@/engine/scenario";
 
 /**
  * What a projection year is like before any money moves: who is in their career job, and how prices, wages and
@@ -30,32 +35,19 @@ export function projectionYears(
   scenario: Scenario,
 ): ProjectionYear[] {
   const { balanceDate } = profile;
-  const retirementDates = retirementDatesOf(balanceDate, scenario);
-  const firstRetirementDate = Math.min(
-    retirementDates.first,
-    retirementDates.second,
-  );
+  const retirementDates = retirementDatesOf(scenario);
   const { lastDeathYear } = deathsOf(profile, scenario);
   const years: ProjectionYear[] = [];
   for (let year = openingYearOf(balanceDate); year <= lastDeathYear; year++)
     years.push({
       year,
-      inCareerJob: eachPartner((partner) => year < retirementDates[partner]),
-      retirementStarted: year >= firstRetirementDate,
+      inCareerJob: eachPartner(
+        (partner) => !retirementDates.isRetiredIn(partner, year),
+      ),
+      retirementStarted: retirementDates.retirementStartedIn(year),
       ...growthIn(balanceDate, scenario.assumptions, year),
     });
   return years;
-}
-
-/** Each person's retirement date, as its year: the first year without career pay. */
-function retirementDatesOf(
-  balanceDate: YearMonth,
-  { levers: { people } }: Scenario,
-): PerPartner<number> {
-  // Someone already retired has no planned retirement year: their career pay ended before the balance date.
-  return eachPartner(
-    (partner) => people[partner].plannedRetirementYear ?? balanceDate.year,
-  );
 }
 
 /** How prices, wages and investments grow in a year. */

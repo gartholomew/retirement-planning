@@ -1,5 +1,5 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
-import { deathsOf, type Scenario } from "@/engine/scenario";
+import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
 import { openingInvestments } from "@/engine/projection/investments";
 import {
   lowestPoint,
@@ -56,7 +56,7 @@ export function runScenario(
     years,
     lastDeathYear: deathsOf(profile, scenario).lastDeathYear,
     yearMoneyRunsOut: yearMoneyRunsOut(years),
-    lowestPoint: lowestPoint(years),
+    lowestPoint: lowestPoint(years, retirementDatesOf(scenario)),
     whatsLeft: whatsLeft(investments, years),
   };
 }

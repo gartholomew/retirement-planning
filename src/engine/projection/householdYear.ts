@@ -16,7 +16,7 @@ import { householdSpending } from "@/engine/projection/spending";
 /** The household's pay, spending and accounts in a projection year, in future dollars. */
 export interface HouseholdYear extends Pick<
   ProjectionYear,
-  "year" | "retirementStarted" | "priceIndex"
+  "year" | "priceIndex"
 > {
   people: PerPartner<PersonYear>;
   /** The household's living spending: spending while working, or retirement spending. */
@@ -74,7 +74,6 @@ export function projectYear(
   );
   const householdYear = {
     year: projectionYear.year,
-    retirementStarted: projectionYear.retirementStarted,
     priceIndex: projectionYear.priceIndex,
     people: eachPartner((partner) => ({
       pay: pay[partner],

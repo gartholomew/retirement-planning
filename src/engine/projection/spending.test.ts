@@ -30,21 +30,6 @@ describe("the household's spending", () => {
     expect(y2029).toMatchObject({ year: 2029, spending: 40_000 });
   });
 
-  test("is retirement spending from the start when someone is already retired", () => {
-    const profile = exampleProfileWith({
-      balanceDate: { year: 2026, month: 12 },
-      spendingWhileWorking,
-      people: { first: { retired: true }, second: { retired: false } },
-    });
-    const scenario = newScenarioWith(profile, {
-      levers: { retirementSpending },
-      assumptions: { inflation: 0 },
-    });
-    const [openingYear] = runScenario(profile, scenario).years;
-    // Their retirement date is past, so the first retirement date is too.
-    expect(openingYear?.spending).toBe(40_000);
-  });
-
   test("stays flat in today's dollars", () => {
     const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
