@@ -59,8 +59,12 @@ export function projectYear(
   // mortgage and its renewal rate are ignored; subtract the year's payments.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: counts no prepayments, so they and
   // the prepayment privilege are ignored; subtract the year's prepayment, up to what the privilege allows that year.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: counts no equity payout, so the
+  // scenario's payout and the employer shares' purchase year are ignored; add the payout in its year.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts no part-time pay, whether
   // after a retirement date or for someone already retired; add each person's part-time pay.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
+  // scenario's costs are ignored; subtract each cost in its year.
   const netCash = pay.first + pay.second - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,
