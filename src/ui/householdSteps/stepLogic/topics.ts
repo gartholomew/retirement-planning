@@ -7,13 +7,20 @@ import {
 import { personPath } from "@/ui/householdSteps/householdDraft";
 
 /** The topics setup asks about, a step each, in order. "Review" follows them. */
-export const setupTopics = ["Ages and pay", "CPP and OAS", "Spending"] as const;
+export const householdSetupTopics = [
+  "Ages and pay",
+  "CPP and OAS",
+  "Spending",
+] as const;
 
 /** A step's subject, which is also its title. */
-export type Topic = (typeof setupTopics)[number];
+export type HouseholdSetupTopic = (typeof householdSetupTopics)[number];
 
 /** The step that asks for each field about a person, or null while none does. */
-const topicOfPersonField: Record<FieldPath<PersonDraft>, Topic | null> = {
+const topicOfPersonField: Record<
+  FieldPath<PersonDraft>,
+  HouseholdSetupTopic | null
+> = {
   name: "Ages and pay",
   born: "Ages and pay",
   retired: "Ages and pay",
@@ -33,7 +40,7 @@ const topicOfPersonField: Record<FieldPath<PersonDraft>, Topic | null> = {
 /** The step that asks for each field about the household, or null while none does. */
 const topicOfHouseholdField: Record<
   FieldPath<Omit<HouseholdDraft, "people">>,
-  Topic | null
+  HouseholdSetupTopic | null
 > = {
   spendingWhileWorking: "Spending",
   // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: no step asks for these fields, so a refusal of one shows nowhere; name the Mortgage step.
@@ -47,10 +54,10 @@ const topicOfHouseholdField: Record<
 
 /** Each field in a table of topics, with its topic. */
 const entriesOf = <Field extends string>(
-  topicOfField: Record<Field, Topic | null>,
+  topicOfField: Record<Field, HouseholdSetupTopic | null>,
 ) =>
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.entries types every key as a string, but each table above is written out with exactly its fields.
-  Object.entries(topicOfField) as [Field, Topic | null][];
+  Object.entries(topicOfField) as [Field, HouseholdSetupTopic | null][];
 
 /**
  * Every field of the household draft: its path, whose it is, or null for the household's, and its topic. The first

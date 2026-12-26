@@ -8,7 +8,7 @@ import type {
 import { refusalText } from "@/ui/householdSteps/stepLogic/refusalText";
 import {
   householdDraftFields,
-  type Topic,
+  type HouseholdSetupTopic,
 } from "@/ui/householdSteps/stepLogic/topics";
 
 /** How far the household is through the steps. */
@@ -28,7 +28,7 @@ export interface FieldRefusal {
 /** The steps through these topics, at this progress and with these refusals of the household draft. */
 export function householdStepsAt(
   progress: HouseholdStepsProgress,
-  topics: readonly Topic[],
+  topics: readonly HouseholdSetupTopic[],
   refusals: Refusal<HouseholdDraftRefusalReason, FieldPath<HouseholdDraft>>[],
 ) {
   // A field can be refused twice, such as 100.5 years abroad. Its last refusal is the one shown.
@@ -36,7 +36,7 @@ export function householdStepsAt(
     refusals.map(({ path, reason }) => [path, reason]),
   );
   const currentTopic = topics[progress.currentStep];
-  const refusalsIn = (topic: Topic): FieldRefusal[] =>
+  const refusalsIn = (topic: HouseholdSetupTopic): FieldRefusal[] =>
     householdDraftFields.flatMap((field) => {
       const reason = reasonByPath.get(field.path);
       return field.topic === topic && reason

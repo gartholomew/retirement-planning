@@ -5,7 +5,10 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { partners, type HouseholdDraft, type YearMonth } from "@/engine";
 import { personLabel } from "@/ui/householdSteps/householdDraft";
-import type { FieldRefusal, Topic } from "@/ui/householdSteps/stepLogic";
+import type {
+  FieldRefusal,
+  HouseholdSetupTopic,
+} from "@/ui/householdSteps/stepLogic";
 import {
   topicContents,
   type TopicContent,
@@ -19,10 +22,10 @@ export function ReviewStep({
   refusalsIn,
   onChangeStep,
 }: {
-  topics: readonly Topic[];
+  topics: readonly HouseholdSetupTopic[];
   draft: HouseholdDraft;
   balanceDate: YearMonth;
-  refusalsIn: (topic: Topic) => FieldRefusal[];
+  refusalsIn: (topic: HouseholdSetupTopic) => FieldRefusal[];
   /** Goes back to the step at this index. */
   onChangeStep: (step: number) => void;
 }) {

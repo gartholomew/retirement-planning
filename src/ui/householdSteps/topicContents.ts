@@ -11,7 +11,7 @@ import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSteps/AgesAndPayStep";
 import { CppAndOasStep } from "@/ui/householdSteps/CppAndOasStep";
 import { SpendingStep } from "@/ui/householdSteps/SpendingStep";
-import type { Topic } from "@/ui/householdSteps/stepLogic";
+import type { HouseholdSetupTopic } from "@/ui/householdSteps/stepLogic";
 
 /** What a step's form gets to show and change the draft. */
 export interface StepProps {
@@ -33,7 +33,7 @@ export interface TopicContent {
   isSkippable?: (draft: HouseholdDraft) => boolean;
 }
 
-export const topicContents: Record<Topic, TopicContent> = {
+export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
   "Ages and pay": {
     Form: AgesAndPayStep,
     personFacts: ({ born, retired, pay }) => [

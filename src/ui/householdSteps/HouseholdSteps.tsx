@@ -16,7 +16,7 @@ import { blankDraft } from "@/ui/householdSteps/householdDraft";
 import { ReviewStep } from "@/ui/householdSteps/ReviewStep";
 import {
   householdStepsAt,
-  setupTopics,
+  householdSetupTopics,
   type HouseholdStepsProgress,
 } from "@/ui/householdSteps/stepLogic";
 import { topicContents } from "@/ui/householdSteps/topicContents";
@@ -37,10 +37,10 @@ export function HouseholdSteps({
     missingFieldsMarked: false,
   });
   const { refusals } = householdDraftCheck(draft, balanceDate);
-  const steps = householdStepsAt(progress, setupTopics, refusals);
+  const steps = householdStepsAt(progress, householdSetupTopics, refusals);
   const { currentStep } = progress;
   const topicContent = steps.currentTopic && topicContents[steps.currentTopic];
-  const titles = [...setupTopics, "Review"];
+  const titles = [...householdSetupTopics, "Review"];
 
   const goTo = (step: number) => {
     setProgress(steps.goTo(step));
@@ -102,7 +102,7 @@ export function HouseholdSteps({
             />
           ) : (
             <ReviewStep
-              topics={setupTopics}
+              topics={householdSetupTopics}
               draft={draft}
               balanceDate={balanceDate}
               refusalsIn={steps.refusalsIn}

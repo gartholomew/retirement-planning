@@ -1,8 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { householdStepsAt } from "@/ui/householdSteps/stepLogic/householdStepsAt";
-import type { Topic } from "@/ui/householdSteps/stepLogic/topics";
+import type { HouseholdSetupTopic } from "@/ui/householdSteps/stepLogic/topics";
 
-const topics: Topic[] = ["Ages and pay", "CPP and OAS", "Spending"];
+const topics: HouseholdSetupTopic[] = [
+  "Ages and pay",
+  "CPP and OAS",
+  "Spending",
+];
 
 const nameMissing = {
   path: "people.first.name",
