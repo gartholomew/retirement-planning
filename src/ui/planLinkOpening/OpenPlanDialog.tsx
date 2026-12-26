@@ -67,7 +67,7 @@ export function OpenPlanDialog({
             passphraseWasWrong={result.status === "wrongPassphrase"}
             opening={openingWithPassphrase}
             onSubmit={openWithPassphrase}
-            dismissLabel="Keep this browser's"
+            dismissLabel="Keep this browser's plan"
             onDismiss={keepBrowserPlan}
           />
         </DialogContent>
@@ -76,7 +76,7 @@ export function OpenPlanDialog({
         <>
           <DialogContent>
             <DialogContentText sx={{ mb: 1 }}>
-              This browser keeps one plan. Which one?
+              This browser can keep only one plan. Which one should it keep?
             </DialogContentText>
             <PlanComparisonTable
               linkPlan={result.storedPlan.plan}
@@ -85,14 +85,14 @@ export function OpenPlanDialog({
             />
           </DialogContent>
           <DialogActions>
-            <Button onClick={keepBrowserPlan}>Keep this browser's</Button>
+            <Button onClick={keepBrowserPlan}>Keep this browser's plan</Button>
             <Button
               variant="contained"
               onClick={() => {
                 onReplace(result.storedPlan);
               }}
             >
-              Replace with the link's
+              Replace with the link's plan
             </Button>
           </DialogActions>
         </>

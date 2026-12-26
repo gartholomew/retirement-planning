@@ -120,7 +120,7 @@ function unsharedChangesInWords({
   unsharedChanges,
 }: SharingStatus) {
   if (!lastShared) return "Never shared";
-  if (!unsharedChanges) return "Everything here is in a link already";
+  if (!unsharedChanges) return "Everything here is already in a link";
   const unsharedChangeCount = unsharedChanges.changes.length;
   return `${String(unsharedChangeCount)} ${changeOrChanges(unsharedChangeCount)} not shared yet`;
 }

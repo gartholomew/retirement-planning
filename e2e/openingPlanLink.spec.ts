@@ -192,13 +192,15 @@ test.describe("a plan link opened with a plan in the browser", () => {
       });
   });
 
-  test('changes nothing with "Keep this browser\'s"', async ({ page }) => {
+  test('changes nothing with "Keep this browser\'s plan"', async ({ page }) => {
     await openSavedHousehold(page);
     const planLink = await planLinkOfThisBrowser(page);
     await addScenario(page);
     await pasteIntoAddressBar(page, planLink);
     const dialog = planChoiceDialog(page);
-    await dialog.getByRole("button", { name: "Keep this browser's" }).click();
+    await dialog
+      .getByRole("button", { name: "Keep this browser's plan" })
+      .click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("tab")).toHaveText([
       "Scenario 1",
@@ -237,14 +239,14 @@ test.describe("a plan link opened with a plan in the browser", () => {
     await submitPassphrase(page, passphrase);
     const dialog = planChoiceDialog(page);
     await dialog
-      .getByRole("button", { name: "Replace with the link's" })
+      .getByRole("button", { name: "Replace with the link's plan" })
       .click();
     await expect(dialog).toBeHidden();
     await expect(page.getByRole("tab")).toHaveText(["Scenario 1"]);
 
     await pasteIntoAddressBar(page, planLink);
     await expect(
-      dialog.getByText("Everything here is in a link already"),
+      dialog.getByText("Everything here is already in a link"),
     ).toBeVisible();
     await expect(dialog.getByText("Older than")).toHaveCount(0);
   });
