@@ -145,6 +145,7 @@ describe("the earnings record", () => {
     expect(
       readEarningsTable(
         [
+          "Earnings to 2025",
           "Year\tYour contributions\tYour pensionable earnings",
           "\tBase portion\tFirst additional portion\tSecond additional portion\tTotal\tBase portion\tFirst additional portion\tSecond additional portion",
           "2017\t$1,400.00\t$1,400.00\t$32,000.00 M",
@@ -196,11 +197,19 @@ describe("the earnings record", () => {
   test("is missing each year with no row between its first year and its last year", () => {
     expect(
       readEarningsTable(
-        // 2015 has a row, though the planner can't read it.
-        ["2018 33000", "2012 25000", "2015 50k", "2014 28000"].join("\n"),
+        ["2018 33000", "2012 25000", "2014 28000"].join("\n"),
         balanceDate,
       ).missingYears,
-    ).toEqual([2013, 2016, 2017]);
+    ).toEqual([2013, 2015, 2016, 2017]);
+  });
+
+  test("isn't missing a year whose row can't be read", () => {
+    expect(
+      readEarningsTable(
+        ["2014 28000", "2015 50k", "2017 32000"].join("\n"),
+        balanceDate,
+      ).missingYears,
+    ).toEqual([2016]);
   });
 
   test("is missing no year before its first year or after its last year", () => {
