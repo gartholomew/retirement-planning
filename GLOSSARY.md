@@ -23,8 +23,8 @@ A household profile still being entered: any of its facts may still be blank, an
 _Avoid_: Form state, partial profile
 
 **Household setup**:
-Entering a household draft for the first time, one topic a step, until it's the household profile a new stored plan starts from.
-_Avoid_: Onboarding, registration
+Entering a household draft for the first time, one topic a step and then a review, until it's the household profile a new stored plan starts from.
+_Avoid_: Onboarding, registration, household steps
 
 **Balance date**:
 The latest month that any balances were last updated, taken as at its end. Projections start from it, and older balances count as current.

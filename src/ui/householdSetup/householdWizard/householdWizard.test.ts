@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { householdWizard } from "@/ui/householdSetup/householdWizard/householdWizard";
-import type { HouseholdSetupTopic } from "@/ui/householdSetup/householdWizard/topics";
+import {
+  householdWizard,
+  type HouseholdSetupTopic,
+} from "@/ui/householdSetup/householdWizard";
 
 const topics: HouseholdSetupTopic[] = [
   "Ages and pay",

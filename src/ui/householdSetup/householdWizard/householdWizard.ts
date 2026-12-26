@@ -26,8 +26,8 @@ export interface FieldRefusal {
 }
 
 /**
- * A form in steps, one for each of these topics and then "Review", at this progress and with these refusals of the
- * household draft.
+ * The wizard at this progress, with a step for each of these topics and then "Review": its current topic, the refusals
+ * to show, and the progress each button leads to.
  */
 export function householdWizard(
   progress: HouseholdWizardProgress,
