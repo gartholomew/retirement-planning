@@ -1,6 +1,6 @@
 export { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 export { SCHEMA_VERSION } from "@/storedPlan/migrations";
-export { pastTimeOf, type PastTime } from "@/storedPlan/pastTime";
+export { howLongAgo, type HowLongAgo } from "@/storedPlan/howLongAgo";
 export {
   sharingStatusOf,
   type SharingStatus,

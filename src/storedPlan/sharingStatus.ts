@@ -1,4 +1,4 @@
-import { pastTimeOf, type PastTime } from "@/storedPlan/pastTime";
+import { howLongAgo, type HowLongAgo } from "@/storedPlan/howLongAgo";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 import {
   unsharedChangesOf,
@@ -8,12 +8,12 @@ import {
 /** When the plan was last shared, what has changed since, and whether the share reminder is due. */
 export interface SharingStatus {
   /** null if the plan was never shared. */
-  lastShared: PastTime | null;
+  lastShared: HowLongAgo | null;
   /** null if there are none. */
   unsharedChanges: {
     changes: UnsharedChange[];
     /** When the first of the changes was made. */
-    firstChange: PastTime;
+    firstChange: HowLongAgo;
   } | null;
   shareReminderDue: boolean;
 }
@@ -34,13 +34,13 @@ export function sharingStatusOf(
           changes,
           // The stored plan check accepts unshared changes without a time for the first one. Unshared changes without
           // that time count from the last share, since none can have been made before it.
-          firstChange: pastTimeOf(
+          firstChange: howLongAgo(
             lastShare.firstUnsharedChangeAt ?? lastShare.at,
             now,
           ),
         };
   return {
-    lastShared: pastTimeOf(lastShare.at, now),
+    lastShared: howLongAgo(lastShare.at, now),
     unsharedChanges,
     shareReminderDue:
       unsharedChanges !== null && unsharedChanges.firstChange.daysAgo > 7,

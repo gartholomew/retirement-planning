@@ -4,14 +4,14 @@ import TableCell from "@mui/material/TableCell";
 import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import {
-  pastTimeOf,
+  howLongAgo,
   sharingStatusOf,
   type Plan,
   type SharingStatus,
   type StoredPlan,
 } from "@/storedPlan";
 import { changeOrChanges } from "@/ui/changeOrChanges";
-import { pastTimeInWords } from "@/ui/pastTimeInWords";
+import { howLongAgoInWords } from "@/ui/howLongAgoInWords";
 import { useStartOfToday } from "@/ui/useStartOfToday";
 
 /** A plan link's plan beside this browser's, to choose between. */
@@ -81,11 +81,11 @@ function comparisonRowsOf(
   return [
     {
       heading: "When",
-      linkPlanCell: `Link made ${pastTimeInWords(pastTimeOf(linkMadeAt, now))}`,
+      linkPlanCell: `Link made ${howLongAgoInWords(howLongAgo(linkMadeAt, now))}`,
       browserPlanCell:
         latestChangeAt === null
           ? "Last change unknown"
-          : `Last changed ${pastTimeInWords(pastTimeOf(latestChangeAt, now))}`,
+          : `Last changed ${howLongAgoInWords(howLongAgo(latestChangeAt, now))}`,
     },
     {
       heading: "Who",
