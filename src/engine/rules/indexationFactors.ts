@@ -1,11 +1,16 @@
 import type { PublishedYearlyFigures } from "@/engine/rules/yearlyFigures";
 
-/** Each tax year's federal indexation factor, as a fraction, from the first year the TFSA rule indexes its $5,000. */
+/**
+ * Each tax year's federal indexation factor, as a fraction, from the first year the law indexes the Canada employment
+ * amount.
+ */
 export const federalIndexationFactors: PublishedYearlyFigures<number> = new Map(
   [
-    // ITA s.117.1(1), 2010 to 2027: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
-    // The oldest copy found of CRA's page starts at 2013, so 2010 to 2012 come from s.117.1's formula and Statistics
+    // ITA s.117.1(1), 2008 to 2027: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+    // The oldest copy found of CRA's page starts at 2013, so 2008 to 2012 come from s.117.1's formula and Statistics
     // Canada's Consumer Price Index: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401
+    [2008, 0.019],
+    [2009, 0.025],
     [2010, 0.006],
     [2011, 0.014],
     [2012, 0.028],

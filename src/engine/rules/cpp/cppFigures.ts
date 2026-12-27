@@ -1,4 +1,6 @@
+import { cppContributionRates } from "@/engine/rules/cpp/publishedContributionRates";
 import { ympes } from "@/engine/rules/cpp/publishedYmpes";
+import { latestPublishedYearlyFigureIn } from "@/engine/rules/latestPublishedYearlyFigure";
 import { roundDown } from "@/engine/rules/rounding";
 import {
   lastPublishedTaxYearOf,
@@ -31,6 +33,10 @@ export function cppFiguresIn(year: number, wageGrowth: WageGrowth): CppFigures {
     firstAdditionalPartPhaseInRate: firstAdditionalPartPhaseInRateIn(year),
   };
 }
+
+/** The CPP contribution rates for any year from 2026. They hold until the law changes them. */
+export const cppContributionRatesIn = (year: number) =>
+  latestPublishedYearlyFigureIn(cppContributionRates, year);
 
 // CPP Act s.2(1) "Maximum Pensionable Earnings Average", for a pension that starts after 1998: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-2.html
 export const mpeaIn = (year: number, wageGrowth: WageGrowth) =>

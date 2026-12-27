@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ruleBook, type RuleBook } from "@/engine/rules";
+import { cppContributionRates } from "@/engine/rules/cpp/publishedContributionRates";
 import { ympes } from "@/engine/rules/cpp/publishedYmpes";
 import {
   lastPublishedTaxYearOf,
@@ -122,5 +123,18 @@ describe("the basic exemption", () => {
     [2026, 3_500],
   ])("is the one CRA publishes for %i", (year, basicExemption) => {
     expect(noGrowth.cppFiguresIn(year).basicExemption).toBe(basicExemption);
+  });
+});
+
+describe("the CPP contribution rates", () => {
+  test("stay at the last published year's, whatever wages and prices do", () => {
+    const highGrowth = ruleBook({
+      inflation: () => 0.5,
+      wageGrowth: () => 0.5,
+    });
+    const lastPublishedYear = lastPublishedTaxYearOf(cppContributionRates);
+    expect(highGrowth.cppContributionRatesIn(lastPublishedYear + 30)).toEqual(
+      publishedYearlyFigureIn(cppContributionRates, lastPublishedYear),
+    );
   });
 });

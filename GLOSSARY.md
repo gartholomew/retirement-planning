@@ -176,6 +176,14 @@ _Avoid_: Room, contribution limit, allowance
 The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
 
+**CPP contributions**:
+What a person pays into CPP out of their pay, until the end of the month they turn 70. Base contributions and first additional contributions are on pay from the basic exemption to the YMPE, and second additional contributions are on pay from the YMPE to the YAMPE.
+_Avoid_: CPP premiums, enhanced contributions, CPP2
+
+**EI premium**:
+What a person pays into Employment Insurance out of their pay.
+_Avoid_: EI contribution
+
 **RRIF conversion**:
 A person's RRSP becoming a RRIF, on 1 January of the year they turn 65 or reach their retirement date, whichever is later, and no later than the year they turn 71. From then on it takes no contributions.
 _Avoid_: Rollover, maturity
@@ -365,8 +373,20 @@ The share of a year's earnings up to the YMPE that the first additional part of 
 _Avoid_: Ramp, transition rate
 
 **Basic exemption**:
-The earnings a year must be above to count for CPP. A year at or below it counts as zero.
+The earnings a year must be above to count for CPP. A year at or below it counts as zero, and CPP contributions are paid only on the earnings above it.
 _Avoid_: CPP minimum
+
+**CPP contribution rates**:
+The share an employee pays of the earnings each kind of CPP contribution is charged on: one rate for base contributions, one for first additional and one for second additional.
+_Avoid_: CPP premium rate
+
+**Maximum insurable earnings**:
+The most of a year's pay that EI premiums are charged on.
+_Avoid_: EI limit, EI ceiling, MIE
+
+**EI premium rate**:
+The share of their pay, up to the maximum insurable earnings, that an employee pays in EI premiums.
+_Avoid_: EI contribution rate
 
 **RRSP dollar limit**:
 The most a year adds to a person's RRSP contribution room, whatever their earned income the year before.
@@ -413,6 +433,10 @@ _Avoid_: Tax refund
 **Basic personal amount**:
 The credit amount everyone gets, which leaves about that much of their income untaxed. The federal one falls from a maximum to a minimum as net income passes through the fourth tax bracket.
 _Avoid_: Personal exemption, tax-free amount
+
+**Canada employment amount**:
+A federal credit amount for a person with pay: the pay itself, up to a yearly maximum.
+_Avoid_: Employment credit, work expenses
 
 **BC tax reduction credit**:
 A credit that takes a set number of dollars off BC tax for a person with a low net income, and shrinks to nothing as net income rises.
