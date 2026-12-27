@@ -56,8 +56,10 @@ describe("the RRSP dollar limit", () => {
   });
 
   test("grows with the wage growth of two years before", () => {
-    // ITA s.146(1) and s.147.1(1): a year's RRSP dollar limit follows average wages in the 12 months to 30 June two
-    // years before.
+    // ITA s.146(1) and s.147.1(1), 2026: a year's RRSP dollar limit follows average wages in the 12 months to 30 June
+    // two years before:
+    // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
+    // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-147.1.html
     const wagesDoubleOnlyTwoYearsBeforeTheFirstEstimate = ruleBook({
       inflation: () => 0,
       wageGrowth: (year) =>

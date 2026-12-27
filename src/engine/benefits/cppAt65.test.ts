@@ -130,7 +130,8 @@ describe("CPP at 65", () => {
   });
 
   test("counts a year at the basic exemption or below as zero", () => {
-    // CPP Act s.52(3)(a). The basic exemption is $3,500 in 2000.
+    // CPP Act s.52(3)(a), 2026: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-52.html
+    // The basic exemption is $3,500 in 2000.
     const cppWithEarningsIn2000 = (earnings: number) =>
       cppIn2026(new Map([...elevenYearsOfEarnings, [2000, earnings]]));
     expect(cppWithEarningsIn2000(3_500)).toBe(cppWithEarningsIn2000(0));
@@ -140,7 +141,8 @@ describe("CPP at 65", () => {
   });
 
   test("scales the basic exemption to the months a year has in the contributory period", () => {
-    // CPP Act s.19(a): 18 in June 2025, so 6 of the year's 12 months count, and half of $3,500 is exempt.
+    // CPP Act s.19(a), 2026: 18 in June 2025, so 6 of the year's 12 months count, and half of $3,500 is exempt:
+    // https://laws-lois.justice.gc.ca/eng/acts/C-8/section-19.html
     const cppWithEarningsIn2025 = (earnings: number) =>
       cppAt65({
         born: { year: 2007, month: 6 },
@@ -216,7 +218,8 @@ describe("CPP at 65", () => {
   });
 
   test("averages over at least 120 months", () => {
-    // CPP Act s.48(1): 18 in December 2012, so 60 months from 2013 to 2017.
+    // CPP Act s.48(1), 2026: 18 in December 2012, so 60 months from 2013 to 2017:
+    // https://laws-lois.justice.gc.ca/eng/acts/C-8/section-48.html
     const fiveYearsAtTheCeiling = sameEarningsEachYear(
       2013,
       2017,
@@ -263,7 +266,7 @@ describe("CPP at 65", () => {
   });
 
   test("ignores earnings after 70", () => {
-    // CPP Act s.49(b)(i): 70 in December 2014.
+    // CPP Act s.49(b)(i), 2026: 70 in December 2014: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-49.html
     expect(
       cppIn2018(
         { year: 1944, month: 12 },

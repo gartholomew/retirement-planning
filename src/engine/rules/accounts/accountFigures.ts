@@ -31,7 +31,7 @@ export const rrspDollarLimitIn = (year: number, wageGrowth: WageGrowth) =>
   wageIndexedYearlyFigureIn(rrspDollarLimits, year, {
     wageGrowth,
     // A year's RRSP dollar limit is the money purchase limit for the year before (ITA s.146(1)), whose average wages
-    // are those of the 12 months to 30 June of the year before that.
+    // are those of the 12 months to 30 June of the year before that: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
     wageGrowthLagInYears: 2,
     round: (unroundedRrspDollarLimit) =>
       roundHalfUp(unroundedRrspDollarLimit, 10),
