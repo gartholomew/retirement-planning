@@ -164,6 +164,26 @@ _Avoid_: Deficit, gap
 The part of a year's shortfall the investments can't pay, because they have run out.
 _Avoid_: Unpaid spending, unfunded spending
 
+**Registered account**:
+An RRSP, a RRIF or a TFSA: an account whose contributions the law limits. A non-registered account has no limit.
+_Avoid_: Tax-sheltered account, plan
+
+**Contribution room**:
+The most a person can still contribute to their RRSP or their TFSA. RRSP contribution room and TFSA contribution room are separate, and each can grow on 1 January.
+_Avoid_: Room, contribution limit, allowance
+
+**Earned income**:
+The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
+_Avoid_: Employment income, salary
+
+**RRIF conversion**:
+A person's RRSP becoming a RRIF, on 1 January of the year they turn 65 or reach their retirement date, whichever is later, and no later than the year they turn 71. From then on it takes no contributions.
+_Avoid_: Rollover, maturity
+
+**RRIF minimum**:
+The least a person must withdraw from their RRIF in a year: its value at the start of the year times the RRIF factor. There's none in the year of the RRIF conversion.
+_Avoid_: Mandatory withdrawal, minimum payment
+
 **Drawdown strategy**:
 The rule for which accounts fund a year's shortfall, and in what order.
 _Avoid_: Income strategy, withdrawal order, decumulation plan
@@ -349,11 +369,11 @@ The earnings a year must be above to count for CPP. A year at or below it counts
 _Avoid_: CPP minimum
 
 **RRSP dollar limit**:
-The most a year adds to a person's RRSP room, whatever their earned income the year before.
+The most a year adds to a person's RRSP contribution room, whatever their earned income the year before.
 _Avoid_: RRSP limit, contribution limit
 
 **TFSA dollar limit**:
-The most a year adds to a person's TFSA room, not counting the year before's withdrawals.
+The most a year adds to a person's TFSA contribution room, not counting the year before's withdrawals.
 _Avoid_: TFSA limit, contribution limit
 
 **TFSA rule**:
@@ -365,6 +385,38 @@ The share of a RRIF's value at the start of a year that its owner must withdraw 
 _Avoid_: RRIF rate, withdrawal rate
 
 ### Tax
+
+**Net income**:
+A person's income for a year as the tax return counts it, with half of any capital gain. It decides how much of a shrinking credit a person keeps.
+_Avoid_: Take-home pay, after-tax income
+
+**Taxable income**:
+A person's net income less the return's last deductions, such as the lifetime capital gains exemption. The tax brackets apply to it.
+_Avoid_: Assessable income
+
+**Capital gains inclusion rate**:
+The share of a capital gain that counts as income: half.
+_Avoid_: Taxable portion
+
+**Tax bracket**:
+A slice of taxable income taxed at one rate. Its threshold is the taxable income it starts above.
+_Avoid_: Tax band, tax tier
+
+**Credit rate**:
+What each dollar of a credit's amount takes off a person's tax: the lowest tax bracket's rate.
+_Avoid_: Appropriate percentage
+
+**Non-refundable credits**:
+A person's credit amounts added up and multiplied by the credit rate. They come off the person's tax, and never take it below $0.
+_Avoid_: Tax refund
+
+**Basic personal amount**:
+The credit amount everyone gets, which leaves about that much of their income untaxed. The federal one falls from a maximum to a minimum as net income passes through the fourth tax bracket.
+_Avoid_: Personal exemption, tax-free amount
+
+**BC tax reduction credit**:
+A credit that takes a set number of dollars off BC tax for a person with a low net income, and shrinks to nothing as net income rises.
+_Avoid_: Low-income credit
 
 **OAS recovery tax**:
 The tax that takes back part or all of a person's OAS pension when their net income for the year is above a set threshold.

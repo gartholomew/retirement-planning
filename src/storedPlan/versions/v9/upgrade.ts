@@ -1,31 +1,31 @@
-import { z } from "@/engine";
+import { perPartner, z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
-// Version 9 keeps the time of the latest change to the plan. Version 8 kept no such time. The closest it has is the first
-// unshared change's time or, without one, the last share's. A plan that was never shared has neither.
+// Version 8 kept the contribution room left in each RRSP and TFSA as `roomLeft`. Version 9 keeps it as
+// `contributionRoomLeft`.
 export const upgrade: Upgrade = {
   from: 8,
   apply: (storedPlan) => {
     const v8 = v8StoredPlan.safeParse(storedPlan);
     // A stored plan this can't read is left for the current schema to refuse.
-    if (!v8.success) return storedPlan;
-    const { lastShare } = v8.data;
-    return {
-      ...v8.data,
-      schemaVersion: 9,
-      latestChangeAt: lastShare
-        ? (lastShare.firstUnsharedChangeAt ?? lastShare.at)
-        : null,
-    };
+    return v8.success ? { ...v8.data, schemaVersion: 9 } : storedPlan;
   },
 };
 
+const v8RegisteredAccount = z
+  .looseObject({ roomLeft: z.number() })
+  .transform(({ roomLeft, ...otherFields }) => ({
+    ...otherFields,
+    contributionRoomLeft: roomLeft,
+  }));
+const v8Plan = z.looseObject({
+  householdProfile: z.looseObject({
+    people: perPartner(
+      z.looseObject({ rrsp: v8RegisteredAccount, tfsa: v8RegisteredAccount }),
+    ),
+  }),
+});
 const v8StoredPlan = z.looseObject({
-  lastShare: z
-    .looseObject({
-      at: z.number(),
-      // A version 8 plan link carries no such time.
-      firstUnsharedChangeAt: z.number().nullable().optional(),
-    })
-    .nullable(),
+  plan: v8Plan,
+  lastShare: z.looseObject({ plan: v8Plan }).nullable(),
 });

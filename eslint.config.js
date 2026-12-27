@@ -34,6 +34,7 @@ const uiLibraries = {
 // Each of the engine's modules imports only the ones before it here.
 const engineModulesInImportOrder = [
   "rules",
+  "tax",
   "householdProfile",
   "benefits",
   "scenario",

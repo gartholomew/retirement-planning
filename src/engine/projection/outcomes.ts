@@ -5,15 +5,19 @@ import {
   type Investments,
 } from "@/engine/projection/investments";
 import type { HouseholdYear } from "@/engine/projection/householdYear";
+import type { RetirementDates } from "@/engine/scenario";
 
 /** The first year with a shortfall the investments couldn't pay. */
 export const yearMoneyRunsOut = (years: HouseholdYear[]) =>
   years.find(({ shortfallLeft }) => shortfallLeft > 0)?.year ?? null;
 
-export function lowestPoint(years: HouseholdYear[]) {
+export function lowestPoint(
+  years: HouseholdYear[],
+  { retirementStartedIn }: RetirementDates,
+) {
   let lowest: { amount: number; year: number } | null = null;
-  for (const { year, priceIndex, retirementStarted, people } of years) {
-    if (!retirementStarted) continue;
+  for (const { year, priceIndex, people } of years) {
+    if (!retirementStartedIn(year)) continue;
     const amount = endInvestmentsTotal(people) / priceIndex;
     if (!lowest || amount < lowest.amount) lowest = { amount, year };
   }

@@ -1,20 +1,21 @@
 import { describe, expect, test } from "vitest";
-import { exampleScenario } from "@/engine/exampleHousehold";
 import { testHouseholds } from "@/engine/exampleHousehold.helpers.test";
-import { newScenario } from "@/engine/scenario";
+import { partners, type PerPartner } from "@/engine/householdProfile";
+import type { PersonYear } from "@/engine/projection/householdYear";
+import type { RegisteredAccountYear } from "@/engine/projection/investments";
 import { runScenario } from "@/engine/projection/runScenario";
-import { partners } from "@/engine/householdProfile";
+import { ruleBook } from "@/engine/rules";
 
 // What holds in every year of every test household's projection. toBeCloseTo checks to the cent by default.
 describe.each(Object.entries(testHouseholds))(
   "the projection with %s",
-  (household, profile) => {
-    // The example household projects its own scenario, and every other household its new scenario.
-    const scenario =
-      household === "the example household"
-        ? exampleScenario
-        : newScenario(profile);
+  (_household, { profile, scenario }) => {
     const { years } = runScenario(profile, scenario);
+    const { inflation, wageGrowth } = scenario.assumptions;
+    const rules = ruleBook({
+      inflation: () => inflation,
+      wageGrowth: () => wageGrowth,
+    });
 
     test("reconciles each account every year", () => {
       for (const { year, people } of years)
@@ -33,13 +34,12 @@ describe.each(Object.entries(testHouseholds))(
 
     test("pays each year's spending and contributions from its pay and withdrawals, short by the shortfall left", () => {
       for (const { year, people, spending, shortfallLeft } of years) {
-        const accounts = partners.flatMap((partner) =>
-          accountKinds.map((kind) => people[partner][kind]),
-        );
         const pay = people.first.pay + people.second.pay;
-        const withdrawals = sum(accounts.map((account) => account.withdrawals));
-        const contributions = sum(
-          accounts.map((account) => account.contributions),
+        const withdrawals = total(accountKinds, (kind) =>
+          withdrawalsFrom(kind, people),
+        );
+        const contributions = total(accountKinds, (kind) =>
+          contributionsTo(kind, people),
         );
         expect(pay + withdrawals + shortfallLeft, String(year)).toBeCloseTo(
           spending + contributions,
@@ -56,10 +56,164 @@ describe.each(Object.entries(testHouseholds))(
               `${String(year)} ${partner} ${kind}`,
             ).toBeGreaterThanOrEqual(0);
     });
+
+    test("never contributes in a year that withdraws more than the RRIF minimums", () => {
+      for (const { year, people } of years)
+        if (
+          total(accountKinds, (kind) => shortfallDrawnFrom(kind, people)) > cent
+        )
+          expect(
+            total(accountKinds, (kind) => contributionsTo(kind, people)),
+            String(year),
+          ).toBe(0);
+    });
+
+    test("never contributes more to an RRSP or TFSA than its contribution room", () => {
+      for (const { year, people } of years)
+        for (const partner of partners)
+          for (const kind of ["rrsp", "tfsa"] as const) {
+            const { contributions, contributionRoom } = people[partner][kind];
+            expect(
+              contributions,
+              `${String(year)} ${partner} ${kind}`,
+            ).toBeLessThanOrEqual(contributionRoom);
+          }
+    });
+
+    test("contributes to no TFSA or non-registered account until the RRSP contribution room of everyone under 65 is full", () => {
+      for (const { year, people } of years)
+        if (
+          contributionsTo("tfsa", people) +
+            contributionsTo("nonRegistered", people) >
+          cent
+        )
+          for (const partner of partners)
+            if (year < profile.people[partner].born.year + 65)
+              expect(
+                contributionRoomLeftIn(people[partner].rrsp),
+                `${String(year)} ${partner}`,
+              ).toBeCloseTo(0);
+    });
+
+    test("fills all TFSA contribution room before non-registered", () => {
+      for (const { year, people } of years)
+        if (contributionsTo("nonRegistered", people) > cent)
+          for (const partner of partners)
+            expect(
+              contributionRoomLeftIn(people[partner].tfsa),
+              `${String(year)} ${partner}`,
+            ).toBeCloseTo(0);
+    });
+
+    test("empties non-registered before drawing a shortfall from an RRSP, a RRIF or a TFSA", () => {
+      for (const { year, people } of years)
+        if (
+          shortfallDrawnFrom("rrsp", people) +
+            shortfallDrawnFrom("tfsa", people) >
+          cent
+        )
+          for (const partner of partners)
+            expect(
+              people[partner].nonRegistered.end,
+              `${String(year)} ${partner}`,
+            ).toBe(0);
+    });
+
+    test("empties each RRSP or RRIF before drawing from a TFSA", () => {
+      for (const { year, people } of years)
+        if (shortfallDrawnFrom("tfsa", people) > cent)
+          for (const partner of partners)
+            expect(people[partner].rrsp.end, `${String(year)} ${partner}`).toBe(
+              0,
+            );
+    });
+
+    test("gives each TFSA withdrawal back as contribution room the next 1 January, on top of the year's TFSA dollar limit", () => {
+      for (const [index, { year, people }] of years.entries()) {
+        const nextPeople = years[index + 1]?.people;
+        if (!nextPeople) continue;
+        for (const partner of partners) {
+          const { tfsa } = people[partner];
+          expect(
+            nextPeople[partner].tfsa.contributionRoom,
+            `${String(year + 1)} ${partner}`,
+          ).toBeCloseTo(
+            contributionRoomLeftIn(tfsa) +
+              tfsa.withdrawals +
+              rules.tfsaDollarLimitIn(year + 1),
+          );
+        }
+      }
+    });
+
+    test("contributes to no RRIF in a year with a RRIF minimum", () => {
+      for (const { year, people } of years)
+        for (const partner of partners)
+          if (people[partner].rrifMinimum > 0)
+            expect(
+              people[partner].rrsp.contributions,
+              `${String(year)} ${partner}`,
+            ).toBe(0);
+    });
+
+    test("keeps having a RRIF minimum every year once it has had one, while the RRIF holds anything", () => {
+      for (const [index, { year, people }] of years.entries()) {
+        const nextPeople = years[index + 1]?.people;
+        if (!nextPeople) continue;
+        for (const partner of partners)
+          if (
+            people[partner].rrifMinimum > 0 &&
+            nextPeople[partner].rrsp.start > 0
+          )
+            expect(
+              nextPeople[partner].rrifMinimum,
+              `${String(year + 1)} ${partner}`,
+            ).toBeGreaterThan(0);
+      }
+    });
+
+    test("withdraws at least the RRIF minimum every year", () => {
+      for (const { year, people } of years)
+        for (const partner of partners)
+          expect(
+            people[partner].rrsp.withdrawals,
+            `${String(year)} ${partner}`,
+          ).toBeGreaterThanOrEqual(people[partner].rrifMinimum);
+    });
   },
 );
 
 const accountKinds = ["rrsp", "tfsa", "nonRegistered"] as const;
+type AccountKind = (typeof accountKinds)[number];
 
-const sum = (amounts: number[]) =>
-  amounts.reduce((total, amount) => total + amount, 0);
+// Rounding can leave a total a tiny fraction of a cent off $0.
+const cent = 0.01;
+
+/** The contribution room left once the year's contributions are made. */
+const contributionRoomLeftIn = ({
+  contributionRoom,
+  contributions,
+}: RegisteredAccountYear) => contributionRoom - contributions;
+
+/** Both people's contributions to one kind of account. */
+const contributionsTo = (
+  kind: AccountKind,
+  { first, second }: PerPartner<PersonYear>,
+) => first[kind].contributions + second[kind].contributions;
+
+/** Both people's withdrawals from one kind of account. */
+const withdrawalsFrom = (
+  kind: AccountKind,
+  { first, second }: PerPartner<PersonYear>,
+) => first[kind].withdrawals + second[kind].withdrawals;
+
+/** Both people's withdrawals from one kind of account beyond their RRIF minimums, which only a shortfall asks for. */
+const shortfallDrawnFrom = (
+  kind: AccountKind,
+  people: PerPartner<PersonYear>,
+) =>
+  withdrawalsFrom(kind, people) -
+  (kind === "rrsp" ? people.first.rrifMinimum + people.second.rrifMinimum : 0);
+
+const total = <T>(items: readonly T[], amount: (item: T) => number) =>
+  items.reduce((sum, item) => sum + amount(item), 0);

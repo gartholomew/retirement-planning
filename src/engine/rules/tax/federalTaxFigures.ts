@@ -1,0 +1,57 @@
+import { federalIndexationFactors } from "@/engine/rules/indexationFactors";
+import { indexedTaxAmountIn } from "@/engine/rules/tax/indexedTaxAmount";
+import type { TaxBracket } from "@/engine/rules/tax/taxBracket";
+import type { BaseAmount, Inflation } from "@/engine/rules/yearlyFigures";
+
+/** The figures federal tax is worked out from. */
+export interface FederalTaxFigures {
+  /** From the lowest. */
+  taxBrackets: TaxBracket[];
+  /** What each dollar of a credit's amount takes off the tax. */
+  creditRate: number;
+  /** `maximum` up to `fullUpToNetIncome`, falling evenly to `minimum` at `minimumFromNetIncome`. */
+  basicPersonalAmount: {
+    maximum: number;
+    minimum: number;
+    fullUpToNetIncome: number;
+    minimumFromNetIncome: number;
+  };
+  /** The share of a capital gain that's taxed. */
+  capitalGainsInclusionRate: number;
+}
+
+/** The federal tax figures for any year from 2026, whose rates hold until the law changes them. */
+export function federalTaxFiguresIn(
+  year: number,
+  inflation: Inflation,
+): FederalTaxFigures {
+  const indexedAmount = (baseAmount: BaseAmount) =>
+    indexedTaxAmountIn(year, baseAmount, federalIndexationFactors, inflation);
+  // ITA s.117(2), 2026, which states the amounts for 2025: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.html
+  const lowestRate = 0.14;
+  const fourthBracketThreshold = indexedAmount({
+    amount: 177_882,
+    year: 2025,
+  });
+  const topBracketThreshold = indexedAmount({ amount: 253_414, year: 2025 });
+  return {
+    taxBrackets: [
+      { threshold: 0, rate: lowestRate },
+      { threshold: indexedAmount({ amount: 57_375, year: 2025 }), rate: 0.205 },
+      { threshold: indexedAmount({ amount: 114_750, year: 2025 }), rate: 0.26 },
+      { threshold: fourthBracketThreshold, rate: 0.29 },
+      { threshold: topBracketThreshold, rate: 0.33 },
+    ],
+    // ITA s.248(1) "appropriate percentage", 2026: the lowest rate in s.117(2): https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-248.html
+    creditRate: lowestRate,
+    // ITA s.118(1.1), 2026, which states the maximum for 2023 and the minimum for 2020: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+    basicPersonalAmount: {
+      maximum: indexedAmount({ amount: 15_000, year: 2023 }),
+      minimum: indexedAmount({ amount: 12_298, year: 2020 }),
+      fullUpToNetIncome: fourthBracketThreshold,
+      minimumFromNetIncome: topBracketThreshold,
+    },
+    // ITA s.38(a), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html
+    capitalGainsInclusionRate: 0.5,
+  };
+}

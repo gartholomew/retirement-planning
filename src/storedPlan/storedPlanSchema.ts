@@ -17,7 +17,7 @@ export interface StoredPlan {
   plan: Plan;
   /**
    * When the latest change to the plan was made, in milliseconds since 1970. A plan taken from a plan link counts as last
-   * changed when the link was made. A stored plan upgraded from version 8 has its first unshared change's time, or else
+   * changed when the link was made. A stored plan upgraded from version 9 has its first unshared change's time, or else
    * its last share's. null until the next change for a plan never shared before that upgrade, and for the example
    * household.
    */

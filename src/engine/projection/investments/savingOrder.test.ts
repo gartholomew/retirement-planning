@@ -1,0 +1,139 @@
+import { describe, expect, test } from "vitest";
+import {
+  bothRetiringIn,
+  bothWorking,
+  exampleProfileWith,
+  newScenarioWith,
+} from "@/engine/exampleHousehold.helpers.test";
+import { runScenario } from "@/engine/projection/runScenario";
+
+describe("the saving order", () => {
+  // July to December's pay is $20,000 and $30,000, and spending $10,000: a surplus of $40,000.
+  const surplusOf40000 = {
+    balanceDate: { year: 2026, month: 6 },
+    spendingWhileWorking: 20_000,
+    people: { first: { pay: 40_000 }, second: { pay: 60_000 } },
+  };
+
+  test("fills the RRSP contribution room of the person with the higher earned income first", () => {
+    const profile = exampleProfileWith(bothWorking, surplusOf40000, {
+      people: {
+        first: { rrsp: { contributionRoomLeft: 50_000 } },
+        second: { rrsp: { contributionRoomLeft: 30_000 } },
+      },
+    });
+    const [y2026] = runScenario(
+      profile,
+      newScenarioWith(profile, bothRetiringIn(2050)),
+    ).years;
+    expect(y2026?.people.first).toMatchObject({
+      rrsp: { contributions: 10_000 },
+      nonRegistered: { contributions: 0 },
+    });
+    expect(y2026?.people.second).toMatchObject({
+      rrsp: { contributions: 30_000 },
+      nonRegistered: { contributions: 0 },
+    });
+  });
+
+  test("fills TFSA contribution room once all RRSP contribution room is full, split evenly", () => {
+    const profile = exampleProfileWith(bothWorking, surplusOf40000, {
+      people: {
+        first: {
+          rrsp: { contributionRoomLeft: 0 },
+          tfsa: { contributionRoomLeft: 50_000 },
+        },
+        second: {
+          rrsp: { contributionRoomLeft: 10_000 },
+          tfsa: { contributionRoomLeft: 50_000 },
+        },
+      },
+    });
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026] = runScenario(profile, scenario).years;
+    // $30,000 left after the RRSP contribution room.
+    expect(y2026?.people.first).toMatchObject({
+      tfsa: { contributions: 15_000 },
+      nonRegistered: { contributions: 0 },
+    });
+    expect(y2026?.people.second).toMatchObject({
+      rrsp: { contributions: 10_000 },
+      tfsa: { contributions: 15_000 },
+      nonRegistered: { contributions: 0 },
+    });
+  });
+
+  test("gives one person's TFSA more than half of its part of the surplus once the other person's TFSA contribution room is full", () => {
+    const profile = exampleProfileWith(bothWorking, surplusOf40000, {
+      people: {
+        first: {
+          rrsp: { contributionRoomLeft: 0 },
+          tfsa: { contributionRoomLeft: 5_000 },
+        },
+        second: {
+          rrsp: { contributionRoomLeft: 0 },
+          tfsa: { contributionRoomLeft: 50_000 },
+        },
+      },
+    });
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026] = runScenario(profile, scenario).years;
+    expect(y2026?.people.first.tfsa.contributions).toBe(5_000);
+    expect(y2026?.people.second.tfsa.contributions).toBe(35_000);
+  });
+
+  test("puts the rest of the surplus in non-registered once all RRSP and TFSA contribution room is full, split by each person's income", () => {
+    const profile = exampleProfileWith(bothWorking, surplusOf40000, {
+      people: {
+        first: {
+          rrsp: { contributionRoomLeft: 2_000 },
+          tfsa: { contributionRoomLeft: 1_000 },
+        },
+        second: {
+          rrsp: { contributionRoomLeft: 3_000 },
+          tfsa: { contributionRoomLeft: 4_000 },
+        },
+      },
+    });
+    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
+    const [y2026] = runScenario(profile, scenario).years;
+    // $30,000 left, split 20:30.
+    expect(y2026?.people.first).toMatchObject({
+      rrsp: { contributions: 2_000 },
+      tfsa: { contributions: 1_000 },
+      nonRegistered: { contributions: 12_000 },
+    });
+    expect(y2026?.people.second).toMatchObject({
+      rrsp: { contributions: 3_000 },
+      tfsa: { contributions: 4_000 },
+      nonRegistered: { contributions: 18_000 },
+    });
+  });
+
+  test("contributes $0 in a year with no surplus, no contribution room and no income", () => {
+    const profile = exampleProfileWith(bothWorking, {
+      balanceDate: { year: 2026, month: 6 },
+      spendingWhileWorking: 0,
+      people: {
+        first: {
+          pay: 0,
+          rrsp: { contributionRoomLeft: 0 },
+          tfsa: { contributionRoomLeft: 0 },
+        },
+        second: {
+          pay: 0,
+          rrsp: { contributionRoomLeft: 0 },
+          tfsa: { contributionRoomLeft: 0 },
+        },
+      },
+    });
+    const [y2026] = runScenario(profile, newScenarioWith(profile)).years;
+    const nothingContributed = {
+      rrsp: { contributions: 0 },
+      tfsa: { contributions: 0 },
+      nonRegistered: { contributions: 0 },
+    };
+    expect(y2026?.people.first).toMatchObject(nothingContributed);
+    expect(y2026?.people.second).toMatchObject(nothingContributed);
+  });
+});

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   bothRetired,
+  bothRetiringIn,
   bothWorking,
   exampleProfileWith,
   newScenarioWith,
@@ -12,20 +13,15 @@ describe("an account", () => {
   test("earns the investment return, compounded over the opening year's months", () => {
     const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
-      // A surplus every year, so nothing is drawn.
-      spendingWhileWorking: 50_000,
+      // No pay and no spending, so nothing is contributed or withdrawn.
+      spendingWhileWorking: 0,
       people: {
-        first: { pay: 72_000, rrsp: { balance: 100_000 } },
-        second: { pay: 64_000 },
+        first: { pay: 0, rrsp: { balance: 100_000 } },
+        second: { pay: 0 },
       },
     });
     const scenario = newScenarioWith(profile, {
-      levers: {
-        people: {
-          first: { plannedRetirementYear: 2050 },
-          second: { plannedRetirementYear: 2050 },
-        },
-      },
+      ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
     const [y2026, y2027] = runScenario(profile, scenario).years;
@@ -45,26 +41,21 @@ describe("an account", () => {
       people: {
         first: {
           pay: 20_000,
-          nonRegistered: { balance: 100_000 },
+          rrsp: { balance: 100_000, contributionRoomLeft: 20_000 },
         },
         second: { pay: 0 },
       },
     });
     const scenario = newScenarioWith(profile, {
-      levers: {
-        people: {
-          first: { plannedRetirementYear: 2050 },
-          second: { plannedRetirementYear: 2050 },
-        },
-      },
+      ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025, inflation: 0, wageGrowth: 0 },
     });
     const [y2027] = runScenario(profile, scenario).years;
-    const nonRegistered = y2027?.people.first.nonRegistered;
-    expect(nonRegistered?.contributions).toBe(20_000);
+    const rrsp = y2027?.people.first.rrsp;
+    expect(rrsp?.contributions).toBe(20_000);
     // 10.25% of $100,000, and half a year's 5% of $20,000.
-    expect(nonRegistered?.return).toBeCloseTo(11_250);
-    expect(nonRegistered?.end).toBeCloseTo(131_250);
+    expect(rrsp?.return).toBeCloseTo(11_250);
+    expect(rrsp?.end).toBeCloseTo(131_250);
   });
 
   test("earns the return for half the opening year's months on its contributions", () => {
@@ -74,26 +65,21 @@ describe("an account", () => {
       people: {
         first: {
           pay: 40_000,
-          nonRegistered: { balance: 100_000 },
+          rrsp: { balance: 100_000, contributionRoomLeft: 20_000 },
         },
         second: { pay: 0 },
       },
     });
     const scenario = newScenarioWith(profile, {
-      levers: {
-        people: {
-          first: { plannedRetirementYear: 2050 },
-          second: { plannedRetirementYear: 2050 },
-        },
-      },
+      ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025 },
     });
     const [y2026] = runScenario(profile, scenario).years;
-    const nonRegistered = y2026?.people.first.nonRegistered;
+    const rrsp = y2026?.people.first.rrsp;
     // July to December: 6/12 × $40,000
-    expect(nonRegistered?.contributions).toBe(20_000);
+    expect(rrsp?.contributions).toBe(20_000);
     // 5% of $100,000 over the six months, and 1.1025^0.25 − 1 = √1.05 − 1 ≈ 2.4695% of $20,000 over three.
-    expect(nonRegistered?.return).toBeCloseTo(5_493.9, 1);
+    expect(rrsp?.return).toBeCloseTo(5_493.9, 1);
   });
 
   test("loses half the year's return on the year's withdrawals, which come out mid-year", () => {

@@ -74,33 +74,42 @@ export function wageIndexedYearlyFigureIn(
   return yearlyFigure;
 }
 
+/** An amount as the law sets it for one year, which later years' indexation starts from. */
+export interface BaseAmount {
+  amount: number;
+  year: number;
+}
+
 /**
- * An amount that grows with prices, before any rounding, for any year from `baseYear`: `baseAmount` that year, then
- * grown by each year's indexation factor.
+ * An amount that grows with prices, before any rounding, for any year from its base amount's: the base amount that
+ * year, then grown by each year's indexation factor.
  */
 export function priceIndexedAmountIn(
   year: number,
   {
     baseAmount,
-    baseYear,
     indexationFactors,
     inflation,
   }: {
-    baseAmount: number;
-    baseYear: number;
-    /** The jurisdiction's official ones, for every year after `baseYear` up to the last published. */
+    baseAmount: BaseAmount;
+    /** The jurisdiction's official ones, for every year after the base amount's up to the last published. */
     indexationFactors: PublishedYearlyFigures<number>;
     inflation: Inflation;
   },
 ) {
-  let amount = baseAmount;
-  for (let indexedYear = baseYear + 1; indexedYear <= year; indexedYear++)
+  let { amount } = baseAmount;
+  for (
+    let indexedYear = baseAmount.year + 1;
+    indexedYear <= year;
+    indexedYear++
+  )
     amount *= 1 + indexationFactorIn(indexedYear, indexationFactors, inflation);
   return amount;
 }
 
 // ITA s.117.1(1), 2026: a year's factor compares prices in the 12 months to 30 September of the year before with the
 // 12 months before those, so it follows the year before's inflation: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+// BC Income Tax Act s.4.52(2), 2026: a year's BC factor compares BC's prices over the same months: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01#section4.52
 // The law rounds an official factor to the nearest 0.1%. Assumed inflation isn't rounded, since one assumed for every
 // year would then be rounded the same way every year, and the difference would build up.
 const indexationFactorIn = (

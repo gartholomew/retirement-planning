@@ -15,11 +15,11 @@
           "yearsAbroad": 0,
           "rrsp": {
             "balance": 210000,
-            "roomLeft": 18500
+            "contributionRoomLeft": 18500
           },
           "tfsa": {
             "balance": 74000,
-            "roomLeft": 9000
+            "contributionRoomLeft": 9000
           },
           "nonRegistered": {
             "balance": 35000,
@@ -41,11 +41,11 @@
           "yearsAbroad": 4,
           "rrsp": {
             "balance": 120000,
-            "roomLeft": 0
+            "contributionRoomLeft": 0
           },
           "tfsa": {
             "balance": 52000,
-            "roomLeft": 21000
+            "contributionRoomLeft": 21000
           },
           "nonRegistered": {
             "balance": 0,
@@ -175,7 +175,6 @@
       }
     ]
   },
-  "latestChangeAt": 1792000000000,
   "balancesLastUpdated": {
     "people": {
       "first": {
@@ -209,11 +208,11 @@
             "yearsAbroad": 0,
             "rrsp": {
               "balance": 205000,
-              "roomLeft": 18500
+              "contributionRoomLeft": 18500
             },
             "tfsa": {
               "balance": 74000,
-              "roomLeft": 9000
+              "contributionRoomLeft": 9000
             },
             "nonRegistered": {
               "balance": 35000,
@@ -235,11 +234,11 @@
             "yearsAbroad": 4,
             "rrsp": {
               "balance": 120000,
-              "roomLeft": 0
+              "contributionRoomLeft": 0
             },
             "tfsa": {
               "balance": 52000,
-              "roomLeft": 21000
+              "contributionRoomLeft": 21000
             },
             "nonRegistered": {
               "balance": 0,

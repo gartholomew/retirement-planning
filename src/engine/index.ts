@@ -29,11 +29,11 @@ export {
 } from "@/engine/householdProfile";
 export {
   runScenario,
-  type AccountKind,
   type AccountYear,
   type HouseholdYear,
   type PersonYear,
   type Projection,
+  type RegisteredAccountYear,
 } from "@/engine/projection";
 export { schemaRefusals, type Refusal } from "@/engine/refusal";
 export {

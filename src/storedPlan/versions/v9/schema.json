@@ -70,14 +70,14 @@
                         "type": "number",
                         "minimum": 0
                       },
-                      "roomLeft": {
+                      "contributionRoomLeft": {
                         "type": "number",
                         "minimum": 0
                       }
                     },
                     "required": [
                       "balance",
-                      "roomLeft"
+                      "contributionRoomLeft"
                     ],
                     "additionalProperties": false
                   },
@@ -88,14 +88,14 @@
                         "type": "number",
                         "minimum": 0
                       },
-                      "roomLeft": {
+                      "contributionRoomLeft": {
                         "type": "number",
                         "minimum": 0
                       }
                     },
                     "required": [
                       "balance",
-                      "roomLeft"
+                      "contributionRoomLeft"
                     ],
                     "additionalProperties": false
                   },
@@ -540,18 +540,6 @@
       ],
       "additionalProperties": false
     },
-    "latestChangeAt": {
-      "anyOf": [
-        {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        {
-          "type": "null"
-        }
-      ]
-    },
     "balancesLastUpdated": {
       "type": "object",
       "properties": {
@@ -697,14 +685,14 @@
                                 "type": "number",
                                 "minimum": 0
                               },
-                              "roomLeft": {
+                              "contributionRoomLeft": {
                                 "type": "number",
                                 "minimum": 0
                               }
                             },
                             "required": [
                               "balance",
-                              "roomLeft"
+                              "contributionRoomLeft"
                             ],
                             "additionalProperties": false
                           },
@@ -715,14 +703,14 @@
                                 "type": "number",
                                 "minimum": 0
                               },
-                              "roomLeft": {
+                              "contributionRoomLeft": {
                                 "type": "number",
                                 "minimum": 0
                               }
                             },
                             "required": [
                               "balance",
-                              "roomLeft"
+                              "contributionRoomLeft"
                             ],
                             "additionalProperties": false
                           },
@@ -1229,7 +1217,6 @@
   "required": [
     "schemaVersion",
     "plan",
-    "latestChangeAt",
     "balancesLastUpdated",
     "lastShare",
     "passphraseKey"

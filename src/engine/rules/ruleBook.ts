@@ -10,7 +10,16 @@ import {
   mpeaIn,
   type CppFigures,
 } from "@/engine/rules/cpp";
-import { federalIndexationFactors } from "@/engine/rules/indexationFactors";
+import {
+  bcIndexationFactors,
+  federalIndexationFactors,
+} from "@/engine/rules/indexationFactors";
+import {
+  bcTaxFiguresIn,
+  federalTaxFiguresIn,
+  type BcTaxFigures,
+  type FederalTaxFigures,
+} from "@/engine/rules/tax";
 import {
   lastPublishedTaxYearOf,
   type Inflation,
@@ -19,17 +28,19 @@ import {
 
 /** Every year's yearly figures under one set of indexation assumptions. */
 export interface RuleBook {
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read these; the projection
-  // reads each year's RRSP dollar limit and RRIF factor from the rule book.
   yearlyFiguresIn(year: number): YearlyFigures;
   /** The CPP figures for any year from 1966, since a pension counts a whole career's earnings. */
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
   mpeaIn(year: number): number;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: only tests read it; the projection
-  // adds each year's TFSA dollar limit to TFSA room.
-  /** The most a year adds to TFSA room, not counting the year before's withdrawals, for any year from 2009. */
+  /**
+   * The most a year adds to TFSA contribution room, not counting the year before's withdrawals, for any year from 2009.
+   */
   tfsaDollarLimitIn(year: number): number;
+  /** The figures federal tax is worked out from, for any year from 2026. */
+  federalTaxFiguresIn(year: number): FederalTaxFigures;
+  /** The figures BC tax is worked out from, for any year from 2026. */
+  bcTaxFiguresIn(year: number): BcTaxFigures;
 }
 
 export const ruleBook = (
@@ -43,6 +54,10 @@ export const ruleBook = (
   mpeaIn: (year) => mpeaIn(year, indexationAssumptions.wageGrowth),
   tfsaDollarLimitIn: (year) =>
     tfsaDollarLimitIn(year, indexationAssumptions.inflation),
+  federalTaxFiguresIn: (year) =>
+    federalTaxFiguresIn(year, indexationAssumptions.inflation),
+  bcTaxFiguresIn: (year) =>
+    bcTaxFiguresIn(year, indexationAssumptions.inflation),
 });
 
 /**
@@ -57,11 +72,12 @@ export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOfAccountFigures,
   lastPublishedTaxYearOfCppFigures,
   lastPublishedTaxYearOf(federalIndexationFactors),
+  lastPublishedTaxYearOf(bcIndexationFactors),
 );
 
 /** The yearly figures for one tax year. */
 interface YearlyFigures {
-  /** The most a year adds to RRSP room, whatever last year's earned income. */
+  /** The most a year adds to RRSP contribution room, whatever last year's earned income. */
   rrspDollarLimit: number;
   /** The share of a RRIF's value at the start of the year that must be withdrawn during it. */
   rrifFactor: (ageAtStartOfYear: number) => number;

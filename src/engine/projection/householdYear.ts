@@ -6,17 +6,18 @@ import {
 import type { Scenario } from "@/engine/scenario";
 import {
   investmentsYear,
-  type AccountYear,
+  rrifMinimumsOf,
+  type AccountYears,
   type Investments,
 } from "@/engine/projection/investments";
 import { careerPay } from "@/engine/projection/person";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 import { householdSpending } from "@/engine/projection/spending";
 
-/** The household's pay, spending and accounts in a projection year, in future dollars. */
+/** The household's pay, RRIF minimums, spending and accounts in a projection year, in future dollars. */
 export interface HouseholdYear extends Pick<
   ProjectionYear,
-  "year" | "retirementStarted" | "priceIndex"
+  "year" | "priceIndex"
 > {
   people: PerPartner<PersonYear>;
   /** The household's living spending: spending while working, or retirement spending. */
@@ -25,13 +26,12 @@ export interface HouseholdYear extends Pick<
   shortfallLeft: number;
 }
 
-/** A person's pay and accounts in a projection year. */
-export interface PersonYear {
+/** A person's pay, RRIF minimum and accounts in a projection year. */
+export interface PersonYear extends AccountYears {
   /** Career pay. */
   pay: number;
-  rrsp: AccountYear;
-  tfsa: AccountYear;
-  nonRegistered: AccountYear;
+  /** Part of their RRIF's withdrawals. $0 until the year after the RRIF conversion. */
+  rrifMinimum: number;
 }
 
 /**
@@ -65,19 +65,20 @@ export function projectYear(
   // after a retirement date or for someone already retired; add each person's part-time pay.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
   // scenario's costs are ignored; subtract each cost in its year.
-  const netCash = pay.first + pay.second - spending;
+  const rrifMinimum = rrifMinimumsOf(investments, projectionYear);
+  const income = eachPartner((partner) => pay[partner] + rrifMinimum[partner]);
+  const netCash = income.first + income.second - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,
-    netCash,
-    pay,
+    { earnedIncome: pay, income, rrifMinimum, netCash },
     projectionYear,
   );
   const householdYear = {
     year: projectionYear.year,
-    retirementStarted: projectionYear.retirementStarted,
     priceIndex: projectionYear.priceIndex,
     people: eachPartner((partner) => ({
       pay: pay[partner],
+      rrifMinimum: rrifMinimum[partner],
       ...accountYears[partner],
     })),
     spending,

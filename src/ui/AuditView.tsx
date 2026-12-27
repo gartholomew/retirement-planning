@@ -16,12 +16,12 @@ import useMediaQuery from "@mui/material/useMediaQuery";
 import { useId, useState } from "react";
 import {
   partners,
-  type AccountKind,
   type AccountYear,
   type HouseholdProfile,
   type HouseholdYear,
   type PersonYear,
   type Projection,
+  type RegisteredAccountYear,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 
@@ -185,20 +185,27 @@ function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
     const { name } = people[partner];
     const personYearOf = (householdYear: HouseholdYear) =>
       householdYear.people[partner];
+    const accountGroup = <Kind extends "rrsp" | "tfsa" | "nonRegistered">(
+      kind: Kind,
+      label: string,
+      columns: Column<PersonYear[Kind]>[],
+    ): ColumnGroup => ({
+      key: `${partner} ${kind}`,
+      label: `${name}'s ${label}`,
+      columns: householdYearColumns(
+        columns,
+        (householdYear) => personYearOf(householdYear)[kind],
+      ),
+    });
     return [
       {
         key: partner,
         label: name,
         columns: householdYearColumns(personColumns, personYearOf),
       },
-      ...accountKinds.map(({ kind, label }) => ({
-        key: `${partner} ${kind}`,
-        label: `${name}'s ${label}`,
-        columns: householdYearColumns(
-          accountColumns,
-          (householdYear) => personYearOf(householdYear)[kind],
-        ),
-      })),
+      accountGroup("rrsp", "RRSP/RRIF", registeredAccountColumns),
+      accountGroup("tfsa", "TFSA", registeredAccountColumns),
+      accountGroup("nonRegistered", "non-registered account", accountColumns),
     ];
   });
   return [
@@ -226,12 +233,7 @@ const amountIn = (
 
 const personColumns: Column<PersonYear>[] = [
   { label: "Career pay", amount: ({ pay }) => pay },
-];
-
-const accountKinds: { kind: AccountKind; label: string }[] = [
-  { kind: "rrsp", label: "RRSP/RRIF" },
-  { kind: "tfsa", label: "TFSA" },
-  { kind: "nonRegistered", label: "non-registered account" },
+  { label: "RRIF minimum", amount: ({ rrifMinimum }) => rrifMinimum },
 ];
 
 const accountColumns: Column<AccountYear>[] = [
@@ -243,6 +245,14 @@ const accountColumns: Column<AccountYear>[] = [
   { label: "Return", amount: (accountYear) => accountYear.return },
   { label: "Withdrawals", amount: (accountYear) => accountYear.withdrawals },
   { label: "End", amount: (accountYear) => accountYear.end },
+];
+
+const registeredAccountColumns: Column<RegisteredAccountYear>[] = [
+  {
+    label: "Contribution room",
+    amount: (accountYear) => accountYear.contributionRoom,
+  },
+  ...accountColumns,
 ];
 
 const householdColumns: Column<HouseholdYear>[] = [
