@@ -40,6 +40,18 @@ describe("the stored plan opened from a link", () => {
     },
   );
 
+  test.each(Object.values(storedPlanFixtures))(
+    "counts as last changed when the link was made, from schema version $schemaVersion",
+    ({ schemaVersion, plan }) => {
+      expect(
+        openStoredPlanFromLink(
+          { schemaVersion, sharedAt, plan },
+          passphraseKey,
+        ),
+      ).toHaveProperty("storedPlan.latestChangeAt", sharedAt);
+    },
+  );
+
   test("keeps the passphrase key that opened the link", () => {
     expect(
       openStoredPlanFromLink(

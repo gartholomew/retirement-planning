@@ -57,7 +57,9 @@ export class StoredPlanStore {
   startStoredPlan(householdProfile: HouseholdProfile) {
     if (this.latestStoredPlanCopy.status !== "none")
       throw new Error("Can't start: this browser already has a stored plan");
-    this.setStoredPlan(newStoredPlan(householdProfile, crypto.randomUUID()));
+    this.setStoredPlan(
+      newStoredPlan(householdProfile, crypto.randomUUID(), Date.now()),
+    );
   }
 
   /** Applies an action to the latest stored plan, as made now. Throws unless a stored plan is open. */

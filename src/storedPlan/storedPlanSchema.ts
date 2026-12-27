@@ -15,6 +15,13 @@ import { SCHEMA_VERSION } from "@/storedPlan/migrations";
 export interface StoredPlan {
   schemaVersion: typeof SCHEMA_VERSION;
   plan: Plan;
+  /**
+   * When the latest change to the plan was made, in milliseconds since 1970. A plan taken from a plan link counts as last
+   * changed when the link was made. A stored plan upgraded from version 9 has its first unshared change's time, or else
+   * its last share's. null until the next change for a plan never shared before that upgrade, and for the example
+   * household.
+   */
+  latestChangeAt: number | null;
   balancesLastUpdated: BalancesLastUpdated;
   /** null until the plan is first shared. */
   lastShare: LastShare | null;
@@ -72,6 +79,7 @@ const planSchema = z.strictObject({
 export const storedPlanSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
   plan: planSchema,
+  latestChangeAt: z.int().nonnegative().nullable(),
   balancesLastUpdated: balancesLastUpdatedSchema,
   lastShare: z
     .strictObject({

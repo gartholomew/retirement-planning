@@ -11,7 +11,7 @@ A household profile and its saved scenarios together: what a plan link carries.
 _Avoid_: Household (for the two together), file, workspace
 
 **Stored plan**:
-Everything one browser keeps for the household: the plan, the balances last updated, the last share, and a key made from the plan passphrase, never the passphrase itself.
+Everything one browser keeps for the household: the plan, when its latest change was made, the balances last updated, the last share, and a key made from the plan passphrase, never the passphrase itself.
 _Avoid_: Saved plan, local plan
 
 **Household profile**:
@@ -113,6 +113,10 @@ _Avoid_: Backup, export
 **Last share**:
 The plan as last shared, by copying or sending its plan link or showing its QR code, when that link was made, and when the first unshared change was made.
 _Avoid_: Last backup, last export
+
+**Latest change**:
+The last change made to the plan in this browser. A plan taken from a plan link counts as last changed when the link was made, and a new plan when household setup finishes.
+_Avoid_: Last edit, last modified, last saved
 
 **Unshared change**:
 A difference between the plan and the plan as last shared. The household profile counts once if anything in it differs, and each scenario added, changed or deleted counts once.
