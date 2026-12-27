@@ -32,40 +32,6 @@ export const test = base.extend({
 // Below MUI's md breakpoint, 900px, where the screens change their layout for a phone.
 export const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 900;
 
-// Opens the household `setUpHousehold` sets up, without clicking through setup each time. A worker clicks through it
-// once and saves what it leaves in the browser, and every test loads that.
-// A loaded household keeps the dates of the worker's setup, and never asks the browser to protect the plan. So a test
-// that sets the clock, or counts those requests, calls `setUpHousehold`.
-export async function openSavedHousehold(page: Page) {
-  if (!savedHousehold) {
-    await setUpHousehold(page);
-    // Setup has stored the plan once the workspace shows.
-    await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
-    savedHousehold = await page.context().storageState();
-  }
-  await page.context().setStorageState(savedHousehold);
-  await page.goto("/");
-}
-
-// Opens the example household from the start screen, which this loads first.
-export async function openExampleHousehold(page: Page) {
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Explore the example household" })
-    .click();
-}
-
-// Clicks through setup for a fictional household, with only what setup requires, up to its workspace.
-export async function setUpHousehold(page: Page) {
-  await enterAgesAndPay(page);
-  await page.getByRole("button", { name: "Skip for now" }).click();
-  await page
-    .getByLabel("Household spending per year, while working")
-    .fill("56000");
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Open the workspace" }).click();
-}
-
 // Starts setup for a fictional household, Alex and Sam, and completes its first step, "Ages and pay".
 export async function enterAgesAndPay(page: Page) {
   await page.goto("/");
@@ -138,8 +104,45 @@ export async function openPanelWithPlanLink(page: Page, passphrase?: string) {
   return panel;
 }
 
+export const sharePanel = (page: Page) =>
+  page.getByRole("dialog", { name: "Share the plan" });
+
+// Opens the household `setUpHousehold` sets up, without clicking through setup each time. A worker clicks through it
+// once and saves what it leaves in the browser, and every test loads that.
+// A loaded household keeps the dates of the worker's setup, and never asks the browser to protect the plan. So a test
+// that sets the clock, or counts those requests, calls `setUpHousehold`.
+async function openSavedHouseholdUntimed(page: Page) {
+  if (!savedHousehold) {
+    await setUpHousehold(page);
+    // Setup has stored the plan once the workspace shows.
+    await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+    savedHousehold = await page.context().storageState();
+  }
+  await page.context().setStorageState(savedHousehold);
+  await page.goto("/");
+}
+
+// Opens the example household from the start screen, which this loads first.
+async function openExampleHouseholdUntimed(page: Page) {
+  await page.goto("/");
+  await page
+    .getByRole("button", { name: "Explore the example household" })
+    .click();
+}
+
+// Clicks through setup for a fictional household, with only what setup requires, up to its workspace.
+async function setUpHouseholdUntimed(page: Page) {
+  await enterAgesAndPay(page);
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page
+    .getByLabel("Household spending per year, while working")
+    .fill("56000");
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Open the workspace" }).click();
+}
+
 // Sets the passphrase in the "Share the plan" panel, up to its plan link.
-export async function setPassphrase(
+async function setPassphraseUntimed(
   panel: Locator,
   passphrase = "a fictional passphrase",
 ) {
@@ -148,11 +151,8 @@ export async function setPassphrase(
   await expect(panel.getByLabel("Plan link")).toBeVisible();
 }
 
-export const sharePanel = (page: Page) =>
-  page.getByRole("dialog", { name: "Share the plan" });
-
 // Run on each main screen: every axe rule, WCAG and best practice, but the experimental ones.
-export async function expectAccessible(page: Page) {
+async function expectAccessibleUntimed(page: Page) {
   // Mid-transition, such as a menu fading out, half-transparent colours fail the contrast check.
   await finishAnimations(page);
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -172,7 +172,7 @@ export async function expectAccessible(page: Page) {
 // Jumps every CSS animation, such as the start screen photo's 6-second fade, to its end, except a looping one, which
 // has none. Waits out CSS transitions instead: MUI's are short, and MUI keeps a closed menu or tooltip in the page,
 // though invisible, until a timer as long as its transition runs out.
-async function finishAnimations(page: Page) {
+async function finishAnimationsUntimed(page: Page) {
   await page.waitForFunction(() => {
     const nonLoopingAnimations = document
       .getAnimations()
@@ -197,3 +197,17 @@ const leversSheet = (page: Page) =>
 
 // What setup left in the browser. Each worker is a process of its own, so it has its own.
 let savedHousehold: BrowserContextOptions["storageState"];
+
+// Spike: names each shared step, so the reporter can time it.
+export const openSavedHousehold = (page: Page) =>
+  base.step("openSavedHousehold", () => openSavedHouseholdUntimed(page));
+export const openExampleHousehold = (page: Page) =>
+  base.step("openExampleHousehold", () => openExampleHouseholdUntimed(page));
+export const setUpHousehold = (page: Page) =>
+  base.step("setUpHousehold", () => setUpHouseholdUntimed(page));
+export const setPassphrase = (panel: Locator, passphrase?: string) =>
+  base.step("setPassphrase", () => setPassphraseUntimed(panel, passphrase));
+export const expectAccessible = (page: Page) =>
+  base.step("expectAccessible", () => expectAccessibleUntimed(page));
+const finishAnimations = (page: Page) =>
+  base.step("finishAnimations", () => finishAnimationsUntimed(page));

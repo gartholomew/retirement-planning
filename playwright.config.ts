@@ -13,7 +13,9 @@ export default defineConfig({
   tsconfig: "./tsconfig.e2e.json",
   forbidOnly: !!process.env.CI,
   // In CI, each failure is also annotated on the pull request.
-  reporter: process.env.CI ? [["github"], ["dot"]] : "list",
+  reporter: process.env.CI
+    ? [["github"], ["dot"], ["./e2e/stepTimesReporter.ts"]]
+    : "list",
   use: { baseURL: "http://localhost:8080", trace: "retain-on-failure" },
   // CI runs a project only if an e2e job in .github/workflows/ci.yml names it.
   projects: [

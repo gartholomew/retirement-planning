@@ -94,10 +94,85 @@ jobs:
       matrix:
         # `project` is a project's name in playwright.config.ts.
         include:
-          - { name: chromium, browser: chromium, project: chromium }
-          - { name: chromium-phone, browser: chromium, project: chromium phone }
-          - { name: firefox, browser: firefox, project: firefox }
-          - { name: firefox-phone, browser: firefox, project: firefox phone }
+          - {
+              name: firefox-base-1,
+              browser: firefox,
+              project: firefox,
+              args: "",
+            }
+          - {
+              name: firefox-no-trace-1,
+              browser: firefox,
+              project: firefox,
+              args: "--trace off",
+            }
+          - {
+              name: firefox-4-workers-1,
+              browser: firefox,
+              project: firefox,
+              args: "--workers 4",
+            }
+          - {
+              name: firefox-base-2,
+              browser: firefox,
+              project: firefox,
+              args: "",
+            }
+          - {
+              name: firefox-no-trace-2,
+              browser: firefox,
+              project: firefox,
+              args: "--trace off",
+            }
+          - {
+              name: firefox-4-workers-2,
+              browser: firefox,
+              project: firefox,
+              args: "--workers 4",
+            }
+          - {
+              name: firefox-base-3,
+              browser: firefox,
+              project: firefox,
+              args: "",
+            }
+          - {
+              name: firefox-no-trace-3,
+              browser: firefox,
+              project: firefox,
+              args: "--trace off",
+            }
+          - {
+              name: firefox-4-workers-3,
+              browser: firefox,
+              project: firefox,
+              args: "--workers 4",
+            }
+          - {
+              name: firefox-shard-1,
+              browser: firefox,
+              project: firefox,
+              args: "--shard 1/2",
+            }
+          - {
+              name: firefox-shard-2,
+              browser: firefox,
+              project: firefox,
+              args: "--shard 2/2",
+            }
+          - {
+              name: firefox-phone,
+              browser: firefox,
+              project: firefox phone,
+              args: "",
+            }
+          - { name: chromium, browser: chromium, project: chromium, args: "" }
+          - {
+              name: chromium-phone,
+              browser: chromium,
+              project: chromium phone,
+              args: "",
+            }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -129,10 +204,16 @@ jobs:
       - name: Run the e2e tests
         run: |
           limit=150
-          npm run e2e:no-build -- --project="${{ matrix.project }}"
+          npm run e2e:no-build -- --project="${{ matrix.project }}" ${{ matrix.args }}
           if [ "$SECONDS" -gt "$limit" ]; then
             echo "::warning file=.github/workflows/ci.yml,title=Slow e2e tests::The ${{ matrix.name }} tests took ${SECONDS}s, over the ${limit}s limit. If other runs are as slow, split the slowest e2e job: see docs/adr/0007-e2e-tests-split-across-jobs.md."
           fi
+      - name: Upload the step times
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: step-times-${{ matrix.name }}
+          path: step-times.json
       - name: Upload the failure traces
         if: failure()
         uses: actions/upload-artifact@v7
