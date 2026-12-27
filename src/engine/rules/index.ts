@@ -3,6 +3,7 @@ export {
   defaultAssumptions,
   minimumPrepayment,
 } from "@/engine/rules/defaultAssumptions";
+export { defaultRuleBook } from "@/engine/rules/defaultRuleBook";
 export type { CppFigures } from "@/engine/rules/cpp";
 export {
   // Only tests use it, as the TODO in ruleBook.ts says.

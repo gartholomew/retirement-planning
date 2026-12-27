@@ -1,4 +1,5 @@
 import type { HouseholdDraftRefusalReason, RequiredField } from "@/engine";
+import { dollars } from "@/ui/dollarFormat";
 
 /** The planner's words for why it refuses a value in the household profile. */
 export function refusalText(reason: HouseholdDraftRefusalReason): string {
@@ -21,6 +22,8 @@ export function refusalText(reason: HouseholdDraftRefusalReason): string {
       return `At most ${String(reason.yearsSince18)}`;
     case "flaggedEarningsTableRows":
       return "Some lines of the earnings record can't be read. Fix them or clear the box.";
+    case "aboveTotalTfsaDollarLimit":
+      return `At most ${dollars.format(reason.totalTfsaDollarLimit)}`;
     case "noRetirementDateLeft":
       return "Must be retired by the year they turn 70";
     case "purchasedAfterBalanceDate":

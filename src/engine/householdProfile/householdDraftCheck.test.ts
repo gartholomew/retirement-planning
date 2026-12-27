@@ -217,7 +217,13 @@ describe("a value the household draft schema refuses", () => {
     // The schema wants pay at $0 or more. Born October 2008, they turn 18 the month after the balance date's.
     expect(
       refusalsWith({
-        people: { first: { pay: -1, born: { year: 2008, month: 10 } } },
+        people: {
+          first: {
+            pay: -1,
+            born: { year: 2008, month: 10 },
+            tfsa: { contributionRoomLeft: 0 },
+          },
+        },
       }),
     ).toEqual([
       {
@@ -233,7 +239,13 @@ describe("each person", () => {
   test("is 18 or older at the balance date", () => {
     const bornIn = (month: number) =>
       refusalsWith({
-        people: { first: { born: { year: 2008, month }, yearsAbroad: 0 } },
+        people: {
+          first: {
+            born: { year: 2008, month },
+            yearsAbroad: 0,
+            tfsa: { contributionRoomLeft: 0 },
+          },
+        },
       });
     // Born September 2008, they turn 18 in the balance date's month.
     expect(bornIn(9)).toEqual([]);
@@ -298,6 +310,35 @@ describe("each person", () => {
     ]);
     expect(bornIn(1956, true)).toEqual([]);
   });
+
+  // ITA s.207.01(1) "unused TFSA contribution room" (a) and (b) C, 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
+  // Each figure adds up the TFSA dollar limits in CRA's table: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+  test.each([
+    // Turned 18 in 2003, before the first TFSA dollar limit, 2009's.
+    ["2009", { year: 1985, month: 3 }, 109_000],
+    // Turned 18 in the last month of 2018, which still gives them all of 2018's TFSA dollar limit.
+    ["the year they turned 18", { year: 2000, month: 12 }, 57_000],
+  ])(
+    "has at most the TFSA contribution room the TFSA dollar limits since %s add up to",
+    (_, born, totalTfsaDollarLimit) => {
+      const withRoomLeft = (contributionRoomLeft: number) =>
+        refusalsWith({
+          people: {
+            first: { born, yearsAbroad: 0, tfsa: { contributionRoomLeft } },
+          },
+        });
+      expect(withRoomLeft(totalTfsaDollarLimit)).toEqual([]);
+      expect(withRoomLeft(totalTfsaDollarLimit + 1)).toEqual([
+        {
+          path: "people.first.tfsa.contributionRoomLeft",
+          reason: {
+            kind: "aboveTotalTfsaDollarLimit",
+            totalTfsaDollarLimit,
+          },
+        },
+      ]);
+    },
+  );
 
   test("last bought employer shares no later than the balance date's year", () => {
     const boughtIn = (purchaseYear: number) =>
