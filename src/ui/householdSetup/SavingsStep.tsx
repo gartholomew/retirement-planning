@@ -159,12 +159,12 @@ function EmployerSharesFields({
           // From a blank field, the up and down buttons start at the birth year, which "Ages and pay" requires first.
           min={born?.year}
           max={balanceDate.year}
-          // The planner, not the field, refuses a typed year in the future.
+          // The planner, not the field, refuses a typed year outside this range.
           allowOutOfRange
           error={purchaseYearRefusal !== undefined}
           helperText={
             purchaseYearRefusal ??
-            "For the lifetime capital gains exemption. The whole payout is counted as a capital gain, so its tax may be slightly overstated."
+            "Used to check whether a sale qualifies for the lifetime capital gains exemption."
           }
         />
       )}

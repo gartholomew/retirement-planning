@@ -191,6 +191,10 @@ test.describe("setting up the household", () => {
     const purchaseYear = alex.getByLabel("Year of the most recent purchase");
     await purchaseYear.fill("2027");
     await expect(alex.getByText("Can't be in the future")).toBeVisible();
+    await purchaseYear.fill("23");
+    await expect(
+      alex.getByText("Can't be before the year of birth"),
+    ).toBeVisible();
     await expectAccessible(page);
     await purchaseYear.fill("2023");
     await next.click();
