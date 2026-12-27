@@ -43,6 +43,9 @@ export function payrollDeductionsFrom(
     secondAdditionalCppContribution:
       secondAdditionalRate * payAboveYmpe * pensionableShare,
     // Employment Insurance Act s.67, 2026: https://laws-lois.justice.gc.ca/eng/acts/E-5.6/section-67.html
+    // Left out: Employment Insurance Act s.96(4) and (5), 2026, refund all or part of the premium of a person paid
+    // up to about $2,033 in the year, about $33 at most:
+    // https://laws-lois.justice.gc.ca/eng/acts/E-5.6/section-96.html
     eiPremium: eiPremiumRate * Math.min(pay, maximumInsurableEarnings),
   };
 }
@@ -57,6 +60,10 @@ export function payrollDeductionsFrom(
 // https://laws-lois.justice.gc.ca/eng/acts/C-8/section-17.1.html
 // https://laws-lois.justice.gc.ca/eng/acts/C-8/section-19.html
 // CPP Act s.2(2), 2026: a person reaches 70 at the start of the month after their birthday: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-2.html
+// Left out: CPP Act s.19(d), 2026, can shrink the basic exemption of a person who works in the year their CPP pension
+// starts, which adds about $200 at most to their contributions that year.
+// Left out: CPP Act s.12(1)(c), 2026, lets a person over 65 who receives CPP choose to stop contributing, which saves
+// about $4,650 at most a year.
 function pensionableShareOf(year: number, born: YearMonth) {
   const monthsUntilCppEnds =
     monthsSinceYearZero(monthAfterBirthday(70, born)) -

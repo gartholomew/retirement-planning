@@ -72,6 +72,10 @@ Every engine rule, every yearly figure and every reference value a test checks a
 // ITA s.117.1(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
 ```
 
+A link also covers later citations in the same file to anything on the page it opens. A Justice Laws page holds one section, so each section cited gets a link. BC Laws holds a whole act on one page, so one link covers the act.
+
+A rule of law the code leaves out, and that could change the results of a household the planner accepts, is named beside the code that would apply it: its section, who it affects, and the most it changes a year's figures. If an open issue will add it, it's a shortcut and gets that issue's TODO.
+
 Justice Laws refuses automated requests. Read and check a cited section in Justice Canada's XML copy of the same text, such as https://raw.githubusercontent.com/justicecanada/laws-lois-xml/main/eng/acts/C-8.xml for the CPP Act and `eng/regulations/C.R.C.,_c._385.xml` for its regulations. The citation still links the Justice Laws page.
 
 Arithmetic that follows from the glossary's definitions, such as compounding a return or working out the real return, needs no source, and neither does a worked example of it.

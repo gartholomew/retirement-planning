@@ -131,7 +131,12 @@ function monthlyEarningsIn(
   return earningsByMonth;
 }
 
-// CPP Act s.51 to s.53.2, 2026: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-51.html
+// CPP Act s.51, s.52, s.53, s.53.1 and s.53.2, 2026:
+// https://laws-lois.justice.gc.ca/eng/acts/C-8/section-51.html
+// https://laws-lois.justice.gc.ca/eng/acts/C-8/section-52.html
+// https://laws-lois.justice.gc.ca/eng/acts/C-8/section-53.html
+// https://laws-lois.justice.gc.ca/eng/acts/C-8/section-53.1.html
+// https://laws-lois.justice.gc.ca/eng/acts/C-8/section-53.2.html
 /** The earnings of each of a year's `monthCount` months in the contributory period. The year's figures scale to those months. */
 function monthlyEarningsOf({
   yearEarnings,
@@ -182,6 +187,7 @@ function baseMonthCountOf({ first, end }: MonthSpan, born: YearMonth) {
 }
 
 // CPP Act s.48.1 and s.48.2, 2026: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-48.1.html
+// https://laws-lois.justice.gc.ca/eng/acts/C-8/section-48.2.html
 /** How many months each additional part averages, however few have earnings. */
 const additionalMonthCount = 480;
 
@@ -193,6 +199,7 @@ const averageOfHighest = (monthCount: number, monthlyEarnings: number[]) =>
     .reduce((total, earnings) => total + earnings, 0) / monthCount;
 
 // CPP Regulations s.78.3 and s.78.4, 2016 on: https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.%2C_c._385/section-78.3.html
+// https://laws-lois.justice.gc.ca/eng/regulations/C.R.C.%2C_c._385/section-78.4.html
 /** What starting CPP at `startAge` multiplies the pension by: 0.6% less for each month before 65, or 0.7% more after. */
 function startAgeFactorAt(startAge: number) {
   const monthsAfter65 = (startAge - 65) * 12;
