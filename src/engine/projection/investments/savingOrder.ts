@@ -50,10 +50,11 @@ export function contributionsFor({
     0,
   );
   if (leftForNonRegistered > 0)
-    for (const partner of partners)
+    for (const partner of partners) {
+      const shareOfIncome = income[partner] / (income.first + income.second);
       contributions[partner].nonRegistered =
-        (leftForNonRegistered * income[partner]) /
-        (income.first + income.second);
+        leftForNonRegistered * shareOfIncome;
+    }
   return contributions;
 }
 

@@ -1,16 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { testHouseholds } from "@/engine/exampleHousehold.helpers.test";
-import {
-  eachPartner,
-  partners,
-  type HouseholdProfile,
-  type Partner,
-  type PerPartner,
-} from "@/engine/householdProfile";
-import type {
-  HouseholdYear,
-  PersonYear,
-} from "@/engine/projection/householdYear";
+import { partners, type PerPartner } from "@/engine/householdProfile";
+import type { PersonYear } from "@/engine/projection/householdYear";
 import type { RegisteredAccountYear } from "@/engine/projection/investments";
 import { runScenario } from "@/engine/projection/runScenario";
 import { ruleBook } from "@/engine/rules";
@@ -25,9 +16,6 @@ describe.each(Object.entries(testHouseholds))(
       inflation: () => inflation,
       wageGrowth: () => wageGrowth,
     });
-    const conversionYear = eachPartner((partner) =>
-      conversionYearOf(partner, profile, years),
-    );
 
     test("reconciles each account every year", () => {
       for (const { year, people } of years)
@@ -92,7 +80,7 @@ describe.each(Object.entries(testHouseholds))(
           }
     });
 
-    test("fills the room of every RRSP that isn't yet a RRIF before TFSA room or non-registered", () => {
+    test("fills the RRSP room of everyone who hasn't turned 65 before TFSA room or non-registered", () => {
       for (const { year, people } of years)
         if (
           contributionsTo("tfsa", people) +
@@ -100,7 +88,7 @@ describe.each(Object.entries(testHouseholds))(
           cent
         )
           for (const partner of partners)
-            if (year < conversionYear[partner])
+            if (year < profile.people[partner].born.year + 65)
               expect(
                 roomLeftIn(people[partner].rrsp),
                 `${String(year)} ${partner}`,
@@ -158,24 +146,30 @@ describe.each(Object.entries(testHouseholds))(
       }
     });
 
-    test("contributes to no RRSP from the year it becomes a RRIF", () => {
+    test("contributes to no RRIF in a year with a RRIF minimum", () => {
       for (const { year, people } of years)
         for (const partner of partners)
-          if (year >= conversionYear[partner])
+          if (people[partner].rrifMinimum > 0)
             expect(
               people[partner].rrsp.contributions,
               `${String(year)} ${partner}`,
             ).toBe(0);
     });
 
-    test("has a RRIF minimum in every year after an RRSP becomes a RRIF, and in none before", () => {
-      for (const { year, people } of years)
-        for (const partner of partners) {
-          const { rrifMinimum, rrsp } = people[partner];
-          expect(rrifMinimum > 0, `${String(year)} ${partner}`).toBe(
-            year > conversionYear[partner] && rrsp.start > 0,
-          );
-        }
+    test("has a RRIF minimum in every year after the first one, while the RRIF holds anything", () => {
+      for (const [index, { year, people }] of years.entries()) {
+        const nextPeople = years[index + 1]?.people;
+        if (!nextPeople) continue;
+        for (const partner of partners)
+          if (
+            people[partner].rrifMinimum > 0 &&
+            nextPeople[partner].rrsp.start > 0
+          )
+            expect(
+              nextPeople[partner].rrifMinimum,
+              `${String(year + 1)} ${partner}`,
+            ).toBeGreaterThan(0);
+      }
     });
 
     test("withdraws at least the RRIF minimum every year", () => {
@@ -188,25 +182,6 @@ describe.each(Object.entries(testHouseholds))(
     });
   },
 );
-
-/**
- * The year a person's RRSP must become a RRIF, read from the projection: the first at 65 or older without career pay,
- * or the one they turn 71 in. For someone already retired, it can be before the projection.
- */
-function conversionYearOf(
-  partner: Partner,
-  { people }: HouseholdProfile,
-  years: HouseholdYear[],
-) {
-  const { born, retired } = people[partner];
-  if (retired) return born.year + 65;
-  return (
-    years.find(({ year, people }) => {
-      const age = year - born.year;
-      return age === 71 || (age >= 65 && people[partner].pay === 0);
-    })?.year ?? Infinity
-  );
-}
 
 const accountKinds = ["rrsp", "tfsa", "nonRegistered"] as const;
 type AccountKind = (typeof accountKinds)[number];

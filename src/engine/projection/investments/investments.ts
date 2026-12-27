@@ -47,7 +47,18 @@ export const rrifMinimumsOf = (
  */
 export function investmentsYear(
   investments: Investments,
-  { earnedIncome, income, rrifMinimum, netCash }: YearCash,
+  {
+    earnedIncome,
+    income,
+    rrifMinimum,
+    netCash,
+  }: {
+    earnedIncome: PerPartner<number>;
+    /** Each person's earned income and RRIF minimum. */
+    income: PerPartner<number>;
+    rrifMinimum: PerPartner<number>;
+    netCash: number;
+  },
   { halfYearGrowth, roomAdded, rrifMinimumShare }: ProjectionYear,
 ): {
   accountYears: PerPartner<AccountYears>;
@@ -125,15 +136,6 @@ const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
   },
   nonRegistered: { balance: nonRegistered.end },
 });
-
-/** The money a year brings to the investments, or asks of them. */
-interface YearCash {
-  earnedIncome: PerPartner<number>;
-  /** Each person's earned income and RRIF minimum. */
-  income: PerPartner<number>;
-  rrifMinimum: PerPartner<number>;
-  netCash: number;
-}
 
 /** The room each person can contribute to. A RRIF takes no contributions, so its owner can't use their RRSP room. */
 const usableRoomOf = (

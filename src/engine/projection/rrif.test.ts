@@ -68,7 +68,7 @@ describe("a RRIF minimum", () => {
     );
   });
 
-  test("is the RRIF's value at the start of the year times the RRIF factor for its owner's own age then", () => {
+  test("is the RRIF's value times the RRIF factor for the person's age, both at the start of the year", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
@@ -78,7 +78,7 @@ describe("a RRIF minimum", () => {
           rrsp: { balance: 100_000 },
           nonRegistered: { balance: 1_000_000 },
         },
-        // Much younger, and not the age that counts.
+        // A much younger partner, whose age doesn't count.
         second: { born: { year: 1980, month: 6 } },
       },
     });

@@ -38,9 +38,8 @@ function rrifConversionYear(born: YearMonth, retirementYear: number | null) {
   const yearTurning65 = born.year + 65;
   // ITA s.146(2)(b.4), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
   const yearTurning71 = born.year + 71;
+  if (retirementYear === null) return yearTurning65;
   // Waiting for the retirement date keeps RRIF minimums from adding to career pay.
-  return Math.min(
-    Math.max(yearTurning65, retirementYear ?? yearTurning65),
-    yearTurning71,
-  );
+  const yearRetiredAndTurned65 = Math.max(yearTurning65, retirementYear);
+  return Math.min(yearRetiredAndTurned65, yearTurning71);
 }

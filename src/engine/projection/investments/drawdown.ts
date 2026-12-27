@@ -32,9 +32,10 @@ export function shortfallDrawdown(
     // A share of 1 takes exactly what each account holds, leaving it at $0.
     // A share below 1 never rounds to more than an account holds.
     const shareWithdrawn = householdWithdrawal / householdBalance;
-    for (const partner of partners)
-      shortfallWithdrawals[partner][accountKind] =
-        shareWithdrawn * balances[partner][accountKind];
+    for (const partner of partners) {
+      const balance = balances[partner][accountKind];
+      shortfallWithdrawals[partner][accountKind] = shareWithdrawn * balance;
+    }
     leftToWithdraw -= householdWithdrawal;
   }
   return { shortfallWithdrawals, shortfallLeft: leftToWithdraw };
