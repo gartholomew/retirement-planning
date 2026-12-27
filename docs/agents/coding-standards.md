@@ -1,6 +1,6 @@
 # Coding standards
 
-The conventions review has to catch. `npm run check` enforces formatting, lint, types and unused code, and its messages say how to fix what it finds. Decided in [#14](https://github.com/gartholomew/retirement-planning/issues/14).
+The conventions review has to catch. Review judges every new or changed name, comment, test name and expression, one by one. `npm run check` enforces formatting, lint, types and unused code, and its messages say how to fix what it finds. Decided in [#14](https://github.com/gartholomew/retirement-planning/issues/14).
 
 ## Names
 
@@ -13,6 +13,8 @@ A name answers "what?" on its own, in words a reader already knows, even where t
 A rename retires the old word, and narrowing a glossary entry retires the meaning it drops: once `AccountFlows` became `AccountYear`, no name kept "flows", and once "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
 A function that carries out a step is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`. Any other function is named with a noun for the value it returns: `deathsOf`, `storedPlanOf`, `exampleStoredPlanWith`. The noun says what sets the result apart from the input, so a function that fills in, checks or reshapes its input carries out a step: `resolvePersonBlanks`, not `personOf`.
+
+A name that ends in a preposition reads as plain English with its first argument, as `tfsaDollarLimitIn(2027)` does. `inCareerJobIn(2027)` doesn't, so it became `inCareerJobByPerson`.
 
 A name covers everything behind it: a module's or file's name covers all it exports, and a function's name covers all it returns. Adding, moving or splitting an export rechecks its own name and the names of the file and module it lands in.
 
@@ -38,7 +40,7 @@ A long file is a smell to check, not a fault by itself. Past about 300 lines, re
 
 Read top-down, a file goes from most visible to least: what it exports first, then what it keeps private. The exception is a value built from private values as the file loads, such as a schema assembled from private parts: a `const` can't be read before its line runs, so it comes after its parts. A private value used only inside functions goes at the bottom. Lint checks the order of types and functions, but only between one file-level value and the next. Review checks the rest: where values go, and a private type or function that a value separates from an export below it.
 
-A function reads top-down too: a long body becomes a short list of named parts, like a table of contents, each part a function below it. A value worked out in steps gives each step its own named line.
+A function reads top-down too: a long body becomes a short list of named parts, like a table of contents, each part a function below it. A value worked out in steps gives each step its own named line: `Math.min(Math.max(yearTurning65, retirementYear ?? yearTurning65), yearTurning71)` hides two, a missing retirement date and the later of two years.
 
 ## Tests
 
