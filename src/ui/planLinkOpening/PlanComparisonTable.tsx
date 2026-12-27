@@ -11,7 +11,7 @@ import {
   type StoredPlan,
 } from "@/storedPlan";
 import { changeOrChanges } from "@/ui/changeOrChanges";
-import { howLongAgoInWords } from "@/ui/howLongAgoInWords";
+import { daysAgoAndDateInWords } from "@/ui/daysAgoAndDateInWords";
 import { useStartOfToday } from "@/ui/useStartOfToday";
 
 /** A plan link's plan beside this browser's, to choose between. */
@@ -81,11 +81,11 @@ function comparisonRowsOf(
   return [
     {
       heading: "When",
-      linkPlanCell: `Link made ${howLongAgoInWords(howLongAgo(linkMadeAt, now))}`,
+      linkPlanCell: `Link made ${daysAgoAndDateInWords(howLongAgo(linkMadeAt, now))}`,
       browserPlanCell:
         latestChangeAt === null
           ? "Last change unknown"
-          : `Last changed ${howLongAgoInWords(howLongAgo(latestChangeAt, now))}`,
+          : `Last changed ${daysAgoAndDateInWords(howLongAgo(latestChangeAt, now))}`,
     },
     {
       heading: "Who",
