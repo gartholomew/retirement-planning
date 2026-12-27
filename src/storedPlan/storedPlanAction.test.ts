@@ -18,7 +18,7 @@ const storedPlan = exampleStoredPlanWith({
 
 const november = { year: 2026, month: 11 };
 
-describe("a change to the scenarios", () => {
+describe("a scenario action", () => {
   const now = Date.UTC(2026, 10, 5);
 
   beforeEach(() => {
