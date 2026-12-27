@@ -14,20 +14,30 @@ describe("the federal tax figures", () => {
       year: 2026,
       taxBracketThresholds: [0, 58_523, 117_045, 181_440, 258_482],
       basicPersonalAmount: { maximum: 16_452, minimum: 14_829 },
+      maximumCanadaEmploymentAmount: 1_501,
     },
     {
       year: 2027,
       taxBracketThresholds: [0, 60_044, 120_088, 186_157, 265_203],
       basicPersonalAmount: { maximum: 16_879, minimum: 15_214 },
+      maximumCanadaEmploymentAmount: 1_540,
     },
   ])(
     "are the law's amounts grown by each federal indexation factor, to the nearest dollar, in $year",
-    ({ year, taxBracketThresholds, basicPersonalAmount }) => {
+    ({
+      year,
+      taxBracketThresholds,
+      basicPersonalAmount,
+      maximumCanadaEmploymentAmount,
+    }) => {
       const figures = unknownInflation.federalTaxFiguresIn(year);
       expect(figures.taxBrackets.map(({ threshold }) => threshold)).toEqual(
         taxBracketThresholds,
       );
       expect(figures.basicPersonalAmount).toMatchObject(basicPersonalAmount);
+      expect(figures.maximumCanadaEmploymentAmount).toBe(
+        maximumCanadaEmploymentAmount,
+      );
     },
   );
 

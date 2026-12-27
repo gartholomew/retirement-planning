@@ -5,11 +5,18 @@ import {
   tfsaDollarLimitIn,
 } from "@/engine/rules/accounts";
 import {
+  cppContributionRatesIn,
   cppFiguresIn,
   lastPublishedTaxYearOfCppFigures,
   mpeaIn,
+  type CppContributionRates,
   type CppFigures,
 } from "@/engine/rules/cpp";
+import {
+  eiFiguresIn,
+  lastPublishedTaxYearOfEiFigures,
+  type EiFigures,
+} from "@/engine/rules/ei";
 import {
   bcIndexationFactors,
   federalIndexationFactors,
@@ -33,6 +40,10 @@ export interface RuleBook {
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
   mpeaIn(year: number): number;
+  /** The rates an employee pays CPP contributions at, for any year from 2026. */
+  cppContributionRatesIn(year: number): CppContributionRates;
+  /** The figures an employee's EI premium is worked out from, for any year from 2026. */
+  eiFiguresIn(year: number): EiFigures;
   /**
    * The most a year adds to TFSA contribution room, not counting the year before's withdrawals, for any year from 2009.
    */
@@ -52,6 +63,8 @@ export const ruleBook = (
   }),
   cppFiguresIn: (year) => cppFiguresIn(year, indexationAssumptions.wageGrowth),
   mpeaIn: (year) => mpeaIn(year, indexationAssumptions.wageGrowth),
+  cppContributionRatesIn,
+  eiFiguresIn: (year) => eiFiguresIn(year, indexationAssumptions.wageGrowth),
   tfsaDollarLimitIn: (year) =>
     tfsaDollarLimitIn(year, indexationAssumptions.inflation),
   federalTaxFiguresIn: (year) =>
@@ -62,7 +75,8 @@ export const ruleBook = (
 
 /**
  * The last tax year whose yearly figures are all published: later years' are estimated. A fixed figure holds until the
- * law changes it, so only figures that grow count.
+ * law changes it, so only figures that grow count. The EI premium rate is set anew each year without growing, but it's
+ * published with the maximum insurable earnings, which do grow.
  *
  * @internal
  */
@@ -71,6 +85,7 @@ export const ruleBook = (
 export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOfAccountFigures,
   lastPublishedTaxYearOfCppFigures,
+  lastPublishedTaxYearOfEiFigures,
   lastPublishedTaxYearOf(federalIndexationFactors),
   lastPublishedTaxYearOf(bcIndexationFactors),
 );

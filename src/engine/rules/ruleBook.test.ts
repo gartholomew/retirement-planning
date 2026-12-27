@@ -12,6 +12,8 @@ describe("the last published tax year", () => {
       ...book.yearlyFiguresIn(year),
       ...book.cppFiguresIn(year),
       mpea: book.mpeaIn(year),
+      cppContributionRates: book.cppContributionRatesIn(year),
+      ei: book.eiFiguresIn(year),
       tfsaDollarLimit: book.tfsaDollarLimitIn(year),
       federalTax: book.federalTaxFiguresIn(year),
       bcTax: book.bcTaxFiguresIn(year),

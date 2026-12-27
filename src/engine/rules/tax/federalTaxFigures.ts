@@ -16,6 +16,8 @@ export interface FederalTaxFigures {
     fullUpToNetIncome: number;
     minimumFromNetIncome: number;
   };
+  /** The most of a year's pay that counts as a credit amount. */
+  maximumCanadaEmploymentAmount: number;
   /** The share of a capital gain that's taxed. */
   capitalGainsInclusionRate: number;
 }
@@ -51,6 +53,8 @@ export function federalTaxFiguresIn(
       fullUpToNetIncome: fourthBracketThreshold,
       minimumFromNetIncome: topBracketThreshold,
     },
+    // ITA s.118(10), 2026, which states the amount for 2007: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+    maximumCanadaEmploymentAmount: indexedAmount({ amount: 1_000, year: 2007 }),
     // ITA s.38(a), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html
     capitalGainsInclusionRate: 0.5,
   };

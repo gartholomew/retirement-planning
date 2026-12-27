@@ -6,14 +6,13 @@ import {
   tfsaDollarLimitFromRuleIn,
   tfsaDollarLimits,
 } from "@/engine/rules/accounts/tfsaDollarLimits";
+import { latestPublishedYearlyFigureIn } from "@/engine/rules/latestPublishedYearlyFigure";
 import { roundHalfUp } from "@/engine/rules/rounding";
 import {
   lastPublishedTaxYearOf,
   publishedOrEstimatedYearlyFigureIn,
-  publishedYearlyFigureIn,
   wageIndexedYearlyFigureIn,
   type Inflation,
-  type PublishedYearlyFigures,
   type WageGrowth,
 } from "@/engine/rules/yearlyFigures";
 
@@ -46,14 +45,4 @@ export const tfsaDollarLimitIn = (year: number, inflation: Inflation) =>
 
 /** RRIF factors hold until the law changes them, so later years have the last published ones. */
 export const rrifFactorIn = (year: number) =>
-  fixedYearlyFigureIn(rrifFactors, year);
-
-/** A yearly figure only a change in the law changes: as published, then the last one published. */
-const fixedYearlyFigureIn = <T>(
-  publishedYearlyFigures: PublishedYearlyFigures<T>,
-  year: number,
-) =>
-  publishedYearlyFigureIn(
-    publishedYearlyFigures,
-    Math.min(year, lastPublishedTaxYearOf(publishedYearlyFigures)),
-  );
+  latestPublishedYearlyFigureIn(rrifFactors, year);
