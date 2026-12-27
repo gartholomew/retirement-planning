@@ -5,7 +5,7 @@ import {
   type Person,
   type PerPartner,
 } from "@/engine/householdProfile";
-import type { RoomByAccount } from "@/engine/projection/contributionRoom";
+import type { ContributionRoomByAccount } from "@/engine/projection/contributionRoom";
 import {
   accountYear,
   eachAccount,
@@ -17,7 +17,7 @@ import { shortfallDrawdown } from "@/engine/projection/investments/drawdown";
 import { contributionsFor } from "@/engine/projection/investments/savingOrder";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
-/** What each person's accounts hold, and the room left in their RRSPs and TFSAs. */
+/** What each person's accounts hold, and the contribution room left in their RRSPs and TFSAs. */
 export type Investments = PerPartner<{
   rrsp: Person["rrsp"];
   tfsa: Person["tfsa"];
@@ -58,7 +58,7 @@ export function investmentsYear(
     rrifMinimum: PerPartner<number>;
     netCash: number;
   },
-  { halfYearGrowth, roomAdded, hasRrif }: ProjectionYear,
+  { halfYearGrowth, contributionRoomAdded, hasRrif }: ProjectionYear,
 ): {
   accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
@@ -66,15 +66,19 @@ export function investmentsYear(
 } {
   const surplus = Math.max(netCash, 0);
   const shortfall = Math.max(-netCash, 0);
-  const room = eachPartner((partner) => ({
-    rrsp: investments[partner].rrsp.roomLeft + roomAdded[partner].rrsp,
-    tfsa: investments[partner].tfsa.roomLeft + roomAdded[partner].tfsa,
+  const contributionRoom = eachPartner((partner) => ({
+    rrsp:
+      investments[partner].rrsp.contributionRoomLeft +
+      contributionRoomAdded[partner].rrsp,
+    tfsa:
+      investments[partner].tfsa.contributionRoomLeft +
+      contributionRoomAdded[partner].tfsa,
   }));
   const contributions = contributionsFor({
     surplus,
     earnedIncome,
     income,
-    usableRoom: usableRoomOf(room, hasRrif),
+    usableContributionRoom: usableContributionRoomOf(contributionRoom, hasRrif),
   });
   const { shortfallWithdrawals, shortfallLeft } = shortfallDrawdown(
     shortfall,
@@ -95,8 +99,14 @@ export function investmentsYear(
     );
     return {
       ...personAccountYears,
-      rrsp: { ...personAccountYears.rrsp, room: room[partner].rrsp },
-      tfsa: { ...personAccountYears.tfsa, room: room[partner].tfsa },
+      rrsp: {
+        ...personAccountYears.rrsp,
+        contributionRoom: contributionRoom[partner].rrsp,
+      },
+      tfsa: {
+        ...personAccountYears.tfsa,
+        contributionRoom: contributionRoom[partner].tfsa,
+      },
     };
   });
   return {
@@ -124,26 +134,33 @@ export const rrspTotal = (investments: Investments) =>
 export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
   investmentsTotal(eachPartner((partner) => endAccounts(people[partner])));
 
-/** What a person's accounts hold at the end of a year, and the room left for the next year. */
+/** What a person's accounts hold at the end of a year, and the contribution room left for the next year. */
 const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
-  rrsp: { balance: rrsp.end, roomLeft: rrsp.room - rrsp.contributions },
+  rrsp: {
+    balance: rrsp.end,
+    contributionRoomLeft: rrsp.contributionRoom - rrsp.contributions,
+  },
   tfsa: {
     balance: tfsa.end,
-    // ITA s.207.01(1) "unused TFSA contribution room" B, 2026: a withdrawal is room again the next year.
+    // ITA s.207.01(1) "unused TFSA contribution room" B, 2026: a withdrawal is contribution room again the next year.
     // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
-    roomLeft: tfsa.room - tfsa.contributions + tfsa.withdrawals,
+    contributionRoomLeft:
+      tfsa.contributionRoom - tfsa.contributions + tfsa.withdrawals,
   },
   nonRegistered: { balance: nonRegistered.end },
 });
 
-/** The room each person can contribute to. A RRIF takes no contributions, so its owner can't use their RRSP room. */
-const usableRoomOf = (
-  room: PerPartner<RoomByAccount>,
+/**
+ * The contribution room each person can use. A RRIF takes no contributions, so a person with a RRIF can't use their RRSP
+ * contribution room.
+ */
+const usableContributionRoomOf = (
+  contributionRoom: PerPartner<ContributionRoomByAccount>,
   hasRrif: PerPartner<boolean>,
-): PerPartner<RoomByAccount> =>
+): PerPartner<ContributionRoomByAccount> =>
   eachPartner((partner) => ({
-    rrsp: hasRrif[partner] ? 0 : room[partner].rrsp,
-    tfsa: room[partner].tfsa,
+    rrsp: hasRrif[partner] ? 0 : contributionRoom[partner].rrsp,
+    tfsa: contributionRoom[partner].tfsa,
   }));
 
 /** What each account holds halfway through the year, once each RRIF has paid its minimum. */

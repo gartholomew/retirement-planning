@@ -131,19 +131,19 @@ describe("a RRIF minimum", () => {
     expect(y2027?.people.first.nonRegistered.withdrawals).toBeCloseTo(7_200);
   });
 
-  test("beyond spending goes to TFSA room, then to non-registered, split by each person's income", () => {
+  test("beyond spending goes to TFSA contribution room, then to non-registered, split by each person's income", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
         first: {
           ...bornIn1955,
           rrsp: { balance: 1_000_000 },
-          tfsa: { roomLeft: 0 },
+          tfsa: { contributionRoomLeft: 0 },
         },
         second: {
           ...bornIn1955,
           rrsp: { balance: 500_000 },
-          tfsa: { roomLeft: 0 },
+          tfsa: { contributionRoomLeft: 0 },
         },
       },
     });
@@ -173,7 +173,7 @@ describe("a RRIF", () => {
         first: {
           born: { year: 1965, month: 6 },
           retired: true,
-          rrsp: { roomLeft: 1_000_000 },
+          rrsp: { contributionRoomLeft: 1_000_000 },
         },
         second: { retired: false, pay: 200_000 },
       },
@@ -198,7 +198,7 @@ describe("a RRIF", () => {
         first: {
           born: { year: 1965, month: 6 },
           retired: false,
-          rrsp: { roomLeft: 1_000_000 },
+          rrsp: { contributionRoomLeft: 1_000_000 },
         },
         second: { retired: false, pay: 200_000 },
       },

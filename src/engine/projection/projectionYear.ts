@@ -6,8 +6,8 @@ import {
   type PerPartner,
 } from "@/engine/householdProfile";
 import {
-  rrspRoomFromEarnedIncome,
-  type RoomByAccount,
+  rrspContributionRoomFromEarnedIncome,
+  type ContributionRoomByAccount,
 } from "@/engine/projection/contributionRoom";
 import { careerPay } from "@/engine/projection/person";
 import { rrifConversionYear, rrifMinimum } from "@/engine/projection/rrif";
@@ -21,7 +21,7 @@ import {
 
 /**
  * What a projection year is like before any money moves: who is in their career job, how prices, wages and investments
- * grow, the room the year adds, who has a RRIF, and how to work out each RRIF minimum.
+ * grow, the contribution room the year adds, who has a RRIF, and how to work out each RRIF minimum.
  */
 export interface ProjectionYear {
   year: number;
@@ -36,10 +36,10 @@ export interface ProjectionYear {
   /** What a dollar invested grows to over half the year's months. */
   halfYearGrowth: number;
   /**
-   * What 1 January adds to each person's room, not counting the year before's TFSA withdrawals. $0 in the balance
-   * date's year, whose room left already has it.
+   * What 1 January adds to each person's contribution room, not counting the year before's TFSA withdrawals. $0 in the
+   * balance date's year: the contribution room left at the balance date already includes it.
    */
-  roomAdded: PerPartner<RoomByAccount>;
+  contributionRoomAdded: PerPartner<ContributionRoomByAccount>;
   /** Whether each person's RRSP has become a RRIF. */
   hasRrif: PerPartner<boolean>;
   /**
@@ -90,7 +90,12 @@ function projectionYearIn(
     inCareerJob: inCareerJobByPerson(year, scenario),
     retirementStarted: retirementDates.retirementStartedIn(year),
     ...growthIn({ year, months }, balanceDate, scenario.assumptions),
-    roomAdded: roomAddedIn(year, profile, scenario, rules),
+    contributionRoomAdded: contributionRoomAddedIn(
+      year,
+      profile,
+      scenario,
+      rules,
+    ),
     hasRrif: eachPartner((partner) => year >= conversionYearByPerson[partner]),
     rrifMinimum: (partner, startBalance) =>
       rrifMinimum({
@@ -111,12 +116,12 @@ const inCareerJobByPerson = (year: number, scenario: Scenario) =>
 
 // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts only career pay as earned
 // income; count part-time pay too.
-function roomAddedIn(
+function contributionRoomAddedIn(
   year: number,
   profile: HouseholdProfile,
   scenario: Scenario,
   rules: RuleBook,
-): PerPartner<RoomByAccount> {
+): PerPartner<ContributionRoomByAccount> {
   if (year === profile.balanceDate.year)
     return eachPartner(() => ({ rrsp: 0, tfsa: 0 }));
   // All 12 months of the year before count, even when the projection starts partway through it.
@@ -129,7 +134,7 @@ function roomAddedIn(
     ),
   };
   return eachPartner((partner) => ({
-    rrsp: rrspRoomFromEarnedIncome(
+    rrsp: rrspContributionRoomFromEarnedIncome(
       careerPay(profile, partner, yearBefore),
       rules.yearlyFiguresIn(year).rrspDollarLimit,
     ),

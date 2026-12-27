@@ -86,8 +86,8 @@ export const householdDraftSchema = householdSchemaOf(true);
 interface RegisteredAccount {
   /** At the balance date. */
   balance: number;
-  /** Contribution room left at the balance date. */
-  roomLeft: number;
+  /** At the balance date. */
+  contributionRoomLeft: number;
 }
 
 interface NonRegisteredAccount {
@@ -121,7 +121,7 @@ function householdSchemaOf<IsDraft extends boolean>(isDraft: IsDraft) {
   const dollars = blankable(z.number().nonnegative());
   const registeredAccountSchema = z.strictObject({
     balance: dollars,
-    roomLeft: dollars,
+    contributionRoomLeft: dollars,
   });
   const personSchema = z.strictObject({
     // A draft's blank name is a missing field, not a refused one.

@@ -17,10 +17,10 @@ const september = { year: 2026, month: 9 };
 const october = { year: 2026, month: 10 };
 const november = { year: 2026, month: 11 };
 
-// Every balance, room left and book value above zero, so setting one to 0 changes it.
+// Every balance, contribution room left and book value above zero, so setting one to 0 changes it.
 const accountsAboveZero = {
-  rrsp: { balance: 100_000, roomLeft: 10_000 },
-  tfsa: { balance: 50_000, roomLeft: 5_000 },
+  rrsp: { balance: 100_000, contributionRoomLeft: 10_000 },
+  tfsa: { balance: 50_000, contributionRoomLeft: 5_000 },
   nonRegistered: { balance: 20_000, bookValue: 15_000 },
 };
 // The first person's balances and the mortgage balance were updated in September, the second's in July.
@@ -62,9 +62,9 @@ describe("a household edit", () => {
 
   test.each<[string, DeepPartial<Person>]>([
     ["RRSP balance", { rrsp: { balance: 0 } }],
-    ["RRSP room left", { rrsp: { roomLeft: 0 } }],
+    ["RRSP contribution room left", { rrsp: { contributionRoomLeft: 0 } }],
     ["TFSA balance", { tfsa: { balance: 0 } }],
-    ["TFSA room left", { tfsa: { roomLeft: 0 } }],
+    ["TFSA contribution room left", { tfsa: { contributionRoomLeft: 0 } }],
     ["non-registered balance", { nonRegistered: { balance: 0 } }],
     ["book value", { nonRegistered: { bookValue: 0 } }],
   ])("counts a change to the %s as a change to balances", (_, first) => {

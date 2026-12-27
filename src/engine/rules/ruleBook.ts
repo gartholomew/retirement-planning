@@ -33,7 +33,9 @@ export interface RuleBook {
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
   mpeaIn(year: number): number;
-  /** The most a year adds to TFSA room, not counting the year before's withdrawals, for any year from 2009. */
+  /**
+   * The most a year adds to TFSA contribution room, not counting the year before's withdrawals, for any year from 2009.
+   */
   tfsaDollarLimitIn(year: number): number;
   /** The figures federal tax is worked out from, for any year from 2026. */
   federalTaxFiguresIn(year: number): FederalTaxFigures;
@@ -75,7 +77,7 @@ export const lastPublishedTaxYear = Math.min(
 
 /** The yearly figures for one tax year. */
 interface YearlyFigures {
-  /** The most a year adds to RRSP room, whatever last year's earned income. */
+  /** The most a year adds to RRSP contribution room, whatever last year's earned income. */
   rrspDollarLimit: number;
   /** The share of a RRIF's value at the start of the year that must be withdrawn during it. */
   rrifFactor: (ageAtStartOfYear: number) => number;

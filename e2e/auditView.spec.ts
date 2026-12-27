@@ -34,7 +34,7 @@ test.describe("the audit view, for the example household,", () => {
     await expectAccessible(page);
   });
 
-  test("shows each person's RRSP and TFSA room in the opening year", async ({
+  test("shows each person's RRSP and TFSA contribution room in the opening year", async ({
     page,
   }) => {
     await openExampleHousehold(page);
@@ -51,9 +51,9 @@ test.describe("the audit view, for the example household,", () => {
       .getByRole("columnheader")
       .allTextContents();
     const amounts = await openingYear.getByRole("cell").allTextContents();
-    // The room left in Alex's RRSP and TFSA, then in Sam's.
+    // The contribution room left in Alex's RRSP and TFSA, then in Sam's.
     expect(
-      amounts.filter((_, index) => columnLabels[index] === "Room"),
+      amounts.filter((_, index) => columnLabels[index] === "Contribution room"),
     ).toEqual(["$21,400", "$12,500", "$34,800", "$23,000"]);
   });
 });
