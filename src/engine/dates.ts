@@ -25,5 +25,11 @@ export const openingYearOf = ({ year, month }: YearMonth) =>
 export const ageAt = (born: YearMonth, date: YearMonth) =>
   Math.floor((monthsSinceYearZero(date) - monthsSinceYearZero(born)) / 12);
 
+/** The month after a person's birthday at `age`. */
+export const monthAfterBirthday = (age: number, born: YearMonth): YearMonth =>
+  born.month === 12
+    ? { year: born.year + age + 1, month: 1 }
+    : { year: born.year + age, month: born.month + 1 };
+
 /** The age a person reaches in `year`, whichever month their birthday is in. */
 export const ageReachedIn = (born: YearMonth, year: number) => year - born.year;

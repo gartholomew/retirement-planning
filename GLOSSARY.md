@@ -176,6 +176,10 @@ _Avoid_: Room, contribution limit, allowance
 The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
 
+**Payroll deductions**:
+The CPP contributions and EI premium taken from a person's pay in a year.
+_Avoid_: Withholding, source deductions
+
 **CPP contributions**:
 What a person pays into CPP out of their pay, until the end of the month they turn 70. Base contributions and first additional contributions are on pay from the basic exemption to the YMPE, and second additional contributions are on pay from the YMPE to the YAMPE.
 _Avoid_: CPP premiums, enhanced contributions, CPP2
@@ -407,8 +411,12 @@ _Avoid_: RRIF rate, withdrawal rate
 ### Tax
 
 **Net income**:
-A person's income for a year as the tax return counts it, with half of any capital gain. It decides how much of a shrinking credit a person keeps.
+A person's income for a year as the tax return counts it, with half of any capital gain and less the additional CPP deduction. It decides how much of a shrinking credit a person keeps.
 _Avoid_: Take-home pay, after-tax income
+
+**Additional CPP deduction**:
+The first additional and second additional CPP contributions, which come off a person's income before tax. Their base contributions are a credit amount instead.
+_Avoid_: Enhanced CPP deduction
 
 **Taxable income**:
 A person's net income less the return's last deductions, such as the lifetime capital gains exemption. The tax brackets apply to it.

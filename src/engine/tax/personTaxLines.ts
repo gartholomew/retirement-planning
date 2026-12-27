@@ -1,3 +1,4 @@
+import type { YearMonth } from "@/engine/dates";
 import type { RuleBook } from "@/engine/rules";
 import { bcTaxLines, type BcTaxLines } from "@/engine/tax/bcTaxLines";
 import {
@@ -5,37 +6,53 @@ import {
   type FederalTaxLines,
 } from "@/engine/tax/federalTaxLines";
 import type { NetAndTaxableIncome } from "@/engine/tax/netAndTaxableIncome";
+import {
+  payrollDeductionsFrom,
+  type PayrollDeductions,
+} from "@/engine/tax/payrollDeductions";
 
 /** A person's income and the federal and BC tax on it, by line of their return, for any year from 2026. */
 export function personTaxLines(
-  { interest, capitalGains }: PersonIncome,
+  born: YearMonth,
+  { pay, interest, capitalGains }: PersonIncome,
   year: number,
   ruleBook: RuleBook,
 ): PersonTaxLines {
   const federalTaxFigures = ruleBook.federalTaxFiguresIn(year);
   const taxableCapitalGains =
     capitalGains * federalTaxFigures.capitalGainsInclusionRate;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/64): shortcut: takes off no enhanced CPP
-  // contributions; take them off to reach net income.
+  const payrollDeductions = payrollDeductionsFrom(pay, born, year, ruleBook);
+  // ITA s.60(e.1), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html
+  const additionalCppDeduction =
+    payrollDeductions.firstAdditionalCppContribution +
+    payrollDeductions.secondAdditionalCppContribution;
   // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: takes off no OAS recovery tax; take it
   // off to reach net income.
-  const netIncome = interest + taxableCapitalGains;
+  const netIncome =
+    pay + interest + taxableCapitalGains - additionalCppDeduction;
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: takes off no lifetime capital gains
   // exemption; take it off to reach taxable income.
   const taxableIncome = netIncome;
   const income = { netIncome, taxableIncome };
   return {
     taxableCapitalGains,
+    payrollDeductions,
+    additionalCppDeduction,
     ...income,
-    federal: federalTaxLines(income, federalTaxFigures),
-    bc: bcTaxLines(income, ruleBook.bcTaxFiguresIn(year)),
+    federal: federalTaxLines(
+      income,
+      { pay, ...payrollDeductions },
+      federalTaxFigures,
+    ),
+    bc: bcTaxLines(income, payrollDeductions, ruleBook.bcTaxFiguresIn(year)),
   };
 }
 
 /** A person's income for a year, in that year's dollars. */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/64): shortcut: holds no employment income; add it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: holds no RRIF payments or OAS; add them.
 interface PersonIncome {
+  /** Line 10100. */
+  pay: number;
   /** Line 12100. */
   interest: number;
   /** The whole of the year's gains, less its losses, and never below 0. Half is taxed. */
@@ -47,6 +64,9 @@ interface PersonIncome {
 interface PersonTaxLines extends NetAndTaxableIncome {
   /** Line 12700. */
   taxableCapitalGains: number;
+  payrollDeductions: PayrollDeductions;
+  /** Line 22215: the first additional and second additional CPP contributions. */
+  additionalCppDeduction: number;
   federal: FederalTaxLines;
   bc: BcTaxLines;
 }
