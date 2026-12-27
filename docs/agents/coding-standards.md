@@ -76,7 +76,7 @@ A link also covers later citations in the same file to anything on the page it o
 
 A rule of law the code leaves out, and that could change the results of a household the planner accepts, is named beside the code that would apply it: its section, who it affects, and the most it changes a year's figures. If an open issue will add it, it's a shortcut and gets that issue's TODO.
 
-Justice Laws refuses automated requests. Read and check a cited section in Justice Canada's XML copy of the same text, such as https://raw.githubusercontent.com/justicecanada/laws-lois-xml/main/eng/acts/C-8.xml for the CPP Act and `eng/regulations/C.R.C.,_c._385.xml` for its regulations. The citation still links the Justice Laws page.
+Justice Laws refuses automated requests. `python3 scripts/law_section.py C-8 "19(d)" "schedule 2"` prints what a citation names, from Justice Canada's XML copy of the same text: here the CPP Act's section 19(d) and Schedule 2. The citation still links the Justice Laws page.
 
 Arithmetic that follows from the glossary's definitions, such as compounding a return or working out the real return, needs no source, and neither does a worked example of it.
 
