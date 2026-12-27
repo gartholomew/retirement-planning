@@ -1,7 +1,10 @@
+import Alert from "@mui/material/Alert";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Link from "@mui/material/Link";
+import { totalTfsaDollarLimitsAt } from "@/engine";
 import { calendarYearFormat } from "@/ui/calendarYearFormat";
+import { dollars } from "@/ui/dollarFormat";
 import { ContributionRoomField } from "@/ui/householdSetup/ContributionRoomField";
 import { DollarField } from "@/ui/householdSetup/DollarField";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
@@ -71,7 +74,7 @@ function RrspFields({
 }
 
 function TfsaFields({
-  person: { tfsa },
+  person: { born, tfsa },
   balanceDate,
   onPersonChange,
   refusalAt,
@@ -106,7 +109,30 @@ function TfsaFields({
         }
         whereStated={`The TFSA contribution room on January 1, ${String(balanceDate.year)} in CRA My Account`}
       />
+      {born && (
+        <TfsaContributionRoomWarning
+          contributionRoomLeft={tfsa.contributionRoomLeft ?? 0}
+          totalTfsaDollarLimits={totalTfsaDollarLimitsAt(balanceDate, born)}
+        />
+      )}
     </OutlinedGroup>
+  );
+}
+
+function TfsaContributionRoomWarning({
+  contributionRoomLeft,
+  totalTfsaDollarLimits,
+}: {
+  contributionRoomLeft: number;
+  totalTfsaDollarLimits: number;
+}) {
+  if (contributionRoomLeft <= totalTfsaDollarLimits) return null;
+  return (
+    <Alert severity="warning">
+      Check the contribution room left. At this age, the yearly TFSA dollar
+      limits add up to at most {dollars.format(totalTfsaDollarLimits)}. Only
+      withdrawals in earlier years can bring contribution room above that.
+    </Alert>
   );
 }
 

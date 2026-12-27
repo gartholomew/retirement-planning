@@ -169,11 +169,7 @@ test.describe("setting up the household", () => {
     await rrsp.getByLabel("Contribution room left").fill("21400");
 
     await tfsa.getByLabel("Balance").fill("68000");
-    const tfsaRoomLeft = tfsa.getByLabel("Contribution room left");
-    // More than every year's TFSA dollar limit from 2009 to 2026 added up.
-    await tfsaRoomLeft.fill("109001");
-    await expect(tfsa.getByText("At most $109,000")).toBeVisible();
-    await tfsaRoomLeft.fill("12500");
+    await tfsa.getByLabel("Contribution room left").fill("12500");
 
     await nonRegistered.getByLabel("Value, including cash").fill("42000");
     await expect(
@@ -219,6 +215,31 @@ test.describe("setting up the household", () => {
       await expect(
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
+  });
+
+  test('warns about TFSA contribution room above the yearly limits without stopping "Next"', async ({
+    page,
+  }) => {
+    await openSavingsStepIn2026(page);
+    const tfsa = page
+      .getByRole("group", { name: "Alex" })
+      .getByRole("group", { name: "TFSA" });
+    const contributionRoomLeft = tfsa.getByLabel("Contribution room left");
+    const warning = tfsa.getByText(
+      "At this age, the yearly TFSA dollar limits add up to at most $109,000.",
+    );
+    // Every year's TFSA dollar limit from 2009 to 2026, added up.
+    await contributionRoomLeft.fill("109000");
+    await expect(warning).toBeHidden();
+    // Withdrawals in earlier years can give this much contribution room.
+    await contributionRoomLeft.fill("150000");
+    await expect(warning).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(
+      page.getByLabel("Household spending per year, while working"),
+    ).toBeVisible();
   });
 
   test("works out the contribution room left from what the CRA stated", async ({
