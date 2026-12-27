@@ -16,120 +16,134 @@ const storedPlan = exampleStoredPlanWith({
   plan: { scenarios: [first, second, third] },
 });
 
-// The time an action gives the latest change, in a test of something else.
-const anyTime: unknown = expect.any(Number);
-
 const november = { year: 2026, month: 11 };
 
-describe("an edited scenario", () => {
-  test("is saved in its place, leaving everything but the latest change alone", () => {
-    const edited = withFacts(second, {
-      levers: { retirementSpending: 72_000 },
-    });
-    const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan({ type: "scenarioEdited", scenario: edited });
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan", {
-      ...exampleStoredPlanWith({
-        plan: { scenarios: [first, edited, third] },
-      }),
-      latestChangeAt: anyTime,
-    });
-  });
-});
+describe("a change to the scenarios", () => {
+  const now = Date.UTC(2026, 10, 5);
 
-describe("a new scenario", () => {
-  const adding: StoredPlanAction = {
-    type: "scenarioAdded",
-    id: "d",
-    scenario: exampleScenario,
-  };
-
-  test('goes last, named "Scenario N" when it\'s the Nth', () => {
-    const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan(adding);
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
-      first,
-      second,
-      third,
-      { ...exampleScenario, id: "d", name: "Scenario 4" },
-    ]);
+  beforeEach(() => {
+    vi.useFakeTimers({ now });
   });
 
-  test("counts up past a taken name to the first free one", () => {
-    const store = inMemoryStoreOf(
-      exampleStoredPlanWith({
-        plan: {
-          scenarios: [
-            first,
-            second,
-            savedScenarioWith({ id: "c", name: "Scenario 4" }),
-          ],
-        },
-      }),
-    );
-    store.changeStoredPlan(adding);
-    expect(store.storedPlanCopy).toHaveProperty(
-      "storedPlan.plan.scenarios.3.name",
-      "Scenario 5",
-    );
-  });
-});
-
-describe("a rename", () => {
-  test("is trimmed", () => {
-    const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan({
-      type: "scenarioRenamed",
-      id: "b",
-      name: "  Retire early ",
-    });
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
-      first,
-      { ...second, name: "Retire early" },
-      third,
-    ]);
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  test("to a blank name keeps the old one", () => {
-    const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan({ type: "scenarioRenamed", id: "b", name: "   " });
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan", storedPlan);
-  });
-});
-
-describe("a duplicate", () => {
-  test("goes right after its original as its copy", () => {
-    const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan({
-      type: "scenarioDuplicated",
-      id: "b",
-      copyId: "d",
-    });
-    const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan", {
-      ...exampleStoredPlanWith({
-        plan: { scenarios: [first, second, copy, third] },
-      }),
-      latestChangeAt: anyTime,
-    });
-  });
-});
-
-describe("deleting a scenario", () => {
-  test("removes it from the plan", () => {
-    const store = inMemoryStoreOf(storedPlan);
-    store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan", {
-      ...exampleStoredPlanWith({ plan: { scenarios: [first, third] } }),
-      latestChangeAt: anyTime,
+  describe("an edited scenario", () => {
+    test("is saved in its place, leaving everything but the latest change alone", () => {
+      const edited = withFacts(second, {
+        levers: { retirementSpending: 72_000 },
+      });
+      const store = inMemoryStoreOf(storedPlan);
+      store.changeStoredPlan({ type: "scenarioEdited", scenario: edited });
+      expect(store.storedPlanCopy).toHaveProperty(
+        "storedPlan",
+        exampleStoredPlanWith({
+          plan: { scenarios: [first, edited, third] },
+          latestChangeAt: now,
+        }),
+      );
     });
   });
 
-  test("leaves the only scenario in place", () => {
-    const onlyOne = exampleStoredPlanWith({ plan: { scenarios: [first] } });
-    const store = inMemoryStoreOf(onlyOne);
-    store.changeStoredPlan({ type: "scenarioDeleted", id: "a" });
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan", onlyOne);
+  describe("a new scenario", () => {
+    const adding: StoredPlanAction = {
+      type: "scenarioAdded",
+      id: "d",
+      scenario: exampleScenario,
+    };
+
+    test('goes last, named "Scenario N" when it\'s the Nth', () => {
+      const store = inMemoryStoreOf(storedPlan);
+      store.changeStoredPlan(adding);
+      expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
+        first,
+        second,
+        third,
+        { ...exampleScenario, id: "d", name: "Scenario 4" },
+      ]);
+    });
+
+    test("counts up past a taken name to the first free one", () => {
+      const store = inMemoryStoreOf(
+        exampleStoredPlanWith({
+          plan: {
+            scenarios: [
+              first,
+              second,
+              savedScenarioWith({ id: "c", name: "Scenario 4" }),
+            ],
+          },
+        }),
+      );
+      store.changeStoredPlan(adding);
+      expect(store.storedPlanCopy).toHaveProperty(
+        "storedPlan.plan.scenarios.3.name",
+        "Scenario 5",
+      );
+    });
+  });
+
+  describe("a rename", () => {
+    test("is trimmed", () => {
+      const store = inMemoryStoreOf(storedPlan);
+      store.changeStoredPlan({
+        type: "scenarioRenamed",
+        id: "b",
+        name: "  Retire early ",
+      });
+      expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
+        first,
+        { ...second, name: "Retire early" },
+        third,
+      ]);
+    });
+
+    test("to a blank name keeps the old one", () => {
+      const store = inMemoryStoreOf(storedPlan);
+      store.changeStoredPlan({ type: "scenarioRenamed", id: "b", name: "   " });
+      expect(store.storedPlanCopy).toHaveProperty("storedPlan", storedPlan);
+    });
+  });
+
+  describe("a duplicate", () => {
+    test("goes right after its original as its copy", () => {
+      const store = inMemoryStoreOf(storedPlan);
+      store.changeStoredPlan({
+        type: "scenarioDuplicated",
+        id: "b",
+        copyId: "d",
+      });
+      const copy = { ...second, id: "d", name: "Scenario 2 (copy)" };
+      expect(store.storedPlanCopy).toHaveProperty(
+        "storedPlan",
+        exampleStoredPlanWith({
+          plan: { scenarios: [first, second, copy, third] },
+          latestChangeAt: now,
+        }),
+      );
+    });
+  });
+
+  describe("deleting a scenario", () => {
+    test("removes it from the plan", () => {
+      const store = inMemoryStoreOf(storedPlan);
+      store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
+      expect(store.storedPlanCopy).toHaveProperty(
+        "storedPlan",
+        exampleStoredPlanWith({
+          plan: { scenarios: [first, third] },
+          latestChangeAt: now,
+        }),
+      );
+    });
+
+    test("leaves the only scenario in place", () => {
+      const onlyOne = exampleStoredPlanWith({ plan: { scenarios: [first] } });
+      const store = inMemoryStoreOf(onlyOne);
+      store.changeStoredPlan({ type: "scenarioDeleted", id: "a" });
+      expect(store.storedPlanCopy).toHaveProperty("storedPlan", onlyOne);
+    });
   });
 });
 
