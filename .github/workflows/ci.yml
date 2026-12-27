@@ -84,7 +84,7 @@ jobs:
 
   # Split so a pull request's checks finish within 4 minutes. See docs/adr/0007-e2e-tests-split-across-jobs.md.
   e2e:
-    name: e2e (${{ matrix.name }})
+    name: e2e (${{ matrix.project }} ${{ matrix.shard }})
     needs: build
     if: needs.build.outputs.image-changed == 'true'
     runs-on: ubuntu-latest
@@ -92,12 +92,17 @@ jobs:
       # One job's failure leaves the others running, so one run shows every failure.
       fail-fast: false
       matrix:
-        # `project` is a project's name in playwright.config.ts.
+        # `project` is a project's name in playwright.config.ts. `shard` is the part of its tests the job runs: 1/2 is the
+        # first of two. A project whose rows leave out a part never runs that part's tests.
         include:
-          - { name: chromium, browser: chromium, project: chromium }
-          - { name: chromium-phone, browser: chromium, project: chromium phone }
-          - { name: firefox, browser: firefox, project: firefox }
-          - { name: firefox-phone, browser: firefox, project: firefox phone }
+          - { project: chromium, browser: chromium, shard: 1/2 }
+          - { project: chromium, browser: chromium, shard: 2/2 }
+          - { project: chromium phone, browser: chromium, shard: 1/2 }
+          - { project: chromium phone, browser: chromium, shard: 2/2 }
+          - { project: firefox, browser: firefox, shard: 1/2 }
+          - { project: firefox, browser: firefox, shard: 2/2 }
+          - { project: firefox phone, browser: firefox, shard: 1/2 }
+          - { project: firefox phone, browser: firefox, shard: 2/2 }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -129,15 +134,16 @@ jobs:
       - name: Run the e2e tests
         run: |
           limit=150
-          npm run e2e:no-build -- --project="${{ matrix.project }}"
+          npm run e2e:no-build -- --project="${{ matrix.project }}" --shard=${{ matrix.shard }}
           if [ "$SECONDS" -gt "$limit" ]; then
-            echo "::warning file=.github/workflows/ci.yml,title=Slow e2e tests::The ${{ matrix.name }} tests took ${SECONDS}s, over the ${limit}s limit. If other runs are as slow, split the slowest e2e job: see docs/adr/0007-e2e-tests-split-across-jobs.md."
+            echo "::warning file=.github/workflows/ci.yml,title=Slow e2e tests::The ${{ matrix.project }} ${{ matrix.shard }} tests took ${SECONDS}s, over the ${limit}s limit. If other runs are as slow, split the slowest e2e job: see docs/adr/0007-e2e-tests-split-across-jobs.md."
           fi
       - name: Upload the failure traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: test-results-${{ matrix.name }}
+          # An artifact's name can't contain the slash in `shard`, so the job's index tells a project's parts apart.
+          name: test-results-${{ matrix.project }}-${{ strategy.job-index }}
           path: test-results
 
   # The ruleset requires `image` to pass, and counts a skipped job as passed. So this always runs, even in
