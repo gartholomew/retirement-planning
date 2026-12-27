@@ -1,10 +1,11 @@
 import { federalIndexationFactors } from "@/engine/rules/indexationFactors";
 import { indexedTaxAmountIn } from "@/engine/rules/tax/indexedTaxAmount";
+import type { SeniorsCreditFigures } from "@/engine/rules/tax/seniorsCreditFigures";
 import type { TaxBracket } from "@/engine/rules/tax/taxBracket";
 import type { BaseAmount, Inflation } from "@/engine/rules/yearlyFigures";
 
 /** The figures federal tax is worked out from. */
-export interface FederalTaxFigures {
+export interface FederalTaxFigures extends SeniorsCreditFigures {
   /** From the lowest. */
   taxBrackets: TaxBracket[];
   /** What each dollar of a credit's amount takes off the tax. */
@@ -53,6 +54,15 @@ export function federalTaxFiguresIn(
       fullUpToNetIncome: fourthBracketThreshold,
       minimumFromNetIncome: topBracketThreshold,
     },
+    // ITA s.118(2), 2026, which states the maximum for 2009 and the net income for 1999: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+    ageAmount: {
+      maximum: indexedAmount({ amount: 6_408, year: 2009 }),
+      fullUpToNetIncome: indexedAmount({ amount: 25_921, year: 1999 }),
+      reductionRate: 0.15,
+    },
+    // ITA s.118(3), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+    // s.117.1(2) doesn't name it, so it's never indexed: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+    maximumPensionIncomeAmount: 2_000,
     // ITA s.118(10), 2026, which states the amount for 2007: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
     maximumCanadaEmploymentAmount: indexedAmount({ amount: 1_000, year: 2007 }),
     // ITA s.38(a), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html

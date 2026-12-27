@@ -14,12 +14,14 @@ describe("the federal tax figures", () => {
       year: 2026,
       taxBracketThresholds: [0, 58_523, 117_045, 181_440, 258_482],
       basicPersonalAmount: { maximum: 16_452, minimum: 14_829 },
+      ageAmount: { maximum: 9_208, fullUpToNetIncome: 46_432 },
       maximumCanadaEmploymentAmount: 1_501,
     },
     {
       year: 2027,
       taxBracketThresholds: [0, 60_044, 120_088, 186_157, 265_203],
       basicPersonalAmount: { maximum: 16_879, minimum: 15_214 },
+      ageAmount: { maximum: 9_448, fullUpToNetIncome: 47_639 },
       maximumCanadaEmploymentAmount: 1_540,
     },
   ])(
@@ -28,6 +30,7 @@ describe("the federal tax figures", () => {
       year,
       taxBracketThresholds,
       basicPersonalAmount,
+      ageAmount,
       maximumCanadaEmploymentAmount,
     }) => {
       const figures = unknownInflation.federalTaxFiguresIn(year);
@@ -35,6 +38,7 @@ describe("the federal tax figures", () => {
         taxBracketThresholds,
       );
       expect(figures.basicPersonalAmount).toMatchObject(basicPersonalAmount);
+      expect(figures.ageAmount).toMatchObject(ageAmount);
       expect(figures.maximumCanadaEmploymentAmount).toBe(
         maximumCanadaEmploymentAmount,
       );
@@ -65,6 +69,10 @@ describe("the BC tax figures", () => {
     ]);
     // BC's basic tax credits page, 2026: https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/credits/basic
     expect(figures.basicPersonalAmount).toBe(13_216);
+    expect(figures.ageAmount).toMatchObject({
+      maximum: 5_927,
+      fullUpToNetIncome: 44_119,
+    });
     expect(figures.taxReductionCredit).toMatchObject({
       // A change in the law set the $690 for 2026, so no indexation factor raises it to that year.
       maximum: 690,
@@ -91,5 +99,22 @@ describe("the BC tax figures", () => {
     const { taxReductionCredit } = highInflation.bcTaxFiguresIn(2031);
     // Half as much again as 2026's $690.
     expect(taxReductionCredit.maximum).toBe(1_035);
+  });
+});
+
+describe("the maximum pension income amount", () => {
+  // The $2,000 is ITA s.118(3)'s, 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+  // The $1,000 is BC Income Tax Act s.4.32's, 2026: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01#section4.32
+  // ITA s.117.1(2) and BC Income Tax Act s.4.52(1) list the amounts each government indexes, and neither lists this one:
+  // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+  // https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01#section4.52
+  test("never grows with prices, federal or BC", () => {
+    const pricesDouble = ruleBook({ inflation: () => 1, wageGrowth: () => 0 });
+    expect(
+      pricesDouble.federalTaxFiguresIn(2060).maximumPensionIncomeAmount,
+    ).toBe(2_000);
+    expect(pricesDouble.bcTaxFiguresIn(2060).maximumPensionIncomeAmount).toBe(
+      1_000,
+    );
   });
 });

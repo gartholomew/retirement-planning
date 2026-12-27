@@ -1,14 +1,22 @@
 import type { PublishedYearlyFigures } from "@/engine/rules/yearlyFigures";
 
 /**
- * Each tax year's federal indexation factor, as a fraction, from the first year the law indexes the Canada employment
- * amount.
+ * Each tax year's federal indexation factor, as a fraction, from the first one that an amount in the rule book
+ * grows by.
  */
 export const federalIndexationFactors: PublishedYearlyFigures<number> = new Map(
   [
-    // ITA s.117.1(1), 2008 to 2027: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
-    // The oldest copy found of CRA's page starts at 2013, so 2008 to 2012 come from s.117.1's formula and Statistics
+    // ITA s.117.1(1), 2000 to 2027: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-117.1.html
+    // The oldest copy found of CRA's page starts at 2013, so 2000 to 2012 come from s.117.1's formula and Statistics
     // Canada's Consumer Price Index: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401
+    [2000, 0.014],
+    [2001, 0.025],
+    [2002, 0.03],
+    [2003, 0.016],
+    [2004, 0.033],
+    [2005, 0.017],
+    [2006, 0.022],
+    [2007, 0.022],
     [2008, 0.019],
     [2009, 0.025],
     [2010, 0.006],

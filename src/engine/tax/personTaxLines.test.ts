@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { ruleBook } from "@/engine/rules";
+import { ruleBook, type ShrinkingCreditFigures } from "@/engine/rules";
 import { personTaxLines } from "@/engine/tax";
 
 // Every figure for 2026 is published, so no growth assumed for later years reaches it.
 const noGrowth = ruleBook({ inflation: () => 0, wageGrowth: () => 0 });
-const noIncome = { pay: 0, interest: 0, capitalGains: 0 };
+const noIncome = { pay: 0, interest: 0, capitalGains: 0, rrifPayments: 0 };
 
 describe("a person's tax", () => {
   const bornJune1986 = { year: 1986, month: 6 };
@@ -136,6 +136,142 @@ describe("a person's tax", () => {
       expect(Math.abs(taxLines.bc.tax - bcTax)).toBeLessThanOrEqual(1);
     },
   );
+
+  // Recorded from the same calculator on 27 December 2026, its rates "known as of December 9, 2026", with the inputs of
+  // the interest cases above but for the birth month. RRIF payments are its "Pension income (eligible for pension tax
+  // credit for persons 65+, pension splitting)". Outputs: lines 42000 and 42800, in whole dollars.
+  // In 2026 BC's age amount starts shrinking at $44,119 and the federal one at $46,432, as the published figures in
+  // taxFigures.test.ts have it. Losing 15 cents a dollar, BC's $5,927 reaches zero at $83,632 and the federal $9,208 at
+  // $107,819. The pension income amount is at most $2,000 federally and $1,000 in BC.
+  const bornJune1956 = { year: 1956, month: 6 };
+  const bornDecember1961 = { year: 1961, month: 12 };
+  const bornJanuary1962 = { year: 1962, month: 1 };
+  test.each([
+    {
+      about: "just below where BC's age amount starts shrinking",
+      born: bornJune1956,
+      interest: 44_000,
+      rrifPayments: 0,
+      federalTax: 2_568,
+      bcTax: 1_358,
+    },
+    {
+      about: "just above where BC's age amount starts shrinking",
+      born: bornJune1956,
+      interest: 45_000,
+      rrifPayments: 0,
+      federalTax: 2_708,
+      bcTax: 1_455,
+    },
+    {
+      about: "just below where the federal age amount starts shrinking",
+      born: bornJune1956,
+      interest: 46_000,
+      rrifPayments: 0,
+      federalTax: 2_848,
+      bcTax: 1_520,
+    },
+    {
+      about: "just above where the federal age amount starts shrinking",
+      born: bornJune1956,
+      interest: 47_000,
+      rrifPayments: 0,
+      federalTax: 3_000,
+      bcTax: 1_584,
+    },
+    {
+      about: "just below where BC's age amount reaches zero",
+      born: bornJune1956,
+      interest: 83_000,
+      rrifPayments: 0,
+      federalTax: 10_387,
+      bcTax: 4_588,
+    },
+    {
+      about: "just above where BC's age amount reaches zero",
+      born: bornJune1956,
+      interest: 84_500,
+      rrifPayments: 0,
+      federalTax: 10_726,
+      bcTax: 4_709,
+    },
+    {
+      about: "just below where the federal age amount reaches zero",
+      born: bornJune1956,
+      interest: 107_000,
+      rrifPayments: 0,
+      federalTax: 15_811,
+      bcTax: 6_617,
+    },
+    {
+      about: "just above where the federal age amount reaches zero",
+      born: bornJune1956,
+      interest: 108_500,
+      rrifPayments: 0,
+      federalTax: 16_135,
+      bcTax: 6_774,
+    },
+    {
+      about: "for someone who turns 65 in the year's last month",
+      born: bornDecember1961,
+      interest: 40_000,
+      rrifPayments: 0,
+      federalTax: 2_008,
+      bcTax: 992,
+    },
+    {
+      about: "for someone who turns 65 just after the year ends",
+      born: bornJanuary1962,
+      interest: 40_000,
+      rrifPayments: 0,
+      federalTax: 3_297,
+      bcTax: 1_324,
+    },
+    {
+      about: "with RRIF payments below both maximum pension income amounts",
+      born: bornDecember1961,
+      interest: 40_000,
+      rrifPayments: 800,
+      federalTax: 2_008,
+      bcTax: 1_020,
+    },
+    {
+      about: "with RRIF payments between BC's maximum and the federal one",
+      born: bornDecember1961,
+      interest: 40_000,
+      rrifPayments: 1_500,
+      federalTax: 2_008,
+      bcTax: 1_073,
+    },
+    {
+      about: "with RRIF payments above both maximum pension income amounts",
+      born: bornDecember1961,
+      interest: 40_000,
+      rrifPayments: 3_000,
+      federalTax: 2_148,
+      bcTax: 1_211,
+    },
+    {
+      about: "with RRIF payments, for someone who turns 65 after the year ends",
+      born: bornJanuary1962,
+      interest: 40_000,
+      rrifPayments: 3_000,
+      federalTax: 3_717,
+      bcTax: 1_598,
+    },
+  ])(
+    "is within a dollar of TaxTips' federal and BC tax $about",
+    ({ born, interest, rrifPayments, federalTax, bcTax }) => {
+      const { federal, bc } = personTaxLines(
+        born,
+        { ...noIncome, interest, rrifPayments },
+        2026,
+        noGrowth,
+      );
+      expect(Math.abs(federal.tax - federalTax)).toBeLessThanOrEqual(1);
+      expect(Math.abs(bc.tax - bcTax)).toBeLessThanOrEqual(1);
+    },
+  );
 });
 
 describe("a person's payroll deductions", () => {
@@ -261,8 +397,8 @@ describe("a person's payroll deductions", () => {
 // 2026's figures are published. 2030 is in BC's indexing freeze. By 2060 both governments' amounts have grown with
 // assumed inflation.
 describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
-  // Under 70 in every year tested, so CPP contributions are due on any pay.
-  const bornUnder70 = { year: 2000, month: 6 };
+  // At 65 a person gets the seniors' credit amounts, and still pays CPP contributions.
+  const bornToTurn65 = { year: year - 65, month: 6 };
   const risingPrices = ruleBook({
     inflation: () => 0.025,
     wageGrowth: () => 0.03,
@@ -272,16 +408,24 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
   const cppFigures = risingPrices.cppFiguresIn(year);
   const cppRates = risingPrices.cppContributionRatesIn(year);
   const eiFigures = risingPrices.eiFiguresIn(year);
+  const lastNetIncomeWith = ({
+    maximum,
+    fullUpToNetIncome,
+    reductionRate,
+  }: ShrinkingCreditFigures) =>
+    Math.floor(fullUpToNetIncome + maximum / reductionRate);
   // The incomes where a tax bracket starts, or where a credit or payroll deduction starts or stops changing.
   const thresholds = [
     ...federalFigures.taxBrackets.map(({ threshold }) => threshold),
     ...bcFigures.taxBrackets.map(({ threshold }) => threshold),
     bcFigures.taxReductionCredit.fullUpToNetIncome,
-    Math.floor(
-      bcFigures.taxReductionCredit.fullUpToNetIncome +
-        bcFigures.taxReductionCredit.maximum /
-          bcFigures.taxReductionCredit.reductionRate,
-    ),
+    lastNetIncomeWith(bcFigures.taxReductionCredit),
+    federalFigures.ageAmount.fullUpToNetIncome,
+    lastNetIncomeWith(federalFigures.ageAmount),
+    bcFigures.ageAmount.fullUpToNetIncome,
+    lastNetIncomeWith(bcFigures.ageAmount),
+    federalFigures.maximumPensionIncomeAmount,
+    bcFigures.maximumPensionIncomeAmount,
     cppFigures.basicExemption,
     cppFigures.ympe,
     cppFigures.yampe,
@@ -294,24 +438,35 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     ...thresholds,
   ];
   const taxOn = (income: Partial<typeof noIncome>) =>
-    personTaxLines(bornUnder70, { ...noIncome, ...income }, year, risingPrices);
+    personTaxLines(
+      bornToTurn65,
+      { ...noIncome, ...income },
+      year,
+      risingPrices,
+    );
 
-  test.each(["pay", "interest"])("is never below $0 on %s", (kind) => {
-    for (const amount of amounts) {
-      const { federal, bc } = taxOn({ [kind]: amount });
-      expect(federal.tax, String(amount)).toBeGreaterThanOrEqual(0);
-      expect(bc.tax, String(amount)).toBeGreaterThanOrEqual(0);
-    }
-  });
+  test.each(["pay", "interest", "rrifPayments"])(
+    "is never below $0 on %s",
+    (kind) => {
+      for (const amount of amounts) {
+        const { federal, bc } = taxOn({ [kind]: amount });
+        expect(federal.tax, String(amount)).toBeGreaterThanOrEqual(0);
+        expect(bc.tax, String(amount)).toBeGreaterThanOrEqual(0);
+      }
+    },
+  );
 
   test("has every credit and payroll deduction from $0 to its maximum", () => {
     const contributoryEarnings = cppFigures.ympe - cppFigures.basicExemption;
     const maximumBaseCppContribution = cppRates.baseRate * contributoryEarnings;
     const maximumEiPremium =
       eiFigures.eiPremiumRate * eiFigures.maximumInsurableEarnings;
-    for (const pay of amounts) {
-      const { federal, bc, payrollDeductions } = taxOn({ pay });
-      const amountsAndMaximums = [
+    for (const amount of amounts) {
+      const { federal, bc, payrollDeductions } = taxOn({
+        pay: amount,
+        rrifPayments: amount,
+      });
+      const creditsAndDeductionsWithMaximums = [
         [
           federal.basicPersonalAmount,
           federalFigures.basicPersonalAmount.maximum,
@@ -321,6 +476,13 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
           federalFigures.maximumCanadaEmploymentAmount,
         ],
         [bc.basicPersonalAmount, bcFigures.basicPersonalAmount],
+        [federal.ageAmount, federalFigures.ageAmount.maximum],
+        [bc.ageAmount, bcFigures.ageAmount.maximum],
+        [
+          federal.pensionIncomeAmount,
+          federalFigures.maximumPensionIncomeAmount,
+        ],
+        [bc.pensionIncomeAmount, bcFigures.maximumPensionIncomeAmount],
         [bc.taxReductionCredit, bcFigures.taxReductionCredit.maximum],
         [federal.baseCppContribution, maximumBaseCppContribution],
         [bc.baseCppContribution, maximumBaseCppContribution],
@@ -335,9 +497,12 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
           cppRates.secondAdditionalRate * (cppFigures.yampe - cppFigures.ympe),
         ],
       ] as const;
-      for (const [amount, maximum] of amountsAndMaximums) {
-        expect(amount, String(pay)).toBeGreaterThanOrEqual(0);
-        expect(amount, String(pay)).toBeLessThanOrEqual(maximum);
+      for (const [
+        creditOrDeduction,
+        maximum,
+      ] of creditsAndDeductionsWithMaximums) {
+        expect(creditOrDeduction, String(amount)).toBeGreaterThanOrEqual(0);
+        expect(creditOrDeduction, String(amount)).toBeLessThanOrEqual(maximum);
       }
     }
   });
@@ -349,6 +514,11 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
       about: "capital gains",
       startingKind: "interest",
       rising: "capitalGains",
+    },
+    {
+      about: "RRIF payments",
+      startingKind: "rrifPayments",
+      rising: "rrifPayments",
     },
   ] as const)(
     "never falls with a dollar more $about",
