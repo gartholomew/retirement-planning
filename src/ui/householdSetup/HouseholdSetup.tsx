@@ -47,15 +47,15 @@ export function HouseholdSetup({
     setProgress(wizard.goTo(step));
   };
   const next = () => {
+    // Setup marks every balance as updated in the month it finishes. If that month refuses something, such as someone
+    // working who turns 70 in a new year, "Review" lists it.
+    const currentMonth = clockMonth();
+    setBalanceDate(currentMonth);
     if (wizard.currentTopic) {
       setProgress(wizard.next());
       return;
     }
-    // Setup marks every balance as updated in the month it finishes. If the setup finish month refuses something,
-    // such as someone working who turns 70 in a new year, "Review" lists it.
-    const setupFinishMonth = clockMonth();
-    setBalanceDate(setupFinishMonth);
-    const { householdProfile } = householdDraftCheck(draft, setupFinishMonth);
+    const { householdProfile } = householdDraftCheck(draft, currentMonth);
     if (householdProfile) onFinish(householdProfile);
   };
 

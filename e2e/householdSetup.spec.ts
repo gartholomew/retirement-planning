@@ -13,7 +13,7 @@ test.describe("setting up the household", () => {
     await page.goto("/");
     await page.getByRole("button", { name: "Set up the household" }).click();
     // On a phone, a line names the step in place of the stepper.
-    await expect(page.getByText("Step 1 of 4: Ages and pay")).toBeVisible({
+    await expect(page.getByText("Step 1 of 5: Ages and pay")).toBeVisible({
       visible: isPhone(page),
     });
 
@@ -55,6 +55,8 @@ test.describe("setting up the household", () => {
     await yearsAbroad.fill("3");
     await expectAccessible(page);
     await page.getByRole("button", { name: "Next" }).click();
+    // The "Savings" step, left blank.
+    await page.getByRole("button", { name: "Next" }).click();
 
     const spendingField = page.getByLabel(
       "Household spending per year, while working",
@@ -64,7 +66,7 @@ test.describe("setting up the household", () => {
     // Enter in a field presses "Next".
     await spendingField.press("Enter");
 
-    await expect(page.getByText("Step 4 of 4: Review")).toBeVisible({
+    await expect(page.getByText("Step 5 of 5: Review")).toBeVisible({
       visible: isPhone(page),
     });
     for (const line of [
@@ -150,8 +152,69 @@ test.describe("setting up the household", () => {
     ).toBeVisible();
     await expectAccessible(page);
     await page.getByRole("button", { name: "Next" }).click();
+    await expect(alex.getByRole("group", { name: "TFSA" })).toBeVisible();
+  });
+
+  test("starts the projection from the savings entered", async ({ page }) => {
+    // The balance date is the clock's month, so the opening year is 2026.
+    await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
+    await enterAgesAndPay(page);
+    await page.getByRole("button", { name: "Skip for now" }).click();
+    const next = page.getByRole("button", { name: "Next" });
+    const alex = page.getByRole("group", { name: "Alex" });
+    const rrsp = alex.getByRole("group", { name: "RRSP or RRIF" });
+    const tfsa = alex.getByRole("group", { name: "TFSA" });
+    const nonRegistered = alex.getByRole("group", { name: "Non-registered" });
+
+    await rrsp.getByLabel("Balance").fill("145000");
+    await rrsp.getByLabel("Contribution room left").fill("21400");
+
+    await tfsa.getByLabel("Balance").fill("68000");
+    const tfsaRoomLeft = tfsa.getByLabel("Contribution room left");
+    // More than every year's TFSA dollar limit from 2009 to 2026 added up.
+    await tfsaRoomLeft.fill("109001");
+    await expect(tfsa.getByText("At most $109,000")).toBeVisible();
+    await tfsaRoomLeft.fill("12500");
+
+    await nonRegistered.getByLabel("Value, including cash").fill("42000");
     await expect(
-      page.getByLabel("Household spending per year, while working"),
+      nonRegistered.getByText(
+        "Tax is then overstated, because the whole value counts as a gain.",
+      ),
     ).toBeVisible();
+
+    await alex.getByLabel("Holds shares in an employer").check();
+    await next.click();
+    await expect(
+      alex.getByText("Enter the year of the most recent purchase"),
+    ).toBeVisible();
+    const purchaseYear = alex.getByLabel("Year of the most recent purchase");
+    await purchaseYear.fill("2027");
+    await expect(alex.getByText("Can't be in the future")).toBeVisible();
+    await expectAccessible(page);
+    await purchaseYear.fill("2023");
+    await next.click();
+
+    await page
+      .getByLabel("Household spending per year, while working")
+      .fill("56000");
+    await next.click();
+    for (const line of [
+      "Alex: RRSP or RRIF $145,000 with $21,400 of contribution room left, TFSA $68,000 with $12,500 of contribution room left, non-registered $42,000 with a book value of $0, employer shares last bought in 2023",
+      "Balances updated: September 2026",
+    ])
+      await expect(page.getByText(line)).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Open the workspace" }).click();
+
+    await page.getByRole("button", { name: "Year by year" }).click();
+    const auditView = page.getByRole("dialog", { name: "Year by year" });
+    const openingYearRow = auditView.getByRole("row").filter({
+      has: page.getByRole("rowheader", { name: "2026", exact: true }),
+    });
+    for (const balance of ["$145,000", "$68,000", "$42,000"])
+      await expect(
+        openingYearRow.getByRole("cell", { name: balance, exact: true }),
+      ).toBeVisible();
   });
 });

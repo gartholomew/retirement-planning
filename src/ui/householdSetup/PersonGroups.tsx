@@ -1,6 +1,4 @@
-import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
 import type { ComponentType } from "react";
 import {
   partners,
@@ -10,6 +8,7 @@ import {
   type YearMonth,
 } from "@/engine";
 import { personLabel, personPath } from "@/ui/householdSetup/householdDraft";
+import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
 import type { StepProps } from "@/ui/householdSetup/topicContents";
 
 /** What one person's fields in a step get to show and change that person. */
@@ -32,44 +31,35 @@ export function PersonGroups({
   Fields,
 }: StepProps & { Fields: ComponentType<PersonFieldsProps> }) {
   return (
-    <Stack direction={{ xs: "column", md: "row" }} spacing={3}>
+    <Stack
+      direction={{ xs: "column", md: "row" }}
+      spacing={3}
+      sx={{ "& > *": { flex: 1, minWidth: 0 } }}
+    >
       {partners.map((partner) => {
         const person = draft.people[partner];
-        const headingId = `${partner}-person`;
         return (
-          <Paper
+          <OutlinedGroup
             key={partner}
-            variant="outlined"
-            role="group"
-            aria-labelledby={headingId}
-            sx={{ p: 2, flex: 1, minWidth: 0 }}
+            name={personLabel(draft, partner)}
+            headingLevel="h2"
           >
-            <Typography
-              variant="h6"
-              component="h2"
-              id={headingId}
-              sx={{ mb: 2 }}
-            >
-              {personLabel(draft, partner)}
-            </Typography>
-            <Stack spacing={2}>
-              <Fields
-                partner={partner}
-                person={person}
-                balanceDate={balanceDate}
-                onPersonChange={(facts) => {
-                  onDraftChange({
-                    ...draft,
-                    people: {
-                      ...draft.people,
-                      [partner]: { ...person, ...facts },
-                    },
-                  });
-                }}
-                refusalAt={(field) => refusalAt(personPath(partner, field))}
-              />
-            </Stack>
-          </Paper>
+            <Fields
+              partner={partner}
+              person={person}
+              balanceDate={balanceDate}
+              onPersonChange={(facts) => {
+                onDraftChange({
+                  ...draft,
+                  people: {
+                    ...draft.people,
+                    [partner]: { ...person, ...facts },
+                  },
+                });
+              }}
+              refusalAt={(field) => refusalAt(personPath(partner, field))}
+            />
+          </OutlinedGroup>
         );
       })}
     </Stack>

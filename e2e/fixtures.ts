@@ -59,6 +59,8 @@ export async function openExampleHousehold(page: Page) {
 export async function setUpHousehold(page: Page) {
   await enterAgesAndPay(page);
   await page.getByRole("button", { name: "Skip for now" }).click();
+  // Blank savings count as $0.
+  await page.getByRole("button", { name: "Next" }).click();
   await page
     .getByLabel("Household spending per year, while working")
     .fill("56000");

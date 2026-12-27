@@ -10,16 +10,17 @@ import { personPath } from "@/ui/householdSetup/householdDraft";
 export const householdSetupTopics = [
   "Ages and pay",
   "CPP and OAS",
+  "Savings",
   "Spending",
 ] as const;
 
 /** A step's subject, which is also its title. */
 export type HouseholdSetupTopic = (typeof householdSetupTopics)[number];
 
-/** The step that asks for each field about a person, or null while none does. */
+/** The step that asks for each field about a person. */
 const topicOfPersonField: Record<
   FieldPath<PersonDraft>,
-  HouseholdSetupTopic | null
+  HouseholdSetupTopic
 > = {
   name: "Ages and pay",
   born: "Ages and pay",
@@ -27,14 +28,13 @@ const topicOfPersonField: Record<
   pay: "Ages and pay",
   cppEarningsTable: "CPP and OAS",
   yearsAbroad: "CPP and OAS",
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/70): shortcut: no step asks for these fields, so a refusal of one shows nowhere; name the Savings step.
-  "rrsp.balance": null,
-  "rrsp.contributionRoomLeft": null,
-  "tfsa.balance": null,
-  "tfsa.contributionRoomLeft": null,
-  "nonRegistered.balance": null,
-  "nonRegistered.bookValue": null,
-  "employerShares.purchaseYear": null,
+  "rrsp.balance": "Savings",
+  "rrsp.contributionRoomLeft": "Savings",
+  "tfsa.balance": "Savings",
+  "tfsa.contributionRoomLeft": "Savings",
+  "nonRegistered.balance": "Savings",
+  "nonRegistered.bookValue": "Savings",
+  "employerShares.purchaseYear": "Savings",
 };
 
 /** The step that asks for each field about the household, or null while none does. */

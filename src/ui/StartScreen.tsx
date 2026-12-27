@@ -118,8 +118,6 @@ function HowItWorks() {
 /** What to know before trusting the results: that they're estimates, and what the planner doesn't do yet. */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: says results leave out tax; take that
 // out once the projection pays it.
-// TODO(https://github.com/gartholomew/retirement-planning/issues/70): shortcut: says setup doesn't ask for savings;
-// take that out once it does.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: says results leave out CPP; take that
 // out once the projection pays it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: says results leave out OAS; take that
@@ -134,7 +132,7 @@ function ResultsNotice() {
       <Typography>The results are estimates, not financial advice.</Typography>
       <Typography>
         The planner is still being built. Results leave out tax, CPP, OAS,
-        part-time pay and mortgage payments. Setup doesn't ask for savings.
+        part-time pay and mortgage payments.
       </Typography>
     </Stack>
   );
@@ -143,7 +141,7 @@ function ResultsNotice() {
 const howItWorksSteps = [
   {
     title: "Set up the household",
-    text: "Enter each person's age and pay, and the household's spending. Everything entered stays in this browser.",
+    text: "Enter each person's age, pay and savings, and the household's spending. Everything entered stays in this browser.",
   },
   {
     title: "Try scenarios",

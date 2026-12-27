@@ -83,5 +83,5 @@ const summaryLines = (
       ? [`${personLabel(draft, partner)}: ${facts.join(", ")}`]
       : [];
   }),
-  ...householdFacts(draft),
+  ...householdFacts(draft, balanceDate),
 ];
