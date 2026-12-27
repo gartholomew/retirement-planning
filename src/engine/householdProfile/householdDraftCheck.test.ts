@@ -28,12 +28,12 @@ const missingBirthMonth = {
 };
 
 describe("a blank field", () => {
-  test("counts as 0 if it's a balance, room or years abroad", () => {
+  test("counts as 0 if it's a balance, contribution room or years abroad", () => {
     const { refusals, householdProfile } = checkWith({
       people: {
         first: {
           yearsAbroad: null,
-          rrsp: { roomLeft: null },
+          rrsp: { contributionRoomLeft: null },
           nonRegistered: { balance: null, bookValue: null },
         },
       },
@@ -41,7 +41,7 @@ describe("a blank field", () => {
     expect(refusals).toEqual([]);
     expect(householdProfile?.people.first).toMatchObject({
       yearsAbroad: 0,
-      rrsp: { roomLeft: 0 },
+      rrsp: { contributionRoomLeft: 0 },
       nonRegistered: { balance: 0, bookValue: 0 },
     });
   });

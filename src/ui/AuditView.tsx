@@ -248,7 +248,10 @@ const accountColumns: Column<AccountYear>[] = [
 ];
 
 const registeredAccountColumns: Column<RegisteredAccountYear>[] = [
-  { label: "Room", amount: (accountYear) => accountYear.room },
+  {
+    label: "Contribution room",
+    amount: (accountYear) => accountYear.contributionRoom,
+  },
   ...accountColumns,
 ];
 

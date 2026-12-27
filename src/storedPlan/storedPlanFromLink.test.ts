@@ -9,7 +9,7 @@ import { SCHEMA_VERSION } from "@/storedPlan/migrations";
 import { storedPlanFixtures } from "@/storedPlan/storage.helpers.test";
 import { openStoredPlanFromLink } from "@/storedPlan/storedPlanFromLink";
 import v5Fixture from "@/storedPlan/versions/v5/fixture.json";
-import v6Fixture from "@/storedPlan/versions/v6/fixture.json";
+import v9Fixture from "@/storedPlan/versions/v9/fixture.json";
 
 const sharedAt = Date.UTC(2026, 11, 1);
 
@@ -91,7 +91,7 @@ describe("the stored plan opened from a link", () => {
         { schemaVersion: 5, sharedAt, plan: v5Fixture.plan },
         passphraseKey,
       ),
-    ).toHaveProperty("storedPlan.plan", v6Fixture.plan);
+    ).toHaveProperty("storedPlan.plan", v9Fixture.plan);
   });
 
   test.each([

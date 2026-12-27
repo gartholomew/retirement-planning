@@ -29,9 +29,9 @@ const topicOfPersonField: Record<
   yearsAbroad: "CPP and OAS",
   // TODO(https://github.com/gartholomew/retirement-planning/issues/70): shortcut: no step asks for these fields, so a refusal of one shows nowhere; name the Savings step.
   "rrsp.balance": null,
-  "rrsp.roomLeft": null,
+  "rrsp.contributionRoomLeft": null,
   "tfsa.balance": null,
-  "tfsa.roomLeft": null,
+  "tfsa.contributionRoomLeft": null,
   "nonRegistered.balance": null,
   "nonRegistered.bookValue": null,
   "employerShares.purchaseYear": null,

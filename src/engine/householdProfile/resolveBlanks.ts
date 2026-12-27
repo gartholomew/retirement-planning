@@ -103,8 +103,14 @@ function resolvePersonBlanks({
     pay: pay ?? (retired ? 0 : missingField("pay")),
     cppEarningsTable,
     yearsAbroad: yearsAbroad ?? 0,
-    rrsp: { balance: rrsp.balance ?? 0, roomLeft: rrsp.roomLeft ?? 0 },
-    tfsa: { balance: tfsa.balance ?? 0, roomLeft: tfsa.roomLeft ?? 0 },
+    rrsp: {
+      balance: rrsp.balance ?? 0,
+      contributionRoomLeft: rrsp.contributionRoomLeft ?? 0,
+    },
+    tfsa: {
+      balance: tfsa.balance ?? 0,
+      contributionRoomLeft: tfsa.contributionRoomLeft ?? 0,
+    },
     // A blank book value counts the whole value as gain.
     nonRegistered: {
       balance: nonRegistered.balance ?? 0,

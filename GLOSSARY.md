@@ -164,12 +164,12 @@ _Avoid_: Unpaid spending, unfunded spending
 An RRSP, a RRIF or a TFSA: an account whose contributions the law limits. A non-registered account has no limit.
 _Avoid_: Tax-sheltered account, plan
 
-**Room**:
-The most a person can still contribute to their RRSP or their TFSA. RRSP room and TFSA room are separate, and each can grow on 1 January.
-_Avoid_: Contribution limit, allowance
+**Contribution room**:
+The most a person can still contribute to their RRSP or their TFSA. RRSP contribution room and TFSA contribution room are separate, and each can grow on 1 January.
+_Avoid_: Room, contribution limit, allowance
 
 **Earned income**:
-The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP room, up to the RRSP dollar limit.
+The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
 
 **RRIF conversion**:
@@ -365,11 +365,11 @@ The earnings a year must be above to count for CPP. A year at or below it counts
 _Avoid_: CPP minimum
 
 **RRSP dollar limit**:
-The most a year adds to a person's RRSP room, whatever their earned income the year before.
+The most a year adds to a person's RRSP contribution room, whatever their earned income the year before.
 _Avoid_: RRSP limit, contribution limit
 
 **TFSA dollar limit**:
-The most a year adds to a person's TFSA room, not counting the year before's withdrawals.
+The most a year adds to a person's TFSA contribution room, not counting the year before's withdrawals.
 _Avoid_: TFSA limit, contribution limit
 
 **TFSA rule**:

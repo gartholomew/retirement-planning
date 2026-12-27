@@ -68,19 +68,19 @@ describe.each(Object.entries(testHouseholds))(
           ).toBe(0);
     });
 
-    test("never contributes more to an RRSP or TFSA than its room", () => {
+    test("never contributes more to an RRSP or TFSA than its contribution room", () => {
       for (const { year, people } of years)
         for (const partner of partners)
           for (const kind of ["rrsp", "tfsa"] as const) {
-            const { contributions, room } = people[partner][kind];
+            const { contributions, contributionRoom } = people[partner][kind];
             expect(
               contributions,
               `${String(year)} ${partner} ${kind}`,
-            ).toBeLessThanOrEqual(room);
+            ).toBeLessThanOrEqual(contributionRoom);
           }
     });
 
-    test("fills the RRSP room of everyone who hasn't turned 65 before TFSA room or non-registered", () => {
+    test("contributes to no TFSA or non-registered account until the RRSP contribution room of everyone under 65 is full", () => {
       for (const { year, people } of years)
         if (
           contributionsTo("tfsa", people) +
@@ -90,17 +90,17 @@ describe.each(Object.entries(testHouseholds))(
           for (const partner of partners)
             if (year < profile.people[partner].born.year + 65)
               expect(
-                roomLeftIn(people[partner].rrsp),
+                contributionRoomLeftIn(people[partner].rrsp),
                 `${String(year)} ${partner}`,
               ).toBeCloseTo(0);
     });
 
-    test("fills all TFSA room before non-registered", () => {
+    test("fills all TFSA contribution room before non-registered", () => {
       for (const { year, people } of years)
         if (contributionsTo("nonRegistered", people) > cent)
           for (const partner of partners)
             expect(
-              roomLeftIn(people[partner].tfsa),
+              contributionRoomLeftIn(people[partner].tfsa),
               `${String(year)} ${partner}`,
             ).toBeCloseTo(0);
     });
@@ -128,17 +128,17 @@ describe.each(Object.entries(testHouseholds))(
             );
     });
 
-    test("gives each TFSA withdrawal back as room the next 1 January, on top of the year's TFSA dollar limit", () => {
+    test("gives each TFSA withdrawal back as contribution room the next 1 January, on top of the year's TFSA dollar limit", () => {
       for (const [index, { year, people }] of years.entries()) {
         const nextPeople = years[index + 1]?.people;
         if (!nextPeople) continue;
         for (const partner of partners) {
           const { tfsa } = people[partner];
           expect(
-            nextPeople[partner].tfsa.room,
+            nextPeople[partner].tfsa.contributionRoom,
             `${String(year + 1)} ${partner}`,
           ).toBeCloseTo(
-            roomLeftIn(tfsa) +
+            contributionRoomLeftIn(tfsa) +
               tfsa.withdrawals +
               rules.tfsaDollarLimitIn(year + 1),
           );
@@ -189,9 +189,11 @@ type AccountKind = (typeof accountKinds)[number];
 // Rounding can leave a total a tiny fraction of a cent off $0.
 const cent = 0.01;
 
-/** The room left once the year's contributions are made. */
-const roomLeftIn = ({ room, contributions }: RegisteredAccountYear) =>
-  room - contributions;
+/** The contribution room left once the year's contributions are made. */
+const contributionRoomLeftIn = ({
+  contributionRoom,
+  contributions,
+}: RegisteredAccountYear) => contributionRoom - contributions;
 
 /** Both people's contributions to one kind of account. */
 const contributionsTo = (

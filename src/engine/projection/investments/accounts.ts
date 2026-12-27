@@ -12,8 +12,10 @@ export interface AccountYear {
 
 /** A registered account's year. */
 export interface RegisteredAccountYear extends AccountYear {
-  /** Contribution room before the year's contributions: 1 January's, or the room left at the balance date. */
-  room: number;
+  /**
+   * Before the year's contributions: 1 January's contribution room, or the contribution room left at the balance date.
+   */
+  contributionRoom: number;
 }
 
 /** Each of a person's accounts in a year. */
