@@ -17,7 +17,11 @@
     "mutate": "sh scripts/mutate.sh",
     "check": "sh scripts/check.sh",
     "check:lint": "exec eslint --max-warnings 0 .",
-    "check:no-lint": "prettier --check . && knip && knip --production && npm run build && vitest run && sh scripts/check-frozen-versions.sh && python3 -m unittest discover -s scripts"
+    "check:format": "prettier --check .",
+    "check:unused-code": "knip && knip --production",
+    "check:tests": "vitest run",
+    "check:frozen-versions": "sh scripts/check-frozen-versions.sh",
+    "check:scripts": "python3 -m unittest discover -s scripts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
