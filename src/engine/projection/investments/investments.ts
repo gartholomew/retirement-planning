@@ -34,11 +34,10 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
 /** Each person's RRIF minimum in a projection year. $0 while it's still an RRSP. */
 export const rrifMinimumsOf = (
   investments: Investments,
-  { rrifMinimumShare }: ProjectionYear,
+  projectionYear: ProjectionYear,
 ) =>
-  eachPartner(
-    (partner) =>
-      investments[partner].rrsp.balance * (rrifMinimumShare[partner] ?? 0),
+  eachPartner((partner) =>
+    projectionYear.rrifMinimum(partner, investments[partner].rrsp.balance),
   );
 
 /**
@@ -59,7 +58,7 @@ export function investmentsYear(
     rrifMinimum: PerPartner<number>;
     netCash: number;
   },
-  { halfYearGrowth, roomAdded, rrifMinimumShare }: ProjectionYear,
+  { halfYearGrowth, roomAdded, hasRrif }: ProjectionYear,
 ): {
   accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
@@ -75,7 +74,7 @@ export function investmentsYear(
     surplus,
     earnedIncome,
     income,
-    usableRoom: usableRoomOf(room, rrifMinimumShare),
+    usableRoom: usableRoomOf(room, hasRrif),
   });
   const { shortfallWithdrawals, shortfallLeft } = shortfallDrawdown(
     shortfall,
@@ -140,10 +139,10 @@ const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
 /** The room each person can contribute to. A RRIF takes no contributions, so its owner can't use their RRSP room. */
 const usableRoomOf = (
   room: PerPartner<RoomByAccount>,
-  rrifMinimumShare: ProjectionYear["rrifMinimumShare"],
+  hasRrif: PerPartner<boolean>,
 ): PerPartner<RoomByAccount> =>
   eachPartner((partner) => ({
-    rrsp: rrifMinimumShare[partner] === null ? room[partner].rrsp : 0,
+    rrsp: hasRrif[partner] ? 0 : room[partner].rrsp,
     tfsa: room[partner].tfsa,
   }));
 

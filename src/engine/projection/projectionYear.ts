@@ -2,6 +2,7 @@ import { openingYearOf, type YearMonth } from "@/engine/dates";
 import {
   eachPartner,
   type HouseholdProfile,
+  type Partner,
   type PerPartner,
 } from "@/engine/householdProfile";
 import {
@@ -9,7 +10,7 @@ import {
   type RoomByAccount,
 } from "@/engine/projection/contributionRoom";
 import { careerPay } from "@/engine/projection/person";
-import { rrifMinimumShareIn } from "@/engine/projection/rrif";
+import { rrifConversionYear, rrifMinimum } from "@/engine/projection/rrif";
 import { ruleBook, type RuleBook } from "@/engine/rules";
 import {
   deathsOf,
@@ -20,8 +21,7 @@ import {
 
 /**
  * What a projection year is like before any money moves: who is in their career job, how prices, wages and investments
- * grow, the room the year adds, and the least each RRIF
- * must pay.
+ * grow, the room the year adds, who has a RRIF, and each RRIF minimum.
  */
 export interface ProjectionYear {
   year: number;
@@ -40,11 +40,10 @@ export interface ProjectionYear {
    * date's year, whose room left already has it.
    */
   roomAdded: PerPartner<RoomByAccount>;
-  /**
-   * The share of each person's RRIF, as its value starts the projection year, that they must withdraw during the year.
-   * null while it's still an RRSP.
-   */
-  rrifMinimumShare: PerPartner<number | null>;
+  /** Whether each person's RRSP has become a RRIF. */
+  hasRrif: PerPartner<boolean>;
+  /** A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 while it's still an RRSP. */
+  rrifMinimum(partner: Partner, startBalance: number): number;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -77,21 +76,28 @@ function projectionYearIn(
   const { balanceDate, people } = profile;
   const months = projectionYearMonths(balanceDate, year);
   const retirementDates = retirementDatesOf(scenario);
+  const conversionYearByPerson = eachPartner((partner) =>
+    rrifConversionYear(
+      people[partner].born,
+      retirementDates.yearByPerson[partner],
+    ),
+  );
   return {
     year,
     inCareerJob: inCareerJobByPerson(year, scenario),
     retirementStarted: retirementDates.retirementStartedIn(year),
     ...growthIn({ year, months }, balanceDate, scenario.assumptions),
     roomAdded: roomAddedIn(year, profile, scenario, rules),
-    rrifMinimumShare: eachPartner((partner) =>
-      rrifMinimumShareIn({
+    hasRrif: eachPartner((partner) => year >= conversionYearByPerson[partner]),
+    rrifMinimum: (partner, startBalance) =>
+      rrifMinimum({
+        startBalance,
         year,
         months,
         born: people[partner].born,
-        retirementYear: retirementDates.yearByPerson[partner],
+        conversionYear: conversionYearByPerson[partner],
         rrifFactor: rules.yearlyFiguresIn(year).rrifFactor,
       }),
-    ),
   };
 }
 
