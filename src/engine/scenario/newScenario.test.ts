@@ -59,7 +59,7 @@ describe("a new scenario", () => {
 
   test.each(Object.entries(testHouseholds))(
     "passes the scenario refusals with %s",
-    (_household, profile) => {
+    (_household, { profile }) => {
       expect(scenarioRefusals(profile, newScenario(profile))).toEqual([]);
     },
   );

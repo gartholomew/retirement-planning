@@ -70,7 +70,7 @@ describe("the saving order", () => {
     expect(y2026?.people.second.tfsa.contributions).toBe(35_000);
   });
 
-  test("puts the rest of the surplus in non-registered once all RRSP and TFSA room is full, split by each person's pay", () => {
+  test("puts the rest of the surplus in non-registered once all RRSP and TFSA room is full, split by each person's income", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
         first: { rrsp: { roomLeft: 2_000 }, tfsa: { roomLeft: 1_000 } },
@@ -90,5 +90,24 @@ describe("the saving order", () => {
       tfsa: { contributions: 4_000 },
       nonRegistered: { contributions: 18_000 },
     });
+  });
+
+  test("contributes $0 in a year with no surplus, no room and no income", () => {
+    const profile = exampleProfileWith(bothWorking, {
+      balanceDate: { year: 2026, month: 6 },
+      spendingWhileWorking: 0,
+      people: {
+        first: { pay: 0, rrsp: { roomLeft: 0 }, tfsa: { roomLeft: 0 } },
+        second: { pay: 0, rrsp: { roomLeft: 0 }, tfsa: { roomLeft: 0 } },
+      },
+    });
+    const [y2026] = runScenario(profile, newScenarioWith(profile)).years;
+    const nothingContributed = {
+      rrsp: { contributions: 0 },
+      tfsa: { contributions: 0 },
+      nonRegistered: { contributions: 0 },
+    };
+    expect(y2026?.people.first).toMatchObject(nothingContributed);
+    expect(y2026?.people.second).toMatchObject(nothingContributed);
   });
 });

@@ -5,14 +5,15 @@ import {
   type Person,
   type PerPartner,
 } from "@/engine/householdProfile";
+import type { RoomByAccount } from "@/engine/projection/contributionRoom";
 import {
   accountYear,
   eachAccount,
   balanceAtMidYear,
   type AccountKind,
   type AccountYears,
-  type PerAccount,
 } from "@/engine/projection/investments/accounts";
+import { shortfallDrawdown } from "@/engine/projection/investments/drawdown";
 import { contributionsFor } from "@/engine/projection/investments/savingOrder";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
@@ -30,15 +31,34 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
     return { rrsp, tfsa, nonRegistered };
   });
 
+/** Each person's RRIF minimum in a projection year. $0 until the year after the RRIF conversion. */
+export const rrifMinimumsOf = (
+  investments: Investments,
+  projectionYear: ProjectionYear,
+) =>
+  eachPartner((partner) =>
+    projectionYear.rrifMinimum(partner, investments[partner].rrsp.balance),
+  );
+
 /**
- * A year's net cash moved through the investments: each person's year for each account, how much of the shortfall
- * the investments can't pay, and what they hold at the year's end.
+ * A year's RRIF minimums and net cash moved through the investments: each person's year for each account, how much of
+ * the shortfall the investments can't pay, and what they hold at the year's end.
  */
 export function investmentsYear(
   investments: Investments,
-  netCash: number,
-  pay: PerPartner<number>,
-  { halfYearGrowth, roomAdded }: ProjectionYear,
+  {
+    earnedIncome,
+    income,
+    rrifMinimum,
+    netCash,
+  }: {
+    earnedIncome: PerPartner<number>;
+    /** Each person's earned income and RRIF minimum. */
+    income: PerPartner<number>;
+    rrifMinimum: PerPartner<number>;
+    netCash: number;
+  },
+  { halfYearGrowth, roomAdded, hasRrif }: ProjectionYear,
 ): {
   accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
@@ -50,23 +70,28 @@ export function investmentsYear(
     rrsp: investments[partner].rrsp.roomLeft + roomAdded[partner].rrsp,
     tfsa: investments[partner].tfsa.roomLeft + roomAdded[partner].tfsa,
   }));
-  const contributions = contributionsFor(surplus, pay, room);
-  const { withdrawals, shortfallLeft } = withdrawalsFor(
+  const contributions = contributionsFor({
+    surplus,
+    earnedIncome,
+    income,
+    usableRoom: usableRoomOf(room, hasRrif),
+  });
+  const { shortfallWithdrawals, shortfallLeft } = shortfallDrawdown(
     shortfall,
-    investments,
-    halfYearGrowth,
+    balancesAfterRrifMinimums(investments, rrifMinimum, halfYearGrowth),
   );
   // TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: grows a non-registered account like
   // an RRSP or TFSA, so its book value and the share of its growth taxed as interest are ignored; tax that share each
   // year, and the rest as a capital gain on withdrawal.
   const accountYears = eachPartner((partner) => {
     const personAccountYears = eachAccount((kind) =>
-      accountYear(
-        investments[partner][kind].balance,
-        contributions[partner][kind],
-        withdrawals[partner][kind],
+      accountYear({
+        start: investments[partner][kind].balance,
+        rrifMinimum: rrifMinimumFrom(kind, rrifMinimum[partner]),
+        contributions: contributions[partner][kind],
+        shortfallWithdrawal: shortfallWithdrawals[partner][kind],
         halfYearGrowth,
-      ),
+      }),
     );
     return {
       ...personAccountYears,
@@ -91,7 +116,7 @@ export const investmentsTotal = (investments: Investments) =>
     ),
   );
 
-/** What both partners' RRSPs hold. */
+/** What both partners' RRSPs or RRIFs hold. */
 export const rrspTotal = (investments: Investments) =>
   total(partners.map((partner) => investments[partner].rrsp.balance));
 
@@ -111,49 +136,33 @@ const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
   nonRegistered: { balance: nonRegistered.end },
 });
 
-/**
- * Each partner's withdrawals to cover a shortfall, in the drawdown order, each kind of account drawn from both
- * partners in proportion to their balances. It also returns how much of the shortfall the investments can't pay.
- * A withdrawal can take what an account holds by mid-year.
- */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: withdraws only the shortfall, with no
-// tax; make each withdrawal big enough to cover its own tax.
-function withdrawalsFor(
-  shortfall: number,
-  investments: Investments,
-  halfYearGrowth: number,
-): { withdrawals: PerPartner<PerAccount<number>>; shortfallLeft: number } {
-  const withdrawals = eachPartner(() => eachAccount(() => 0));
-  let leftToWithdraw = shortfall;
-  for (const accountKind of drawdownOrder) {
-    const householdBalanceAtMidYear = balanceAtMidYear(
-      investments.first[accountKind].balance +
-        investments.second[accountKind].balance,
-      halfYearGrowth,
-    );
-    const householdWithdrawal = Math.min(
-      leftToWithdraw,
-      householdBalanceAtMidYear,
-    );
-    if (householdWithdrawal === 0) continue;
-    // A share of 1 takes exactly what each account holds, leaving it at $0.
-    // A share below 1 never rounds to more than an account holds.
-    const shareWithdrawn = householdWithdrawal / householdBalanceAtMidYear;
-    for (const partner of partners)
-      withdrawals[partner][accountKind] =
-        shareWithdrawn *
-        balanceAtMidYear(
-          investments[partner][accountKind].balance,
-          halfYearGrowth,
-        );
-    leftToWithdraw -= householdWithdrawal;
-  }
-  return { withdrawals, shortfallLeft: leftToWithdraw };
-}
+/** The room each person can contribute to. A RRIF takes no contributions, so its owner can't use their RRSP room. */
+const usableRoomOf = (
+  room: PerPartner<RoomByAccount>,
+  hasRrif: PerPartner<boolean>,
+): PerPartner<RoomByAccount> =>
+  eachPartner((partner) => ({
+    rrsp: hasRrif[partner] ? 0 : room[partner].rrsp,
+    tfsa: room[partner].tfsa,
+  }));
 
-// TODO(https://github.com/gartholomew/retirement-planning/issues/62): shortcut: draws down without RRIF minimums; take
-// each RRIF minimum before this order.
-const drawdownOrder: AccountKind[] = ["nonRegistered", "rrsp", "tfsa"];
+/** What each account holds halfway through the year, once each RRIF has paid its minimum. */
+const balancesAfterRrifMinimums = (
+  investments: Investments,
+  rrifMinimum: PerPartner<number>,
+  halfYearGrowth: number,
+) =>
+  eachPartner((partner) =>
+    eachAccount(
+      (kind) =>
+        balanceAtMidYear(investments[partner][kind].balance, halfYearGrowth) -
+        rrifMinimumFrom(kind, rrifMinimum[partner]),
+    ),
+  );
+
+/** The part of a person's RRIF minimum that this kind of account pays: all of it from the RRIF. */
+const rrifMinimumFrom = (kind: AccountKind, rrifMinimum: number) =>
+  kind === "rrsp" ? rrifMinimum : 0;
 
 const total = (amounts: number[]) =>
   amounts.reduce((sum, amount) => sum + amount, 0);
