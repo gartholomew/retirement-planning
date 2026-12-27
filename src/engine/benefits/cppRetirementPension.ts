@@ -1,4 +1,8 @@
-import { monthsSinceYearZero, type YearMonth } from "@/engine/dates";
+import {
+  monthAfterBirthday,
+  monthsSinceYearZero,
+  type YearMonth,
+} from "@/engine/dates";
 import type { CppFigures, RuleBook } from "@/engine/rules";
 
 // CPP Act s.46(1), 2026: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-46.html
@@ -96,7 +100,7 @@ const contributoryPeriodOf = (
 // CPP Act s.2(2): a person reaches an age at the start of the month after their birthday.
 // https://laws-lois.justice.gc.ca/eng/acts/C-8/section-2.html
 const monthReaching = (age: number, born: YearMonth) =>
-  monthsSinceYearZero(born) + age * 12 + 1;
+  monthsSinceYearZero(monthAfterBirthday(age, born));
 
 /** Each month's earnings in the contributory period. */
 function monthlyEarningsIn(

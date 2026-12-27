@@ -1,5 +1,6 @@
 import type { FederalTaxFigures } from "@/engine/rules";
 import type { NetAndTaxableIncome } from "@/engine/tax/netAndTaxableIncome";
+import type { CreditedPayrollDeductions } from "@/engine/tax/payrollDeductions";
 import { taxOnBrackets } from "@/engine/tax/taxOnBrackets";
 
 /** A person's federal tax for a year, by line of the return's Step 5. */
@@ -8,6 +9,12 @@ export interface FederalTaxLines {
   taxBeforeCredits: number;
   /** Line 30000. */
   basicPersonalAmount: number;
+  /** Line 30800. */
+  baseCppContribution: number;
+  /** Line 31200. */
+  eiPremium: number;
+  /** Line 31260. */
+  canadaEmploymentAmount: number;
   /** Line 35000: every credit amount at the credit rate. */
   nonRefundableCredits: number;
   /** Line 42000: net federal tax. */
@@ -17,6 +24,11 @@ export interface FederalTaxLines {
 // The 2025 return for BC, Step 5: https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5010-r/5010-r-25e.pdf
 export function federalTaxLines(
   { netIncome, taxableIncome }: NetAndTaxableIncome,
+  {
+    pay,
+    baseCppContribution,
+    eiPremium,
+  }: { pay: number } & CreditedPayrollDeductions,
   figures: FederalTaxFigures,
 ): FederalTaxLines {
   const taxBeforeCredits = taxOnBrackets(taxableIncome, figures.taxBrackets);
@@ -24,16 +36,28 @@ export function federalTaxLines(
     netIncome,
     figures.basicPersonalAmount,
   );
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/64): shortcut: counts no credit for CPP, EI or
-  // employment; add each one's amount.
+  // ITA s.118(10), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+  const canadaEmploymentAmount = Math.min(
+    pay,
+    figures.maximumCanadaEmploymentAmount,
+  );
   // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: counts no age amount or pension income
   // amount; add both.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/68): shortcut: counts no spouse amount and no amounts
   // transferred from a partner; add them.
-  const nonRefundableCredits = basicPersonalAmount * figures.creditRate;
+  // The credits for CPP and EI are ITA s.118.7's, 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.7.html
+  const nonRefundableCredits =
+    (basicPersonalAmount +
+      baseCppContribution +
+      eiPremium +
+      canadaEmploymentAmount) *
+    figures.creditRate;
   return {
     taxBeforeCredits,
     basicPersonalAmount,
+    baseCppContribution,
+    eiPremium,
+    canadaEmploymentAmount,
     nonRefundableCredits,
     tax: Math.max(taxBeforeCredits - nonRefundableCredits, 0),
   };

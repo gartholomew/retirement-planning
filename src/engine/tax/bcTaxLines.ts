@@ -1,5 +1,6 @@
 import type { BcTaxFigures } from "@/engine/rules";
 import type { NetAndTaxableIncome } from "@/engine/tax/netAndTaxableIncome";
+import type { CreditedPayrollDeductions } from "@/engine/tax/payrollDeductions";
 import { taxOnBrackets } from "@/engine/tax/taxOnBrackets";
 
 /** A person's BC tax for a year, by line of form BC428. */
@@ -8,6 +9,10 @@ export interface BcTaxLines {
   taxBeforeCredits: number;
   /** Line 58040. */
   basicPersonalAmount: number;
+  /** Line 58240. */
+  baseCppContribution: number;
+  /** Line 58300. */
+  eiPremium: number;
   /** Line 61500: every credit amount at the credit rate. */
   nonRefundableCredits: number;
   /** Part C's "British Columbia tax reduction". It can be more than the tax left to take it off. */
@@ -22,17 +27,19 @@ export interface BcTaxLines {
 // This follows BC428, so a dollar more income never lowers the tax.
 export function bcTaxLines(
   { netIncome, taxableIncome }: NetAndTaxableIncome,
+  { baseCppContribution, eiPremium }: CreditedPayrollDeductions,
   figures: BcTaxFigures,
 ): BcTaxLines {
   const taxBeforeCredits = taxOnBrackets(taxableIncome, figures.taxBrackets);
   const { basicPersonalAmount } = figures;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/64): shortcut: counts no credit for CPP or EI; add
-  // each one's amount.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: counts no age amount or pension income
   // amount; add both.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/68): shortcut: counts no spouse amount and no amounts
   // transferred from a partner; add them.
-  const nonRefundableCredits = basicPersonalAmount * figures.creditRate;
+  // The credits for CPP and EI are the BC Income Tax Act s.4.64's, 2026: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01#section4.64
+  const nonRefundableCredits =
+    (basicPersonalAmount + baseCppContribution + eiPremium) *
+    figures.creditRate;
   const taxReductionCredit = taxReductionCreditAt(
     netIncome,
     figures.taxReductionCredit,
@@ -40,6 +47,8 @@ export function bcTaxLines(
   return {
     taxBeforeCredits,
     basicPersonalAmount,
+    baseCppContribution,
+    eiPremium,
     nonRefundableCredits,
     taxReductionCredit,
     tax: Math.max(
