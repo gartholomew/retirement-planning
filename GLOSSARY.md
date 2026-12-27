@@ -423,7 +423,7 @@ _Avoid_: RRIF rate, withdrawal rate
 ### Tax
 
 **Net income**:
-A person's income for a year as the tax return counts it, with half of any capital gain and less the additional CPP deduction. It decides how much of a shrinking credit a person keeps.
+A person's income for a year as the tax return counts it, with half of any capital gain and less the additional CPP deduction and the OAS recovery tax. It decides how much of a shrinking credit a person keeps.
 _Avoid_: Take-home pay, after-tax income
 
 **Additional CPP deduction**:
@@ -479,8 +479,12 @@ A credit that takes a set number of dollars off BC tax for a person with a low n
 _Avoid_: Low-income credit
 
 **OAS recovery tax**:
-The tax that takes back part or all of a person's OAS pension when their net income for the year is above a set threshold.
+The tax that takes back part or all of a person's OAS pension: 15% of their net income above the OAS recovery threshold, before the tax itself comes off that income, and never more than the year's OAS.
 _Avoid_: OAS clawback, clawback
+
+**OAS recovery threshold**:
+The net income, before the OAS recovery tax comes off it, above which a person pays that tax. It grows with prices.
+_Avoid_: Clawback threshold, minimum income recovery threshold
 
 **Pension income splitting**:
 The yearly election by which a couple moves up to half of one partner's eligible pension income onto the other partner's tax return.
