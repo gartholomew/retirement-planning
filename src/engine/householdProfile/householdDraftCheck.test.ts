@@ -340,11 +340,23 @@ describe("each person", () => {
     },
   );
 
-  test("last bought employer shares no later than the balance date's year", () => {
+  test("last bought employer shares from the year they were born to the balance date's year", () => {
     const boughtIn = (purchaseYear: number) =>
       refusalsWith({
-        people: { first: { employerShares: { purchaseYear } } },
+        people: {
+          first: {
+            born: { year: 1985, month: 3 },
+            employerShares: { purchaseYear },
+          },
+        },
       });
+    expect(boughtIn(1984)).toEqual([
+      {
+        path: "people.first.employerShares.purchaseYear",
+        reason: { kind: "purchasedBeforeBirth" },
+      },
+    ]);
+    expect(boughtIn(1985)).toEqual([]);
     expect(boughtIn(2026)).toEqual([]);
     expect(boughtIn(2027)).toEqual([
       {

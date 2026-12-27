@@ -26,6 +26,8 @@ export function refusalText(reason: HouseholdDraftRefusalReason): string {
       return `At most ${dollars.format(reason.totalTfsaDollarLimit)}`;
     case "noRetirementDateLeft":
       return "Must be retired by the year they turn 70";
+    case "purchasedBeforeBirth":
+      return "Can't be before the year of birth";
     case "purchasedAfterBalanceDate":
       return "Can't be in the future";
     case "interestNotCovered":

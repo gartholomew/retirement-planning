@@ -56,6 +56,8 @@ type CrossFieldProfileRefusalReason =
   | { kind: "noRetirementDateLeft" }
   /** More TFSA contribution room left than the TFSA dollar limits they've been given add up to. */
   | { kind: "aboveTotalTfsaDollarLimit"; totalTfsaDollarLimit: number }
+  /** Employer shares last bought in a year before the person was born. */
+  | { kind: "purchasedBeforeBirth" }
   /** Employer shares last bought in a year after the balance date's. */
   | { kind: "purchasedAfterBalanceDate" }
   /** A mortgage's regular payment that doesn't cover a payment's interest. */
@@ -161,18 +163,17 @@ function tfsaContributionRoomRefusals(
 
 function employerSharesRefusals(
   partner: Partner,
-  { employerShares }: PersonDraft,
+  { born, employerShares }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
   const purchaseYear = employerShares?.purchaseYear ?? null;
-  return purchaseYear !== null && purchaseYear > balanceDate.year
-    ? [
-        {
-          path: `people.${partner}.employerShares.purchaseYear`,
-          reason: { kind: "purchasedAfterBalanceDate" },
-        },
-      ]
-    : [];
+  if (purchaseYear === null) return [];
+  const path = `people.${partner}.employerShares.purchaseYear` as const;
+  if (born !== null && purchaseYear < born.year)
+    return [{ path, reason: { kind: "purchasedBeforeBirth" } }];
+  if (purchaseYear > balanceDate.year)
+    return [{ path, reason: { kind: "purchasedAfterBalanceDate" } }];
+  return [];
 }
 
 function mortgageRefusals(
