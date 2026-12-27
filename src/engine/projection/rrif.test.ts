@@ -189,6 +189,34 @@ describe("a RRIF", () => {
     expect(y2030?.people.first.rrsp.contributions).toBe(0);
   });
 
+  test("takes contributions until the retirement date of someone who works past 65", () => {
+    const profile = exampleProfileWith({
+      balanceDate: { year: 2030, month: 12 },
+      spendingWhileWorking: 30_000,
+      people: {
+        // Turned 65 in 2030.
+        first: {
+          born: { year: 1965, month: 6 },
+          retired: false,
+          rrsp: { roomLeft: 1_000_000 },
+        },
+        second: { retired: false, pay: 200_000 },
+      },
+    });
+    const scenario = newScenarioWith(profile, {
+      levers: {
+        retirementSpending: 30_000,
+        people: {
+          first: { plannedRetirementYear: 2033 },
+          second: { plannedRetirementYear: 2050 },
+        },
+      },
+    });
+    const [, y2032, y2033] = runScenario(profile, scenario).years;
+    expect(y2032?.people.first.rrsp.contributions).toBeGreaterThan(0);
+    expect(y2033?.people.first.rrsp.contributions).toBe(0);
+  });
+
   test("that a shortfall empties holds exactly $0 from then on", () => {
     // Uneven balances, so splitting a withdrawal between the partners rounds.
     const profile = exampleProfileWith(bothRetired, noInvestments, {

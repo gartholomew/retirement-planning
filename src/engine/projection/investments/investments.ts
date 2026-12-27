@@ -31,7 +31,7 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
     return { rrsp, tfsa, nonRegistered };
   });
 
-/** Each person's RRIF minimum in a projection year. $0 while it's still an RRSP. */
+/** Each person's RRIF minimum in a projection year. $0 until the year after the RRIF conversion. */
 export const rrifMinimumsOf = (
   investments: Investments,
   projectionYear: ProjectionYear,

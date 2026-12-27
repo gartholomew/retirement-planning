@@ -21,7 +21,7 @@ import {
 
 /**
  * What a projection year is like before any money moves: who is in their career job, how prices, wages and investments
- * grow, the room the year adds, who has a RRIF, and each RRIF minimum.
+ * grow, the room the year adds, who has a RRIF, and how to work out each RRIF minimum.
  */
 export interface ProjectionYear {
   year: number;
@@ -42,7 +42,10 @@ export interface ProjectionYear {
   roomAdded: PerPartner<RoomByAccount>;
   /** Whether each person's RRSP has become a RRIF. */
   hasRrif: PerPartner<boolean>;
-  /** A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 while it's still an RRSP. */
+  /**
+   * A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 until the year after the RRIF
+   * conversion.
+   */
   rrifMinimum(partner: Partner, startBalance: number): number;
 }
 

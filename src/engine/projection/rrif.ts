@@ -20,7 +20,7 @@ export function rrifConversionYear(
   return Math.min(yearRetiredAndTurned65, yearTurning71);
 }
 
-/** A person's RRIF minimum in a projection year. $0 while it's still an RRSP. */
+/** A person's RRIF minimum in a projection year. $0 until the year after the RRIF conversion. */
 export function rrifMinimum({
   startBalance,
   year,

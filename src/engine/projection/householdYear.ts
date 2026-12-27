@@ -30,7 +30,7 @@ export interface HouseholdYear extends Pick<
 export interface PersonYear extends AccountYears {
   /** Career pay. */
   pay: number;
-  /** Part of their RRIF's withdrawals. $0 while it's still an RRSP. */
+  /** Part of their RRIF's withdrawals. $0 until the year after the RRIF conversion. */
   rrifMinimum: number;
 }
 

@@ -156,7 +156,7 @@ describe.each(Object.entries(testHouseholds))(
             ).toBe(0);
     });
 
-    test("has a RRIF minimum in every year after the first one, while the RRIF holds anything", () => {
+    test("keeps having a RRIF minimum every year once it has had one, while the RRIF holds anything", () => {
       for (const [index, { year, people }] of years.entries()) {
         const nextPeople = years[index + 1]?.people;
         if (!nextPeople) continue;
