@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // The e2e tests run against the production image, so they see Caddy's real headers.
 // Chromium and Firefox only: Safari and iPhone browsers are unsupported.
-// CI runs them in one job per project, each with 2 workers. See docs/adr/0007-e2e-tests-split-across-jobs.md.
+// CI splits each project's tests across two jobs, each with 2 workers. See docs/adr/0007-e2e-tests-split-across-jobs.md.
 // Locally, 4 workers filled an 8 GB WSL machine's swap, and Firefox tests timed out.
 export default defineConfig({
   testDir: "e2e",
