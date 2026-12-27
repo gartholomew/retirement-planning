@@ -107,5 +107,6 @@ Ranges are caret (`^`), except these, which `package.json` can't explain itself:
 - **`typescript` and `@typescript/native`**: two npm aliases. `@typescript/native` is TypeScript 7, which runs `tsc -b` and the editor. `typescript` is TypeScript 6 (`~6.0`), there only because typescript-eslint's type-aware rules need its API. Remove the 6 alias, and rename the 7 one to `typescript`, once typescript-eslint supports TypeScript 7.
 - **`@eslint-react/eslint-plugin`**: exact. It renames and removes rules in minor releases.
 - **`zod`**: exact, as [#13](https://github.com/gartholomew/retirement-planning/issues/13) decided. It guards the stored plan's load boundary, so upgrades are deliberate.
+- **`minimatch` and `qs` under `@stryker-mutator/core`**: `overrides`, because Stryker 10.2 asks for versions with known vulnerabilities. Remove each one once a Stryker release asks for a fixed version itself (`minimatch` 11.0.8, `qs` 6.16.1).
 
 A new runtime dependency needs the owner's approval in its issue first.
