@@ -18,6 +18,7 @@ import {
 } from "@/engine/householdProfile/householdProfile";
 import { interestPerPayment } from "@/engine/householdProfile/mortgage";
 import { partners, type Partner } from "@/engine/householdProfile/partners";
+import { totalTfsaDollarLimitAt } from "@/engine/householdProfile/totalTfsaDollarLimit";
 import { schemaRefusals, type SchemaRefusalReason } from "@/engine/refusal";
 import { retirementYearLimits } from "@/engine/retirementDate";
 
@@ -53,6 +54,8 @@ type CrossFieldProfileRefusalReason =
   | { kind: "flaggedEarningsTableRows" }
   /** Still working, with no year left to retire in. */
   | { kind: "noRetirementDateLeft" }
+  /** More TFSA contribution room left than the TFSA dollar limits they've been given add up to. */
+  | { kind: "aboveTotalTfsaDollarLimit"; totalTfsaDollarLimit: number }
   /** Employer shares last bought in a year after the balance date's. */
   | { kind: "purchasedAfterBalanceDate" }
   /** A mortgage's regular payment that doesn't cover a payment's interest. */
@@ -84,6 +87,7 @@ function personRefusals(
   return [
     ...ageRefusals(partner, person, balanceDate),
     ...earningsTableRefusals(partner, person, balanceDate),
+    ...tfsaContributionRoomRefusals(partner, person, balanceDate),
     ...employerSharesRefusals(partner, person, balanceDate),
   ];
 }
@@ -137,6 +141,23 @@ const earningsTableRefusals = (
         },
       ]
     : [];
+
+function tfsaContributionRoomRefusals(
+  partner: Partner,
+  { born, tfsa: { contributionRoomLeft } }: PersonDraft,
+  balanceDate: YearMonth,
+): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
+  if (born === null || contributionRoomLeft === null) return [];
+  const totalTfsaDollarLimit = totalTfsaDollarLimitAt(balanceDate, born);
+  return contributionRoomLeft > totalTfsaDollarLimit
+    ? [
+        {
+          path: `people.${partner}.tfsa.contributionRoomLeft`,
+          reason: { kind: "aboveTotalTfsaDollarLimit", totalTfsaDollarLimit },
+        },
+      ]
+    : [];
+}
 
 function employerSharesRefusals(
   partner: Partner,

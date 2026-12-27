@@ -1,6 +1,6 @@
 import { cppRetirementPension } from "@/engine/benefits/cppRetirementPension";
 import type { YearMonth } from "@/engine/dates";
-import { defaultAssumptionValues, ruleBook } from "@/engine/rules";
+import { defaultRuleBook } from "@/engine/rules";
 
 /**
  * A person's CPP at 65, in dollars a month: the pension their earnings record alone gives, as if it started the month
@@ -24,11 +24,7 @@ export function cppAt65({
     // that estimate.
     start: monthAfter(balanceDate),
     startAge: 65,
-    // No scenario sets the growth of a year whose figures aren't published yet, so the defaults do.
-    ruleBook: ruleBook({
-      inflation: () => defaultAssumptionValues.inflation,
-      wageGrowth: () => defaultAssumptionValues.wageGrowth,
-    }),
+    ruleBook: defaultRuleBook,
   });
   return base + firstAdditional + secondAdditional;
 }
