@@ -2,6 +2,7 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Link from "@mui/material/Link";
 import { calendarYearFormat } from "@/ui/calendarYearFormat";
+import { ContributionRoomField } from "@/ui/householdSetup/ContributionRoomField";
 import { DollarField } from "@/ui/householdSetup/DollarField";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
 import {
@@ -44,8 +45,7 @@ function RrspFields({
         refusal={refusalAt("rrsp.balance")}
         helperText="Count a spousal RRSP under the person who owns it."
       />
-      <DollarField
-        label="Contribution room left"
+      <ContributionRoomField
         value={rrsp.contributionRoomLeft}
         onChange={(contributionRoomLeft) => {
           onPersonChange({ rrsp: { ...rrsp, contributionRoomLeft } });
@@ -58,6 +58,7 @@ function RrspFields({
             contributed since.
           </>
         }
+        whereStated={`The available RRSP contribution room on the ${String(balanceDate.year - 1)} notice of assessment`}
       />
     </OutlinedGroup>
   );
@@ -79,8 +80,7 @@ function TfsaFields({
         }}
         refusal={refusalAt("tfsa.balance")}
       />
-      <DollarField
-        label="Contribution room left"
+      <ContributionRoomField
         value={tfsa.contributionRoomLeft}
         onChange={(contributionRoomLeft) => {
           onPersonChange({ tfsa: { ...tfsa, contributionRoomLeft } });
@@ -92,6 +92,7 @@ function TfsaFields({
             <CraAccountLink />, less anything contributed since.
           </>
         }
+        whereStated={`The TFSA contribution room on January 1, ${String(balanceDate.year)} in CRA My Account`}
       />
     </OutlinedGroup>
   );

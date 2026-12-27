@@ -5,6 +5,7 @@ import {
   isPhone,
   test,
 } from "@e2e/fixtures";
+import type { Page } from "@playwright/test";
 
 test.describe("setting up the household", () => {
   test("opens the workspace on the stored plan, after a reload too", async ({
@@ -157,9 +158,7 @@ test.describe("setting up the household", () => {
 
   test("starts the projection from the savings entered", async ({ page }) => {
     // The balance date is the clock's month, so the opening year is 2026.
-    await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
-    await enterAgesAndPay(page);
-    await page.getByRole("button", { name: "Skip for now" }).click();
+    await openSavingsStepIn2026(page);
     const next = page.getByRole("button", { name: "Next" });
     const alex = page.getByRole("group", { name: "Alex" });
     const rrsp = alex.getByRole("group", { name: "RRSP or RRIF" });
@@ -217,4 +216,51 @@ test.describe("setting up the household", () => {
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
   });
+
+  test("works out the contribution room left from what the CRA stated", async ({
+    page,
+  }) => {
+    // In 2026, the latest notice of assessment is for 2025.
+    await openSavingsStepIn2026(page);
+    const alex = page.getByRole("group", { name: "Alex" });
+
+    const rrsp = alex.getByRole("group", { name: "RRSP or RRIF" });
+    await rrsp.getByRole("button", { name: "Work it out" }).click();
+    await expect(
+      rrsp.getByText(
+        "The available RRSP contribution room on the 2025 notice of assessment",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await rrsp.getByLabel("Contribution room stated").fill("30000");
+    const contributedSince = rrsp.getByLabel("Contributed since");
+    await contributedSince.fill("30001");
+    await expect(
+      rrsp.getByText("More than the contribution room stated"),
+    ).toBeVisible();
+    await expect(rrsp.getByRole("button", { name: "Use" })).toBeDisabled();
+    await expectAccessible(page);
+    await contributedSince.fill("8600");
+    await rrsp.getByRole("button", { name: "Use $21,400" }).click();
+    const rrspContributionRoomLeft = rrsp.getByLabel("Contribution room left");
+    await expect(rrspContributionRoomLeft).toHaveValue("$21,400");
+    await expect(rrspContributionRoomLeft).toBeFocused();
+
+    const tfsa = alex.getByRole("group", { name: "TFSA" });
+    await tfsa.getByRole("button", { name: "Work it out" }).click();
+    const statedContributionRoom = tfsa.getByLabel("Contribution room stated");
+    await statedContributionRoom.fill("20000");
+    // Enter does what "Use" does, not what "Next" does. "Contributed since" is left blank, which counts as $0.
+    await statedContributionRoom.press("Enter");
+    await expect(tfsa.getByLabel("Contribution room left")).toHaveValue(
+      "$20,000",
+    );
+  });
 });
+
+// Starts setup in September 2026 for a fictional household, Alex and Sam, up to its "Savings" step.
+async function openSavingsStepIn2026(page: Page) {
+  await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
+  await enterAgesAndPay(page);
+  await page.getByRole("button", { name: "Skip for now" }).click();
+}
