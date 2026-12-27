@@ -121,6 +121,39 @@ describe("starting a new stored plan", () => {
   });
 });
 
+describe("taking a link's plan", () => {
+  const storedPlanFromLink = exampleStoredPlanWith({
+    plan: { scenarios: [second] },
+    passphraseKey: examplePassphraseKey,
+  });
+
+  test.each([
+    ["no stored plan is here", null],
+    ["a stored plan is here", JSON.stringify(storedPlan)],
+    ["a refused stored plan is here", refusedText],
+  ])("saves the stored plan opened from the link, when %s", (_case, text) => {
+    const storage = storageHolding(text);
+    const store = new StoredPlanStore(storage);
+    store.takeStoredPlanFromLink(storedPlanFromLink);
+    expect(store.storedPlanCopy).toEqual({
+      status: "opened",
+      storedPlan: storedPlanFromLink,
+    });
+    expect(new StoredPlanStore(storage).storedPlanCopy).toEqual(
+      store.storedPlanCopy,
+    );
+  });
+
+  test("never overwrites a newer stored plan", () => {
+    const storage = storageHolding(newerText);
+    const store = new StoredPlanStore(storage);
+    expect(() => {
+      store.takeStoredPlanFromLink(storedPlanFromLink);
+    }).toThrow("from a newer version");
+    expect(storage.text).toBe(newerText);
+  });
+});
+
 describe("removing the stored plan", () => {
   test("leaves nothing in storage, not even the key made from the plan passphrase", () => {
     const storage = storageHolding(
