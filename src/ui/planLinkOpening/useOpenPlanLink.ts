@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { openPlanLink, type PlanLinkOpenResult } from "@/planLink";
-import type { StoredPlan } from "@/storedPlan";
+import type { PassphraseKey, StoredPlan } from "@/storedPlan";
 import { clearPlanLinkFromAddressBar } from "@/ui/planLinkOpening/planLinkInAddressBar";
 
 /**
@@ -11,7 +11,8 @@ import { clearPlanLinkFromAddressBar } from "@/ui/planLinkOpening/planLinkInAddr
  */
 export function useOpenPlanLink(
   planLink: string,
-  onOpened: (storedPlan: StoredPlan) => void,
+  storedPassphraseKey: PassphraseKey | null,
+  onOpened?: (storedPlan: StoredPlan) => void,
 ) {
   // null until a passphrase is submitted.
   const [submission, setSubmission] = useState<PassphraseSubmission | null>(
@@ -24,14 +25,18 @@ export function useOpenPlanLink(
   const handleResult = useEffectEvent((result: PlanLinkOpenResult) => {
     setLatestOpening({ result, submission });
     // Before the link is cleared, so a plan that can't be saved leaves its link in the address bar.
-    if (result.status === "opened") onOpened(result.storedPlan);
+    if (result.status === "opened") onOpened?.(result.storedPlan);
     if (result.status === "opened" || result.status === "damaged")
       clearPlanLinkFromAddressBar(planLink);
   });
   useEffect(() => {
     let outdated = false;
     const open = async () => {
-      const result = await openPlanLink(planLink, null, submission?.passphrase);
+      const result = await openPlanLink(
+        planLink,
+        storedPassphraseKey,
+        submission?.passphrase,
+      );
       // Deriving a key takes long enough for the link to be dismissed first, or for another link to arrive.
       if (!outdated) handleResult(result);
     };
@@ -39,7 +44,7 @@ export function useOpenPlanLink(
     return () => {
       outdated = true;
     };
-  }, [planLink, submission]);
+  }, [planLink, storedPassphraseKey, submission]);
   return {
     /** null until the link has been opened once, which takes a moment. */
     result: latestOpening?.result ?? null,

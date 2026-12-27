@@ -25,8 +25,10 @@ export function OpenSharedPlanPage({
   onOpened: (storedPlan: StoredPlan) => void;
   onDismiss: () => void;
 }) {
+  // With no plan open, this browser has no passphrase key either.
   const { result, openingWithPassphrase, openWithPassphrase } = useOpenPlanLink(
     planLink,
+    null,
     onOpened,
   );
   if (!result) return null;
@@ -54,6 +56,7 @@ export function OpenSharedPlanPage({
             passphraseWasWrong={result.status === "wrongPassphrase"}
             opening={openingWithPassphrase}
             onSubmit={openWithPassphrase}
+            dismissLabel="Not now"
             onDismiss={() => {
               clearPlanLinkFromAddressBar(planLink);
               onDismiss();

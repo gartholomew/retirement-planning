@@ -105,14 +105,24 @@ export async function openPlanLink(
   );
   if (!contents.success) return { status: unreadableStatus };
   const storedPlanCopy = openStoredPlanFromLink(contents.data, passphraseKey);
-  return storedPlanCopy.status === "refused"
-    ? { status: "damaged" }
-    : storedPlanCopy;
+  switch (storedPlanCopy.status) {
+    case "opened":
+      return { ...storedPlanCopy, linkMadeAt: contents.data.sharedAt };
+    case "newer":
+      return storedPlanCopy;
+    case "refused":
+      return { status: "damaged" };
+  }
 }
 
 /** What opening a plan link finds. */
 export type PlanLinkOpenResult =
-  | { status: "opened"; storedPlan: StoredPlan }
+  | {
+      status: "opened";
+      storedPlan: StoredPlan;
+      /** Milliseconds since 1970. */
+      linkMadeAt: number;
+    }
   // The link has another salt than this browser's stored passphrase key, and no passphrase was typed for it.
   | { status: "passphraseNeeded" }
   // The typed passphrase doesn't open the link. AES-GCM can't tell a wrong passphrase from a link cut short.

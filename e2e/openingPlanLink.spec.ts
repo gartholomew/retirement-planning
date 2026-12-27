@@ -2,9 +2,12 @@ import type { Browser, Page } from "@playwright/test";
 import {
   expect,
   expectAccessible,
+  isPhone,
   openExampleHousehold,
   openPanelWithPlanLink,
   openSavedHousehold,
+  scenarioNameField,
+  setUpHousehold,
   test,
 } from "@e2e/fixtures";
 
@@ -157,6 +160,153 @@ test.describe("a plan link opened with no plan in the browser", () => {
   });
 });
 
+test.describe("a plan link opened with a plan in the browser", () => {
+  test.use({ timezoneId: "America/Regina" });
+
+  test("is compared with this browser's plan", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-12-01T12:00:00-06:00") });
+    await setUpHousehold(page);
+    const planLink = await planLinkOfThisBrowser(page);
+    await page.clock.fastForward("24:00:00");
+    await addScenario(page);
+    await page.clock.fastForward("24:00:00");
+
+    // This browser set the link's passphrase, so the dialog doesn't ask for it.
+    await pasteIntoAddressBar(page, planLink);
+    const dialog = planChoiceDialog(page);
+    await expect(dialog.getByRole("row")).toHaveText([
+      "The link's planThis browser's plan",
+      "WhenLink made 2 days ago (Dec 1, 2026)Last changed yesterday (Dec 2, 2026)",
+      "WhoAlex and SamAlex and Sam",
+      "Scenarios12",
+      "BalancesUpdated Dec 2026Updated Dec 2026",
+      "Older than this browser's latest change1 change not shared yet",
+    ]);
+    expect(new URL(page.url()).hash).toBe("");
+    await expectAccessible(page);
+    if (isPhone(page))
+      expect(await dialog.boundingBox()).toEqual({
+        x: 0,
+        y: 0,
+        ...page.viewportSize(),
+      });
+  });
+
+  test('changes nothing with "Keep this browser\'s plan"', async ({ page }) => {
+    await openSavedHousehold(page);
+    const planLink = await planLinkOfThisBrowser(page);
+    await addScenario(page);
+    await pasteIntoAddressBar(page, planLink);
+    const dialog = planChoiceDialog(page);
+    await dialog
+      .getByRole("button", { name: "Keep this browser's plan" })
+      .click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("tab")).toHaveText([
+      "Scenario 1",
+      "Scenario 2",
+    ]);
+  });
+
+  test("asks for a passphrase that was set in another browser", async ({
+    page,
+    browser,
+  }) => {
+    const planLink = await sharedPlanLink(browser);
+    await openSavedHousehold(page);
+    await pasteIntoAddressBar(page, planLink);
+    const dialog = planChoiceDialog(page);
+    await expect(dialog.getByLabel("Passphrase")).toBeVisible();
+    await expectAccessible(page);
+    await submitPassphrase(page, "another passphrase");
+    await expect(
+      dialog.getByText(
+        "That passphrase doesn't open this link, or the link is incomplete.",
+      ),
+    ).toBeVisible();
+    await submitPassphrase(page, passphrase);
+    await expect(dialog.getByText("Never shared")).toBeVisible();
+  });
+
+  test("replaces this browser's plan, then opens again without its passphrase", async ({
+    page,
+    browser,
+  }) => {
+    const planLink = await sharedPlanLink(browser);
+    await openSavedHousehold(page);
+    await addScenario(page);
+    await pasteIntoAddressBar(page, planLink);
+    await submitPassphrase(page, passphrase);
+    const dialog = planChoiceDialog(page);
+    await dialog
+      .getByRole("button", { name: "Replace with the link's plan" })
+      .click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("tab")).toHaveText(["Scenario 1"]);
+
+    await pasteIntoAddressBar(page, planLink);
+    await expect(
+      dialog.getByText("Everything here is already in a link"),
+    ).toBeVisible();
+    await expect(dialog.getByText("Older than")).toHaveCount(0);
+  });
+
+  test("says the last change is unknown when this browser has no time for it", async ({
+    page,
+    browser,
+  }) => {
+    const planLink = await sharedPlanLink(browser);
+    await openSavedHousehold(page);
+    // Upgrading a plan that was never shared, from a version that didn't keep the latest change's time, leaves it null.
+    await page.evaluate(`{
+      const storedPlan = JSON.parse(localStorage.getItem("plan"));
+      localStorage.setItem("plan", JSON.stringify({ ...storedPlan, latestChangeAt: null }));
+    }`);
+    // Otherwise only the part after the "#" would change, and the page wouldn't load the changed plan.
+    await page.goto("about:blank");
+    await page.goto(planLink);
+    await submitPassphrase(page, passphrase);
+    await expect(
+      planChoiceDialog(page).getByText("Last change unknown"),
+    ).toBeVisible();
+  });
+
+  test("is refused when it's cut short", async ({ page }) => {
+    await openSavedHousehold(page);
+    const planLink = await planLinkOfThisBrowser(page);
+    await pasteIntoAddressBar(page, planLink.slice(0, -8));
+    const dialog = page.getByRole("dialog", {
+      name: "This link can't be opened",
+    });
+    await expect(
+      dialog.getByText(
+        "This link is incomplete or damaged. Copy it again in full, or ask for a new one.",
+      ),
+    ).toBeVisible();
+    expect(new URL(page.url()).hash).toBe("");
+    await expectAccessible(page);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test('from a newer version of the planner, stays in the address bar for "Reload"', async ({
+    page,
+    browser,
+  }) => {
+    const newerLink = newerPlanLinkOf(await sharedPlanLink(browser));
+    await openSavedHousehold(page);
+    await pasteIntoAddressBar(page, newerLink);
+    const refusal = page.getByText("made with a newer version of the planner");
+    await expect(refusal).toBeVisible();
+    await expectAccessible(page);
+    const reloaded = page.waitForEvent("load");
+    await page.getByRole("button", { name: "Reload" }).click();
+    await reloaded;
+    await expect(refusal).toBeVisible();
+    expect(page.url()).toBe(newerLink);
+  });
+});
+
 test.describe("a plan link from a newer version of the planner", () => {
   const refusal =
     "This link was made with a newer version of the planner. Reload this page to get the new version.";
@@ -242,9 +392,27 @@ test.describe("a plan link opened in a browser whose plan is from a newer versio
 const newerPlanLinkOf = (planLink: string) =>
   planLink.replace(/#\d+\./, "#1000.");
 
+const planChoiceDialog = (page: Page) =>
+  page.getByRole("dialog", { name: "Open this plan?" });
+
 async function submitPassphrase(page: Page, typedPassphrase: string) {
   await page.getByLabel("Passphrase").fill(typedPassphrase);
   await page.getByRole("button", { name: "Open", exact: true }).click();
+}
+
+// From the workspace and back to it, sets the passphrase and shares the plan, and gives back its link.
+async function planLinkOfThisBrowser(page: Page) {
+  const panel = await openPanelWithPlanLink(page, passphrase);
+  const planLink = await panel.getByLabel("Plan link").inputValue();
+  // Showing the QR code counts as sharing. Unlike "Copy link", it needs no permission.
+  await panel.getByRole("button", { name: "Show QR code" }).click();
+  await panel.getByRole("button", { name: "Close" }).click();
+  return planLink;
+}
+
+async function addScenario(page: Page) {
+  await page.getByRole("button", { name: "New scenario" }).click();
+  await scenarioNameField(page).press("Enter");
 }
 
 // Changes only the part after the "#", which doesn't load the page again.
