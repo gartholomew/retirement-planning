@@ -33,6 +33,8 @@ function RrspFields({
   balanceDate,
   onPersonChange,
   refusalAt,
+  workItOutAmountsAt,
+  onWorkItOutAmountsChange,
 }: PersonFieldsProps) {
   return (
     <OutlinedGroup name="RRSP or RRIF" headingLevel="h3">
@@ -51,6 +53,10 @@ function RrspFields({
           onPersonChange({ rrsp: { ...rrsp, contributionRoomLeft } });
         }}
         refusal={refusalAt("rrsp.contributionRoomLeft")}
+        workItOutAmounts={workItOutAmountsAt("rrsp.contributionRoomLeft")}
+        onWorkItOutAmountsChange={(amounts) => {
+          onWorkItOutAmountsChange("rrsp.contributionRoomLeft", amounts);
+        }}
         helperText={
           <>
             The available RRSP contribution room on the {balanceDate.year - 1}{" "}
@@ -69,6 +75,8 @@ function TfsaFields({
   balanceDate,
   onPersonChange,
   refusalAt,
+  workItOutAmountsAt,
+  onWorkItOutAmountsChange,
 }: PersonFieldsProps) {
   return (
     <OutlinedGroup name="TFSA" headingLevel="h3">
@@ -86,6 +94,10 @@ function TfsaFields({
           onPersonChange({ tfsa: { ...tfsa, contributionRoomLeft } });
         }}
         refusal={refusalAt("tfsa.contributionRoomLeft")}
+        workItOutAmounts={workItOutAmountsAt("tfsa.contributionRoomLeft")}
+        onWorkItOutAmountsChange={(amounts) => {
+          onWorkItOutAmountsChange("tfsa.contributionRoomLeft", amounts);
+        }}
         helperText={
           <>
             The TFSA contribution room on January 1, {balanceDate.year} in{" "}

@@ -245,6 +245,10 @@ test.describe("setting up the household", () => {
     await expect(rrsp.getByRole("button", { name: "Use" })).toBeDisabled();
     await expectAccessible(page);
     await contributedSince.fill("8600");
+    // "Next" would leave the step without the amounts typed.
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(rrsp.getByText('Finish or close "Work it out"')).toBeVisible();
+    await expectAccessible(page);
     await rrsp.getByRole("button", { name: "Use $21,400" }).click();
     const rrspContributionRoomLeft = rrsp.getByLabel("Contribution room left");
     await expect(rrspContributionRoomLeft).toHaveValue("$21,400");
@@ -259,6 +263,16 @@ test.describe("setting up the household", () => {
     await expect(tfsa.getByLabel("Contribution room left")).toHaveValue(
       "$20,000",
     );
+
+    // Closing "Work it out" drops its amounts, so "Next" continues.
+    const workItOut = tfsa.getByRole("button", { name: "Work it out" });
+    await workItOut.click();
+    await statedContributionRoom.fill("5000");
+    await workItOut.click();
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(
+      page.getByLabel("Household spending per year, while working"),
+    ).toBeVisible();
   });
 });
 

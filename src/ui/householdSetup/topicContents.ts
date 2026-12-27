@@ -13,9 +13,10 @@ import { CppAndOasStep } from "@/ui/householdSetup/CppAndOasStep";
 import { SavingsStep } from "@/ui/householdSetup/SavingsStep";
 import { SpendingStep } from "@/ui/householdSetup/SpendingStep";
 import type { HouseholdSetupTopic } from "@/ui/householdSetup/householdWizard";
+import type { WorkItOutProps } from "@/ui/householdSetup/workItOutAmounts";
 
 /** What a step's form gets to show and change the draft. */
-export interface StepProps {
+export interface StepProps extends WorkItOutProps<FieldPath<HouseholdDraft>> {
   draft: HouseholdDraft;
   balanceDate: YearMonth;
   onDraftChange: (draft: HouseholdDraft) => void;

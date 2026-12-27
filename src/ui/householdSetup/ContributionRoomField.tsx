@@ -2,9 +2,10 @@ import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { dollars } from "@/ui/dollarFormat";
 import { DollarField } from "@/ui/householdSetup/DollarField";
+import type { WorkItOutAmounts } from "@/ui/householdSetup/workItOutAmounts";
 
 /**
  * An account's contribution room left. "Work it out" opens two fields to work it out from: the contribution room the CRA
@@ -16,6 +17,8 @@ export function ContributionRoomField({
   refusal,
   helperText,
   whereStated,
+  workItOutAmounts,
+  onWorkItOutAmountsChange,
 }: {
   value: number | null;
   onChange: (value: number | null) => void;
@@ -23,8 +26,10 @@ export function ContributionRoomField({
   helperText: ReactNode;
   /** Help text saying which contribution room the CRA stated, and where. */
   whereStated: string;
+  /** The amounts typed in "Work it out", or undefined while it's closed. */
+  workItOutAmounts: WorkItOutAmounts | undefined;
+  onWorkItOutAmountsChange: (amounts: WorkItOutAmounts | undefined) => void;
 }) {
-  const [isWorkingOut, setIsWorkingOut] = useState(false);
   const fieldRef = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -37,21 +42,27 @@ export function ContributionRoomField({
         inputRef={fieldRef}
       />
       <Button
-        aria-expanded={isWorkingOut}
-        endIcon={isWorkingOut ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+        aria-expanded={workItOutAmounts !== undefined}
+        endIcon={workItOutAmounts ? <ExpandLessIcon /> : <ExpandMoreIcon />}
         onClick={() => {
-          setIsWorkingOut(!isWorkingOut);
+          onWorkItOutAmountsChange(
+            workItOutAmounts
+              ? undefined
+              : { statedContributionRoom: null, contributedSince: null },
+          );
         }}
         sx={{ alignSelf: "flex-start" }}
       >
         Work it out
       </Button>
-      {isWorkingOut && (
+      {workItOutAmounts && (
         <ContributionRoomCalculator
+          amounts={workItOutAmounts}
+          onAmountsChange={onWorkItOutAmountsChange}
           whereStated={whereStated}
           onUse={(contributionRoomLeft) => {
             onChange(contributionRoomLeft);
-            setIsWorkingOut(false);
+            onWorkItOutAmountsChange(undefined);
             // The calculator is about to go away, and the focus would go with it. The field reads out its new amount.
             fieldRef.current?.focus();
           }}
@@ -62,16 +73,17 @@ export function ContributionRoomField({
 }
 
 function ContributionRoomCalculator({
+  amounts,
+  onAmountsChange,
   whereStated,
   onUse,
 }: {
+  amounts: WorkItOutAmounts;
+  onAmountsChange: (amounts: WorkItOutAmounts) => void;
   whereStated: string;
   onUse: (contributionRoomLeft: number) => void;
 }) {
-  const [statedContributionRoom, setStatedContributionRoom] = useState<
-    number | null
-  >(null);
-  const [contributedSince, setContributedSince] = useState<number | null>(null);
+  const { statedContributionRoom, contributedSince } = amounts;
   const contributionRoomLeft =
     statedContributionRoom === null
       ? null
@@ -94,13 +106,23 @@ function ContributionRoomCalculator({
       <DollarField
         label="Contribution room stated"
         value={statedContributionRoom}
-        onChange={setStatedContributionRoom}
+        onChange={(changedContributionRoom) => {
+          onAmountsChange({
+            ...amounts,
+            statedContributionRoom: changedContributionRoom,
+          });
+        }}
         helperText={whereStated}
       />
       <DollarField
         label="Contributed since"
         value={contributedSince}
-        onChange={setContributedSince}
+        onChange={(changedContributions) => {
+          onAmountsChange({
+            ...amounts,
+            contributedSince: changedContributions,
+          });
+        }}
         refusal={
           contributionRoomLeft !== null && contributionRoomLeft < 0
             ? "More than the contribution room stated"
