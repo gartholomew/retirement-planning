@@ -2,7 +2,8 @@ import { perPartner, z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
 // Version 11 keeps each RRSP's and TFSA's contribution room as the CRA shows it, and the contributions the CRA hasn't
-// subtracted yet. Version 10 kept only the contribution room left, which becomes the first with $0 for the second.
+// subtracted yet. Version 10 kept only the contribution room left. It becomes the stated contribution room, with $0 of
+// uncounted contributions.
 export const upgrade: Upgrade = {
   from: 10,
   apply: (storedPlan) => {

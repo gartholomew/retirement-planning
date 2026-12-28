@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   bothRetired,
-  contributionRoomLeft,
+  contributionRoomFieldsWith,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -139,12 +139,12 @@ describe("a RRIF minimum", () => {
         first: {
           ...bornIn1955,
           rrsp: { balance: 1_000_000 },
-          tfsa: contributionRoomLeft(0),
+          tfsa: contributionRoomFieldsWith(0),
         },
         second: {
           ...bornIn1955,
           rrsp: { balance: 500_000 },
-          tfsa: contributionRoomLeft(0),
+          tfsa: contributionRoomFieldsWith(0),
         },
       },
     });
@@ -174,7 +174,7 @@ describe("a RRIF", () => {
         first: {
           born: { year: 1965, month: 6 },
           retired: true,
-          rrsp: contributionRoomLeft(1_000_000),
+          rrsp: contributionRoomFieldsWith(1_000_000),
         },
         second: { retired: false, pay: 200_000 },
       },
@@ -199,7 +199,7 @@ describe("a RRIF", () => {
         first: {
           born: { year: 1965, month: 6 },
           retired: false,
-          rrsp: contributionRoomLeft(1_000_000),
+          rrsp: contributionRoomFieldsWith(1_000_000),
         },
         second: { retired: false, pay: 200_000 },
       },

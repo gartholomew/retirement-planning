@@ -17,7 +17,7 @@ const september = { year: 2026, month: 9 };
 const october = { year: 2026, month: 10 };
 const november = { year: 2026, month: 11 };
 
-// Every balance, contribution room, contributions and book value above zero, so setting one to 0 changes it.
+// Every balance, stated contribution room, amount of uncounted contributions and book value above zero, so setting one to 0 changes it.
 const accountsAboveZero = {
   rrsp: {
     balance: 100_000,

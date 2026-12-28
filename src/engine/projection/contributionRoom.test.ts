@@ -3,7 +3,7 @@ import {
   bothRetired,
   bothRetiringIn,
   bothWorking,
-  contributionRoomLeft,
+  contributionRoomFieldsWith,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -30,7 +30,7 @@ describe("a person's RRSP contribution room", () => {
       // Spending is far above pay in every year, so nobody contributes.
       spendingWhileWorking: 200_000,
       people: {
-        first: { pay: 50_000, rrsp: contributionRoomLeft(1_000) },
+        first: { pay: 50_000, rrsp: contributionRoomFieldsWith(1_000) },
         second: { pay: 0 },
       },
     });
@@ -56,7 +56,9 @@ describe("a person's RRSP contribution room", () => {
   test("gains 18% of the balance date's year's earned income when the projection starts the next year", () => {
     const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
-      people: { first: { pay: 50_000, rrsp: contributionRoomLeft(1_000) } },
+      people: {
+        first: { pay: 50_000, rrsp: contributionRoomFieldsWith(1_000) },
+      },
     });
     const scenario = newScenarioWith(profile, bothRetiringIn(2050));
     const [y2027] = runScenario(profile, scenario).years;
@@ -70,7 +72,7 @@ describe("a person's RRSP contribution room", () => {
       // Spending is far above pay in every year, so nobody contributes.
       spendingWhileWorking: 2_000_000,
       people: {
-        first: { pay: 500_000, rrsp: contributionRoomLeft(0) },
+        first: { pay: 500_000, rrsp: contributionRoomFieldsWith(0) },
         second: { pay: 0 },
       },
     });
@@ -91,7 +93,7 @@ describe("a person's RRSP contribution room", () => {
       balanceDate: { year: 2026, month: 6 },
       spendingWhileWorking: 0,
       people: {
-        first: { pay: 40_000, rrsp: contributionRoomLeft(25_000) },
+        first: { pay: 40_000, rrsp: contributionRoomFieldsWith(25_000) },
         second: { pay: 0 },
       },
     });
@@ -124,7 +126,7 @@ describe("a person's TFSA contribution room", () => {
       // Enough non-registered to pay every year's spending, so no TFSA is touched.
       people: {
         first: {
-          tfsa: contributionRoomLeft(1_000),
+          tfsa: contributionRoomFieldsWith(1_000),
           nonRegistered: { balance: 1_000_000 },
         },
       },
@@ -147,7 +149,9 @@ describe("a person's TFSA contribution room", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 9 },
       people: {
-        first: { tfsa: { balance: 500_000, ...contributionRoomLeft(1_000) } },
+        first: {
+          tfsa: { balance: 500_000, ...contributionRoomFieldsWith(1_000) },
+        },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -171,13 +175,13 @@ describe("a person's TFSA contribution room", () => {
       people: {
         first: {
           pay: 40_000,
-          rrsp: contributionRoomLeft(0),
-          tfsa: contributionRoomLeft(25_000),
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(25_000),
         },
         second: {
           pay: 0,
-          rrsp: contributionRoomLeft(0),
-          tfsa: contributionRoomLeft(0),
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(0),
         },
       },
     });

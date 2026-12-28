@@ -27,6 +27,7 @@ export {
   type PerPartner,
   type Person,
   type PersonDraft,
+  type RegisteredAccountDraft,
   type RequiredField,
 } from "@/engine/householdProfile";
 export {
