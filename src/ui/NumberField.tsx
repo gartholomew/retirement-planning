@@ -44,12 +44,16 @@ export function NumberField({
         </FormControl>
       )}
     >
-      <InputLabel htmlFor={id}>{label}</InputLabel>
+      {/* Raised even while the field is blank, since a long label in the box is cut off on a phone. */}
+      <InputLabel htmlFor={id} shrink>
+        {label}
+      </InputLabel>
       <BaseNumberField.Input
         render={(props, state) => (
           <OutlinedInput
             aria-describedby={`${id}-helper-text`}
             label={label}
+            notched
             inputRef={props.ref}
             value={state.inputValue}
             onBlur={props.onBlur}
