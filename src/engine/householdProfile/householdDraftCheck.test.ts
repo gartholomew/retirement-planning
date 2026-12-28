@@ -28,7 +28,7 @@ const missingBirthMonth = {
 };
 
 describe("a blank field", () => {
-  test("counts as 0 if it's a balance, contribution room, contributions or years abroad", () => {
+  test("counts as 0 if it's a balance, stated contribution room, uncounted contributions, a book value or years abroad", () => {
     const { refusals, householdProfile } = checkWith({
       people: {
         first: {
@@ -47,6 +47,15 @@ describe("a blank field", () => {
       rrsp: { statedContributionRoom: 0, uncountedContributions: 0 },
       nonRegistered: { balance: 0, bookValue: 0 },
     });
+  });
+
+  test("leaves the filled fields beside it as they are", () => {
+    const { householdProfile } = checkWith({
+      people: {
+        first: { tfsa: { balance: 50_000, uncountedContributions: null } },
+      },
+    });
+    expect(householdProfile?.people.first.tfsa.balance).toBe(50_000);
   });
 
   test("is missing if the planner needs it before results", () => {
@@ -324,14 +333,20 @@ describe("each person", () => {
   ])(
     "has at most the stated TFSA contribution room the TFSA dollar limits since %s add up to",
     (_, born, totalTfsaDollarLimit) => {
-      const withStatedRoom = (statedContributionRoom: number) =>
+      const refusalsWithStatedContributionRoom = (
+        statedContributionRoom: number,
+      ) =>
         refusalsWith({
           people: {
             first: { born, yearsAbroad: 0, tfsa: { statedContributionRoom } },
           },
         });
-      expect(withStatedRoom(totalTfsaDollarLimit)).toEqual([]);
-      expect(withStatedRoom(totalTfsaDollarLimit + 1)).toEqual([
+      expect(refusalsWithStatedContributionRoom(totalTfsaDollarLimit)).toEqual(
+        [],
+      );
+      expect(
+        refusalsWithStatedContributionRoom(totalTfsaDollarLimit + 1),
+      ).toEqual([
         {
           path: "people.first.tfsa.statedContributionRoom",
           reason: {

@@ -10,6 +10,8 @@ export {
   type HouseholdProfile,
   type Person,
   type PersonDraft,
+  type RegisteredAccount,
+  type RegisteredAccountDraft,
 } from "@/engine/householdProfile/householdProfile";
 export {
   householdDraftCheck,
