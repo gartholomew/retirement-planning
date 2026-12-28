@@ -2,9 +2,15 @@ import Alert from "@mui/material/Alert";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Link from "@mui/material/Link";
+import Stack from "@mui/material/Stack";
+import Typography from "@mui/material/Typography";
 import { totalTfsaDollarLimitsAt } from "@/engine";
 import { calendarYearFormat } from "@/ui/calendarYearFormat";
 import { dollars } from "@/ui/dollarFormat";
+import {
+  rrspContributionRoomWording,
+  tfsaContributionRoomWording,
+} from "@/ui/householdSetup/contributionRoomWording";
 import { DollarField } from "@/ui/householdSetup/DollarField";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
 import {
@@ -17,7 +23,21 @@ import { NumberField } from "@/ui/NumberField";
 
 /** What each person's accounts hold, their RRSP and TFSA contribution room left, and any employer shares. */
 export function SavingsStep(props: StepProps) {
-  return <PersonGroups {...props} Fields={SavingsFields} />;
+  return (
+    <Stack spacing={2}>
+      <Typography>
+        <Link href={craSignInUrl} target="_blank" rel="noreferrer">
+          Sign in to CRA My Account
+        </Link>
+        , then open{" "}
+        <Link href={craSavingsPlansUrl} target="_blank" rel="noreferrer">
+          Savings and pension plans
+        </Link>
+        .
+      </Typography>
+      <PersonGroups {...props} Fields={SavingsFields} />
+    </Stack>
+  );
 }
 
 function SavingsFields(props: PersonFieldsProps) {
@@ -38,18 +58,7 @@ function RrspFields(props: PersonFieldsProps) {
       accountKind="rrsp"
       name="RRSP or RRIF"
       balanceHelp="Count a spousal RRSP under the person who owns it."
-      wording={{
-        statedContributionRoomLabel: "RRSP contribution room",
-        statedContributionRoomHelp: (
-          <>
-            In <CraAccountLink />. Use the contribution room, not the deduction
-            limit.
-          </>
-        ),
-        uncountedContributionsLabel: "Contributed since",
-        uncountedContributionsHelp:
-          "RRSP contributions that weren't on the latest assessed tax return.",
-      }}
+      wording={rrspContributionRoomWording(props.balanceDate)}
     />
   );
 }
@@ -64,17 +73,7 @@ function TfsaFields(props: PersonFieldsProps) {
       {...props}
       accountKind="tfsa"
       name="TFSA"
-      wording={{
-        statedContributionRoomLabel: "TFSA contribution room",
-        statedContributionRoomHelp: (
-          <>
-            On January 1, {balanceDate.year}, in <CraAccountLink />.
-          </>
-        ),
-        uncountedContributionsLabel: "Contributed since",
-        uncountedContributionsHelp:
-          "This year's TFSA contributions, and any from last year that the CRA hasn't counted yet.",
-      }}
+      wording={tfsaContributionRoomWording(balanceDate)}
     >
       {born && (
         <TfsaContributionRoomWarning
@@ -175,13 +174,8 @@ function EmployerSharesFields({
   );
 }
 
-function CraAccountLink() {
-  return (
-    <Link href={craSignInUrl} target="_blank" rel="noreferrer">
-      CRA My Account
-    </Link>
-  );
-}
-
 const craSignInUrl =
   "https://www.canada.ca/en/revenue-agency/services/e-services/cra-login-services.html";
+/** Shows the contribution rooms once signed in. Signed out, it stays on "Loading". */
+const craSavingsPlansUrl =
+  "https://apps1.ams-sga.cra-arc.gc.ca/gol-ged/mima/ngbeta/#/ind/savings/savings-plan-summary";

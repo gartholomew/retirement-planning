@@ -180,6 +180,10 @@ _Avoid_: Deduction limit, available room
 The contributions to a person's RRSP or TFSA that the CRA hasn't subtracted from the stated contribution room yet. Taking them from it gives the contribution room, never below $0.
 _Avoid_: Recent contributions, unused contributions
 
+**RRSP deadline**:
+The last day in a year to contribute to an RRSP for the tax return of the year before: day 60 of the year, or the next Monday if day 60 is on a weekend.
+_Avoid_: Contribution deadline, RRSP season
+
 **Earned income**:
 The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary

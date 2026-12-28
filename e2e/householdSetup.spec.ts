@@ -166,19 +166,19 @@ test.describe("setting up the household", () => {
     const nonRegistered = alex.getByRole("group", { name: "Non-registered" });
 
     await rrsp.getByLabel("Balance").fill("145000");
-    await rrsp.getByLabel("RRSP contribution room").fill("30000");
-    await rrsp.getByLabel("Contributed since").fill("8600");
+    await rrsp.getByLabel("RRSP contribution room for 2026").fill("30000");
+    await rrsp.getByLabel("Contributed after March 2, 2026").fill("8600");
     await expect(
       rrsp.getByText("Contribution room left: $21,400"),
     ).toBeVisible();
 
     await tfsa.getByLabel("Balance").fill("68000");
-    await tfsa.getByLabel("TFSA contribution room").fill("12500");
+    await tfsa.getByLabel("2026 TFSA contribution room").fill("12500");
     await expect(
       tfsa.getByText("Contribution room left: $12,500"),
     ).toBeVisible();
     // Contributing more than the contribution room can happen, so it's accepted.
-    await tfsa.getByLabel("Contributed since").fill("13000");
+    await tfsa.getByLabel("Contributed since January 1, 2026").fill("13000");
     await expect(tfsa.getByText("Contribution room left: $0")).toBeVisible();
 
     await nonRegistered.getByLabel("Value, including cash").fill("42000");
@@ -234,7 +234,7 @@ test.describe("setting up the household", () => {
     const tfsa = page
       .getByRole("group", { name: "Alex" })
       .getByRole("group", { name: "TFSA" });
-    const contributionRoom = tfsa.getByLabel("TFSA contribution room");
+    const contributionRoom = tfsa.getByLabel("2026 TFSA contribution room");
     const warning = tfsa.getByText(
       "At this age, the yearly TFSA dollar limits add up to at most $109,000.",
     );
@@ -245,7 +245,7 @@ test.describe("setting up the household", () => {
     await contributionRoom.fill("150000");
     await expect(warning).toBeVisible();
     // The contributions don't hide a mistyped contribution room.
-    await tfsa.getByLabel("Contributed since").fill("60000");
+    await tfsa.getByLabel("Contributed since January 1, 2026").fill("60000");
     await expect(
       tfsa.getByText("Contribution room left: $90,000"),
     ).toBeVisible();

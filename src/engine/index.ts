@@ -42,7 +42,11 @@ export {
   repeatedIdRefusals,
   type RepeatedIdRefusalReason,
 } from "@/engine/repeatedIdRefusals";
-export { defaultAssumptions, minimumPrepayment } from "@/engine/rules";
+export {
+  defaultAssumptions,
+  minimumPrepayment,
+  rrspDeadlineIn,
+} from "@/engine/rules";
 export {
   deathsOf,
   newScenario,
