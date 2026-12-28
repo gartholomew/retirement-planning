@@ -2,7 +2,7 @@ import Alert from "@mui/material/Alert";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Link from "@mui/material/Link";
-import { totalTfsaDollarLimitsAt } from "@/engine";
+import { maxTotalTfsaDollarLimitsAt } from "@/engine";
 import { calendarYearFormat } from "@/ui/calendarYearFormat";
 import { dollars } from "@/ui/dollarFormat";
 import { DollarField } from "@/ui/householdSetup/DollarField";
@@ -78,8 +78,12 @@ function TfsaFields(props: PersonFieldsProps) {
     >
       {born && (
         <TfsaContributionRoomWarning
+          birthYear={born.year}
           statedContributionRoom={tfsa.statedContributionRoom ?? 0}
-          totalTfsaDollarLimits={totalTfsaDollarLimitsAt(balanceDate, born)}
+          maxTotalTfsaDollarLimits={maxTotalTfsaDollarLimitsAt(
+            balanceDate,
+            born,
+          )}
         />
       )}
     </RegisteredAccountFields>
@@ -87,18 +91,21 @@ function TfsaFields(props: PersonFieldsProps) {
 }
 
 function TfsaContributionRoomWarning({
+  birthYear,
   statedContributionRoom,
-  totalTfsaDollarLimits,
+  maxTotalTfsaDollarLimits,
 }: {
+  birthYear: number;
   statedContributionRoom: number;
-  totalTfsaDollarLimits: number;
+  maxTotalTfsaDollarLimits: number;
 }) {
-  if (statedContributionRoom <= totalTfsaDollarLimits) return null;
+  if (statedContributionRoom <= maxTotalTfsaDollarLimits) return null;
   return (
     <Alert severity="warning">
-      Check the TFSA contribution room. At this age, the yearly TFSA dollar
-      limits add up to at most {dollars.format(totalTfsaDollarLimits)}. Only
-      withdrawals in earlier years can bring contribution room above that.
+      Check the TFSA contribution room. For someone born in {birthYear}, the
+      TFSA dollar limits add up to at most{" "}
+      {dollars.format(maxTotalTfsaDollarLimits)}. Only withdrawals in earlier
+      years can raise contribution room above that.
     </Alert>
   );
 }

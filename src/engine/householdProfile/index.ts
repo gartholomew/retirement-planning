@@ -27,4 +27,4 @@ export {
   type Partner,
   type PerPartner,
 } from "@/engine/householdProfile/partners";
-export { totalTfsaDollarLimitsAt } from "@/engine/householdProfile/totalTfsaDollarLimits";
+export { maxTotalTfsaDollarLimitsAt } from "@/engine/householdProfile/maxTotalTfsaDollarLimits";

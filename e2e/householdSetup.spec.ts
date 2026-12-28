@@ -227,7 +227,7 @@ test.describe("setting up the household", () => {
       ).toBeVisible();
   });
 
-  test('warns about TFSA contribution room above the yearly limits without stopping "Next"', async ({
+  test('"Next" still works after a warning that the TFSA contribution room is more than the TFSA dollar limits add up to', async ({
     page,
   }) => {
     await openSavingsStepIn2026(page);
@@ -236,15 +236,16 @@ test.describe("setting up the household", () => {
       .getByRole("group", { name: "TFSA" });
     const contributionRoom = tfsa.getByLabel("TFSA contribution room");
     const warning = tfsa.getByText(
-      "At this age, the yearly TFSA dollar limits add up to at most $109,000.",
+      "For someone born in 1985, the TFSA dollar limits add up to at most $109,000.",
     );
-    // Every year's TFSA dollar limit from 2009 to 2026, added up.
+    // Alex, born in March 1985, was 18 before 2009, the first year with a TFSA dollar limit. Those to 2026 add up to
+    // $109,000: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
     await contributionRoom.fill("109000");
     await expect(warning).toBeHidden();
     // Withdrawals in earlier years can give this much contribution room.
     await contributionRoom.fill("150000");
     await expect(warning).toBeVisible();
-    // The contributions don't hide a mistyped contribution room.
+    // The warning checks the contribution room the CRA shows, before the contributions are subtracted from it.
     await tfsa.getByLabel("Contributed since").fill("60000");
     await expect(
       tfsa.getByText("Contribution room left: $90,000"),

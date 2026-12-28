@@ -22,7 +22,7 @@ export function RegisteredAccountFields({
   name: string;
   balanceHelp?: string;
   wording: ContributionRoomWording;
-  /** Shown under the fields, such as a warning about one of them. */
+  /** Shown under the contribution room left, such as a warning about a field. */
   children?: ReactNode;
 }) {
   const account = person[accountKind];

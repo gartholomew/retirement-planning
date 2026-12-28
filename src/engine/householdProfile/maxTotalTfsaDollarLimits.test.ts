@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { totalTfsaDollarLimitsAt } from "@/engine/householdProfile";
+import { maxTotalTfsaDollarLimitsAt } from "@/engine/householdProfile";
 
 const balanceDate = { year: 2026, month: 9 };
 
@@ -13,9 +13,9 @@ describe("the TFSA dollar limits a person can have been given", () => {
     ["the year they turned 18", { year: 2000, month: 12 }, 57_000],
   ])(
     "add up from %s to the balance date's year",
-    (_, born, totalTfsaDollarLimits) => {
-      expect(totalTfsaDollarLimitsAt(balanceDate, born)).toBe(
-        totalTfsaDollarLimits,
+    (_, born, maxTotalTfsaDollarLimits) => {
+      expect(maxTotalTfsaDollarLimitsAt(balanceDate, born)).toBe(
+        maxTotalTfsaDollarLimits,
       );
     },
   );
