@@ -1,6 +1,6 @@
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
-import { contributionRoomLeftIn, type PersonDraft } from "@/engine";
+import { contributionRoomLeftIn, type RegisteredAccountDraft } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 import type { ContributionRoomWording } from "@/ui/householdSetup/contributionRoomWording";
 import { DollarField } from "@/ui/householdSetup/DollarField";
@@ -23,11 +23,11 @@ export function RegisteredAccountFields({
   name: string;
   balanceHelp?: string;
   wording: ContributionRoomWording;
-  /** Shown under the fields, such as a warning about one of them. */
+  /** Shown under the contribution room left, such as a warning about a field. */
   children?: ReactNode;
 }) {
   const account = person[accountKind];
-  const changeAccount = (facts: Partial<PersonDraft["rrsp" | "tfsa"]>) => {
+  const changeAccount = (facts: Partial<RegisteredAccountDraft>) => {
     onPersonChange({ [accountKind]: { ...account, ...facts } });
   };
   return (

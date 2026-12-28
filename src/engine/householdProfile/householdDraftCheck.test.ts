@@ -28,7 +28,7 @@ const missingBirthMonth = {
 };
 
 describe("a blank field", () => {
-  test("counts as 0 if it's a balance, contribution room, contributions or years abroad", () => {
+  test("counts as 0 if it's a balance, stated contribution room, uncounted contributions, a book value or years abroad", () => {
     const { refusals, householdProfile } = checkWith({
       people: {
         first: {
@@ -47,6 +47,15 @@ describe("a blank field", () => {
       rrsp: { statedContributionRoom: 0, uncountedContributions: 0 },
       nonRegistered: { balance: 0, bookValue: 0 },
     });
+  });
+
+  test("leaves the filled fields beside it as they are", () => {
+    const { householdProfile } = checkWith({
+      people: {
+        first: { tfsa: { balance: 50_000, uncountedContributions: null } },
+      },
+    });
+    expect(householdProfile?.people.first.tfsa.balance).toBe(50_000);
   });
 
   test("is missing if the planner needs it before results", () => {
@@ -313,8 +322,10 @@ describe("each person", () => {
   });
 
   test("can have more stated TFSA contribution room than the TFSA dollar limits add up to", () => {
-    // For someone 18 by 2009, the TFSA dollar limits to 2026 add up to $109,000. A withdrawal adds to the next year's
-    // contribution room. CRA's table: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+    // For someone 18 by 2009, the TFSA dollar limits to 2026 add up to $109,000. CRA's table:
+    // https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+    // ITA s.207.01(1) "unused TFSA contribution room" (b) B, 2026: a withdrawal is contribution room again the next year.
+    // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
     expect(
       refusalsWith({
         people: {

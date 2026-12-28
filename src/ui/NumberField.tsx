@@ -13,7 +13,8 @@ import { useId, type ReactNode } from "react";
  * MUI's outlined Number Field on Base UI's NumberField, copied in from MUI's docs without its stub for server
  * rendering, which this page never does: https://mui.com/material-ui/react-number-field/#outlined-field
  *
- * A blank field's value is null. It formats for en-CA.
+ * It also differs from the docs by keeping the label raised while the field is blank. A blank field's value is null. It
+ * formats for en-CA.
  */
 export function NumberField({
   label,

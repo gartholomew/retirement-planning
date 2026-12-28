@@ -27,14 +27,19 @@ describe("the contribution room left in a registered account", () => {
     ["stated contribution room", null, 5_000, 0],
   ])(
     "counts blank %s as $0",
-    (_, statedContributionRoom, uncountedContributions, left) => {
+    (
+      _,
+      statedContributionRoom,
+      uncountedContributions,
+      expectedContributionRoomLeft,
+    ) => {
       expect(
         contributionRoomLeftIn({
           balance: null,
           statedContributionRoom,
           uncountedContributions,
         }),
-      ).toBe(left);
+      ).toBe(expectedContributionRoomLeft);
     },
   );
 });

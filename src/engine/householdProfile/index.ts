@@ -10,6 +10,8 @@ export {
   type HouseholdProfile,
   type Person,
   type PersonDraft,
+  type RegisteredAccount,
+  type RegisteredAccountDraft,
 } from "@/engine/householdProfile/householdProfile";
 export {
   householdDraftCheck,
@@ -25,4 +27,4 @@ export {
   type Partner,
   type PerPartner,
 } from "@/engine/householdProfile/partners";
-export { totalTfsaDollarLimitsAt } from "@/engine/householdProfile/totalTfsaDollarLimits";
+export { maxTotalTfsaDollarLimitsAt } from "@/engine/householdProfile/maxTotalTfsaDollarLimits";

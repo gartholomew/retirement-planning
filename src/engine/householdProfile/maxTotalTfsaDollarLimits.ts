@@ -7,13 +7,13 @@ import { defaultRuleBook } from "@/engine/rules";
  * the year they turned 18 if later, to the balance date's year. A whole year lived outside Canada gives none. Their
  * contribution room can be more, because a year's withdrawals add to the next year's contribution room.
  */
-export function totalTfsaDollarLimitsAt(
+export function maxTotalTfsaDollarLimitsAt(
   balanceDate: YearMonth,
   born: YearMonth,
 ) {
-  const firstYear = Math.max(2009, born.year + 18);
-  let totalTfsaDollarLimits = 0;
-  for (let year = firstYear; year <= balanceDate.year; year++)
-    totalTfsaDollarLimits += defaultRuleBook.tfsaDollarLimitIn(year);
-  return totalTfsaDollarLimits;
+  const firstTfsaDollarLimitYear = Math.max(2009, born.year + 18);
+  let maxTotalTfsaDollarLimits = 0;
+  for (let year = firstTfsaDollarLimitYear; year <= balanceDate.year; year++)
+    maxTotalTfsaDollarLimits += defaultRuleBook.tfsaDollarLimitIn(year);
+  return maxTotalTfsaDollarLimits;
 }

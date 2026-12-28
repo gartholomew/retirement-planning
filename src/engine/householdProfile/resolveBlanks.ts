@@ -11,6 +11,8 @@ import type {
   MortgageDraft,
   Person,
   PersonDraft,
+  RegisteredAccount,
+  RegisteredAccountDraft,
 } from "@/engine/householdProfile/householdProfile";
 import { eachPartner } from "@/engine/householdProfile/partners";
 import type { Refusal } from "@/engine/refusal";
@@ -122,7 +124,7 @@ const resolveRegisteredAccountBlanks = ({
   balance,
   statedContributionRoom,
   uncountedContributions,
-}: PersonDraft["rrsp" | "tfsa"]): Person["rrsp" | "tfsa"] => ({
+}: RegisteredAccountDraft): RegisteredAccount => ({
   balance: balance ?? 0,
   statedContributionRoom: statedContributionRoom ?? 0,
   uncountedContributions: uncountedContributions ?? 0,

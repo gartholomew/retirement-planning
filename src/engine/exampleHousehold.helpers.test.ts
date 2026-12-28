@@ -87,9 +87,9 @@ export const noInvestments = {
   },
 } satisfies DeepPartial<HouseholdProfile>;
 
-/** An RRSP or TFSA with this contribution room left at the balance date, all of its contributions counted by the CRA. */
-export const contributionRoomLeft = (amount: number) => ({
-  statedContributionRoom: amount,
+/** An RRSP's or TFSA's contribution room fields, with this amount left and every contribution counted by the CRA. */
+export const contributionRoomFieldsWith = (amountLeft: number) => ({
+  statedContributionRoom: amountLeft,
   uncountedContributions: 0,
 });
 

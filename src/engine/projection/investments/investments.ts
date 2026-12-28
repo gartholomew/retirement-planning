@@ -5,6 +5,7 @@ import {
   type HouseholdProfile,
   type Person,
   type PerPartner,
+  type RegisteredAccount,
 } from "@/engine/householdProfile";
 import type { ContributionRoomByAccount } from "@/engine/projection/contributionRoom";
 import {
@@ -20,8 +21,8 @@ import type { ProjectionYear } from "@/engine/projection/projectionYear";
 
 /** What each person's accounts hold, and the contribution room left in their RRSPs and TFSAs. */
 export type Investments = PerPartner<{
-  rrsp: RegisteredAccountHoldings;
-  tfsa: RegisteredAccountHoldings;
+  rrsp: RegisteredAccountState;
+  tfsa: RegisteredAccountState;
   nonRegistered: Pick<Person["nonRegistered"], "balance">;
 }>;
 
@@ -30,8 +31,8 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
   eachPartner((partner) => {
     const { rrsp, tfsa, nonRegistered } = people[partner];
     return {
-      rrsp: openingHoldings(rrsp),
-      tfsa: openingHoldings(tfsa),
+      rrsp: openingRegisteredAccount(rrsp),
+      tfsa: openingRegisteredAccount(tfsa),
       nonRegistered,
     };
   });
@@ -140,15 +141,15 @@ export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
   investmentsTotal(eachPartner((partner) => endAccounts(people[partner])));
 
 /** What an RRSP or TFSA holds, and the contribution room left in it. */
-interface RegisteredAccountHoldings {
+interface RegisteredAccountState {
   balance: number;
   contributionRoomLeft: number;
 }
 
 /** What an RRSP or TFSA holds at the balance date, and the contribution room left in it then. */
-const openingHoldings = (
-  account: Person["rrsp" | "tfsa"],
-): RegisteredAccountHoldings => ({
+const openingRegisteredAccount = (
+  account: RegisteredAccount,
+): RegisteredAccountState => ({
   balance: account.balance,
   contributionRoomLeft: contributionRoomLeftIn(account),
 });

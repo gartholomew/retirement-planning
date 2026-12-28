@@ -17,7 +17,7 @@ export {
   partners,
   perPartner,
   readEarningsTable,
-  totalTfsaDollarLimitsAt,
+  maxTotalTfsaDollarLimitsAt,
   type FieldPath,
   type FlaggedEarningsTableRow,
   type HouseholdDraft,
@@ -27,6 +27,7 @@ export {
   type PerPartner,
   type Person,
   type PersonDraft,
+  type RegisteredAccountDraft,
   type RequiredField,
 } from "@/engine/householdProfile";
 export {

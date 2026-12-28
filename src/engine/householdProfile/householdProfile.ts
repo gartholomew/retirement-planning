@@ -64,6 +64,18 @@ export type HouseholdDraft = Draft<Omit<HouseholdProfile, "balanceDate">>;
 
 export type PersonDraft = Draft<Person>;
 
+/** An account with contribution room. */
+export interface RegisteredAccount {
+  /** At the balance date. */
+  balance: number;
+  /** The contribution room the CRA shows. */
+  statedContributionRoom: number;
+  /** Contributions the CRA hasn't subtracted from the stated contribution room yet. */
+  uncountedContributions: number;
+}
+
+export type RegisteredAccountDraft = Draft<RegisteredAccount>;
+
 export type MortgageDraft = Draft<Mortgage>;
 
 /**
@@ -81,16 +93,6 @@ export const householdProfileSchema = householdSchemaOf(false).extend({
 });
 
 export const householdDraftSchema = householdSchemaOf(true);
-
-/** An account with contribution room. */
-interface RegisteredAccount {
-  /** At the balance date. */
-  balance: number;
-  /** The contribution room the CRA shows. */
-  statedContributionRoom: number;
-  /** Contributions the CRA hasn't subtracted from the stated contribution room yet. */
-  uncountedContributions: number;
-}
 
 interface NonRegisteredAccount {
   /** Its value at the balance date, cash included. */
