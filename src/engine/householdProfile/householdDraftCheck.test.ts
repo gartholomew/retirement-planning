@@ -28,12 +28,15 @@ const missingBirthMonth = {
 };
 
 describe("a blank field", () => {
-  test("counts as 0 if it's a balance, contribution room or years abroad", () => {
+  test("counts as 0 if it's a balance, contribution room, contributions or years abroad", () => {
     const { refusals, householdProfile } = checkWith({
       people: {
         first: {
           yearsAbroad: null,
-          rrsp: { contributionRoomLeft: null },
+          rrsp: {
+            statedContributionRoom: null,
+            uncountedContributions: null,
+          },
           nonRegistered: { balance: null, bookValue: null },
         },
       },
@@ -41,7 +44,7 @@ describe("a blank field", () => {
     expect(refusals).toEqual([]);
     expect(householdProfile?.people.first).toMatchObject({
       yearsAbroad: 0,
-      rrsp: { contributionRoomLeft: 0 },
+      rrsp: { statedContributionRoom: 0, uncountedContributions: 0 },
       nonRegistered: { balance: 0, bookValue: 0 },
     });
   });
@@ -309,7 +312,7 @@ describe("each person", () => {
     expect(bornIn(1956, true)).toEqual([]);
   });
 
-  test("can have more TFSA contribution room left than the TFSA dollar limits add up to", () => {
+  test("can have more stated TFSA contribution room than the TFSA dollar limits add up to", () => {
     // For someone 18 by 2009, the TFSA dollar limits to 2026 add up to $109,000. A withdrawal adds to the next year's
     // contribution room. CRA's table: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
     expect(
@@ -317,9 +320,21 @@ describe("each person", () => {
         people: {
           first: {
             born: { year: 1985, month: 3 },
-            tfsa: { contributionRoomLeft: 150_000 },
+            tfsa: { statedContributionRoom: 150_000 },
           },
         },
+      }),
+    ).toEqual([]);
+  });
+
+  test("can have contributed more than their contribution room", () => {
+    const overcontributed = {
+      statedContributionRoom: 5_000,
+      uncountedContributions: 7_000,
+    };
+    expect(
+      refusalsWith({
+        people: { first: { rrsp: overcontributed, tfsa: overcontributed } },
       }),
     ).toEqual([]);
   });

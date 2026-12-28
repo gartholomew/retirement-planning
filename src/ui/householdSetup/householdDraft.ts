@@ -18,8 +18,16 @@ export const blankDraft: HouseholdDraft = {
     pay: null,
     cppEarningsTable: "",
     yearsAbroad: 0,
-    rrsp: { balance: null, contributionRoomLeft: null },
-    tfsa: { balance: null, contributionRoomLeft: null },
+    rrsp: {
+      balance: null,
+      statedContributionRoom: null,
+      uncountedContributions: null,
+    },
+    tfsa: {
+      balance: null,
+      statedContributionRoom: null,
+      uncountedContributions: null,
+    },
     nonRegistered: { balance: null, bookValue: null },
     employerShares: null,
   })),

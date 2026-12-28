@@ -103,14 +103,8 @@ function resolvePersonBlanks({
     pay: pay ?? (retired ? 0 : missingField("pay")),
     cppEarningsTable,
     yearsAbroad: yearsAbroad ?? 0,
-    rrsp: {
-      balance: rrsp.balance ?? 0,
-      contributionRoomLeft: rrsp.contributionRoomLeft ?? 0,
-    },
-    tfsa: {
-      balance: tfsa.balance ?? 0,
-      contributionRoomLeft: tfsa.contributionRoomLeft ?? 0,
-    },
+    rrsp: resolveRegisteredAccountBlanks(rrsp),
+    tfsa: resolveRegisteredAccountBlanks(tfsa),
     // A blank book value counts the whole value as gain.
     nonRegistered: {
       balance: nonRegistered.balance ?? 0,
@@ -123,6 +117,16 @@ function resolvePersonBlanks({
     },
   };
 }
+
+const resolveRegisteredAccountBlanks = ({
+  balance,
+  statedContributionRoom,
+  uncountedContributions,
+}: PersonDraft["rrsp" | "tfsa"]): Person["rrsp" | "tfsa"] => ({
+  balance: balance ?? 0,
+  statedContributionRoom: statedContributionRoom ?? 0,
+  uncountedContributions: uncountedContributions ?? 0,
+});
 
 function resolveMortgageBlanks({
   balance,

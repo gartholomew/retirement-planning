@@ -1,13 +1,7 @@
 import type { HouseholdDraftRefusalReason, RequiredField } from "@/engine";
 
-/** Why "Next" won't leave a field's step. */
-export type HouseholdSetupRefusalReason =
-  | HouseholdDraftRefusalReason
-  /** The field's "Work it out" has amounts typed that "Use" hasn't put in the field. */
-  | { kind: "amountsNotUsed" };
-
-/** The planner's words for why it refuses a field in setup. */
-export function refusalText(reason: HouseholdSetupRefusalReason): string {
+/** The planner's words for why it refuses a value in the household profile. */
+export function refusalText(reason: HouseholdDraftRefusalReason): string {
   switch (reason.kind) {
     case "notANumber":
       return "Enter a number";
@@ -41,8 +35,6 @@ export function refusalText(reason: HouseholdSetupRefusalReason): string {
       return "A term is at most 10 years";
     case "firstBorrowedBelowBalance":
       return "Can't be less than the balance owed";
-    case "amountsNotUsed":
-      return 'Finish or close "Work it out"';
     case "missing":
       return missingFieldText(reason.field);
   }

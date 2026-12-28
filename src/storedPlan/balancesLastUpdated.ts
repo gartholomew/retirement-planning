@@ -106,7 +106,7 @@ export function balancesLastUpdatedRefusals(
   ];
 }
 
-/** Whether any of a person's balances, contribution room left or book value differ. */
+/** Whether any of a person's balances, stated contribution room, uncounted contributions or book value differ. */
 function balancesChanged(before: Person, after: Person) {
   const afterBalances = balancesOf(after);
   return balancesOf(before).some((balance, i) => balance !== afterBalances[i]);
@@ -114,9 +114,11 @@ function balancesChanged(before: Person, after: Person) {
 
 const balancesOf = ({ rrsp, tfsa, nonRegistered }: Person) => [
   rrsp.balance,
-  rrsp.contributionRoomLeft,
+  rrsp.statedContributionRoom,
+  rrsp.uncountedContributions,
   tfsa.balance,
-  tfsa.contributionRoomLeft,
+  tfsa.statedContributionRoom,
+  tfsa.uncountedContributions,
   nonRegistered.balance,
   nonRegistered.bookValue,
 ];

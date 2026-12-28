@@ -10,12 +10,9 @@ import {
 import { personLabel, personPath } from "@/ui/householdSetup/householdDraft";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
 import type { StepProps } from "@/ui/householdSetup/topicContents";
-import type { WorkItOutProps } from "@/ui/householdSetup/workItOutAmounts";
 
 /** What one person's fields in a step get to show and change that person. */
-export interface PersonFieldsProps extends WorkItOutProps<
-  FieldPath<PersonDraft>
-> {
+export interface PersonFieldsProps {
   partner: Partner;
   person: PersonDraft;
   balanceDate: YearMonth;
@@ -31,8 +28,6 @@ export function PersonGroups({
   balanceDate,
   onDraftChange,
   refusalAt,
-  workItOutAmountsAt,
-  onWorkItOutAmountsChange,
   Fields,
 }: StepProps & { Fields: ComponentType<PersonFieldsProps> }) {
   return (
@@ -63,12 +58,6 @@ export function PersonGroups({
                 });
               }}
               refusalAt={(field) => refusalAt(personPath(partner, field))}
-              workItOutAmountsAt={(field) =>
-                workItOutAmountsAt(personPath(partner, field))
-              }
-              onWorkItOutAmountsChange={(field, amounts) => {
-                onWorkItOutAmountsChange(personPath(partner, field), amounts);
-              }}
             />
           </OutlinedGroup>
         );

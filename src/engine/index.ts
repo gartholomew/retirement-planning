@@ -10,6 +10,7 @@ export {
   exampleScenario,
 } from "@/engine/exampleHousehold";
 export {
+  contributionRoomLeftIn,
   eachPartner,
   householdDraftCheck,
   householdProfileSchema,

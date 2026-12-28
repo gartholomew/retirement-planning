@@ -172,6 +172,14 @@ _Avoid_: Tax-sheltered account, plan
 The most a person can still contribute to their RRSP or their TFSA. RRSP contribution room and TFSA contribution room are separate, and each can grow on 1 January.
 _Avoid_: Room, contribution limit, allowance
 
+**Stated contribution room**:
+The contribution room the CRA shows for a person's RRSP or TFSA. It can be out of date, because the CRA learns of a contribution only later.
+_Avoid_: Deduction limit, available room
+
+**Uncounted contributions**:
+The contributions to a person's RRSP or TFSA that the CRA hasn't subtracted from the stated contribution room yet. Taking them from it gives the contribution room, never below $0.
+_Avoid_: Recent contributions, unused contributions
+
 **Earned income**:
 The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
