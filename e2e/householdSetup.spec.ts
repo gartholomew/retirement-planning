@@ -5,7 +5,6 @@ import {
   isPhone,
   test,
 } from "@e2e/fixtures";
-import type { Page } from "@playwright/test";
 
 test.describe("setting up the household", () => {
   test("opens the workspace on the stored plan, after a reload too", async ({
@@ -158,7 +157,9 @@ test.describe("setting up the household", () => {
 
   test("starts the projection from the savings entered", async ({ page }) => {
     // The balance date is the clock's month, so the opening year is 2026.
-    await openSavingsStepIn2026(page);
+    await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
+    await enterAgesAndPay(page);
+    await page.getByRole("button", { name: "Skip for now" }).click();
     const next = page.getByRole("button", { name: "Next" });
     const alex = page.getByRole("group", { name: "Alex" });
     const rrsp = alex.getByRole("group", { name: "RRSP or RRIF" });
@@ -166,14 +167,24 @@ test.describe("setting up the household", () => {
     const nonRegistered = alex.getByRole("group", { name: "Non-registered" });
 
     await rrsp.getByLabel("Balance").fill("145000");
-    await rrsp.getByLabel("Contribution room left").fill("21400");
+    await rrsp.getByLabel("RRSP contribution room").fill("30000");
+    await rrsp.getByLabel("Contributed since").fill("8600");
+    await expect(
+      rrsp.getByText("Contribution room left: $21,400"),
+    ).toBeVisible();
 
     await tfsa.getByLabel("Balance").fill("68000");
-    const tfsaRoomLeft = tfsa.getByLabel("Contribution room left");
+    const tfsaContributionRoom = tfsa.getByLabel("TFSA contribution room");
     // More than every year's TFSA dollar limit from 2009 to 2026 added up.
-    await tfsaRoomLeft.fill("109001");
+    await tfsaContributionRoom.fill("109001");
     await expect(tfsa.getByText("At most $109,000")).toBeVisible();
-    await tfsaRoomLeft.fill("12500");
+    await tfsaContributionRoom.fill("12500");
+    await expect(
+      tfsa.getByText("Contribution room left: $12,500"),
+    ).toBeVisible();
+    // Contributing more than the contribution room can happen, so it's accepted.
+    await tfsa.getByLabel("Contributed since").fill("13000");
+    await expect(tfsa.getByText("Contribution room left: $0")).toBeVisible();
 
     await nonRegistered.getByLabel("Value, including cash").fill("42000");
     await expect(
@@ -203,7 +214,7 @@ test.describe("setting up the household", () => {
       .fill("56000");
     await next.click();
     for (const line of [
-      "Alex: RRSP or RRIF $145,000 with $21,400 of contribution room left, TFSA $68,000 with $12,500 of contribution room left, non-registered $42,000 with a book value of $0, employer shares last bought in 2023",
+      "Alex: RRSP or RRIF $145,000 with $21,400 of contribution room left, TFSA $68,000 with $0 of contribution room left, non-registered $42,000 with a book value of $0, employer shares last bought in 2023",
       "Balances updated: September 2026",
     ])
       await expect(page.getByText(line)).toBeVisible();
@@ -220,65 +231,4 @@ test.describe("setting up the household", () => {
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
   });
-
-  test("works out the contribution room left from what the CRA stated", async ({
-    page,
-  }) => {
-    // In 2026, the latest notice of assessment is for 2025.
-    await openSavingsStepIn2026(page);
-    const alex = page.getByRole("group", { name: "Alex" });
-
-    const rrsp = alex.getByRole("group", { name: "RRSP or RRIF" });
-    await rrsp.getByRole("button", { name: "Work it out" }).click();
-    await expect(
-      rrsp.getByText(
-        "The available RRSP contribution room on the 2025 notice of assessment",
-        { exact: true },
-      ),
-    ).toBeVisible();
-    await rrsp.getByLabel("Contribution room stated").fill("30000");
-    const contributedSince = rrsp.getByLabel("Contributed since");
-    await contributedSince.fill("30001");
-    await expect(
-      rrsp.getByText("More than the contribution room stated"),
-    ).toBeVisible();
-    await expect(rrsp.getByRole("button", { name: "Use" })).toBeDisabled();
-    await expectAccessible(page);
-    await contributedSince.fill("8600");
-    // "Next" would leave the step without the amounts typed.
-    await page.getByRole("button", { name: "Next" }).click();
-    await expect(rrsp.getByText('Finish or close "Work it out"')).toBeVisible();
-    await expectAccessible(page);
-    await rrsp.getByRole("button", { name: "Use $21,400" }).click();
-    const rrspContributionRoomLeft = rrsp.getByLabel("Contribution room left");
-    await expect(rrspContributionRoomLeft).toHaveValue("$21,400");
-    await expect(rrspContributionRoomLeft).toBeFocused();
-
-    const tfsa = alex.getByRole("group", { name: "TFSA" });
-    await tfsa.getByRole("button", { name: "Work it out" }).click();
-    const statedContributionRoom = tfsa.getByLabel("Contribution room stated");
-    await statedContributionRoom.fill("20000");
-    // Enter does what "Use" does, not what "Next" does. "Contributed since" is left blank, which counts as $0.
-    await statedContributionRoom.press("Enter");
-    await expect(tfsa.getByLabel("Contribution room left")).toHaveValue(
-      "$20,000",
-    );
-
-    // Closing "Work it out" drops its amounts, so "Next" continues.
-    const workItOut = tfsa.getByRole("button", { name: "Work it out" });
-    await workItOut.click();
-    await statedContributionRoom.fill("5000");
-    await workItOut.click();
-    await page.getByRole("button", { name: "Next" }).click();
-    await expect(
-      page.getByLabel("Household spending per year, while working"),
-    ).toBeVisible();
-  });
 });
-
-// Starts setup in September 2026 for a fictional household, Alex and Sam, up to its "Savings" step.
-async function openSavingsStepIn2026(page: Page) {
-  await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
-  await enterAgesAndPay(page);
-  await page.getByRole("button", { name: "Skip for now" }).click();
-}

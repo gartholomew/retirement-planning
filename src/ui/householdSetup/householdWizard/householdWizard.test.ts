@@ -20,35 +20,19 @@ const spendingBelowZero = {
   reason: { kind: "belowMinimum", minimum: 0 },
 } as const;
 
-const amountsNotUsed = {
-  path: "people.second.rrsp.contributionRoomLeft",
-  reason: { kind: "amountsNotUsed" },
-} as const;
-
 describe("a field's mark", () => {
-  test('shows a missing field only once "Next" has been blocked', () => {
-    const refusalAtName = (wasNextBlocked: boolean) =>
-      householdWizard({ currentStep: 0, wasNextBlocked }, topics, [
+  test("shows a missing field only once missing fields are marked", () => {
+    const refusalAtName = (missingFieldsMarked: boolean) =>
+      householdWizard({ currentStep: 0, missingFieldsMarked }, topics, [
         nameMissing,
       ]).refusalAt("people.first.name");
     expect(refusalAtName(false)).toBeUndefined();
     expect(refusalAtName(true)).toBe("Enter a first name or nickname");
   });
 
-  test('shows that amounts in "Work it out" aren\'t used only once "Next" has been blocked', () => {
-    const refusalAtContributionRoomLeft = (wasNextBlocked: boolean) =>
-      householdWizard({ currentStep: 2, wasNextBlocked }, topics, [
-        amountsNotUsed,
-      ]).refusalAt("people.second.rrsp.contributionRoomLeft");
-    expect(refusalAtContributionRoomLeft(false)).toBeUndefined();
-    expect(refusalAtContributionRoomLeft(true)).toBe(
-      'Finish or close "Work it out"',
-    );
-  });
-
-  test('shows a refused value before "Next" has been blocked', () => {
+  test("shows a refusal other than a missing field before missing fields are marked", () => {
     const wizard = householdWizard(
-      { currentStep: 3, wasNextBlocked: false },
+      { currentStep: 3, missingFieldsMarked: false },
       topics,
       [spendingBelowZero],
     );
@@ -57,42 +41,33 @@ describe("a field's mark", () => {
 });
 
 describe('"Next"', () => {
-  test('stays on a step with amounts in "Work it out" that aren\'t used', () => {
-    const wizard = householdWizard(
-      { currentStep: 2, wasNextBlocked: false },
-      topics,
-      [amountsNotUsed],
-    );
-    expect(wizard.next()).toEqual({ currentStep: 2, wasNextBlocked: true });
-  });
-
   test("continues from a step with no refusals, even when another step has one", () => {
     const wizard = householdWizard(
-      { currentStep: 0, wasNextBlocked: false },
+      { currentStep: 0, missingFieldsMarked: false },
       topics,
       [spendingBelowZero],
     );
     expect(wizard.next()).toEqual({
       currentStep: 1,
-      wasNextBlocked: false,
+      missingFieldsMarked: false,
     });
   });
 
   test("stays on a step with a missing field and marks it", () => {
     const wizard = householdWizard(
-      { currentStep: 0, wasNextBlocked: false },
+      { currentStep: 0, missingFieldsMarked: false },
       topics,
       [nameMissing],
     );
     expect(wizard.next()).toEqual({
       currentStep: 0,
-      wasNextBlocked: true,
+      missingFieldsMarked: true,
     });
   });
 
   test("stays on a step whose only refusal isn't a missing field", () => {
     const wizard = householdWizard(
-      { currentStep: 3, wasNextBlocked: false },
+      { currentStep: 3, missingFieldsMarked: false },
       topics,
       [spendingBelowZero],
     );
@@ -101,13 +76,13 @@ describe('"Next"', () => {
 
   test("leaves the next step's missing fields unmarked", () => {
     const wizard = householdWizard(
-      { currentStep: 0, wasNextBlocked: true },
+      { currentStep: 0, missingFieldsMarked: true },
       topics,
       [],
     );
     expect(wizard.next()).toEqual({
       currentStep: 1,
-      wasNextBlocked: false,
+      missingFieldsMarked: false,
     });
   });
 });
@@ -115,13 +90,13 @@ describe('"Next"', () => {
 describe("going straight to a step", () => {
   test("leaves its missing fields unmarked", () => {
     const wizard = householdWizard(
-      { currentStep: 3, wasNextBlocked: true },
+      { currentStep: 3, missingFieldsMarked: true },
       topics,
       [],
     );
     expect(wizard.goTo(0)).toEqual({
       currentStep: 0,
-      wasNextBlocked: false,
+      missingFieldsMarked: false,
     });
   });
 });
@@ -129,7 +104,7 @@ describe("going straight to a step", () => {
 describe("a step's refusals", () => {
   test("are those of the fields it asks for", () => {
     const wizard = householdWizard(
-      { currentStep: 4, wasNextBlocked: false },
+      { currentStep: 4, missingFieldsMarked: false },
       topics,
       [
         { path: "people.first.born", reason: { kind: "under18" } },
@@ -138,7 +113,7 @@ describe("a step's refusals", () => {
           reason: { kind: "tooManyYearsAbroad", yearsSince18: 20 },
         },
         {
-          path: "people.first.tfsa.contributionRoomLeft",
+          path: "people.first.tfsa.statedContributionRoom",
           reason: {
             kind: "aboveTotalTfsaDollarLimit",
             totalTfsaDollarLimit: 109_000,
@@ -163,7 +138,7 @@ describe("a step's refusals", () => {
 
   test("include a missing field that isn't marked", () => {
     const wizard = householdWizard(
-      { currentStep: 4, wasNextBlocked: false },
+      { currentStep: 4, missingFieldsMarked: false },
       topics,
       [nameMissing],
     );
@@ -175,7 +150,7 @@ describe("a step's refusals", () => {
   test("list the first person's before the second person's", () => {
     // The engine gives every missing field before any other refusal, so the two people's refusals arrive mixed.
     const wizard = householdWizard(
-      { currentStep: 4, wasNextBlocked: false },
+      { currentStep: 4, missingFieldsMarked: false },
       topics,
       [
         nameMissing,
@@ -194,7 +169,7 @@ describe("a step's refusals", () => {
   test("give a field refused twice only its last refusal", () => {
     // 100.5 years abroad is refused as not a whole number, and as more than the years since turning 18.
     const wizard = householdWizard(
-      { currentStep: 4, wasNextBlocked: false },
+      { currentStep: 4, missingFieldsMarked: false },
       topics,
       [
         { path: "people.first.yearsAbroad", reason: { kind: "notWhole" } },

@@ -2,6 +2,7 @@ export {
   readEarningsTable,
   type FlaggedEarningsTableRow,
 } from "@/engine/householdProfile/earningsTable";
+export { contributionRoomLeftIn } from "@/engine/householdProfile/contributionRoomLeft";
 export {
   householdProfileSchema,
   type FieldPath,

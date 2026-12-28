@@ -8,8 +8,6 @@ import Typography from "@mui/material/Typography";
 import { useState } from "react";
 import {
   householdDraftCheck,
-  type FieldPath,
-  type HouseholdDraft,
   type HouseholdProfile,
   type YearMonth,
 } from "@/engine";
@@ -22,11 +20,6 @@ import {
   type HouseholdWizardProgress,
 } from "@/ui/householdSetup/householdWizard";
 import { topicContents } from "@/ui/householdSetup/topicContents";
-import {
-  amountsNotUsedRefusals,
-  type WorkItOutAmounts,
-  type WorkItOutAmountsByPath,
-} from "@/ui/householdSetup/workItOutAmounts";
 
 /**
  * Setting up the household: one topic per step, both people side by side, then "Review". "Next" checks the step and
@@ -39,32 +32,17 @@ export function HouseholdSetup({
 }) {
   const [balanceDate, setBalanceDate] = useState(clockMonth);
   const [draft, setDraft] = useState(blankDraft);
-  const [workItOutAmountsByPath, setWorkItOutAmountsByPath] =
-    useState<WorkItOutAmountsByPath>(() => new Map());
   const [progress, setProgress] = useState<HouseholdWizardProgress>({
     currentStep: 0,
-    wasNextBlocked: false,
+    missingFieldsMarked: false,
   });
   const { refusals } = householdDraftCheck(draft, balanceDate);
-  const wizard = householdWizard(progress, householdSetupTopics, [
-    // The wizard shows a field's last refusal, so a refusal of the field's own value replaces one of these.
-    ...amountsNotUsedRefusals(workItOutAmountsByPath),
-    ...refusals,
-  ]);
+  const wizard = householdWizard(progress, householdSetupTopics, refusals);
   const { currentStep } = progress;
   const topicContent =
     wizard.currentTopic && topicContents[wizard.currentTopic];
   const titles = [...householdSetupTopics, "Review"];
 
-  const changeWorkItOutAmounts = (
-    path: FieldPath<HouseholdDraft>,
-    amounts: WorkItOutAmounts | undefined,
-  ) => {
-    const changedAmountsByPath = new Map(workItOutAmountsByPath);
-    if (amounts) changedAmountsByPath.set(path, amounts);
-    else changedAmountsByPath.delete(path);
-    setWorkItOutAmountsByPath(changedAmountsByPath);
-  };
   const goTo = (step: number) => {
     setProgress(wizard.goTo(step));
   };
@@ -122,8 +100,6 @@ export function HouseholdSetup({
               balanceDate={balanceDate}
               onDraftChange={setDraft}
               refusalAt={wizard.refusalAt}
-              workItOutAmountsAt={(path) => workItOutAmountsByPath.get(path)}
-              onWorkItOutAmountsChange={changeWorkItOutAmounts}
             />
           ) : (
             <ReviewStep

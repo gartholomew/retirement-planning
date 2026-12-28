@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { ReactNode } from "react";
 import { dollarFormat } from "@/ui/dollarFormat";
 import { NumberField } from "@/ui/NumberField";
 
@@ -9,16 +9,13 @@ export function DollarField({
   onChange,
   refusal,
   helperText,
-  inputRef,
 }: {
   label: string;
   /** null while blank. */
   value: number | null;
   onChange: (value: number | null) => void;
-  refusal?: string | undefined;
+  refusal: string | undefined;
   helperText?: ReactNode;
-  /** Focusing it focuses the field. */
-  inputRef?: Ref<HTMLInputElement>;
 }) {
   return (
     <NumberField
@@ -30,7 +27,6 @@ export function DollarField({
       step={1_000}
       error={refusal !== undefined}
       helperText={refusal ?? helperText}
-      inputRef={inputRef}
     />
   );
 }

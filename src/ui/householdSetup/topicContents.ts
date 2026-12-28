@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import {
+  contributionRoomLeftIn,
   partners,
   readEarningsTable,
   type FieldPath,
@@ -13,10 +14,9 @@ import { CppAndOasStep } from "@/ui/householdSetup/CppAndOasStep";
 import { SavingsStep } from "@/ui/householdSetup/SavingsStep";
 import { SpendingStep } from "@/ui/householdSetup/SpendingStep";
 import type { HouseholdSetupTopic } from "@/ui/householdSetup/householdWizard";
-import type { WorkItOutProps } from "@/ui/householdSetup/workItOutAmounts";
 
 /** What a step's form gets to show and change the draft. */
-export interface StepProps extends WorkItOutProps<FieldPath<HouseholdDraft>> {
+export interface StepProps {
   draft: HouseholdDraft;
   balanceDate: YearMonth;
   onDraftChange: (draft: HouseholdDraft) => void;
@@ -70,8 +70,8 @@ export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
   Savings: {
     Form: SavingsStep,
     personFacts: ({ rrsp, tfsa, nonRegistered, employerShares }) => [
-      `RRSP or RRIF ${dollarsOrZero(rrsp.balance)} with ${dollarsOrZero(rrsp.contributionRoomLeft)} of contribution room left`,
-      `TFSA ${dollarsOrZero(tfsa.balance)} with ${dollarsOrZero(tfsa.contributionRoomLeft)} of contribution room left`,
+      `RRSP or RRIF ${dollarsOrZero(rrsp.balance)} with ${dollars.format(contributionRoomLeftIn(rrsp))} of contribution room left`,
+      `TFSA ${dollarsOrZero(tfsa.balance)} with ${dollars.format(contributionRoomLeftIn(tfsa))} of contribution room left`,
       `non-registered ${dollarsOrZero(nonRegistered.balance)} with a book value of ${dollarsOrZero(nonRegistered.bookValue)}`,
       ...(employerShares && employerShares.purchaseYear !== null
         ? [
