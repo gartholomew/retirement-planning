@@ -162,10 +162,7 @@ function EmployerSharesFields({
           // The planner, not the field, refuses a typed year outside this range.
           allowOutOfRange
           error={purchaseYearRefusal !== undefined}
-          helperText={
-            purchaseYearRefusal ??
-            "Used to check whether a sale qualifies for the lifetime capital gains exemption."
-          }
+          helperText={purchaseYearRefusal}
         />
       )}
     </>
