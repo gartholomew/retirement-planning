@@ -41,7 +41,7 @@ function AgesAndPayFields({
         onChange={(born) => {
           onPersonChange({ born });
         }}
-        refusal={refusalAt("born")}
+        refusalText={refusalAt("born")}
       />
       <FormControl error={refusalAt("retired") !== undefined}>
         <RadioGroup
@@ -75,11 +75,11 @@ function AgesAndPayFields({
         onChange={(pay) => {
           onPersonChange({ pay });
         }}
-        refusal={refusalAt("pay")}
+        refusalText={refusalAt("pay")}
         helperText={
           person.retired
             ? "Leave blank if not working. Each scenario sets how many more years it lasts."
-            : "Like you'd see on a T4. It's assumed to grow with average wages until retirement."
+            : "Like you'd see on a T4. Assumed to grow with average wages until retirement."
         }
       />
     </>
