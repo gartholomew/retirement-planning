@@ -1,4 +1,4 @@
-import type { YearMonth } from "@/engine/dates";
+import { ageReachedIn, type YearMonth } from "@/engine/dates";
 import type { RuleBook } from "@/engine/rules";
 import { bcTaxLines, type BcTaxLines } from "@/engine/tax/bcTaxLines";
 import {
@@ -14,7 +14,7 @@ import {
 /** A person's income and the federal and BC tax on it, by line of their return, for any year from 2026. */
 export function personTaxLines(
   born: YearMonth,
-  { pay, interest, capitalGains }: PersonIncome,
+  { pay, interest, capitalGains, rrifPayments }: PersonIncome,
   year: number,
   ruleBook: RuleBook,
 ): PersonTaxLines {
@@ -29,11 +29,19 @@ export function personTaxLines(
   // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: takes off no OAS recovery tax; take it
   // off to reach net income.
   const netIncome =
-    pay + interest + taxableCapitalGains - additionalCppDeduction;
+    pay +
+    interest +
+    taxableCapitalGains +
+    rrifPayments -
+    additionalCppDeduction;
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: takes off no lifetime capital gains
   // exemption; take it off to reach taxable income.
   const taxableIncome = netIncome;
   const income = { netIncome, taxableIncome };
+  const ageAndRrifPayments = {
+    ageAtYearEnd: ageReachedIn(born, year),
+    rrifPayments,
+  };
   return {
     taxableCapitalGains,
     payrollDeductions,
@@ -41,15 +49,19 @@ export function personTaxLines(
     ...income,
     federal: federalTaxLines(
       income,
-      { pay, ...payrollDeductions },
+      { pay, ...payrollDeductions, ...ageAndRrifPayments },
       federalTaxFigures,
     ),
-    bc: bcTaxLines(income, payrollDeductions, ruleBook.bcTaxFiguresIn(year)),
+    bc: bcTaxLines(
+      income,
+      { ...payrollDeductions, ...ageAndRrifPayments },
+      ruleBook.bcTaxFiguresIn(year),
+    ),
   };
 }
 
 /** A person's income for a year, in that year's dollars. */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: holds no RRIF payments or OAS; add them.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: holds no OAS; add it.
 interface PersonIncome {
   /** Line 10100. */
   pay: number;
@@ -57,6 +69,8 @@ interface PersonIncome {
   interest: number;
   /** The whole of the year's gains, less its losses, and never below 0. Half is taxed. */
   capitalGains: number;
+  /** Line 11500 from the year the person turns 65, and line 13000 before it. */
+  rrifPayments: number;
 }
 
 // The 2025 return for BC, Steps 2 to 5: https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5010-r/5010-r-25e.pdf

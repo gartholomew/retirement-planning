@@ -1,21 +1,18 @@
 import { bcIndexationFactors } from "@/engine/rules/indexationFactors";
 import { indexedTaxAmountIn } from "@/engine/rules/tax/indexedTaxAmount";
+import type { SeniorsCreditFigures } from "@/engine/rules/tax/seniorsCreditFigures";
+import type { ShrinkingCreditFigures } from "@/engine/rules/tax/shrinkingCreditFigures";
 import type { TaxBracket } from "@/engine/rules/tax/taxBracket";
 import type { BaseAmount, Inflation } from "@/engine/rules/yearlyFigures";
 
 /** The figures BC tax is worked out from. */
-export interface BcTaxFigures {
+export interface BcTaxFigures extends SeniorsCreditFigures {
   /** From the lowest. */
   taxBrackets: TaxBracket[];
   /** What each dollar of a credit's amount takes off the tax. */
   creditRate: number;
   basicPersonalAmount: number;
-  /** The maximum up to a net income, then less by a share of each dollar above it. */
-  taxReductionCredit: {
-    maximum: number;
-    fullUpToNetIncome: number;
-    reductionRate: number;
-  };
+  taxReductionCredit: ShrinkingCreditFigures;
 }
 
 // Every section here is of the BC Income Tax Act: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01
@@ -58,6 +55,14 @@ export function bcTaxFiguresIn(
     creditRate: lowestRate,
     // s.4.3(1.1), 2026. s.4.52(4.4) indexes the $9,713 from 2013.
     basicPersonalAmount: indexedAmount({ amount: 9_713, year: 2012 }),
+    // s.4.31, 2026. s.4.52(3) and (4) index its two amounts from 2001.
+    ageAmount: {
+      maximum: indexedAmount({ amount: 3_531, year: 2000 }),
+      fullUpToNetIncome: indexedAmount({ amount: 26_284, year: 2000 }),
+      reductionRate: 0.15,
+    },
+    // s.4.32, 2026. s.4.52(1) doesn't name it, so it's never indexed.
+    maximumPensionIncomeAmount: 1_000,
     // s.4.301, 2026.
     taxReductionCredit: {
       // An exception made by law: s.4.52(4.24) leaves the $690 out of 2026's indexing.

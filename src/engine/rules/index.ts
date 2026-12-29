@@ -16,5 +16,7 @@ export {
 export type {
   BcTaxFigures,
   FederalTaxFigures,
+  SeniorsCreditFigures,
+  ShrinkingCreditFigures,
   TaxBracket,
 } from "@/engine/rules/tax";

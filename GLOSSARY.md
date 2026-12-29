@@ -454,6 +454,22 @@ _Avoid_: Tax refund
 The credit amount everyone gets, which leaves about that much of their income untaxed. The federal one falls from a maximum to a minimum as net income passes through the fourth tax bracket.
 _Avoid_: Personal exemption, tax-free amount
 
+**Age amount**:
+A credit amount, federal and BC, for a person who is 65 or older by the end of the year. It shrinks to nothing as net income rises.
+_Avoid_: Seniors' amount, age credit
+
+**Pension income amount**:
+A credit amount, federal and BC, for a person who is 65 or older by the end of the year and has a RRIF: the year's RRIF payments, up to a maximum that never grows. CPP and OAS don't count for it.
+_Avoid_: Pension credit, pension amount
+
+**RRIF payments**:
+Everything a person takes out of their RRIF in a year: the RRIF minimum and any more they withdraw.
+_Avoid_: RRIF income
+
+**Seniors' credit amounts**:
+The age amount and the pension income amount, which a person can get from the year they turn 65.
+_Avoid_: Senior credits
+
 **Canada employment amount**:
 A federal credit amount for a person with pay: the pay itself, up to a yearly maximum.
 _Avoid_: Employment credit, work expenses
