@@ -1,7 +1,10 @@
+import Alert from "@mui/material/Alert";
 import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import Link from "@mui/material/Link";
+import { maxTotalTfsaDollarLimitsAt } from "@/engine";
 import { calendarYearFormat } from "@/ui/calendarYearFormat";
+import { dollars } from "@/ui/dollarFormat";
 import { DollarField } from "@/ui/householdSetup/DollarField";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
 import {
@@ -52,6 +55,10 @@ function RrspFields(props: PersonFieldsProps) {
 }
 
 function TfsaFields(props: PersonFieldsProps) {
+  const {
+    person: { born, tfsa },
+    balanceDate,
+  } = props;
   return (
     <RegisteredAccountFields
       {...props}
@@ -61,14 +68,45 @@ function TfsaFields(props: PersonFieldsProps) {
         statedContributionRoomLabel: "TFSA contribution room",
         statedContributionRoomHelp: (
           <>
-            On January 1, {props.balanceDate.year}, in <CraAccountLink />.
+            On January 1, {balanceDate.year}, in <CraAccountLink />.
           </>
         ),
         uncountedContributionsLabel: "Contributed since",
         uncountedContributionsHelp:
           "This year's TFSA contributions, and any from last year that the CRA hasn't counted yet.",
       }}
-    />
+    >
+      {born && (
+        <TfsaContributionRoomWarning
+          birthYear={born.year}
+          statedContributionRoom={tfsa.statedContributionRoom ?? 0}
+          maxTotalTfsaDollarLimits={maxTotalTfsaDollarLimitsAt(
+            balanceDate,
+            born,
+          )}
+        />
+      )}
+    </RegisteredAccountFields>
+  );
+}
+
+function TfsaContributionRoomWarning({
+  birthYear,
+  statedContributionRoom,
+  maxTotalTfsaDollarLimits,
+}: {
+  birthYear: number;
+  statedContributionRoom: number;
+  maxTotalTfsaDollarLimits: number;
+}) {
+  if (statedContributionRoom <= maxTotalTfsaDollarLimits) return null;
+  return (
+    <Alert severity="warning">
+      Check the TFSA contribution room. For someone born in {birthYear}, the
+      TFSA dollar limits add up to at most{" "}
+      {dollars.format(maxTotalTfsaDollarLimits)}. Only withdrawals in earlier
+      years can raise contribution room above that.
+    </Alert>
   );
 }
 

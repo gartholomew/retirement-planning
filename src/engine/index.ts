@@ -17,6 +17,7 @@ export {
   partners,
   perPartner,
   readEarningsTable,
+  maxTotalTfsaDollarLimitsAt,
   type FieldPath,
   type FlaggedEarningsTableRow,
   type HouseholdDraft,

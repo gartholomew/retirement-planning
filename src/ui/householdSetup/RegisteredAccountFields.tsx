@@ -12,6 +12,7 @@ export function RegisteredAccountFields({
   name,
   balanceHelp,
   wording,
+  children,
   person,
   onPersonChange,
   refusalTextAt,
@@ -21,6 +22,8 @@ export function RegisteredAccountFields({
   name: string;
   balanceHelp?: string;
   wording: ContributionRoomWording;
+  /** Shown under the contribution room left, such as a warning about a field. */
+  children?: ReactNode;
 }) {
   const account = person[accountKind];
   const changeAccount = (facts: Partial<RegisteredAccountDraft>) => {
@@ -59,6 +62,7 @@ export function RegisteredAccountFields({
         Contribution room left:{" "}
         {dollars.format(contributionRoomLeftIn(account))}
       </Typography>
+      {children}
     </OutlinedGroup>
   );
 }

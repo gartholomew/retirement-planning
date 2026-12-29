@@ -5,6 +5,7 @@ import {
   isPhone,
   test,
 } from "@e2e/fixtures";
+import type { Page } from "@playwright/test";
 
 test.describe("setting up the household", () => {
   test("opens the workspace on the stored plan, after a reload too", async ({
@@ -157,9 +158,7 @@ test.describe("setting up the household", () => {
 
   test("starts the projection from the savings entered", async ({ page }) => {
     // The balance date is the clock's month, so the opening year is 2026.
-    await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
-    await enterAgesAndPay(page);
-    await page.getByRole("button", { name: "Skip for now" }).click();
+    await openSavingsStepIn2026(page);
     const next = page.getByRole("button", { name: "Next" });
     const alex = page.getByRole("group", { name: "Alex" });
     const rrsp = alex.getByRole("group", { name: "RRSP or RRIF" });
@@ -174,11 +173,7 @@ test.describe("setting up the household", () => {
     ).toBeVisible();
 
     await tfsa.getByLabel("Balance").fill("68000");
-    const tfsaContributionRoom = tfsa.getByLabel("TFSA contribution room");
-    // More than every year's TFSA dollar limit from 2009 to 2026 added up.
-    await tfsaContributionRoom.fill("109001");
-    await expect(tfsa.getByText("At most $109,000")).toBeVisible();
-    await tfsaContributionRoom.fill("12500");
+    await tfsa.getByLabel("TFSA contribution room").fill("12500");
     await expect(
       tfsa.getByText("Contribution room left: $12,500"),
     ).toBeVisible();
@@ -231,4 +226,43 @@ test.describe("setting up the household", () => {
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
   });
+
+  test('"Next" still works after a warning that the TFSA contribution room is more than the TFSA dollar limits add up to', async ({
+    page,
+  }) => {
+    await openSavingsStepIn2026(page);
+    const tfsa = page
+      .getByRole("group", { name: "Alex" })
+      .getByRole("group", { name: "TFSA" });
+    const contributionRoom = tfsa.getByLabel("TFSA contribution room");
+    const warning = tfsa.getByText(
+      "For someone born in 1985, the TFSA dollar limits add up to at most $109,000.",
+    );
+    // Alex, born in March 1985, was 18 before 2009, the first year with a TFSA dollar limit. Those to 2026 add up to
+    // $109,000: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+    await contributionRoom.fill("109000");
+    await expect(warning).toBeHidden();
+    // Withdrawals in earlier years can give this much contribution room.
+    await contributionRoom.fill("150000");
+    await expect(warning).toBeVisible();
+    // The warning checks the contribution room the CRA shows, before the contributions are subtracted from it.
+    await tfsa.getByLabel("Contributed since").fill("60000");
+    await expect(
+      tfsa.getByText("Contribution room left: $90,000"),
+    ).toBeVisible();
+    await expect(warning).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(
+      page.getByLabel("Household spending per year, while working"),
+    ).toBeVisible();
+  });
 });
+
+// Starts setup in September 2026 for a fictional household, Alex and Sam, up to its "Savings" step.
+async function openSavingsStepIn2026(page: Page) {
+  await page.clock.install({ time: new Date("2026-09-15T12:00:00-07:00") });
+  await enterAgesAndPay(page);
+  await page.getByRole("button", { name: "Skip for now" }).click();
+}

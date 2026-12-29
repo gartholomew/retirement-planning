@@ -233,7 +233,6 @@ describe("a value the household draft schema refuses", () => {
           first: {
             pay: -1,
             born: { year: 2008, month: 10 },
-            tfsa: { statedContributionRoom: 0 },
           },
         },
       }),
@@ -255,7 +254,6 @@ describe("each person", () => {
           first: {
             born: { year: 2008, month },
             yearsAbroad: 0,
-            tfsa: { statedContributionRoom: 0 },
           },
         },
       });
@@ -323,40 +321,22 @@ describe("each person", () => {
     expect(bornIn(1956, true)).toEqual([]);
   });
 
-  // ITA s.207.01(1) "unused TFSA contribution room" (a) and (b) C, 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
-  // Each figure adds up the TFSA dollar limits in CRA's table: https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
-  test.each([
-    // Turned 18 in 2003, before the first TFSA dollar limit, 2009's.
-    ["2009", { year: 1985, month: 3 }, 109_000],
-    // Turned 18 in the last month of 2018, which still gives them all of 2018's TFSA dollar limit.
-    ["the year they turned 18", { year: 2000, month: 12 }, 57_000],
-  ])(
-    "has at most the stated TFSA contribution room the TFSA dollar limits since %s add up to",
-    (_, born, totalTfsaDollarLimit) => {
-      const refusalsWithStatedContributionRoom = (
-        statedContributionRoom: number,
-      ) =>
-        refusalsWith({
-          people: {
-            first: { born, yearsAbroad: 0, tfsa: { statedContributionRoom } },
-          },
-        });
-      expect(refusalsWithStatedContributionRoom(totalTfsaDollarLimit)).toEqual(
-        [],
-      );
-      expect(
-        refusalsWithStatedContributionRoom(totalTfsaDollarLimit + 1),
-      ).toEqual([
-        {
-          path: "people.first.tfsa.statedContributionRoom",
-          reason: {
-            kind: "aboveTotalTfsaDollarLimit",
-            totalTfsaDollarLimit,
+  test("can have more stated TFSA contribution room than the TFSA dollar limits add up to", () => {
+    // For someone 18 by 2009, the TFSA dollar limits to 2026 add up to $109,000. CRA's table:
+    // https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
+    // ITA s.207.01(1) "unused TFSA contribution room" (b) B, 2026: a withdrawal is contribution room again the next year.
+    // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
+    expect(
+      refusalsWith({
+        people: {
+          first: {
+            born: { year: 1985, month: 3 },
+            tfsa: { statedContributionRoom: 150_000 },
           },
         },
-      ]);
-    },
-  );
+      }),
+    ).toEqual([]);
+  });
 
   test("can have contributed more than their contribution room", () => {
     const overcontributed = {

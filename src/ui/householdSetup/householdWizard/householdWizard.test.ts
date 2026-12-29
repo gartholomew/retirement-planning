@@ -113,11 +113,8 @@ describe("a step's refusals", () => {
           reason: { kind: "tooManyYearsAbroad", yearsSince18: 20 },
         },
         {
-          path: "people.first.tfsa.statedContributionRoom",
-          reason: {
-            kind: "aboveTotalTfsaDollarLimit",
-            totalTfsaDollarLimit: 109_000,
-          },
+          path: "people.first.employerShares.purchaseYear",
+          reason: { kind: "purchasedAfterBalanceDate" },
         },
         spendingBelowZero,
       ],
@@ -129,7 +126,7 @@ describe("a step's refusals", () => {
       { partner: "second", text: "At most 20" },
     ]);
     expect(wizard.refusalsIn("Savings")).toEqual([
-      { partner: "first", text: "At most $109,000" },
+      { partner: "first", text: "Can't be in the future" },
     ]);
     expect(wizard.refusalsIn("Spending")).toEqual([
       { partner: null, text: "At least 0" },
