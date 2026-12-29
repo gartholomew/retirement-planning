@@ -148,16 +148,24 @@ _Avoid_: Retirement phase, decumulation
 A span of part-time paid work that starts at a person's retirement date and lasts a set number of years.
 _Avoid_: Semi-retirement, bridge job, part-time retirement
 
+**Cash income**:
+What a person receives in a year from outside their accounts, before tax: pay, CPP, OAS and any equity payout.
+_Avoid_: Cash flow, net income
+
+**Costs**:
+What the household pays for in a year: spending, mortgage payments, prepayments and one-time costs. Tax and payroll deductions are separate.
+_Avoid_: Expenses, outgoings
+
 **Net cash**:
-A year's income minus its spending. Above $0 it is a surplus, and below $0 a shortfall.
+A year's cash income and RRIF minimums, minus its costs, tax and payroll deductions. The tax already counts the year's RRSP contributions and withdrawals. Above $0 it is a surplus, and below $0 a shortfall.
 _Avoid_: Cash flow, net income, balance
 
 **Surplus**:
-The part of a year's income left after spending.
+The part of a year's cash income and RRIF minimums left after its costs, tax and payroll deductions. All of it goes into the accounts.
 _Avoid_: Savings, excess
 
 **Shortfall**:
-The part of a year's spending that its income doesn't cover.
+The part of a year's costs, tax and payroll deductions that its cash income and RRIF minimums don't cover. It is withdrawn from the accounts.
 _Avoid_: Deficit, gap
 
 **Shortfall left**:

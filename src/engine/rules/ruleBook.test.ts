@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { lastPublishedTaxYear, ruleBook, type RuleBook } from "@/engine/rules";
 
 describe("the last published tax year", () => {
@@ -24,4 +24,21 @@ describe("the last published tax year", () => {
       figuresIn(lastPublishedTaxYear + 1, noGrowth),
     );
   });
+});
+
+describe("a year's tax figures", () => {
+  test.each(["federalTaxFiguresIn", "bcTaxFiguresIn"] as const)(
+    "are worked out from the assumed inflation only the first time %s is asked for them",
+    (taxFiguresIn) => {
+      const inflation = vi.fn(() => 0.02);
+      const rules = ruleBook({ inflation, wageGrowth: () => 0 });
+      // After the last published indexation factor, federal or BC, so the figures grow by assumed inflation.
+      const year = 2040;
+      const taxFigures = rules[taxFiguresIn](year);
+      expect(inflation).toHaveBeenCalled();
+      inflation.mockClear();
+      expect(rules[taxFiguresIn](year)).toEqual(taxFigures);
+      expect(inflation).not.toHaveBeenCalled();
+    },
+  );
 });

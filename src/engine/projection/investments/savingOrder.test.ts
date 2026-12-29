@@ -83,7 +83,7 @@ describe("the saving order", () => {
     expect(y2026?.people.partnerB.tfsa.contributions).toBe(35_000);
   });
 
-  test("puts the rest of the surplus in non-registered once all RRSP and TFSA contribution room is full, split by each person's income", () => {
+  test("puts the rest of the surplus in non-registered once all RRSP and TFSA contribution room is full, split by each person's cash income and RRIF minimum", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
         partnerA: {
@@ -111,7 +111,7 @@ describe("the saving order", () => {
     });
   });
 
-  test("contributes $0 in a year with no surplus, no contribution room and no income", () => {
+  test("contributes $0 in a year with no surplus, no contribution room, no cash income and no RRIF minimum", () => {
     const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
       spendingWhileWorking: 0,

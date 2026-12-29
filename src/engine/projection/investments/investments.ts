@@ -37,56 +37,42 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
     };
   });
 
-/** Each person's RRIF minimum in a projection year. $0 until the year after the RRIF conversion. */
-export const rrifMinimumsOf = (
-  investments: Investments,
-  projectionYear: ProjectionYear,
-) =>
-  eachPartner((partnerKey) =>
-    projectionYear.rrifMinimum(
-      partnerKey,
-      investments[partnerKey].rrsp.balance,
-    ),
-  );
-
 /**
- * A year's RRIF minimums and net cash moved through the investments: each person's year for each account, how much of
- * the shortfall the investments can't pay, and what they hold at the year's end.
+ * A year's cash income and costs moved through the investments: each person's RRIF minimum, their year for each
+ * account, how much of the shortfall the investments can't pay, and what the investments hold at the year's end.
  */
 export function investmentsYear(
   investments: Investments,
-  {
-    earnedIncome,
-    income,
-    rrifMinimum,
-    netCash,
-  }: {
-    earnedIncome: PerPartner<number>;
-    /** Each person's earned income and RRIF minimum. */
-    income: PerPartner<number>;
-    rrifMinimum: PerPartner<number>;
-    netCash: number;
-  },
-  { halfYearGrowth, contributionRoomAdded, hasRrif }: ProjectionYear,
+  { cashIncome, costs }: { cashIncome: PerPartner<CashIncome>; costs: Costs },
+  projectionYear: ProjectionYear,
 ): {
+  rrifMinimum: PerPartner<number>;
   accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
   endInvestments: Investments;
 } {
+  const { halfYearGrowth, contributionRoomAdded, hasRrif } = projectionYear;
+  const rrifMinimum = rrifMinimumsOf(investments, projectionYear);
+  const cashIncomeAndRrifMinimum = eachPartner(
+    (partnerKey) =>
+      total(Object.values(cashIncome[partnerKey])) + rrifMinimum[partnerKey],
+  );
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: leaves tax and payroll deductions out
+  // of the net cash; subtract them.
+  const netCash =
+    cashIncomeAndRrifMinimum.partnerA +
+    cashIncomeAndRrifMinimum.partnerB -
+    total(Object.values(costs));
   const surplus = Math.max(netCash, 0);
   const shortfall = Math.max(-netCash, 0);
-  const contributionRoom = eachPartner((partnerKey) => ({
-    rrsp:
-      investments[partnerKey].rrsp.contributionRoomLeft +
-      contributionRoomAdded[partnerKey].rrsp,
-    tfsa:
-      investments[partnerKey].tfsa.contributionRoomLeft +
-      contributionRoomAdded[partnerKey].tfsa,
-  }));
+  const contributionRoom = contributionRoomOf(
+    investments,
+    contributionRoomAdded,
+  );
   const contributions = contributionsFor({
     surplus,
-    earnedIncome,
-    income,
+    earnedIncome: eachPartner((partnerKey) => cashIncome[partnerKey].pay),
+    cashIncomeAndRrifMinimum,
     usableContributionRoom: usableContributionRoomOf(contributionRoom, hasRrif),
   });
   const { shortfallWithdrawals, shortfallLeft } = shortfallDrawdown(
@@ -119,6 +105,7 @@ export function investmentsYear(
     };
   });
   return {
+    rrifMinimum,
     accountYears,
     shortfallLeft,
     endInvestments: eachPartner((partnerKey) =>
@@ -144,6 +131,12 @@ export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
   investmentsTotal(
     eachPartner((partnerKey) => endAccounts(people[partnerKey])),
   );
+
+/** A person's cash income in a year, by kind. */
+type CashIncome = Record<"pay", number>;
+
+/** The household's costs in a year, by kind. */
+type Costs = Record<"spending", number>;
 
 /** What an RRSP or TFSA holds, and the contribution room left in it. */
 interface RegisteredAccountState {
@@ -174,6 +167,32 @@ const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
   },
   nonRegistered: { balance: nonRegistered.end },
 });
+
+/** Each person's RRIF minimum in a projection year. $0 until the year after the RRIF conversion. */
+const rrifMinimumsOf = (
+  investments: Investments,
+  projectionYear: ProjectionYear,
+) =>
+  eachPartner((partnerKey) =>
+    projectionYear.rrifMinimum(
+      partnerKey,
+      investments[partnerKey].rrsp.balance,
+    ),
+  );
+
+/** Each person's contribution room before the year's contributions, with what the year adds to it. */
+const contributionRoomOf = (
+  investments: Investments,
+  contributionRoomAdded: PerPartner<ContributionRoomByAccount>,
+): PerPartner<ContributionRoomByAccount> =>
+  eachPartner((partnerKey) => ({
+    rrsp:
+      investments[partnerKey].rrsp.contributionRoomLeft +
+      contributionRoomAdded[partnerKey].rrsp,
+    tfsa:
+      investments[partnerKey].tfsa.contributionRoomLeft +
+      contributionRoomAdded[partnerKey].tfsa,
+  }));
 
 /**
  * The contribution room each person can use. A RRIF takes no contributions, so a person with a RRIF can't use their RRSP
