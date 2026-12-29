@@ -31,7 +31,7 @@ describe("the RRSP contribution room's wording", () => {
       expect(rrspContributionRoomWording(balanceDate)).toMatchObject({
         statedContributionRoomLabel: "RRSP contribution room",
         uncountedContributionsLabel:
-          "Contributed since the latest assessed tax return",
+          "Contributions not on the latest assessed tax return",
       });
     },
   );
@@ -45,7 +45,7 @@ describe("the TFSA contribution room's wording", () => {
     "asks in %s for contributions since January 1 of the same year",
     (_, balanceDate) => {
       expect(tfsaContributionRoomWording(balanceDate)).toEqual({
-        statedContributionRoomLabel: "2026 TFSA contribution room",
+        statedContributionRoomLabel: "TFSA contribution room for 2026",
         uncountedContributionsLabel: "Contributed since January 1, 2026",
       });
     },
@@ -58,7 +58,7 @@ describe("the TFSA contribution room's wording", () => {
     "asks in %s for contributions since January 1 of the year before",
     (_, balanceDate) => {
       expect(tfsaContributionRoomWording(balanceDate)).toEqual({
-        statedContributionRoomLabel: "2027 TFSA contribution room",
+        statedContributionRoomLabel: "TFSA contribution room for 2027",
         uncountedContributionsLabel: "Contributed since January 1, 2026",
       });
     },

@@ -173,7 +173,7 @@ test.describe("setting up the household", () => {
     ).toBeVisible();
 
     await tfsa.getByLabel("Balance").fill("68000");
-    await tfsa.getByLabel("2026 TFSA contribution room").fill("12500");
+    await tfsa.getByLabel("TFSA contribution room for 2026").fill("12500");
     await expect(
       tfsa.getByText("Contribution room left: $12,500"),
     ).toBeVisible();
@@ -234,7 +234,7 @@ test.describe("setting up the household", () => {
     const tfsa = page
       .getByRole("group", { name: "Alex" })
       .getByRole("group", { name: "TFSA" });
-    const contributionRoom = tfsa.getByLabel("2026 TFSA contribution room");
+    const contributionRoom = tfsa.getByLabel("TFSA contribution room for 2026");
     const warning = tfsa.getByText(
       "For someone born in 1985, the TFSA dollar limits add up to at most $109,000.",
     );

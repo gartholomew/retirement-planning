@@ -57,7 +57,6 @@ export function RegisteredAccountFields({
           changeAccount({ uncountedContributions });
         }}
         refusal={refusalAt(`${accountKind}.uncountedContributions`)}
-        helperText={wording.uncountedContributionsHelp}
       />
       <Typography>
         Contribution room left:{" "}

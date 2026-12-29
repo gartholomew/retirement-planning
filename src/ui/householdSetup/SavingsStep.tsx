@@ -26,8 +26,9 @@ export function SavingsStep(props: StepProps) {
   return (
     <Stack spacing={2}>
       <Typography>
+        For contribution room,{" "}
         <Link href={craSignInUrl} target="_blank" rel="noreferrer">
-          Sign in to CRA My Account
+          sign in to CRA My Account
         </Link>
         , then open{" "}
         <Link href={craSavingsPlansUrl} target="_blank" rel="noreferrer">

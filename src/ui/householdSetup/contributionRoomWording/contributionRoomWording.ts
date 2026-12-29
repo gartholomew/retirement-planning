@@ -5,7 +5,6 @@ export interface ContributionRoomWording {
   statedContributionRoomLabel: string;
   statedContributionRoomHelp?: string;
   uncountedContributionsLabel: string;
-  uncountedContributionsHelp?: string;
 }
 
 /**
@@ -28,14 +27,14 @@ export function rrspContributionRoomWording({
       statedContributionRoomLabel: "RRSP contribution room",
       statedContributionRoomHelp,
       uncountedContributionsLabel:
-        "Contributed since the latest assessed tax return",
-      uncountedContributionsHelp:
-        "RRSP contributions that weren't on that return.",
+        "Contributions not on the latest assessed tax return",
     };
-  // In January and February, the CRA still shows the year before's contribution room. ITA s.146(1) "RRSP deduction
-  // limit", 2026, also adds 18% of the year before's earned income on January 1. The projection takes that as already
-  // included, so it's left out for anyone who earned pay that year. Their contribution room is then too low in every year
-  // of the projection, by at most the RRSP dollar limit, $33,810 for 2026. The same can happen from March to June.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/419): shortcut: leaves out what January 1 adds for
+  // someone who earned pay the year before and sets up in January or February, when the CRA still shows the year before's
+  // contribution room; have the projection add it. ITA s.146(1) "RRSP deduction limit", 2026, adds 18% of that pay, up to
+  // the RRSP dollar limit, $33,810 for 2026, and the projection takes it as already included. Contribution room is then
+  // too low in every year of the projection. The same can happen from March to June, and stays too low, since the planner
+  // can't tell which year's contribution room the CRA shows then.
   // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
   const contributionRoomYear = month < march ? year - 1 : year;
   return {
@@ -58,7 +57,7 @@ export function tfsaContributionRoomWording({
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html
   const firstUncountedYear = month <= april ? year - 1 : year;
   return {
-    statedContributionRoomLabel: `${String(year)} TFSA contribution room`,
+    statedContributionRoomLabel: `TFSA contribution room for ${String(year)}`,
     uncountedContributionsLabel: `Contributed since ${fullDate.format(new Date(firstUncountedYear, 0, 1))}`,
   };
 }
