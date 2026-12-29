@@ -62,8 +62,8 @@ const entriesOf = <Field extends string>(
   Object.entries(topicOfField) as [Field, HouseholdSetupTopic | null][];
 
 /**
- * Every field of the household draft: its path, whose it is, or null for the household's, and its topic. The first
- * person's come first, then the second person's, then the household's.
+ * Every field of the household draft: its path, whose it is, or null for the household's, and its topic. Partner A's come
+ * first, then partner B's, then the household's.
  */
 export const householdDraftFields = [
   ...partnerKeys.flatMap((partnerKey) =>

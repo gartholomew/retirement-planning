@@ -71,7 +71,7 @@ export function markBalancesUpdated(
 }
 
 export function balanceDateOf({ people, mortgage }: BalancesLastUpdated) {
-  return [people.first, people.second, mortgage]
+  return [people.partnerA, people.partnerB, mortgage]
     .filter((month) => month !== null)
     .reduce((latest, month) =>
       monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,

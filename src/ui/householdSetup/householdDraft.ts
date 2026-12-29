@@ -35,7 +35,7 @@ export const blankDraft: HouseholdDraft = {
   mortgage: null,
 };
 
-/** A person's field's path in the household draft, such as `people.first.born`. */
+/** A person's field's path in the household draft, such as `people.partnerA.born`. */
 export const personPath = (
   partnerKey: PartnerKey,
   field: FieldPath<PersonDraft>,
@@ -47,4 +47,4 @@ export const personLabel = (
   partnerKey: PartnerKey,
 ) =>
   people[partnerKey].name.trim() ||
-  (partnerKey === "first" ? "First person" : "Second person");
+  (partnerKey === "partnerA" ? "First person" : "Second person");

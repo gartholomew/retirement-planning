@@ -34,7 +34,7 @@ describe.each(Object.entries(testHouseholds))(
 
     test("pays each year's spending and contributions from its pay and withdrawals, short by the shortfall left", () => {
       for (const { year, people, spending, shortfallLeft } of years) {
-        const pay = people.first.pay + people.second.pay;
+        const pay = people.partnerA.pay + people.partnerB.pay;
         const withdrawals = total(accountKinds, (kind) =>
           withdrawalsFrom(kind, people),
         );
@@ -200,14 +200,14 @@ const contributionRoomAfterContributions = ({
 /** Both people's contributions to one kind of account. */
 const contributionsTo = (
   kind: AccountKind,
-  { first, second }: PerPartner<PersonYear>,
-) => first[kind].contributions + second[kind].contributions;
+  { partnerA, partnerB }: PerPartner<PersonYear>,
+) => partnerA[kind].contributions + partnerB[kind].contributions;
 
 /** Both people's withdrawals from one kind of account. */
 const withdrawalsFrom = (
   kind: AccountKind,
-  { first, second }: PerPartner<PersonYear>,
-) => first[kind].withdrawals + second[kind].withdrawals;
+  { partnerA, partnerB }: PerPartner<PersonYear>,
+) => partnerA[kind].withdrawals + partnerB[kind].withdrawals;
 
 /** Both people's withdrawals from one kind of account beyond their RRIF minimums, which only a shortfall asks for. */
 const shortfallDrawnFrom = (
@@ -215,7 +215,9 @@ const shortfallDrawnFrom = (
   people: PerPartner<PersonYear>,
 ) =>
   withdrawalsFrom(kind, people) -
-  (kind === "rrsp" ? people.first.rrifMinimum + people.second.rrifMinimum : 0);
+  (kind === "rrsp"
+    ? people.partnerA.rrifMinimum + people.partnerB.rrifMinimum
+    : 0);
 
 const total = <T>(items: readonly T[], amount: (item: T) => number) =>
   items.reduce((sum, item) => sum + amount(item), 0);

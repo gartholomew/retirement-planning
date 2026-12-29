@@ -13,25 +13,25 @@ describe("the saving order", () => {
   const surplusOf40000 = {
     balanceDate: { year: 2026, month: 6 },
     spendingWhileWorking: 20_000,
-    people: { first: { pay: 40_000 }, second: { pay: 60_000 } },
+    people: { partnerA: { pay: 40_000 }, partnerB: { pay: 60_000 } },
   };
 
   test("fills the RRSP contribution room of the person with the higher earned income first", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
-        first: { rrsp: contributionRoomFieldsWith(50_000) },
-        second: { rrsp: contributionRoomFieldsWith(30_000) },
+        partnerA: { rrsp: contributionRoomFieldsWith(50_000) },
+        partnerB: { rrsp: contributionRoomFieldsWith(30_000) },
       },
     });
     const [y2026] = runScenario(
       profile,
       newScenarioWith(profile, bothRetiringIn(2050)),
     ).years;
-    expect(y2026?.people.first).toMatchObject({
+    expect(y2026?.people.partnerA).toMatchObject({
       rrsp: { contributions: 10_000 },
       nonRegistered: { contributions: 0 },
     });
-    expect(y2026?.people.second).toMatchObject({
+    expect(y2026?.people.partnerB).toMatchObject({
       rrsp: { contributions: 30_000 },
       nonRegistered: { contributions: 0 },
     });
@@ -40,11 +40,11 @@ describe("the saving order", () => {
   test("fills TFSA contribution room once all RRSP contribution room is full, split evenly", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
-        first: {
+        partnerA: {
           rrsp: contributionRoomFieldsWith(0),
           tfsa: contributionRoomFieldsWith(50_000),
         },
-        second: {
+        partnerB: {
           rrsp: contributionRoomFieldsWith(10_000),
           tfsa: contributionRoomFieldsWith(50_000),
         },
@@ -53,11 +53,11 @@ describe("the saving order", () => {
     const scenario = newScenarioWith(profile, bothRetiringIn(2050));
     const [y2026] = runScenario(profile, scenario).years;
     // $30,000 left after the RRSP contribution room.
-    expect(y2026?.people.first).toMatchObject({
+    expect(y2026?.people.partnerA).toMatchObject({
       tfsa: { contributions: 15_000 },
       nonRegistered: { contributions: 0 },
     });
-    expect(y2026?.people.second).toMatchObject({
+    expect(y2026?.people.partnerB).toMatchObject({
       rrsp: { contributions: 10_000 },
       tfsa: { contributions: 15_000 },
       nonRegistered: { contributions: 0 },
@@ -67,11 +67,11 @@ describe("the saving order", () => {
   test("gives one person's TFSA more than half of its part of the surplus once the other person's TFSA contribution room is full", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
-        first: {
+        partnerA: {
           rrsp: contributionRoomFieldsWith(0),
           tfsa: contributionRoomFieldsWith(5_000),
         },
-        second: {
+        partnerB: {
           rrsp: contributionRoomFieldsWith(0),
           tfsa: contributionRoomFieldsWith(50_000),
         },
@@ -79,18 +79,18 @@ describe("the saving order", () => {
     });
     const scenario = newScenarioWith(profile, bothRetiringIn(2050));
     const [y2026] = runScenario(profile, scenario).years;
-    expect(y2026?.people.first.tfsa.contributions).toBe(5_000);
-    expect(y2026?.people.second.tfsa.contributions).toBe(35_000);
+    expect(y2026?.people.partnerA.tfsa.contributions).toBe(5_000);
+    expect(y2026?.people.partnerB.tfsa.contributions).toBe(35_000);
   });
 
   test("puts the rest of the surplus in non-registered once all RRSP and TFSA contribution room is full, split by each person's income", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
-        first: {
+        partnerA: {
           rrsp: contributionRoomFieldsWith(2_000),
           tfsa: contributionRoomFieldsWith(1_000),
         },
-        second: {
+        partnerB: {
           rrsp: contributionRoomFieldsWith(3_000),
           tfsa: contributionRoomFieldsWith(4_000),
         },
@@ -99,12 +99,12 @@ describe("the saving order", () => {
     const scenario = newScenarioWith(profile, bothRetiringIn(2050));
     const [y2026] = runScenario(profile, scenario).years;
     // $30,000 left, split 20:30.
-    expect(y2026?.people.first).toMatchObject({
+    expect(y2026?.people.partnerA).toMatchObject({
       rrsp: { contributions: 2_000 },
       tfsa: { contributions: 1_000 },
       nonRegistered: { contributions: 12_000 },
     });
-    expect(y2026?.people.second).toMatchObject({
+    expect(y2026?.people.partnerB).toMatchObject({
       rrsp: { contributions: 3_000 },
       tfsa: { contributions: 4_000 },
       nonRegistered: { contributions: 18_000 },
@@ -116,12 +116,12 @@ describe("the saving order", () => {
       balanceDate: { year: 2026, month: 6 },
       spendingWhileWorking: 0,
       people: {
-        first: {
+        partnerA: {
           pay: 0,
           rrsp: contributionRoomFieldsWith(0),
           tfsa: contributionRoomFieldsWith(0),
         },
-        second: {
+        partnerB: {
           pay: 0,
           rrsp: contributionRoomFieldsWith(0),
           tfsa: contributionRoomFieldsWith(0),
@@ -134,7 +134,7 @@ describe("the saving order", () => {
       tfsa: { contributions: 0 },
       nonRegistered: { contributions: 0 },
     };
-    expect(y2026?.people.first).toMatchObject(nothingContributed);
-    expect(y2026?.people.second).toMatchObject(nothingContributed);
+    expect(y2026?.people.partnerA).toMatchObject(nothingContributed);
+    expect(y2026?.people.partnerB).toMatchObject(nothingContributed);
   });
 });

@@ -12,7 +12,7 @@ describe("a household year", () => {
   test("carries the part of the year's shortfall the investments couldn't pay", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
-      people: { first: { nonRegistered: { balance: 100_000 } } },
+      people: { partnerA: { nonRegistered: { balance: 100_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
       levers: { retirementSpending: 60_000 },

@@ -69,7 +69,7 @@ export function projectYear(
   const income = eachPartner(
     (partnerKey) => pay[partnerKey] + rrifMinimum[partnerKey],
   );
-  const netCash = income.first + income.second - spending;
+  const netCash = income.partnerA + income.partnerB - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,
     { earnedIncome: pay, income, rrifMinimum, netCash },

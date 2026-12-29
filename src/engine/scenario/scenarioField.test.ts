@@ -17,39 +17,39 @@ describe("a scenario field", () => {
   const profile = exampleProfileWith({
     balanceDate,
     people: {
-      first: { retired: false, born: { year: 1985, month: 3 } },
-      second: { retired: false, born: { year: 1987, month: 8 } },
+      partnerA: { retired: false, born: { year: 1985, month: 3 } },
+      partnerB: { retired: false, born: { year: 1987, month: 8 } },
     },
   });
-  const savedScenarioWithSecondRetiringIn = (second: number) => ({
+  const savedScenarioWithPartnerBRetiringIn = (year: number) => ({
     id: "a",
     name: "Retire early",
     ...newScenarioWith(profile, {
       levers: {
         people: {
-          first: { plannedRetirementYear: 2045 },
-          second: { plannedRetirementYear: second },
+          partnerA: { plannedRetirementYear: 2045 },
+          partnerB: { plannedRetirementYear: year },
         },
       },
     }),
   });
-  const secondRetirementDateField = scenarioField(
+  const partnerBRetirementDateField = scenarioField(
     profile,
-    savedScenarioWithSecondRetiringIn(2050),
-    "levers.people.second.plannedRetirementYear",
+    savedScenarioWithPartnerBRetiringIn(2050),
+    "levers.people.partnerB.plannedRetirementYear",
   );
 
   test("has the limits and value at its path", () => {
-    // The balance date is in 2026. Born 1987, the second turns 70 in 2057.
-    expect(secondRetirementDateField).toMatchObject({
+    // The balance date is in 2026. Born 1987, partner B turns 70 in 2057.
+    expect(partnerBRetirementDateField).toMatchObject({
       limits: { min: 2027, max: 2057 },
       value: 2050,
     });
   });
 
   test("changes only its own value in a saved scenario", () => {
-    expect(secondRetirementDateField?.scenarioWith(2040)).toEqual(
-      savedScenarioWithSecondRetiringIn(2040),
+    expect(partnerBRetirementDateField?.scenarioWith(2040)).toEqual(
+      savedScenarioWithPartnerBRetiringIn(2040),
     );
   });
 
@@ -81,27 +81,27 @@ describe("a scenario field's refusal", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
-        first: { born: { year: 1985, month: 3 } },
-        second: { born: { year: 1987, month: 8 } },
+        partnerA: { born: { year: 1985, month: 3 } },
+        partnerB: { born: { year: 1987, month: 8 } },
       },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 95, second: 97 } },
+      assumptions: { deathAges: { partnerA: 95, partnerB: 97 } },
       oneTimeEvents: {
         equityPayout: null,
         oneTimeCosts: [{ id: "a", year: 2083, label: "Roof", amount: 25_000 }],
       },
     });
-    // The first, born 1985, dies at 95 in 2080, before the cost in 2083. The second, born 1987, is 96 that year, so at
-    // 95 no one is alive in it, and the first person's death age is refused too.
+    // Partner A, born 1985, dies at 95 in 2080, before the cost in 2083. Partner B, born 1987, is 96 that year, so at
+    // 95 no one is alive in it, and partner A's death age is refused too.
     expect(
       scenarioField(
         profile,
         scenario,
-        "assumptions.deathAges.second",
+        "assumptions.deathAges.partnerB",
       )?.refusalOf(95),
     ).toEqual({
-      path: ["assumptions", "deathAges", "second"],
+      path: ["assumptions", "deathAges", "partnerB"],
       reason: { kind: "outsideLimits", limits: { min: 96, max: 120 } },
     });
   });

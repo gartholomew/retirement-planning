@@ -20,10 +20,10 @@ const november = { year: 2026, month: 11 };
 
 describe("a household action", () => {
   test.each([
-    ["first", { first: september, second: july }],
-    ["second", { first: july, second: september }],
+    ["partner A's", { partnerA: september, partnerB: july }],
+    ["partner B's", { partnerA: july, partnerB: september }],
   ])(
-    "sets the balance date to the latest of the balances last updated, such as the %s person's, not the clock's month",
+    "sets the balance date to the latest of the balances last updated, such as %s, not the clock's month",
     (_, people) => {
       // The mortgage balance's October is the latest of the balances last updated.
       const before = exampleStoredPlanWith({
@@ -58,29 +58,29 @@ describe("a household action", () => {
 describe("a household action that leaves saved scenarios outside their scenario limits", () => {
   // Balances updated in September 2026 make 2027 the lowest retirement date the scenario limits allow.
   // Balances updated in January 2027 make 2028 the lowest retirement date the scenario limits allow.
-  // Born in 1985, the first turns 70 in 2055.
-  // Born in 1987, the second turns 70 in 2057, after retiring in 2052.
+  // Born in 1985, partner A turns 70 in 2055.
+  // Born in 1987, partner B turns 70 in 2057, after retiring in 2052.
   // The example scenario's other values are inside the limits in 2027 too.
   const retiringIn2027 = savedScenarioWith({
     id: "a",
     name: "Retire in 2027",
     levers: {
       people: {
-        first: { plannedRetirementYear: 2027 },
-        second: { plannedRetirementYear: 2052 },
+        partnerA: { plannedRetirementYear: 2027 },
+        partnerB: { plannedRetirementYear: 2052 },
       },
     },
   });
   const retiringIn2027InsideLimits = withFacts(retiringIn2027, {
-    levers: { people: { first: { plannedRetirementYear: 2028 } } },
+    levers: { people: { partnerA: { plannedRetirementYear: 2028 } } },
   });
   const retiringIn2030 = savedScenarioWith({
     id: "b",
     name: "Retire in 2030",
     levers: {
       people: {
-        first: { plannedRetirementYear: 2030 },
-        second: { plannedRetirementYear: 2052 },
+        partnerA: { plannedRetirementYear: 2030 },
+        partnerB: { plannedRetirementYear: 2052 },
       },
     },
   });
@@ -88,8 +88,8 @@ describe("a household action that leaves saved scenarios outside their scenario 
     plan: {
       householdProfile: {
         people: {
-          first: { retired: false, born: { year: 1985, month: 3 } },
-          second: { retired: false, born: { year: 1987, month: 8 } },
+          partnerA: { retired: false, born: { year: 1985, month: 3 } },
+          partnerB: { retired: false, born: { year: 1987, month: 8 } },
         },
         balanceDate: september,
       },
@@ -120,7 +120,7 @@ describe("a household action that leaves saved scenarios outside their scenario 
         ...retiringIn2027InsideLimits,
         knockOnChanges: [
           {
-            path: ["levers", "people", "first", "plannedRetirementYear"],
+            path: ["levers", "people", "partnerA", "plannedRetirementYear"],
             from: 2027,
             to: 2028,
           },

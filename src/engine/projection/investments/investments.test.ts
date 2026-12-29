@@ -13,12 +13,12 @@ describe("a shortfall", () => {
     const profile = exampleProfileWith(bothRetired, {
       balanceDate: { year: 2026, month: 12 },
       people: {
-        first: {
+        partnerA: {
           nonRegistered: { balance: 30_000 },
           rrsp: { balance: 10_000 },
           tfsa: { balance: 50_000 },
         },
-        second: {
+        partnerB: {
           nonRegistered: { balance: 10_000 },
           rrsp: { balance: 30_000 },
           tfsa: { balance: 50_000 },
@@ -31,12 +31,12 @@ describe("a shortfall", () => {
     });
     const [y2027] = runScenario(profile, scenario).years;
     // All $40,000 of non-registered, then $20,000 of the $40,000 in RRSPs, split 10:30.
-    expect(y2027?.people.first).toMatchObject({
+    expect(y2027?.people.partnerA).toMatchObject({
       nonRegistered: { withdrawals: 30_000, end: 0 },
       rrsp: { withdrawals: 5_000, end: 5_000 },
       tfsa: { withdrawals: 0 },
     });
-    expect(y2027?.people.second).toMatchObject({
+    expect(y2027?.people.partnerB).toMatchObject({
       nonRegistered: { withdrawals: 10_000, end: 0 },
       rrsp: { withdrawals: 15_000, end: 15_000 },
       tfsa: { withdrawals: 0 },
@@ -48,11 +48,11 @@ describe("a shortfall", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
-        first: {
+        partnerA: {
           nonRegistered: { balance: 70_001 },
           tfsa: { balance: 13_337 },
         },
-        second: {
+        partnerB: {
           nonRegistered: { balance: 29_999 },
           tfsa: { balance: 7_123 },
         },
@@ -65,8 +65,8 @@ describe("a shortfall", () => {
     const [, y2028, y2029] = runScenario(profile, scenario).years;
     // 2027's $62,400 of spending leaves about $60,700, and half a year's return on that is less than 2028's $64,896.
     const emptied = { nonRegistered: { end: 0 }, tfsa: { end: 0 } };
-    expect(y2028?.people.first).toMatchObject(emptied);
-    expect(y2028?.people.second).toMatchObject(emptied);
+    expect(y2028?.people.partnerA).toMatchObject(emptied);
+    expect(y2028?.people.partnerB).toMatchObject(emptied);
     const empty = {
       start: 0,
       contributions: 0,
@@ -75,7 +75,7 @@ describe("a shortfall", () => {
       end: 0,
     };
     const stillEmpty = { nonRegistered: empty, tfsa: empty };
-    expect(y2029?.people.first).toMatchObject(stillEmpty);
-    expect(y2029?.people.second).toMatchObject(stillEmpty);
+    expect(y2029?.people.partnerA).toMatchObject(stillEmpty);
+    expect(y2029?.people.partnerB).toMatchObject(stillEmpty);
   });
 });

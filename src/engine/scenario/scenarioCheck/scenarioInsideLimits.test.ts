@@ -15,16 +15,16 @@ import {
 } from "@/engine/scenario/scenarioCheck";
 
 const september2026 = { year: 2026, month: 9 };
-// Born in 1985, the first turns 65 in 2050 and 70 in 2055.
+// Born in 1985, partner A turns 65 in 2050 and 70 in 2055.
 const working = exampleProfileWith(bothWorking, {
-  people: { first: { born: { year: 1985, month: 3 }, pay: 72_000 } },
+  people: { partnerA: { born: { year: 1985, month: 3 }, pay: 72_000 } },
   balanceDate: september2026,
 });
-const firstPartnerRetired = withFacts(working, {
-  people: { first: { retired: true } },
+const profileWithPartnerARetired = withFacts(working, {
+  people: { partnerA: { retired: true } },
 });
 const holdingShares = withFacts(working, {
-  people: { first: { employerShares: { purchaseYear: 2023 } } },
+  people: { partnerA: { employerShares: { purchaseYear: 2023 } } },
 });
 const mortgaged = withFacts(working, { mortgage: fcacExampleMortgage });
 // Balances updated in September 2026 make 2027 the earliest prepayment year allowed.
@@ -62,13 +62,13 @@ interface TestCase {
 const cases: TestCase[] = [
   {
     name: "changes a newly retired person's retirement date to none",
-    profile: firstPartnerRetired,
+    profile: profileWithPartnerARetired,
     scenario: newScenarioWith(working, {
-      levers: { people: { first: { plannedRetirementYear: 2040 } } },
+      levers: { people: { partnerA: { plannedRetirementYear: 2040 } } },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["levers", "people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "partnerA", "plannedRetirementYear"],
         from: 2040,
         to: null,
       },
@@ -76,15 +76,15 @@ const cases: TestCase[] = [
   },
   {
     name: "changes the headline solved for to sustainable spending once no one is working",
-    profile: withFacts(firstPartnerRetired, {
-      people: { second: { retired: true } },
+    profile: withFacts(profileWithPartnerARetired, {
+      people: { partnerB: { retired: true } },
     }),
     scenario: newScenarioWith(
-      withFacts(working, { people: { second: { retired: true } } }),
+      withFacts(working, { people: { partnerB: { retired: true } } }),
       {
         levers: {
           solvedFor: "earliestRetirementDate",
-          people: { first: { plannedRetirementYear: 2040 } },
+          people: { partnerA: { plannedRetirementYear: 2040 } },
         },
       },
     ),
@@ -95,7 +95,7 @@ const cases: TestCase[] = [
         to: "sustainableSpending",
       },
       {
-        path: ["levers", "people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "partnerA", "plannedRetirementYear"],
         from: 2040,
         to: null,
       },
@@ -104,29 +104,29 @@ const cases: TestCase[] = [
   {
     name: "changes the retirement date of someone working again from none to the year they turn 65",
     profile: working,
-    scenario: newScenarioWith(firstPartnerRetired, {
-      levers: { people: { first: { plannedRetirementYear: null } } },
+    scenario: newScenarioWith(profileWithPartnerARetired, {
+      levers: { people: { partnerA: { plannedRetirementYear: null } } },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["levers", "people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "partnerA", "plannedRetirementYear"],
         from: null,
         to: 2050,
       },
     ],
   },
   {
-    // Born in 1984 instead, the first turns 70 in 2054.
+    // Born in 1984 instead, partner A turns 70 in 2054.
     name: "changes a retirement date after the year the person turns 70 to that year",
     profile: withFacts(working, {
-      people: { first: { born: { year: 1984, month: 3 } } },
+      people: { partnerA: { born: { year: 1984, month: 3 } } },
     }),
     scenario: newScenarioWith(working, {
-      levers: { people: { first: { plannedRetirementYear: 2055 } } },
+      levers: { people: { partnerA: { plannedRetirementYear: 2055 } } },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["levers", "people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "partnerA", "plannedRetirementYear"],
         from: 2055,
         to: 2054,
       },
@@ -135,13 +135,15 @@ const cases: TestCase[] = [
   {
     // Part-time pay is never more than career pay.
     name: "changes part-time pay above career pay to career pay",
-    profile: withFacts(working, { people: { first: { pay: 50_000 } } }),
+    profile: withFacts(working, { people: { partnerA: { pay: 50_000 } } }),
     scenario: newScenarioWith(working, {
-      levers: { people: { first: { partTimeYears: 2, partTimePay: 60_000 } } },
+      levers: {
+        people: { partnerA: { partTimeYears: 2, partTimePay: 60_000 } },
+      },
     }),
     expectedKnockOnChanges: [
       {
-        path: ["levers", "people", "first", "partTimePay"],
+        path: ["levers", "people", "partnerA", "partTimePay"],
         from: 60_000,
         to: 50_000,
       },
@@ -163,21 +165,25 @@ const cases: TestCase[] = [
     name: "changes a CPP start age below 60 to 60",
     profile: working,
     scenario: newScenarioWith(working, {
-      levers: { people: { first: { cppStartAge: 59 } } },
+      levers: { people: { partnerA: { cppStartAge: 59 } } },
     }),
     expectedKnockOnChanges: [
-      { path: ["levers", "people", "first", "cppStartAge"], from: 59, to: 60 },
+      {
+        path: ["levers", "people", "partnerA", "cppStartAge"],
+        from: 59,
+        to: 60,
+      },
     ],
   },
   {
-    // Born in 1985, the first reaches 42 in 2027.
+    // Born in 1985, partner A reaches 42 in 2027.
     name: "changes a death age below the age reached in the balance date's year to that age",
     profile: withFacts(working, { balanceDate: { year: 2027, month: 1 } }),
     scenario: newScenarioWith(working, {
-      assumptions: { deathAges: { first: 41 } },
+      assumptions: { deathAges: { partnerA: 41 } },
     }),
     expectedKnockOnChanges: [
-      { path: ["assumptions", "deathAges", "first"], from: 41, to: 42 },
+      { path: ["assumptions", "deathAges", "partnerA"], from: 41, to: 42 },
     ],
   },
   {
@@ -204,7 +210,7 @@ const cases: TestCase[] = [
       withFacts(holdingShares, { mortgage: fcacExampleMortgage }),
       {
         oneTimeEvents: {
-          equityPayout: { holder: "first", year: 2026, amount: 50_000 },
+          equityPayout: { holder: "partnerA", year: 2026, amount: 50_000 },
           mortgagePrepayments: [
             { id: "a", year: 2027, amount: prepaymentAmount },
             { id: "b", year: 2028, amount: prepaymentAmount },
@@ -219,7 +225,7 @@ const cases: TestCase[] = [
     expectedKnockOnChanges: [
       {
         path: ["oneTimeEvents", "equityPayout"],
-        dropped: { holder: "first", year: 2026, amount: 50_000 },
+        dropped: { holder: "partnerA", year: 2026, amount: 50_000 },
       },
       {
         path: ["oneTimeEvents", "mortgagePrepayments", 0],
@@ -250,39 +256,39 @@ const cases: TestCase[] = [
   {
     name: "drops a payout whose holder no longer holds employer shares",
     profile: withFacts(holdingShares, {
-      people: { first: { employerShares: null } },
+      people: { partnerA: { employerShares: null } },
     }),
     scenario: newScenarioWith(holdingShares, {
       oneTimeEvents: {
-        equityPayout: { holder: "first", year: 2030, amount: 50_000 },
+        equityPayout: { holder: "partnerA", year: 2030, amount: 50_000 },
       },
     }),
     expectedKnockOnChanges: [
       {
         path: ["oneTimeEvents", "equityPayout"],
-        dropped: { holder: "first", year: 2030, amount: 50_000 },
+        dropped: { holder: "partnerA", year: 2030, amount: 50_000 },
       },
     ],
   },
   {
-    // Born in 1985 and 1987, dying at 95 and 97, the first dies in 2080 and the second in 2084, the last death.
+    // Born in 1985 and 1987, dying at 95 and 97, partner A dies in 2080 and partner B in 2084, the last death.
     // Born in 1984 and 1986, dying at the same ages, they die in 2079 and 2083.
     // The death ages stay, though the payout and the cost would have them alive.
     name: "changes a one-time event's year after a new death year to that year",
     profile: withFacts(holdingShares, {
       people: {
-        first: { born: { year: 1984, month: 3 } },
-        second: { born: { year: 1986, month: 8 } },
+        partnerA: { born: { year: 1984, month: 3 } },
+        partnerB: { born: { year: 1986, month: 8 } },
       },
     }),
     scenario: newScenarioWith(
       withFacts(holdingShares, {
-        people: { second: { born: { year: 1987, month: 8 } } },
+        people: { partnerB: { born: { year: 1987, month: 8 } } },
       }),
       {
-        assumptions: { deathAges: { first: 95, second: 97 } },
+        assumptions: { deathAges: { partnerA: 95, partnerB: 97 } },
         oneTimeEvents: {
-          equityPayout: { holder: "first", year: 2080, amount: 50_000 },
+          equityPayout: { holder: "partnerA", year: 2080, amount: 50_000 },
           oneTimeCosts: [
             { id: "a", year: 2084, label: "Care", amount: 40_000 },
           ],

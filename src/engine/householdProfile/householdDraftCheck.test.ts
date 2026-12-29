@@ -23,7 +23,7 @@ const checkWith = (facts: DraftFacts) => {
 const refusalsWith = (facts: DraftFacts) => checkWith(facts).refusals;
 
 const missingBirthMonth = {
-  path: "people.first.born",
+  path: "people.partnerA.born",
   reason: { kind: "missing", field: "born" },
 };
 
@@ -31,7 +31,7 @@ describe("a blank field", () => {
   test("counts as 0 if it's a balance, stated contribution room, uncounted contributions, a book value or years abroad", () => {
     const { refusals, householdProfile } = checkWith({
       people: {
-        first: {
+        partnerA: {
           yearsAbroad: null,
           rrsp: {
             statedContributionRoom: null,
@@ -42,7 +42,7 @@ describe("a blank field", () => {
       },
     });
     expect(refusals).toEqual([]);
-    expect(householdProfile?.people.first).toMatchObject({
+    expect(householdProfile?.people.partnerA).toMatchObject({
       yearsAbroad: 0,
       rrsp: { statedContributionRoom: 0, uncountedContributions: 0 },
       nonRegistered: { balance: 0, bookValue: 0 },
@@ -52,23 +52,23 @@ describe("a blank field", () => {
   test("leaves the filled fields beside it as they are", () => {
     const { householdProfile } = checkWith({
       people: {
-        first: { tfsa: { balance: 50_000, uncountedContributions: null } },
+        partnerA: { tfsa: { balance: 50_000, uncountedContributions: null } },
       },
     });
-    expect(householdProfile?.people.first.tfsa.balance).toBe(50_000);
+    expect(householdProfile?.people.partnerA.tfsa.balance).toBe(50_000);
   });
 
   test("is missing if the planner needs it before results", () => {
-    expect(checkWith({ people: { first: { born: null } } })).toEqual({
+    expect(checkWith({ people: { partnerA: { born: null } } })).toEqual({
       refusals: [missingBirthMonth],
       householdProfile: null,
     });
   });
 
   test("is missing as a name of only spaces", () => {
-    expect(refusalsWith({ people: { first: { name: " " } } })).toEqual([
+    expect(refusalsWith({ people: { partnerA: { name: " " } } })).toEqual([
       {
-        path: "people.first.name",
+        path: "people.partnerA.name",
         reason: { kind: "missing", field: "name" },
       },
     ]);
@@ -76,26 +76,26 @@ describe("a blank field", () => {
 
   test("is missing as pay only while working", () => {
     const blankPay = (retired: boolean) =>
-      checkWith({ people: { first: { retired, pay: null } } });
+      checkWith({ people: { partnerA: { retired, pay: null } } });
     expect(blankPay(false).refusals).toEqual([
       {
-        path: "people.first.pay",
+        path: "people.partnerA.pay",
         reason: { kind: "missing", field: "pay" },
       },
     ]);
     // For someone retired, blank means no part-time pay.
     expect(blankPay(true).refusals).toEqual([]);
-    expect(blankPay(true).householdProfile?.people.first.pay).toBe(0);
+    expect(blankPay(true).householdProfile?.people.partnerA.pay).toBe(0);
   });
 
   test("is missing as an employer shares purchase year", () => {
     expect(
       refusalsWith({
-        people: { first: { employerShares: { purchaseYear: null } } },
+        people: { partnerA: { employerShares: { purchaseYear: null } } },
       }),
     ).toEqual([
       {
-        path: "people.first.employerShares.purchaseYear",
+        path: "people.partnerA.employerShares.purchaseYear",
         reason: { kind: "missing", field: "employerShares.purchaseYear" },
       },
     ]);
@@ -121,7 +121,7 @@ describe("a blank field", () => {
 describe("the household profile", () => {
   test("is null while an entered value is refused", () => {
     expect(
-      checkWith({ people: { first: { pay: -1 } } }).householdProfile,
+      checkWith({ people: { partnerA: { pay: -1 } } }).householdProfile,
     ).toBeNull();
   });
 });
@@ -129,12 +129,12 @@ describe("the household profile", () => {
 describe("a rule", () => {
   test("waits for a blank birth month", () => {
     const abroad = (born: { year: number; month: number } | null) =>
-      refusalsWith({ people: { first: { born, yearsAbroad: 25 } } });
+      refusalsWith({ people: { partnerA: { born, yearsAbroad: 25 } } });
     expect(abroad(null)).toEqual([missingBirthMonth]);
     // 26 at the balance date.
     expect(abroad({ year: 2000, month: 1 })).toEqual([
       {
-        path: "people.first.yearsAbroad",
+        path: "people.partnerA.yearsAbroad",
         reason: { kind: "tooManyYearsAbroad", yearsSince18: 8 },
       },
     ]);
@@ -144,8 +144,8 @@ describe("a rule", () => {
     expect(
       refusalsWith({
         people: {
-          first: { born: null },
-          second: { born: { year: 1982, month: 8 }, yearsAbroad: 30 },
+          partnerA: { born: null },
+          partnerB: { born: { year: 1982, month: 8 }, yearsAbroad: 30 },
         },
         // The household's spending is $0 or more.
         spendingWhileWorking: -1,
@@ -158,7 +158,7 @@ describe("a rule", () => {
       },
       // 44 at the balance date.
       {
-        path: "people.second.yearsAbroad",
+        path: "people.partnerB.yearsAbroad",
         reason: { kind: "tooManyYearsAbroad", yearsSince18: 26 },
       },
     ]);
@@ -168,13 +168,13 @@ describe("a rule", () => {
     expect(
       refusalsWith({
         people: {
-          first: { born: null, employerShares: { purchaseYear: 2027 } },
+          partnerA: { born: null, employerShares: { purchaseYear: 2027 } },
         },
       }),
     ).toEqual([
       missingBirthMonth,
       {
-        path: "people.first.employerShares.purchaseYear",
+        path: "people.partnerA.employerShares.purchaseYear",
         reason: { kind: "purchasedAfterBalanceDate" },
       },
     ]);
@@ -209,10 +209,10 @@ describe("a value the household draft schema refuses", () => {
   test("is among the household draft's refusals", () => {
     // The schema wants each balance at $0 or more.
     expect(
-      refusalsWith({ people: { first: { tfsa: { balance: -1 } } } }),
+      refusalsWith({ people: { partnerA: { tfsa: { balance: -1 } } } }),
     ).toEqual([
       {
-        path: "people.first.tfsa.balance",
+        path: "people.partnerA.tfsa.balance",
         reason: { kind: "belowMinimum", minimum: 0 },
       },
     ]);
@@ -230,7 +230,7 @@ describe("a value the household draft schema refuses", () => {
     expect(
       refusalsWith({
         people: {
-          first: {
+          partnerA: {
             pay: -1,
             born: { year: 2008, month: 10 },
           },
@@ -238,10 +238,10 @@ describe("a value the household draft schema refuses", () => {
       }),
     ).toEqual([
       {
-        path: "people.first.pay",
+        path: "people.partnerA.pay",
         reason: { kind: "belowMinimum", minimum: 0 },
       },
-      { path: "people.first.born", reason: { kind: "under18" } },
+      { path: "people.partnerA.born", reason: { kind: "under18" } },
     ]);
   });
 });
@@ -251,7 +251,7 @@ describe("each person", () => {
     const bornIn = (month: number) =>
       refusalsWith({
         people: {
-          first: {
+          partnerA: {
             born: { year: 2008, month },
             yearsAbroad: 0,
           },
@@ -260,32 +260,32 @@ describe("each person", () => {
     // Born September 2008, they turn 18 in the balance date's month.
     expect(bornIn(9)).toEqual([]);
     expect(bornIn(10)).toEqual([
-      { path: "people.first.born", reason: { kind: "under18" } },
+      { path: "people.partnerA.born", reason: { kind: "under18" } },
     ]);
   });
 
   test("reaches at most 120 in the balance date's year", () => {
     const bornIn = (year: number) =>
       refusalsWith({
-        people: { first: { born: { year, month: 1 }, retired: true } },
+        people: { partnerA: { born: { year, month: 1 }, retired: true } },
       });
     // A death age is at most 120, and at least the age reached in the balance date's year.
     expect(bornIn(1906)).toEqual([]);
     expect(bornIn(1905)).toEqual([
-      { path: "people.first.born", reason: { kind: "noDeathAgeLeft" } },
+      { path: "people.partnerA.born", reason: { kind: "noDeathAgeLeft" } },
     ]);
   });
 
   test("has lived abroad at most the years since turning 18", () => {
     const abroad = (yearsAbroad: number) =>
       refusalsWith({
-        people: { second: { born: { year: 1987, month: 8 }, yearsAbroad } },
+        people: { partnerB: { born: { year: 1987, month: 8 }, yearsAbroad } },
       });
     // 39 at the balance date.
     expect(abroad(21)).toEqual([]);
     expect(abroad(22)).toEqual([
       {
-        path: "people.second.yearsAbroad",
+        path: "people.partnerB.yearsAbroad",
         reason: { kind: "tooManyYearsAbroad", yearsSince18: 21 },
       },
     ]);
@@ -293,12 +293,12 @@ describe("each person", () => {
 
   test("has no flagged earnings table row", () => {
     const pasted = (cppEarningsTable: string) =>
-      refusalsWith({ people: { second: { cppEarningsTable } } });
+      refusalsWith({ people: { partnerB: { cppEarningsTable } } });
     // The row for 2026, the balance date's year, is ignored.
     expect(pasted("2018 33000\n2026 20k")).toEqual([]);
     expect(pasted("2018 33k\n2026 20k")).toEqual([
       {
-        path: "people.second.cppEarningsTable",
+        path: "people.partnerB.cppEarningsTable",
         reason: { kind: "flaggedEarningsTableRows" },
       },
     ]);
@@ -307,14 +307,14 @@ describe("each person", () => {
   test("still working, reaches at most 69 in the balance date's year", () => {
     const bornIn = (year: number, retired: boolean) =>
       refusalsWith({
-        people: { first: { born: { year, month: 12 }, retired } },
+        people: { partnerA: { born: { year, month: 12 }, retired } },
       });
     // Reaches 69 in 2026, so can still retire in 2027, the year they turn 70.
     expect(bornIn(1957, false)).toEqual([]);
     // Reaches 70 in 2026, so every retirement date from 2027 on is too late.
     expect(bornIn(1956, false)).toEqual([
       {
-        path: "people.first.retired",
+        path: "people.partnerA.retired",
         reason: { kind: "noRetirementDateLeft" },
       },
     ]);
@@ -329,7 +329,7 @@ describe("each person", () => {
     expect(
       refusalsWith({
         people: {
-          first: {
+          partnerA: {
             born: { year: 1985, month: 3 },
             tfsa: { statedContributionRoom: 150_000 },
           },
@@ -345,7 +345,7 @@ describe("each person", () => {
     };
     expect(
       refusalsWith({
-        people: { first: { rrsp: overcontributed, tfsa: overcontributed } },
+        people: { partnerA: { rrsp: overcontributed, tfsa: overcontributed } },
       }),
     ).toEqual([]);
   });
@@ -354,7 +354,7 @@ describe("each person", () => {
     const boughtIn = (purchaseYear: number) =>
       refusalsWith({
         people: {
-          first: {
+          partnerA: {
             born: { year: 1985, month: 3 },
             employerShares: { purchaseYear },
           },
@@ -362,7 +362,7 @@ describe("each person", () => {
       });
     expect(boughtIn(1984)).toEqual([
       {
-        path: "people.first.employerShares.purchaseYear",
+        path: "people.partnerA.employerShares.purchaseYear",
         reason: { kind: "purchasedBeforeBirth" },
       },
     ]);
@@ -370,7 +370,7 @@ describe("each person", () => {
     expect(boughtIn(2026)).toEqual([]);
     expect(boughtIn(2027)).toEqual([
       {
-        path: "people.first.employerShares.purchaseYear",
+        path: "people.partnerA.employerShares.purchaseYear",
         reason: { kind: "purchasedAfterBalanceDate" },
       },
     ]);

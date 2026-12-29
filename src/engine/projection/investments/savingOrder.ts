@@ -44,8 +44,8 @@ export function contributionsFor({
     leftToSave / 2,
     leftToSave -
       Math.min(
-        usableContributionRoom.first.tfsa,
-        usableContributionRoom.second.tfsa,
+        usableContributionRoom.partnerA.tfsa,
+        usableContributionRoom.partnerB.tfsa,
       ),
   );
   for (const partnerKey of partnerKeys)
@@ -57,12 +57,14 @@ export function contributionsFor({
   // fraction of a cent.
   const leftForNonRegistered = Math.max(
     leftToSave -
-      (usableContributionRoom.first.tfsa + usableContributionRoom.second.tfsa),
+      (usableContributionRoom.partnerA.tfsa +
+        usableContributionRoom.partnerB.tfsa),
     0,
   );
   if (leftForNonRegistered > 0)
     for (const partnerKey of partnerKeys) {
-      const shareOfIncome = income[partnerKey] / (income.first + income.second);
+      const shareOfIncome =
+        income[partnerKey] / (income.partnerA + income.partnerB);
       contributions[partnerKey].nonRegistered =
         leftForNonRegistered * shareOfIncome;
     }
@@ -71,4 +73,6 @@ export function contributionsFor({
 
 /** Both partner keys, the higher earned income first. */
 const higherEarnedIncomeFirst = (earnedIncome: PerPartner<number>) =>
-  partnerKeys.toSorted((one, other) => earnedIncome[other] - earnedIncome[one]);
+  partnerKeys.toSorted(
+    (oneKey, otherKey) => earnedIncome[otherKey] - earnedIncome[oneKey],
+  );

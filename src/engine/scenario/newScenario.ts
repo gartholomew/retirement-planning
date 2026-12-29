@@ -21,11 +21,11 @@ export function newScenario(profile: HouseholdProfile): Scenario {
       solvedFor: "sustainableSpending",
       // Retirement spending, like spending while working, leaves out the mortgage.
       retirementSpending: profile.spendingWhileWorking,
-      people: { first: { ...personLevers }, second: { ...personLevers } },
+      people: { partnerA: { ...personLevers }, partnerB: { ...personLevers } },
     },
     assumptions: {
       ...defaultAssumptionValues,
-      deathAges: { first: DEATH_AGE, second: DEATH_AGE },
+      deathAges: { partnerA: DEATH_AGE, partnerB: DEATH_AGE },
     },
     oneTimeEvents: {
       equityPayout: null,

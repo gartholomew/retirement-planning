@@ -21,6 +21,6 @@ export function deathsOf(
   );
   return {
     yearByPerson,
-    lastDeathYear: Math.max(yearByPerson.first, yearByPerson.second),
+    lastDeathYear: Math.max(yearByPerson.partnerA, yearByPerson.partnerB),
   };
 }

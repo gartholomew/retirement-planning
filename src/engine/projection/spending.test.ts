@@ -19,8 +19,8 @@ describe("the household's spending", () => {
       levers: {
         retirementSpending,
         people: {
-          first: { plannedRetirementYear: 2031 },
-          second: { plannedRetirementYear: 2029 },
+          partnerA: { plannedRetirementYear: 2031 },
+          partnerB: { plannedRetirementYear: 2029 },
         },
       },
       assumptions: { inflation: 0 },
@@ -38,8 +38,8 @@ describe("the household's spending", () => {
     const scenario = newScenarioWith(profile, {
       levers: {
         people: {
-          first: { plannedRetirementYear: 2050 },
-          second: { plannedRetirementYear: 2050 },
+          partnerA: { plannedRetirementYear: 2050 },
+          partnerB: { plannedRetirementYear: 2050 },
         },
       },
       assumptions: { inflation: 0.05 },
@@ -57,8 +57,8 @@ describe("the household's spending", () => {
     const scenario = newScenarioWith(profile, {
       levers: {
         people: {
-          first: { plannedRetirementYear: 2050 },
-          second: { plannedRetirementYear: 2050 },
+          partnerA: { plannedRetirementYear: 2050 },
+          partnerB: { plannedRetirementYear: 2050 },
         },
       },
     });
