@@ -2,6 +2,7 @@ import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
 import { contributionRoomLeftIn, type RegisteredAccountDraft } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
+import type { ContributionRoomWording } from "@/ui/householdSetup/contributionRoomWording";
 import { DollarField } from "@/ui/householdSetup/DollarField";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
 import type { PersonFieldsProps } from "@/ui/householdSetup/PersonGroups";
@@ -56,7 +57,6 @@ export function RegisteredAccountFields({
           changeAccount({ uncountedContributions });
         }}
         refusalText={refusalTextAt(`${accountKind}.uncountedContributions`)}
-        helperText={wording.uncountedContributionsHelp}
       />
       <Typography>
         Contribution room left:{" "}
@@ -65,12 +65,4 @@ export function RegisteredAccountFields({
       {children}
     </OutlinedGroup>
   );
-}
-
-/** How an account's fields ask for its contribution room and the contributions the CRA hasn't subtracted from it yet. */
-interface ContributionRoomWording {
-  statedContributionRoomLabel: string;
-  statedContributionRoomHelp: ReactNode;
-  uncountedContributionsLabel: string;
-  uncountedContributionsHelp: ReactNode;
 }
