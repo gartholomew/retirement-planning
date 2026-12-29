@@ -8,11 +8,11 @@ import type { BaseAmount, Inflation } from "@/engine/rules/yearlyFigures";
 /** The figures BC tax is worked out from. */
 export interface BcTaxFigures extends SeniorsCreditFigures {
   /** From the lowest. */
-  taxBrackets: TaxBracket[];
+  readonly taxBrackets: readonly TaxBracket[];
   /** What each dollar of a credit amount takes off the tax. */
-  creditRate: number;
-  basicPersonalAmount: number;
-  taxReductionCredit: ShrinkingCreditFigures;
+  readonly creditRate: number;
+  readonly basicPersonalAmount: number;
+  readonly taxReductionCredit: ShrinkingCreditFigures;
 }
 
 // Every section here is of the BC Income Tax Act: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01
