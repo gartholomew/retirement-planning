@@ -54,7 +54,7 @@ export function markBalancesUpdated(
   return {
     people: eachPartner((partnerKey) =>
       lastUpdatedOnceMarked(
-        balancesChanged(
+        accountsChanged(
           people[partnerKey],
           householdProfile.people[partnerKey],
         ),
@@ -111,7 +111,7 @@ export function balancesLastUpdatedRefusals(
 }
 
 /** Whether any field of a person's RRSP, TFSA or non-registered account differs. A field added to an account counts too. */
-function balancesChanged(before: Person, after: Person) {
+function accountsChanged(before: Person, after: Person) {
   return (["rrsp", "tfsa", "nonRegistered"] as const).some(
     (account) => !holdsSameData(before[account], after[account]),
   );
