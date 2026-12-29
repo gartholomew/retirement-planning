@@ -41,7 +41,7 @@ function RrspFields({
         onChange={(balance) => {
           onPersonChange({ rrsp: { ...rrsp, balance } });
         }}
-        refusal={refusalAt("rrsp.balance")}
+        refusalText={refusalAt("rrsp.balance")}
         helperText="Count a spousal RRSP under the person who owns it."
       />
       <DollarField
@@ -50,7 +50,7 @@ function RrspFields({
         onChange={(contributionRoomLeft) => {
           onPersonChange({ rrsp: { ...rrsp, contributionRoomLeft } });
         }}
-        refusal={refusalAt("rrsp.contributionRoomLeft")}
+        refusalText={refusalAt("rrsp.contributionRoomLeft")}
         helperText={
           <>
             The available RRSP contribution room on the {balanceDate.year - 1}{" "}
@@ -77,7 +77,7 @@ function TfsaFields({
         onChange={(balance) => {
           onPersonChange({ tfsa: { ...tfsa, balance } });
         }}
-        refusal={refusalAt("tfsa.balance")}
+        refusalText={refusalAt("tfsa.balance")}
       />
       <DollarField
         label="Contribution room left"
@@ -85,7 +85,7 @@ function TfsaFields({
         onChange={(contributionRoomLeft) => {
           onPersonChange({ tfsa: { ...tfsa, contributionRoomLeft } });
         }}
-        refusal={refusalAt("tfsa.contributionRoomLeft")}
+        refusalText={refusalAt("tfsa.contributionRoomLeft")}
         helperText={
           <>
             The TFSA contribution room on January 1, {balanceDate.year} in{" "}
@@ -110,7 +110,7 @@ function NonRegisteredFields({
         onChange={(balance) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, balance } });
         }}
-        refusal={refusalAt("nonRegistered.balance")}
+        refusalText={refusalAt("nonRegistered.balance")}
         helperText="Include US holdings at their value in Canadian dollars."
       />
       <DollarField
@@ -119,7 +119,7 @@ function NonRegisteredFields({
         onChange={(bookValue) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, bookValue } });
         }}
-        refusal={refusalAt("nonRegistered.bookValue")}
+        refusalText={refusalAt("nonRegistered.bookValue")}
         helperText="What was paid in, as shown on the statement. If unsure, leave it blank. Tax is then overstated, because the whole value counts as a gain."
       />
     </OutlinedGroup>
@@ -132,7 +132,7 @@ function EmployerSharesFields({
   onPersonChange,
   refusalAt,
 }: PersonFieldsProps) {
-  const purchaseYearRefusal = refusalAt("employerShares.purchaseYear");
+  const purchaseYearRefusalText = refusalAt("employerShares.purchaseYear");
   return (
     <>
       <FormControlLabel
@@ -161,8 +161,8 @@ function EmployerSharesFields({
           max={balanceDate.year}
           // The planner, not the field, refuses a typed year outside this range.
           allowOutOfRange
-          error={purchaseYearRefusal !== undefined}
-          helperText={purchaseYearRefusal}
+          error={purchaseYearRefusalText !== undefined}
+          helperText={purchaseYearRefusalText}
         />
       )}
     </>
