@@ -28,12 +28,15 @@ const missingBirthMonth = {
 };
 
 describe("a blank field", () => {
-  test("counts as 0 if it's a balance, contribution room or years abroad", () => {
+  test("counts as 0 if it's a balance, stated contribution room, uncounted contributions, a book value or years abroad", () => {
     const { refusals, householdProfile } = checkWith({
       people: {
         first: {
           yearsAbroad: null,
-          rrsp: { contributionRoomLeft: null },
+          rrsp: {
+            statedContributionRoom: null,
+            uncountedContributions: null,
+          },
           nonRegistered: { balance: null, bookValue: null },
         },
       },
@@ -41,9 +44,18 @@ describe("a blank field", () => {
     expect(refusals).toEqual([]);
     expect(householdProfile?.people.first).toMatchObject({
       yearsAbroad: 0,
-      rrsp: { contributionRoomLeft: 0 },
+      rrsp: { statedContributionRoom: 0, uncountedContributions: 0 },
       nonRegistered: { balance: 0, bookValue: 0 },
     });
+  });
+
+  test("leaves the filled fields beside it as they are", () => {
+    const { householdProfile } = checkWith({
+      people: {
+        first: { tfsa: { balance: 50_000, uncountedContributions: null } },
+      },
+    });
+    expect(householdProfile?.people.first.tfsa.balance).toBe(50_000);
   });
 
   test("is missing if the planner needs it before results", () => {
@@ -221,7 +233,7 @@ describe("a value the household draft schema refuses", () => {
           first: {
             pay: -1,
             born: { year: 2008, month: 10 },
-            tfsa: { contributionRoomLeft: 0 },
+            tfsa: { statedContributionRoom: 0 },
           },
         },
       }),
@@ -243,7 +255,7 @@ describe("each person", () => {
           first: {
             born: { year: 2008, month },
             yearsAbroad: 0,
-            tfsa: { contributionRoomLeft: 0 },
+            tfsa: { statedContributionRoom: 0 },
           },
         },
       });
@@ -319,18 +331,24 @@ describe("each person", () => {
     // Turned 18 in the last month of 2018, which still gives them all of 2018's TFSA dollar limit.
     ["the year they turned 18", { year: 2000, month: 12 }, 57_000],
   ])(
-    "has at most the TFSA contribution room the TFSA dollar limits since %s add up to",
+    "has at most the stated TFSA contribution room the TFSA dollar limits since %s add up to",
     (_, born, totalTfsaDollarLimit) => {
-      const withRoomLeft = (contributionRoomLeft: number) =>
+      const refusalsWithStatedContributionRoom = (
+        statedContributionRoom: number,
+      ) =>
         refusalsWith({
           people: {
-            first: { born, yearsAbroad: 0, tfsa: { contributionRoomLeft } },
+            first: { born, yearsAbroad: 0, tfsa: { statedContributionRoom } },
           },
         });
-      expect(withRoomLeft(totalTfsaDollarLimit)).toEqual([]);
-      expect(withRoomLeft(totalTfsaDollarLimit + 1)).toEqual([
+      expect(refusalsWithStatedContributionRoom(totalTfsaDollarLimit)).toEqual(
+        [],
+      );
+      expect(
+        refusalsWithStatedContributionRoom(totalTfsaDollarLimit + 1),
+      ).toEqual([
         {
-          path: "people.first.tfsa.contributionRoomLeft",
+          path: "people.first.tfsa.statedContributionRoom",
           reason: {
             kind: "aboveTotalTfsaDollarLimit",
             totalTfsaDollarLimit,
@@ -339,6 +357,18 @@ describe("each person", () => {
       ]);
     },
   );
+
+  test("can have contributed more than their contribution room", () => {
+    const overcontributed = {
+      statedContributionRoom: 5_000,
+      uncountedContributions: 7_000,
+    };
+    expect(
+      refusalsWith({
+        people: { first: { rrsp: overcontributed, tfsa: overcontributed } },
+      }),
+    ).toEqual([]);
+  });
 
   test("last bought employer shares from the year they were born to the balance date's year", () => {
     const boughtIn = (purchaseYear: number) =>

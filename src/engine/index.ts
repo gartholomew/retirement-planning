@@ -10,6 +10,7 @@ export {
   exampleScenario,
 } from "@/engine/exampleHousehold";
 export {
+  contributionRoomLeftIn,
   eachPartner,
   householdDraftCheck,
   householdProfileSchema,
@@ -25,6 +26,7 @@ export {
   type PerPartner,
   type Person,
   type PersonDraft,
+  type RegisteredAccountDraft,
   type RequiredField,
 } from "@/engine/householdProfile";
 export {

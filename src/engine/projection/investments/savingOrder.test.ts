@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   bothRetiringIn,
   bothWorking,
+  contributionRoomFieldsWith,
   exampleProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -18,8 +19,8 @@ describe("the saving order", () => {
   test("fills the RRSP contribution room of the person with the higher earned income first", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
-        first: { rrsp: { contributionRoomLeft: 50_000 } },
-        second: { rrsp: { contributionRoomLeft: 30_000 } },
+        first: { rrsp: contributionRoomFieldsWith(50_000) },
+        second: { rrsp: contributionRoomFieldsWith(30_000) },
       },
     });
     const [y2026] = runScenario(
@@ -40,12 +41,12 @@ describe("the saving order", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
         first: {
-          rrsp: { contributionRoomLeft: 0 },
-          tfsa: { contributionRoomLeft: 50_000 },
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(50_000),
         },
         second: {
-          rrsp: { contributionRoomLeft: 10_000 },
-          tfsa: { contributionRoomLeft: 50_000 },
+          rrsp: contributionRoomFieldsWith(10_000),
+          tfsa: contributionRoomFieldsWith(50_000),
         },
       },
     });
@@ -67,12 +68,12 @@ describe("the saving order", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
         first: {
-          rrsp: { contributionRoomLeft: 0 },
-          tfsa: { contributionRoomLeft: 5_000 },
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(5_000),
         },
         second: {
-          rrsp: { contributionRoomLeft: 0 },
-          tfsa: { contributionRoomLeft: 50_000 },
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(50_000),
         },
       },
     });
@@ -86,12 +87,12 @@ describe("the saving order", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
         first: {
-          rrsp: { contributionRoomLeft: 2_000 },
-          tfsa: { contributionRoomLeft: 1_000 },
+          rrsp: contributionRoomFieldsWith(2_000),
+          tfsa: contributionRoomFieldsWith(1_000),
         },
         second: {
-          rrsp: { contributionRoomLeft: 3_000 },
-          tfsa: { contributionRoomLeft: 4_000 },
+          rrsp: contributionRoomFieldsWith(3_000),
+          tfsa: contributionRoomFieldsWith(4_000),
         },
       },
     });
@@ -117,13 +118,13 @@ describe("the saving order", () => {
       people: {
         first: {
           pay: 0,
-          rrsp: { contributionRoomLeft: 0 },
-          tfsa: { contributionRoomLeft: 0 },
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(0),
         },
         second: {
           pay: 0,
-          rrsp: { contributionRoomLeft: 0 },
-          tfsa: { contributionRoomLeft: 0 },
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: contributionRoomFieldsWith(0),
         },
       },
     });

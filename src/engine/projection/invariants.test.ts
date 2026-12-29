@@ -90,7 +90,7 @@ describe.each(Object.entries(testHouseholds))(
           for (const partner of partners)
             if (year < profile.people[partner].born.year + 65)
               expect(
-                contributionRoomLeftIn(people[partner].rrsp),
+                contributionRoomAfterContributions(people[partner].rrsp),
                 `${String(year)} ${partner}`,
               ).toBeCloseTo(0);
     });
@@ -100,7 +100,7 @@ describe.each(Object.entries(testHouseholds))(
         if (contributionsTo("nonRegistered", people) > cent)
           for (const partner of partners)
             expect(
-              contributionRoomLeftIn(people[partner].tfsa),
+              contributionRoomAfterContributions(people[partner].tfsa),
               `${String(year)} ${partner}`,
             ).toBeCloseTo(0);
     });
@@ -138,7 +138,7 @@ describe.each(Object.entries(testHouseholds))(
             nextPeople[partner].tfsa.contributionRoom,
             `${String(year + 1)} ${partner}`,
           ).toBeCloseTo(
-            contributionRoomLeftIn(tfsa) +
+            contributionRoomAfterContributions(tfsa) +
               tfsa.withdrawals +
               rules.tfsaDollarLimitIn(year + 1),
           );
@@ -190,7 +190,7 @@ type AccountKind = (typeof accountKinds)[number];
 const cent = 0.01;
 
 /** The contribution room left once the year's contributions are made. */
-const contributionRoomLeftIn = ({
+const contributionRoomAfterContributions = ({
   contributionRoom,
   contributions,
 }: RegisteredAccountYear) => contributionRoom - contributions;

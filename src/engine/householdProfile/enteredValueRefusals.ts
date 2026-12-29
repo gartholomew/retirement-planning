@@ -54,7 +54,7 @@ type CrossFieldProfileRefusalReason =
   | { kind: "flaggedEarningsTableRows" }
   /** Still working, with no year left to retire in. */
   | { kind: "noRetirementDateLeft" }
-  /** More TFSA contribution room left than the TFSA dollar limits they've been given add up to. */
+  /** More stated TFSA contribution room than the TFSA dollar limits they've been given add up to. */
   | { kind: "aboveTotalTfsaDollarLimit"; totalTfsaDollarLimit: number }
   /** Employer shares last bought in a year before the person was born. */
   | { kind: "purchasedBeforeBirth" }
@@ -146,15 +146,15 @@ const earningsTableRefusals = (
 
 function tfsaContributionRoomRefusals(
   partner: Partner,
-  { born, tfsa: { contributionRoomLeft } }: PersonDraft,
+  { born, tfsa: { statedContributionRoom } }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
-  if (born === null || contributionRoomLeft === null) return [];
+  if (born === null || statedContributionRoom === null) return [];
   const totalTfsaDollarLimit = totalTfsaDollarLimitAt(balanceDate, born);
-  return contributionRoomLeft > totalTfsaDollarLimit
+  return statedContributionRoom > totalTfsaDollarLimit
     ? [
         {
-          path: `people.${partner}.tfsa.contributionRoomLeft`,
+          path: `people.${partner}.tfsa.statedContributionRoom`,
           reason: { kind: "aboveTotalTfsaDollarLimit", totalTfsaDollarLimit },
         },
       ]

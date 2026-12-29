@@ -113,7 +113,7 @@ describe("a step's refusals", () => {
           reason: { kind: "tooManyYearsAbroad", yearsSince18: 20 },
         },
         {
-          path: "people.first.tfsa.contributionRoomLeft",
+          path: "people.first.tfsa.statedContributionRoom",
           reason: {
             kind: "aboveTotalTfsaDollarLimit",
             totalTfsaDollarLimit: 109_000,

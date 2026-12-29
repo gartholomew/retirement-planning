@@ -8,6 +8,7 @@ import {
   PersonGroups,
   type PersonFieldsProps,
 } from "@/ui/householdSetup/PersonGroups";
+import { RegisteredAccountFields } from "@/ui/householdSetup/RegisteredAccountFields";
 import type { StepProps } from "@/ui/householdSetup/topicContents";
 import { NumberField } from "@/ui/NumberField";
 
@@ -27,73 +28,47 @@ function SavingsFields(props: PersonFieldsProps) {
   );
 }
 
-function RrspFields({
-  person: { rrsp },
-  balanceDate,
-  onPersonChange,
-  refusalTextAt,
-}: PersonFieldsProps) {
+function RrspFields(props: PersonFieldsProps) {
   return (
-    <OutlinedGroup name="RRSP or RRIF" headingLevel="h3">
-      <DollarField
-        label="Balance"
-        value={rrsp.balance}
-        onChange={(balance) => {
-          onPersonChange({ rrsp: { ...rrsp, balance } });
-        }}
-        refusalText={refusalTextAt("rrsp.balance")}
-        helperText="Count a spousal RRSP under the person who owns it."
-      />
-      <DollarField
-        label="Contribution room left"
-        value={rrsp.contributionRoomLeft}
-        onChange={(contributionRoomLeft) => {
-          onPersonChange({ rrsp: { ...rrsp, contributionRoomLeft } });
-        }}
-        refusalText={refusalTextAt("rrsp.contributionRoomLeft")}
-        helperText={
+    <RegisteredAccountFields
+      {...props}
+      accountKind="rrsp"
+      name="RRSP or RRIF"
+      balanceHelp="Count a spousal RRSP under the person who owns it."
+      wording={{
+        statedContributionRoomLabel: "RRSP contribution room",
+        statedContributionRoomHelp: (
           <>
-            The available RRSP contribution room on the {balanceDate.year - 1}{" "}
-            notice of assessment in <CraAccountLink />, less anything
-            contributed since.
+            In <CraAccountLink />. Use the contribution room, not the deduction
+            limit.
           </>
-        }
-      />
-    </OutlinedGroup>
+        ),
+        uncountedContributionsLabel: "Contributed since",
+        uncountedContributionsHelp:
+          "RRSP contributions that weren't on the latest assessed tax return.",
+      }}
+    />
   );
 }
 
-function TfsaFields({
-  person: { tfsa },
-  balanceDate,
-  onPersonChange,
-  refusalTextAt,
-}: PersonFieldsProps) {
+function TfsaFields(props: PersonFieldsProps) {
   return (
-    <OutlinedGroup name="TFSA" headingLevel="h3">
-      <DollarField
-        label="Balance"
-        value={tfsa.balance}
-        onChange={(balance) => {
-          onPersonChange({ tfsa: { ...tfsa, balance } });
-        }}
-        refusalText={refusalTextAt("tfsa.balance")}
-      />
-      <DollarField
-        label="Contribution room left"
-        value={tfsa.contributionRoomLeft}
-        onChange={(contributionRoomLeft) => {
-          onPersonChange({ tfsa: { ...tfsa, contributionRoomLeft } });
-        }}
-        refusalText={refusalTextAt("tfsa.contributionRoomLeft")}
-        helperText={
+    <RegisteredAccountFields
+      {...props}
+      accountKind="tfsa"
+      name="TFSA"
+      wording={{
+        statedContributionRoomLabel: "TFSA contribution room",
+        statedContributionRoomHelp: (
           <>
-            The TFSA contribution room on January 1, {balanceDate.year} in{" "}
-            <CraAccountLink />, less anything contributed since.
+            On January 1, {props.balanceDate.year}, in <CraAccountLink />.
           </>
-        }
-      />
-    </OutlinedGroup>
+        ),
+        uncountedContributionsLabel: "Contributed since",
+        uncountedContributionsHelp:
+          "This year's TFSA contributions, and any from last year that the CRA hasn't counted yet.",
+      }}
+    />
   );
 }
 

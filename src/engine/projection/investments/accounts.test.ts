@@ -3,6 +3,7 @@ import {
   bothRetired,
   bothRetiringIn,
   bothWorking,
+  contributionRoomFieldsWith,
   exampleProfileWith,
   newScenarioWith,
   noInvestments,
@@ -41,7 +42,7 @@ describe("an account", () => {
       people: {
         first: {
           pay: 20_000,
-          rrsp: { balance: 100_000, contributionRoomLeft: 20_000 },
+          rrsp: { balance: 100_000, ...contributionRoomFieldsWith(20_000) },
         },
         second: { pay: 0 },
       },
@@ -65,7 +66,7 @@ describe("an account", () => {
       people: {
         first: {
           pay: 40_000,
-          rrsp: { balance: 100_000, contributionRoomLeft: 20_000 },
+          rrsp: { balance: 100_000, ...contributionRoomFieldsWith(20_000) },
         },
         second: { pay: 0 },
       },

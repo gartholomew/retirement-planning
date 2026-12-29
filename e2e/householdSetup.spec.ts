@@ -167,14 +167,24 @@ test.describe("setting up the household", () => {
     const nonRegistered = alex.getByRole("group", { name: "Non-registered" });
 
     await rrsp.getByLabel("Balance").fill("145000");
-    await rrsp.getByLabel("Contribution room left").fill("21400");
+    await rrsp.getByLabel("RRSP contribution room").fill("30000");
+    await rrsp.getByLabel("Contributed since").fill("8600");
+    await expect(
+      rrsp.getByText("Contribution room left: $21,400"),
+    ).toBeVisible();
 
     await tfsa.getByLabel("Balance").fill("68000");
-    const tfsaRoomLeft = tfsa.getByLabel("Contribution room left");
+    const tfsaContributionRoom = tfsa.getByLabel("TFSA contribution room");
     // More than every year's TFSA dollar limit from 2009 to 2026 added up.
-    await tfsaRoomLeft.fill("109001");
+    await tfsaContributionRoom.fill("109001");
     await expect(tfsa.getByText("At most $109,000")).toBeVisible();
-    await tfsaRoomLeft.fill("12500");
+    await tfsaContributionRoom.fill("12500");
+    await expect(
+      tfsa.getByText("Contribution room left: $12,500"),
+    ).toBeVisible();
+    // Contributing more than the contribution room can happen, so it's accepted.
+    await tfsa.getByLabel("Contributed since").fill("13000");
+    await expect(tfsa.getByText("Contribution room left: $0")).toBeVisible();
 
     await nonRegistered.getByLabel("Value, including cash").fill("42000");
     await expect(
@@ -204,7 +214,7 @@ test.describe("setting up the household", () => {
       .fill("56000");
     await next.click();
     for (const line of [
-      "Alex: RRSP or RRIF $145,000 with $21,400 of contribution room left, TFSA $68,000 with $12,500 of contribution room left, non-registered $42,000 with a book value of $0, employer shares last bought in 2023",
+      "Alex: RRSP or RRIF $145,000 with $21,400 of contribution room left, TFSA $68,000 with $0 of contribution room left, non-registered $42,000 with a book value of $0, employer shares last bought in 2023",
       "Balances updated: September 2026",
     ])
       await expect(page.getByText(line)).toBeVisible();

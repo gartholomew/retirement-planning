@@ -87,6 +87,12 @@ export const noInvestments = {
   },
 } satisfies DeepPartial<HouseholdProfile>;
 
+/** An RRSP's or TFSA's contribution room fields, with this amount left and every contribution counted by the CRA. */
+export const contributionRoomFieldsWith = (amountLeft: number) => ({
+  statedContributionRoom: amountLeft,
+  uncountedContributions: 0,
+});
+
 // FCAC, "Interest on mortgages", figure 1: $300,000 over 25 years at 2.50% is $1,343.90 a month.
 // https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html
 // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: typed through HouseholdProfile, since no
