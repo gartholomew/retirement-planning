@@ -13,12 +13,6 @@ export interface PayrollDeductions {
   eiPremium: number;
 }
 
-/** The payroll deductions that are also credit amounts, federal and BC. */
-export type CreditedPayrollDeductions = Pick<
-  PayrollDeductions,
-  "baseCppContribution" | "eiPremium"
->;
-
 /** The payroll deductions from pay earned evenly over a year, for any year from 2026. */
 export function payrollDeductionsFrom(
   pay: number,
