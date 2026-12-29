@@ -8,7 +8,7 @@ import type { BaseAmount, Inflation } from "@/engine/rules/yearlyFigures";
 export interface FederalTaxFigures extends SeniorsCreditFigures {
   /** From the lowest. */
   taxBrackets: TaxBracket[];
-  /** What each dollar of a credit's amount takes off the tax. */
+  /** What each dollar of a credit amount takes off the tax. */
   creditRate: number;
   /** `maximum` up to `fullUpToNetIncome`, falling evenly to `minimum` at `minimumFromNetIncome`. */
   basicPersonalAmount: {

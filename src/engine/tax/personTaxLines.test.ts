@@ -552,26 +552,29 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
       });
       const creditsAndDeductionsWithMaximums = [
         [
-          federal.basicPersonalAmount,
+          federal.creditAmounts.basicPersonalAmount,
           federalFigures.basicPersonalAmount.maximum,
         ],
         [
-          federal.canadaEmploymentAmount,
+          federal.creditAmounts.canadaEmploymentAmount,
           federalFigures.maximumCanadaEmploymentAmount,
         ],
-        [bc.basicPersonalAmount, bcFigures.basicPersonalAmount],
-        [federal.ageAmount, federalFigures.ageAmount.maximum],
-        [bc.ageAmount, bcFigures.ageAmount.maximum],
+        [bc.creditAmounts.basicPersonalAmount, bcFigures.basicPersonalAmount],
+        [federal.creditAmounts.ageAmount, federalFigures.ageAmount.maximum],
+        [bc.creditAmounts.ageAmount, bcFigures.ageAmount.maximum],
         [
-          federal.pensionIncomeAmount,
+          federal.creditAmounts.pensionIncomeAmount,
           federalFigures.maximumPensionIncomeAmount,
         ],
-        [bc.pensionIncomeAmount, bcFigures.maximumPensionIncomeAmount],
+        [
+          bc.creditAmounts.pensionIncomeAmount,
+          bcFigures.maximumPensionIncomeAmount,
+        ],
         [bc.taxReductionCredit, bcFigures.taxReductionCredit.maximum],
-        [federal.baseCppContribution, maximumBaseCppContribution],
-        [bc.baseCppContribution, maximumBaseCppContribution],
-        [federal.eiPremium, maximumEiPremium],
-        [bc.eiPremium, maximumEiPremium],
+        [federal.creditAmounts.baseCppContribution, maximumBaseCppContribution],
+        [bc.creditAmounts.baseCppContribution, maximumBaseCppContribution],
+        [federal.creditAmounts.eiPremium, maximumEiPremium],
+        [bc.creditAmounts.eiPremium, maximumEiPremium],
         [
           payrollDeductions.firstAdditionalCppContribution,
           cppRates.firstAdditionalRate * contributoryEarnings,

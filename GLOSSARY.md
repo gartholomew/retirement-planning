@@ -442,8 +442,12 @@ _Avoid_: Taxable portion
 A slice of taxable income taxed at one rate. Its threshold is the taxable income it starts above.
 _Avoid_: Tax band, tax tier
 
+**Credit amount**:
+An amount that lowers a person's tax by its value times the credit rate: at 14%, a credit amount of $1,000 takes off $140. The BC tax reduction credit isn't one, because it comes straight off the tax.
+_Avoid_: Tax credit, claim amount
+
 **Credit rate**:
-What each dollar of a credit's amount takes off a person's tax: the lowest tax bracket's rate.
+What each dollar of a credit amount takes off a person's tax: the lowest tax bracket's rate.
 _Avoid_: Appropriate percentage
 
 **Non-refundable credits**:
