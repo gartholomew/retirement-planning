@@ -4,7 +4,7 @@ The conventions review has to catch. Review judges every new or changed name, co
 
 ## Names
 
-Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
+Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. An entry leaves out the law's rates and amounts, which belong in the code, beside their sources. An entry keeps an age or a date that says who a rule covers or when it applies. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
@@ -59,6 +59,8 @@ A change that takes a function out of its module's index moves its tests to an i
 Shared test data that must be valid is built through the check the app uses, such as `householdDraftCheck`, and never gets a test of its own.
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. A test's name leaves nothing for the reader to fill in: "a year with more than one row", not "more than one".
+
+An e2e test is a Playwright test that takes one path through the planner, from opening it to an outcome, such as exploring the example household or opening a plan link. It runs in a real browser against the production image, and fails on any console error or accessibility violation. It's always called an e2e test, never a journey, browser test, UI test or scenario.
 
 An e2e test goes in the spec for its feature, such as `e2e/colorScheme.spec.ts`, or starts that feature's spec. It runs at every screen size, and skips one only where the screen lacks what it tests, such as "Hide levers" on a phone. A sheet that's in the way gets closed first, as `closeLevers` does.
 
