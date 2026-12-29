@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import {
   contributionRoomLeftIn,
-  partners,
+  partnerKeys,
   readEarningsTable,
   type FieldPath,
   type HouseholdDraft,
@@ -65,7 +65,9 @@ export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
     },
     householdFacts: () => [],
     isSkippable: ({ people }) =>
-      partners.every((partner) => !people[partner].cppEarningsTable.trim()),
+      partnerKeys.every(
+        (partnerKey) => !people[partnerKey].cppEarningsTable.trim(),
+      ),
   },
   Savings: {
     Form: SavingsStep,

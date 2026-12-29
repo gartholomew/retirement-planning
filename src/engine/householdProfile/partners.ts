@@ -1,21 +1,21 @@
 import { z } from "@/engine/zod";
 
 /** The household's two people. Everything held per person is keyed by these. */
-export const partners = ["first", "second"] as const;
-export type Partner = (typeof partners)[number];
-export type PerPartner<T> = Record<Partner, T>;
+export const partnerKeys = ["first", "second"] as const;
+export type PartnerKey = (typeof partnerKeys)[number];
+export type PerPartner<T> = Record<PartnerKey, T>;
 
-/** One value for each partner, worked out from the partner. */
+/** One value for each partner, worked out from the partner's key. */
 export const eachPartner = <T>(
-  value: (partner: Partner) => T,
+  value: (partnerKey: PartnerKey) => T,
 ): PerPartner<T> => ({
   first: value("first"),
   second: value("second"),
 });
 
-export const otherPartner = (partner: Partner): Partner =>
-  partner === "first" ? "second" : "first";
+export const otherPartnerKey = (partnerKey: PartnerKey): PartnerKey =>
+  partnerKey === "first" ? "second" : "first";
 
 /** A schema holding one value for each partner, no more and no fewer. */
 export const perPartner = <T extends z.ZodType>(schema: T) =>
-  z.record(z.enum(partners), schema);
+  z.record(z.enum(partnerKeys), schema);

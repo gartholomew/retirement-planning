@@ -17,7 +17,10 @@ import {
   type PersonDraft,
 } from "@/engine/householdProfile/householdProfile";
 import { interestPerPayment } from "@/engine/householdProfile/mortgage";
-import { partners, type Partner } from "@/engine/householdProfile/partners";
+import {
+  partnerKeys,
+  type PartnerKey,
+} from "@/engine/householdProfile/partners";
 import { schemaRefusals, type SchemaRefusalReason } from "@/engine/refusal";
 import { retirementYearLimits } from "@/engine/retirementDate";
 
@@ -71,28 +74,28 @@ function crossFieldProfileRefusals(
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
   return [
-    ...partners.flatMap((partner) =>
-      personRefusals(partner, people[partner], balanceDate),
+    ...partnerKeys.flatMap((partnerKey) =>
+      personRefusals(partnerKey, people[partnerKey], balanceDate),
     ),
     ...(mortgage ? mortgageRefusals(mortgage, balanceDate) : []),
   ];
 }
 
 function personRefusals(
-  partner: Partner,
+  partnerKey: PartnerKey,
   person: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
   return [
-    ...ageRefusals(partner, person, balanceDate),
-    ...earningsTableRefusals(partner, person, balanceDate),
-    ...employerSharesRefusals(partner, person, balanceDate),
+    ...ageRefusals(partnerKey, person, balanceDate),
+    ...earningsTableRefusals(partnerKey, person, balanceDate),
+    ...employerSharesRefusals(partnerKey, person, balanceDate),
   ];
 }
 
 /** What a person's age at the balance date rules out: their birth month, years abroad, or still working. */
 function ageRefusals(
-  partner: Partner,
+  partnerKey: PartnerKey,
   { born, retired, yearsAbroad }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
@@ -101,32 +104,32 @@ function ageRefusals(
   const yearsSince18 = ageAt(born, balanceDate) - 18;
   if (yearsSince18 < 0)
     refusals.push({
-      path: `people.${partner}.born`,
+      path: `people.${partnerKey}.born`,
       reason: { kind: "under18" },
     });
   // A death age is at least the age reached in the balance date's year, so this one would leave none.
   else if (ageReachedIn(born, balanceDate.year) > maxDeathAge)
     refusals.push({
-      path: `people.${partner}.born`,
+      path: `people.${partnerKey}.born`,
       reason: { kind: "noDeathAgeLeft" },
     });
   else if (yearsAbroad !== null && yearsAbroad > yearsSince18)
     refusals.push({
-      path: `people.${partner}.yearsAbroad`,
+      path: `people.${partnerKey}.yearsAbroad`,
       reason: { kind: "tooManyYearsAbroad", yearsSince18 },
     });
   const { min: firstRetirementYear, max: lastRetirementYear } =
     retirementYearLimits(born, balanceDate);
   if (!retired && firstRetirementYear > lastRetirementYear)
     refusals.push({
-      path: `people.${partner}.retired`,
+      path: `people.${partnerKey}.retired`,
       reason: { kind: "noRetirementDateLeft" },
     });
   return refusals;
 }
 
 const earningsTableRefusals = (
-  partner: Partner,
+  partnerKey: PartnerKey,
   { cppEarningsTable }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] =>
@@ -134,20 +137,20 @@ const earningsTableRefusals = (
     .length > 0
     ? [
         {
-          path: `people.${partner}.cppEarningsTable`,
+          path: `people.${partnerKey}.cppEarningsTable`,
           reason: { kind: "flaggedEarningsTableRows" },
         },
       ]
     : [];
 
 function employerSharesRefusals(
-  partner: Partner,
+  partnerKey: PartnerKey,
   { born, employerShares }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
   const purchaseYear = employerShares?.purchaseYear ?? null;
   if (purchaseYear === null) return [];
-  const path = `people.${partner}.employerShares.purchaseYear` as const;
+  const path = `people.${partnerKey}.employerShares.purchaseYear` as const;
   if (born !== null && purchaseYear < born.year)
     return [{ path, reason: { kind: "purchasedBeforeBirth" } }];
   if (purchaseYear > balanceDate.year)

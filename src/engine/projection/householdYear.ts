@@ -47,8 +47,8 @@ export function projectYear(
   // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
   // the last death, so whoever dies first keeps any career pay they'd have had, and survivor spending is ignored; end a
   // person's pay at their death, and use survivor spending after the first death.
-  const pay = eachPartner((partner) =>
-    careerPay(profile, partner, projectionYear),
+  const pay = eachPartner((partnerKey) =>
+    careerPay(profile, partnerKey, projectionYear),
   );
   const spending = householdSpending(profile, scenario, projectionYear);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
@@ -66,7 +66,9 @@ export function projectYear(
   // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
   // scenario's costs are ignored; subtract each cost in its year.
   const rrifMinimum = rrifMinimumsOf(investments, projectionYear);
-  const income = eachPartner((partner) => pay[partner] + rrifMinimum[partner]);
+  const income = eachPartner(
+    (partnerKey) => pay[partnerKey] + rrifMinimum[partnerKey],
+  );
   const netCash = income.first + income.second - spending;
   const { accountYears, shortfallLeft, endInvestments } = investmentsYear(
     investments,
@@ -76,10 +78,10 @@ export function projectYear(
   const householdYear = {
     year: projectionYear.year,
     priceIndex: projectionYear.priceIndex,
-    people: eachPartner((partner) => ({
-      pay: pay[partner],
-      rrifMinimum: rrifMinimum[partner],
-      ...accountYears[partner],
+    people: eachPartner((partnerKey) => ({
+      pay: pay[partnerKey],
+      rrifMinimum: rrifMinimum[partnerKey],
+      ...accountYears[partnerKey],
     })),
     spending,
     shortfallLeft,

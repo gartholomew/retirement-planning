@@ -1,5 +1,5 @@
 import {
-  partners,
+  partnerKeys,
   type FieldPath,
   type HouseholdDraft,
   type PersonDraft,
@@ -66,16 +66,16 @@ const entriesOf = <Field extends string>(
  * person's come first, then the second person's, then the household's.
  */
 export const householdDraftFields = [
-  ...partners.flatMap((partner) =>
+  ...partnerKeys.flatMap((partnerKey) =>
     entriesOf(topicOfPersonField).map(([field, topic]) => ({
-      path: personPath(partner, field),
-      partner,
+      path: personPath(partnerKey, field),
+      partnerKey,
       topic,
     })),
   ),
   ...entriesOf(topicOfHouseholdField).map(([path, topic]) => ({
     path,
-    partner: null,
+    partnerKey: null,
     topic,
   })),
 ];

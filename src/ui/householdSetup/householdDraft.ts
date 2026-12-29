@@ -2,7 +2,7 @@ import {
   eachPartner,
   type FieldPath,
   type HouseholdDraft,
-  type Partner,
+  type PartnerKey,
   type PersonDraft,
 } from "@/engine";
 
@@ -37,11 +37,14 @@ export const blankDraft: HouseholdDraft = {
 
 /** A person's field's path in the household draft, such as `people.first.born`. */
 export const personPath = (
-  partner: Partner,
+  partnerKey: PartnerKey,
   field: FieldPath<PersonDraft>,
-): FieldPath<HouseholdDraft> => `people.${partner}.${field}`;
+): FieldPath<HouseholdDraft> => `people.${partnerKey}.${field}`;
 
 /** A person's first name or nickname, or which person they are until it's entered. */
-export const personLabel = ({ people }: HouseholdDraft, partner: Partner) =>
-  people[partner].name.trim() ||
-  (partner === "first" ? "First person" : "Second person");
+export const personLabel = (
+  { people }: HouseholdDraft,
+  partnerKey: PartnerKey,
+) =>
+  people[partnerKey].name.trim() ||
+  (partnerKey === "first" ? "First person" : "Second person");

@@ -3,7 +3,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
-import { partners, type HouseholdDraft, type YearMonth } from "@/engine";
+import { partnerKeys, type HouseholdDraft, type YearMonth } from "@/engine";
 import { personLabel } from "@/ui/householdSetup/householdDraft";
 import type {
   FieldRefusal,
@@ -32,8 +32,8 @@ export function ReviewStep({
   return (
     <Stack spacing={2}>
       {topics.map((topic) => {
-        const refusalLines = refusalsIn(topic).map(({ partner, text }) =>
-          partner ? `${personLabel(draft, partner)}: ${text}` : text,
+        const refusalLines = refusalsIn(topic).map(({ partnerKey, text }) =>
+          partnerKey ? `${personLabel(draft, partnerKey)}: ${text}` : text,
         );
         return (
           <Card key={topic}>
@@ -77,10 +77,10 @@ const summaryLines = (
   draft: HouseholdDraft,
   balanceDate: YearMonth,
 ) => [
-  ...partners.flatMap((partner) => {
-    const facts = personFacts(draft.people[partner], balanceDate);
+  ...partnerKeys.flatMap((partnerKey) => {
+    const facts = personFacts(draft.people[partnerKey], balanceDate);
     return facts.length > 0
-      ? [`${personLabel(draft, partner)}: ${facts.join(", ")}`]
+      ? [`${personLabel(draft, partnerKey)}: ${facts.join(", ")}`]
       : [];
   }),
   ...householdFacts(draft, balanceDate),

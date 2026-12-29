@@ -54,8 +54,8 @@ export const bothDyingIn =
   (year: number) =>
   (profile: HouseholdProfile): DeepPartial<Scenario> => ({
     assumptions: {
-      deathAges: eachPartner((partner) =>
-        ageReachedIn(profile.people[partner].born, year),
+      deathAges: eachPartner((partnerKey) =>
+        ageReachedIn(profile.people[partnerKey].born, year),
       ),
     },
   });

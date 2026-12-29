@@ -120,16 +120,16 @@ describe("a step's refusals", () => {
       ],
     );
     expect(wizard.refusalsIn("Ages and pay")).toEqual([
-      { partner: "first", text: "Must be 18 or older" },
+      { partnerKey: "first", text: "Must be 18 or older" },
     ]);
     expect(wizard.refusalsIn("CPP and OAS")).toEqual([
-      { partner: "second", text: "At most 20" },
+      { partnerKey: "second", text: "At most 20" },
     ]);
     expect(wizard.refusalsIn("Savings")).toEqual([
-      { partner: "first", text: "Can't be in the future" },
+      { partnerKey: "first", text: "Can't be in the future" },
     ]);
     expect(wizard.refusalsIn("Spending")).toEqual([
-      { partner: null, text: "At least 0" },
+      { partnerKey: null, text: "At least 0" },
     ]);
   });
 
@@ -139,7 +139,7 @@ describe("a step's refusals", () => {
       [nameMissing],
     );
     expect(wizard.refusalsIn("Ages and pay")).toEqual([
-      { partner: "first", text: "Enter a first name or nickname" },
+      { partnerKey: "first", text: "Enter a first name or nickname" },
     ]);
   });
 
@@ -157,7 +157,7 @@ describe("a step's refusals", () => {
       ],
     );
     expect(
-      wizard.refusalsIn("Ages and pay").map(({ partner }) => partner),
+      wizard.refusalsIn("Ages and pay").map(({ partnerKey }) => partnerKey),
     ).toEqual(["first", "first", "second"]);
   });
 
@@ -174,7 +174,7 @@ describe("a step's refusals", () => {
       ],
     );
     expect(wizard.refusalsIn("CPP and OAS")).toEqual([
-      { partner: "first", text: "At most 20" },
+      { partnerKey: "first", text: "At most 20" },
     ]);
   });
 });

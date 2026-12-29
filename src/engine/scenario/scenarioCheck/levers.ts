@@ -1,7 +1,7 @@
 import type { YearMonth } from "@/engine/dates";
 import {
   eachPartner,
-  partners,
+  partnerKeys,
   type HouseholdProfile,
   type Person,
   type PerPartner,
@@ -30,8 +30,8 @@ export function leverLimits({
 }: HouseholdProfile): LeverLimits {
   return {
     retirementSpending: fixedLimits.retirementSpending,
-    people: eachPartner((partner) =>
-      personLeverLimits(people[partner], balanceDate),
+    people: eachPartner((partnerKey) =>
+      personLeverLimits(people[partnerKey], balanceDate),
     ),
   };
 }
@@ -49,12 +49,12 @@ export function leversCheck(
       ["levers", "retirementSpending"],
     ),
     people: recordCheck(
-      eachPartner((partner) =>
+      eachPartner((partnerKey) =>
         personLeversCheck(
-          people[partner],
-          levers.people[partner],
-          limits.people[partner],
-          ["levers", "people", partner],
+          people[partnerKey],
+          levers.people[partnerKey],
+          limits.people[partnerKey],
+          ["levers", "people", partnerKey],
         ),
       ),
     ),
@@ -99,8 +99,8 @@ function solvedForCheck(
   { people }: LeverLimits,
 ): LimitCheckResult<Levers["solvedFor"]> {
   // Only someone still working has limits on their retirement date.
-  const someoneWorking = partners.some(
-    (partner) => people[partner].plannedRetirementYear !== null,
+  const someoneWorking = partnerKeys.some(
+    (partnerKey) => people[partnerKey].plannedRetirementYear !== null,
   );
   if (solvedFor !== "earliestRetirementDate" || someoneWorking)
     return { refusals: [], insideLimits: solvedFor };

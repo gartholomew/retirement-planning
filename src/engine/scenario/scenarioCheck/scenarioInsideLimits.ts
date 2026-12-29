@@ -39,8 +39,8 @@ function plainScenarioInsideLimits(
   const { people, balanceDate } = profile;
   // So that a one-time event past a new death year has its year changed rather than raising the death age, the death
   // ages first come inside limits that count no one-time event.
-  const ageInBalanceDateYearByPerson = eachPartner((partner) =>
-    ageReachedIn(people[partner].born, balanceDate.year),
+  const ageInBalanceDateYearByPerson = eachPartner((partnerKey) =>
+    ageReachedIn(people[partnerKey].born, balanceDate.year),
   );
   const withLeversAndAssumptionsInside = {
     ...scenario,

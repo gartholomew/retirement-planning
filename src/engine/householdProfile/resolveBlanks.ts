@@ -78,7 +78,9 @@ function resolveHouseholdBlanks({
   mortgage,
 }: HouseholdDraft): WithMissing<UndatedHouseholdProfile> {
   return {
-    people: eachPartner((partner) => resolvePersonBlanks(people[partner])),
+    people: eachPartner((partnerKey) =>
+      resolvePersonBlanks(people[partnerKey]),
+    ),
     spendingWhileWorking:
       spendingWhileWorking ?? missingField("spendingWhileWorking"),
     mortgage: mortgage && resolveMortgageBlanks(mortgage),

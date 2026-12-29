@@ -51,10 +51,13 @@ export function markBalancesUpdated(
     lastUpdated: Month,
   ) => (type === "balancesUpdated" || changed ? clockMonth : lastUpdated);
   return {
-    people: eachPartner((partner) =>
+    people: eachPartner((partnerKey) =>
       lastUpdatedOnceMarked(
-        balancesChanged(people[partner], householdProfile.people[partner]),
-        balancesLastUpdated.people[partner],
+        balancesChanged(
+          people[partnerKey],
+          householdProfile.people[partnerKey],
+        ),
+        balancesLastUpdated.people[partnerKey],
       ),
     ),
     // A removed mortgage has no balance to mark as updated. An added mortgage's balance counts as changed.

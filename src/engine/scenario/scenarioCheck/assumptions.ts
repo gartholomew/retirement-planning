@@ -32,8 +32,8 @@ export function assumptionLimits(
 ): AssumptionLimits {
   return {
     ...fixedLimits.assumptions,
-    deathAges: eachPartner((partner) => ({
-      min: lowestDeathAgeByPerson[partner],
+    deathAges: eachPartner((partnerKey) => ({
+      min: lowestDeathAgeByPerson[partnerKey],
       max: maxDeathAge,
     })),
     mortgageRenewalRate: mortgage && fixedLimits.mortgageRenewalRate,

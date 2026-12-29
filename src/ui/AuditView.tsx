@@ -15,7 +15,7 @@ import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useId, useState } from "react";
 import {
-  partners,
+  partnerKeys,
   type AccountYear,
   type HouseholdProfile,
   type HouseholdYear,
@@ -181,16 +181,16 @@ interface Column<Year> {
 
 /** Each person's columns and each of their accounts', then the household's. */
 function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
-  const personGroups = partners.flatMap((partner) => {
-    const { name } = people[partner];
+  const personGroups = partnerKeys.flatMap((partnerKey) => {
+    const { name } = people[partnerKey];
     const personYearOf = (householdYear: HouseholdYear) =>
-      householdYear.people[partner];
+      householdYear.people[partnerKey];
     const accountGroup = <Kind extends "rrsp" | "tfsa" | "nonRegistered">(
       kind: Kind,
       label: string,
       columns: Column<PersonYear[Kind]>[],
     ): ColumnGroup => ({
-      key: `${partner} ${kind}`,
+      key: `${partnerKey} ${kind}`,
       label: `${name}'s ${label}`,
       columns: householdYearColumns(
         columns,
@@ -199,7 +199,7 @@ function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
     });
     return [
       {
-        key: partner,
+        key: partnerKey,
         label: name,
         columns: householdYearColumns(personColumns, personYearOf),
       },
