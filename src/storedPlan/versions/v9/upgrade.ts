@@ -1,4 +1,4 @@
-import { perPartner, z } from "@/engine";
+import { z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
 // Version 8 kept the contribution room left in each RRSP and TFSA as `roomLeft`. Version 9 keeps it as
@@ -18,11 +18,13 @@ const v8RegisteredAccount = z
     ...otherFields,
     contributionRoomLeft: roomLeft,
   }));
+const v8Person = z.looseObject({
+  rrsp: v8RegisteredAccount,
+  tfsa: v8RegisteredAccount,
+});
 const v8Plan = z.looseObject({
   householdProfile: z.looseObject({
-    people: perPartner(
-      z.looseObject({ rrsp: v8RegisteredAccount, tfsa: v8RegisteredAccount }),
-    ),
+    people: z.strictObject({ first: v8Person, second: v8Person }),
   }),
 });
 const v8StoredPlan = z.looseObject({

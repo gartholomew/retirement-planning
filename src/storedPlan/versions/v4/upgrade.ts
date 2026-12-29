@@ -1,10 +1,4 @@
-import {
-  monthsSinceYearZero,
-  perPartner,
-  yearMonthSchema,
-  z,
-  type YearMonth,
-} from "@/engine";
+import { z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
 // Version 3 kept the month each balance field was last updated, as `positionUpdateMonths`. Version 4 keeps one month
@@ -18,17 +12,22 @@ export const upgrade: Upgrade = {
   },
 };
 
+const v3YearMonth = z.strictObject({
+  year: z.int(),
+  // 1 for January to 12 for December.
+  month: z.int().min(1).max(12),
+});
 const v3RoomMonths = z.looseObject({
-  balance: yearMonthSchema,
-  roomLeft: yearMonthSchema,
+  balance: v3YearMonth,
+  roomLeft: v3YearMonth,
 });
 const v3PersonMonths = z
   .looseObject({
     rrsp: v3RoomMonths,
     tfsa: v3RoomMonths,
     nonRegistered: z.looseObject({
-      balance: yearMonthSchema,
-      bookValue: yearMonthSchema,
+      balance: v3YearMonth,
+      bookValue: v3YearMonth,
     }),
   })
   .transform(({ rrsp, tfsa, nonRegistered }) =>
@@ -44,7 +43,7 @@ const v3PersonMonths = z
 const v3StoredPlan = z
   .looseObject({
     positionUpdateMonths: z.looseObject({
-      people: perPartner(v3PersonMonths),
+      people: z.strictObject({ first: v3PersonMonths, second: v3PersonMonths }),
       mortgageBalance: z.unknown(),
     }),
   })
@@ -55,8 +54,12 @@ const v3StoredPlan = z
     }),
   );
 
-function latest(months: YearMonth[]) {
+function latest(months: z.infer<typeof v3YearMonth>[]) {
   return months.reduce((latest, month) =>
     monthsSinceYearZero(month) > monthsSinceYearZero(latest) ? month : latest,
   );
+}
+
+function monthsSinceYearZero({ year, month }: z.infer<typeof v3YearMonth>) {
+  return year * 12 + month - 1;
 }

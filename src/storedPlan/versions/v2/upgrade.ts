@@ -1,4 +1,4 @@
-import { perPartner, z } from "@/engine";
+import { z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
 export const upgrade: Upgrade = {
@@ -28,7 +28,7 @@ const v1Plan = z.looseObject({
     z
       .looseObject({
         solveFor: z.enum(["spending", "date", "none"]),
-        people: perPartner(v1Levers),
+        people: z.strictObject({ first: v1Levers, second: v1Levers }),
       })
       .transform(({ solveFor, ...scenario }) => ({
         ...scenario,
