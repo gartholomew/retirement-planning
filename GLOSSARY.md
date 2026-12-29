@@ -215,7 +215,7 @@ The last day in a year to contribute to an RRSP for the tax return of the year b
 _Avoid_: Contribution deadline, RRSP season
 
 **Earned income**:
-The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
+The pay a person earns in a year. The next 1 January adds a share of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
 
 **RRIF conversion**:
@@ -235,7 +235,7 @@ The most a year adds to a person's TFSA contribution room, not counting the year
 _Avoid_: TFSA limit, contribution limit
 
 **TFSA rule**:
-How the law sets a year's TFSA dollar limit: $5,000 raised by each year's federal indexation factor since 2009, then rounded to the nearest $500. A change in the law can set a year's limit apart from it, as it did for 2015.
+How the law sets a year's TFSA dollar limit: a base amount raised by each year's federal indexation factor, then rounded. A change in the law can set a year's limit apart from it, as it did for 2015.
 _Avoid_: TFSA formula
 
 **RRIF factor**:
@@ -281,11 +281,11 @@ The three parts of a CPP pension. The base part counts earnings up to the YMPE i
 _Avoid_: Enhanced CPP, CPP2
 
 **Drop-out**:
-The months with the lowest earnings that the base part leaves out of its average: one for each month after 65, the over-65 drop-out, then 17% of the rest, the general drop-out.
+The months with the lowest earnings that the base part leaves out of its average: one for each month after 65, the over-65 drop-out, then a share of the rest, the general drop-out.
 _Avoid_: Excluded years
 
 **Start-age factor**:
-What starting CPP at an age multiplies the pension by: 1 at 65, 0.6% less for each month before and 0.7% more for each month after.
+What starting CPP at an age multiplies the pension by: less than 1 before 65, 1 at 65, and more than 1 after.
 _Avoid_: Actuarial adjustment, early or late penalty
 
 **CPP at 65**:
@@ -313,7 +313,7 @@ The maximum pensionable earnings average: the average YMPE of the year a CPP pen
 _Avoid_: Average wage
 
 **Phase-in rate**:
-The share of a year's earnings up to the YMPE that the first additional part of CPP counts: 15% in 2019, rising each year to all of them from 2023.
+The share of a year's earnings up to the YMPE that the first additional part of CPP counts. It rises each year from 2019, and reaches all of them in 2023.
 _Avoid_: Ramp, transition rate
 
 **Basic exemption**:
@@ -425,7 +425,7 @@ The yearly increase the law applies to a yearly figure, in line with prices or w
 _Avoid_: Inflation adjustment, escalation
 
 **Indexation factor**:
-How much a year's indexation raises an amount that grows with prices, as a share of the year before's: 2% for federal amounts in 2026. Each jurisdiction publishes its own.
+How much a year's indexation raises an amount that grows with prices, as a share of the year before's. Each jurisdiction publishes its own.
 _Avoid_: Indexation rate, inflation factor
 
 **Rule book**:
@@ -439,7 +439,7 @@ _Avoid_: Current tax year, latest year
 ### Tax
 
 **Net income**:
-A person's income for a year as the tax return counts it, with half of any capital gain and less the additional CPP deduction and the OAS recovery tax. It decides how much of a shrinking credit a person keeps.
+A person's income for a year as the tax return counts it, with any capital gain counted at the capital gains inclusion rate, and less the additional CPP deduction and the OAS recovery tax. It decides how much of a shrinking credit a person keeps.
 _Avoid_: Take-home pay, after-tax income
 
 **Additional CPP deduction**:
@@ -451,7 +451,7 @@ A person's net income less the return's last deductions, such as the lifetime ca
 _Avoid_: Assessable income
 
 **Capital gains inclusion rate**:
-The share of a capital gain that counts as income: half.
+The share of a capital gain that counts as income.
 _Avoid_: Taxable portion
 
 **Tax bracket**:
@@ -459,7 +459,7 @@ A slice of taxable income taxed at one rate. Its threshold is the taxable income
 _Avoid_: Tax band, tax tier
 
 **Credit amount**:
-An amount that lowers a person's tax by its value times the credit rate: at 14%, a credit amount of $1,000 takes off $140. The BC tax reduction credit isn't one, because it comes straight off the tax.
+An amount that lowers a person's tax by its value times the credit rate: at 10%, a credit amount of $1,000 takes off $100. The BC tax reduction credit isn't one, because it comes straight off the tax.
 _Avoid_: Tax credit, claim amount
 
 **Credit rate**:
@@ -499,7 +499,7 @@ A credit that takes a set number of dollars off BC tax for a person with a low n
 _Avoid_: Low-income credit
 
 **OAS recovery tax**:
-The tax that takes back part or all of a person's OAS pension: 15% of their net income above the OAS recovery threshold, before the tax itself comes off that income, and never more than the year's OAS.
+The tax that takes back part or all of a person's OAS pension: a share of their net income above the OAS recovery threshold, before the tax itself comes off that income, and never more than the year's OAS.
 _Avoid_: OAS clawback, clawback
 
 **OAS recovery threshold**:
@@ -507,11 +507,5 @@ The net income, before the OAS recovery tax comes off it, above which a person p
 _Avoid_: Clawback threshold, minimum income recovery threshold
 
 **Pension income splitting**:
-The yearly election by which a couple moves up to half of one partner's eligible pension income onto the other partner's tax return.
+The yearly election by which a couple moves part of one partner's eligible pension income onto the other partner's tax return.
 _Avoid_: Pension splitting, income splitting
-
-### Testing
-
-**E2E test**:
-A Playwright test that takes one path through the planner, from opening it to an outcome, such as exploring the example household or opening a plan link. It runs in a real browser against the production image, and fails on any console error or accessibility violation.
-_Avoid_: Journey, browser test, UI test, scenario
