@@ -21,7 +21,7 @@ export interface StepProps {
   balanceDate: YearMonth;
   onDraftChange: (draft: HouseholdDraft) => void;
   /** The refusal's text to mark a field with, by its path in the household draft, or undefined to leave it unmarked. */
-  refusalAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
+  refusalTextAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
 }
 
 /** What a topic's step shows: its form, and its lines on "Review". */

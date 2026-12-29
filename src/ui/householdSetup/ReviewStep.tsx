@@ -20,14 +20,14 @@ export function ReviewStep({
   draft,
   balanceDate,
   refusalsIn,
-  onChangeTopic,
+  onGoToTopic,
 }: {
   topics: readonly HouseholdSetupTopic[];
   draft: HouseholdDraft;
   balanceDate: YearMonth;
   refusalsIn: (topic: HouseholdSetupTopic) => FieldRefusal[];
-  /** Goes back to this topic's step. */
-  onChangeTopic: (topic: HouseholdSetupTopic) => void;
+  /** Goes back to the step for the topic. */
+  onGoToTopic: (topic: HouseholdSetupTopic) => void;
 }) {
   return (
     <Stack spacing={2}>
@@ -47,7 +47,7 @@ export function ReviewStep({
                 </Typography>
                 <Button
                   onClick={() => {
-                    onChangeTopic(topic);
+                    onGoToTopic(topic);
                   }}
                 >
                   Change
