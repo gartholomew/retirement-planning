@@ -60,8 +60,8 @@ export function projectYear(
   // the prepayment privilege are ignored; add the year's prepayment to the costs, up to what the privilege allows that
   // year.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: counts no equity payout, so the
-  // scenario's payout and the employer shares' purchase year are ignored; add the payout, in its year, to the cash income of
-  // the person who holds the shares.
+  // scenario's payout and the employer shares' purchase year are ignored; add the payout, in its year, to the cash income
+  // of the person who holds the shares.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts no part-time pay, whether
   // after a retirement date or for someone already retired; add each person's part-time pay to their cash income.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
