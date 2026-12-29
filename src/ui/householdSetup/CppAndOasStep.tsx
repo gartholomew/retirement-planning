@@ -18,7 +18,7 @@ function CppAndOasFields({
   onPersonChange,
   refusalAt,
 }: PersonFieldsProps) {
-  const yearsAbroadRefusal = refusalAt("yearsAbroad");
+  const yearsAbroadRefusalText = refusalAt("yearsAbroad");
   return (
     <>
       <EarningsTableField
@@ -28,7 +28,7 @@ function CppAndOasFields({
         }}
         born={person.born}
         balanceDate={balanceDate}
-        refusal={refusalAt("cppEarningsTable")}
+        refusalText={refusalAt("cppEarningsTable")}
       />
       <NumberField
         label="Years lived outside Canada since turning 18"
@@ -37,9 +37,9 @@ function CppAndOasFields({
           onPersonChange({ yearsAbroad });
         }}
         min={0}
-        error={yearsAbroadRefusal !== undefined}
+        error={yearsAbroadRefusalText !== undefined}
         helperText={
-          yearsAbroadRefusal ?? (
+          yearsAbroadRefusalText ?? (
             <>
               OAS pays in full after{" "}
               <Link href={oasAmountUrl} target="_blank" rel="noreferrer">

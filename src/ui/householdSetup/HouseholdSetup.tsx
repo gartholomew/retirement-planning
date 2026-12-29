@@ -17,6 +17,7 @@ import { ReviewStep } from "@/ui/householdSetup/ReviewStep";
 import {
   householdWizard,
   householdSetupTopics,
+  type HouseholdSetupStep,
   type HouseholdWizardProgress,
 } from "@/ui/householdSetup/householdWizard";
 import { topicContents } from "@/ui/householdSetup/topicContents";
@@ -33,22 +34,22 @@ export function HouseholdSetup({
   const [balanceDate, setBalanceDate] = useState(clockMonth);
   const [draft, setDraft] = useState(blankDraft);
   const [progress, setProgress] = useState<HouseholdWizardProgress>({
-    currentStep: 0,
+    currentStep: "Ages and pay",
     missingFieldsMarked: false,
   });
   const { refusals } = householdDraftCheck(draft, balanceDate);
   const wizard = householdWizard(progress, householdSetupTopics, refusals);
-  const { currentStep } = progress;
+  const { steps, currentStepIndex, previousStep } = wizard;
   const topicContent =
     wizard.currentTopic && topicContents[wizard.currentTopic];
-  const titles = [...householdSetupTopics, "Review"];
 
-  const goTo = (step: number) => {
+  const goTo = (step: HouseholdSetupStep) => {
     setProgress(wizard.goTo(step));
   };
   const next = () => {
-    // Setup marks every balance as updated in the month it finishes. If that month refuses something, such as someone
-    // working who turns 70 in a new year, "Review" lists it.
+    // Setup marks every balance as updated in the month setup finishes, so each press checks the draft against the
+    // current month. A new month can bring a new refusal, such as for someone working who turns 70 in the new year, and
+    // "Review" lists that refusal.
     const currentMonth = clockMonth();
     setBalanceDate(currentMonth);
     if (wizard.currentTopic) {
@@ -74,17 +75,17 @@ export function HouseholdSetup({
         </Typography>
         {/* Below MUI's md breakpoint, 900px, the stepper gives way to a line and the columns stack. */}
         <Stepper
-          activeStep={currentStep}
+          activeStep={currentStepIndex}
           sx={{ display: { xs: "none", md: "flex" }, my: 3 }}
         >
-          {titles.map((title) => (
-            <Step key={title}>
-              <StepLabel>{title}</StepLabel>
+          {steps.map((step) => (
+            <Step key={step}>
+              <StepLabel>{step}</StepLabel>
             </Step>
           ))}
         </Stepper>
         <Typography sx={{ display: { md: "none" }, my: 2 }}>
-          Step {currentStep + 1} of {titles.length}: {titles[currentStep]}
+          Step {currentStepIndex + 1} of {steps.length}: {progress.currentStep}
         </Typography>
         {/* A form, so Enter in a one-line field does what "Next" does. noValidate leaves refusals to the planner. */}
         <form
@@ -107,7 +108,7 @@ export function HouseholdSetup({
               draft={draft}
               balanceDate={balanceDate}
               refusalsIn={wizard.refusalsIn}
-              onChangeStep={goTo}
+              onChangeTopic={goTo}
             />
           )}
           <Stack
@@ -115,10 +116,10 @@ export function HouseholdSetup({
             spacing={1}
             sx={{ justifyContent: "flex-end", mt: 3 }}
           >
-            {currentStep > 0 && (
+            {previousStep && (
               <Button
                 onClick={() => {
-                  goTo(currentStep - 1);
+                  goTo(previousStep);
                 }}
               >
                 Back

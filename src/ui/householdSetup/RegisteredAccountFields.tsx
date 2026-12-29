@@ -38,7 +38,7 @@ export function RegisteredAccountFields({
         onChange={(balance) => {
           changeAccount({ balance });
         }}
-        refusal={refusalAt(`${accountKind}.balance`)}
+        refusalText={refusalAt(`${accountKind}.balance`)}
         helperText={balanceHelp}
       />
       <DollarField
@@ -47,7 +47,7 @@ export function RegisteredAccountFields({
         onChange={(statedContributionRoom) => {
           changeAccount({ statedContributionRoom });
         }}
-        refusal={refusalAt(`${accountKind}.statedContributionRoom`)}
+        refusalText={refusalAt(`${accountKind}.statedContributionRoom`)}
         helperText={wording.statedContributionRoomHelp}
       />
       <DollarField
@@ -56,7 +56,7 @@ export function RegisteredAccountFields({
         onChange={(uncountedContributions) => {
           changeAccount({ uncountedContributions });
         }}
-        refusal={refusalAt(`${accountKind}.uncountedContributions`)}
+        refusalText={refusalAt(`${accountKind}.uncountedContributions`)}
       />
       <Typography>
         Contribution room left:{" "}

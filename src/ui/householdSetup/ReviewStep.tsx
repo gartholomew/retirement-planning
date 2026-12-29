@@ -20,18 +20,18 @@ export function ReviewStep({
   draft,
   balanceDate,
   refusalsIn,
-  onChangeStep,
+  onChangeTopic,
 }: {
   topics: readonly HouseholdSetupTopic[];
   draft: HouseholdDraft;
   balanceDate: YearMonth;
   refusalsIn: (topic: HouseholdSetupTopic) => FieldRefusal[];
-  /** Goes back to the step at this index. */
-  onChangeStep: (step: number) => void;
+  /** Goes back to this topic's step. */
+  onChangeTopic: (topic: HouseholdSetupTopic) => void;
 }) {
   return (
     <Stack spacing={2}>
-      {topics.map((topic, step) => {
+      {topics.map((topic) => {
         const refusalLines = refusalsIn(topic).map(({ partner, text }) =>
           partner ? `${personLabel(draft, partner)}: ${text}` : text,
         );
@@ -47,7 +47,7 @@ export function ReviewStep({
                 </Typography>
                 <Button
                   onClick={() => {
-                    onChangeStep(step);
+                    onChangeTopic(topic);
                   }}
                 >
                   Change

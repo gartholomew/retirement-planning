@@ -17,13 +17,13 @@ export function EarningsTableField({
   onChange,
   born,
   balanceDate,
-  refusal,
+  refusalText,
 }: {
   value: string;
   onChange: (value: string) => void;
   born: YearMonth | null;
   balanceDate: YearMonth;
-  refusal: string | undefined;
+  refusalText: string | undefined;
 }) {
   const {
     earningsRecord,
@@ -43,11 +43,11 @@ export function EarningsTableField({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        error={refusal !== undefined}
+        error={refusalText !== undefined}
         helperText={
           <>
-            {refusal}
-            {refusal !== undefined && <br />}
+            {refusalText}
+            {refusalText !== undefined && <br />}
             Copy the table from the{" "}
             <Link href={statementUrl} target="_blank" rel="noreferrer">
               Statement of Contributions
