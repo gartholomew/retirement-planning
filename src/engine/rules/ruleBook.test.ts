@@ -8,16 +8,15 @@ describe("the last published tax year", () => {
       inflation: () => 0.1,
       wageGrowth: () => 0.1,
     });
-    const figuresIn = (year: number, book: RuleBook) => ({
-      ...book.yearlyFiguresIn(year),
-      ...book.cppFiguresIn(year),
-      mpea: book.mpeaIn(year),
-      cppContributionRates: book.cppContributionRatesIn(year),
-      ei: book.eiFiguresIn(year),
-      tfsaDollarLimit: book.tfsaDollarLimitIn(year),
-      federalTax: book.federalTaxFiguresIn(year),
-      bcTax: book.bcTaxFiguresIn(year),
-    });
+    // Calls every method of the rule book, so a new kind of yearly figure is checked too. Without the spread, TypeScript
+    // gives each method the type `any`.
+    const figuresIn = (year: number, book: RuleBook) =>
+      Object.fromEntries(
+        Object.entries({ ...book }).map(([methodName, figureIn]) => [
+          methodName,
+          figureIn(year),
+        ]),
+      );
     expect(figuresIn(lastPublishedTaxYear, tenPercentGrowth)).toEqual(
       figuresIn(lastPublishedTaxYear, noGrowth),
     );

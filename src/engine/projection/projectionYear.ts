@@ -108,7 +108,7 @@ function projectionYearIn(
         months,
         born: people[partnerKey].born,
         conversionYear: conversionYearByPerson[partnerKey],
-        rrifFactor: rules.yearlyFiguresIn(year).rrifFactor,
+        rrifFactor: rules.rrifFactorIn(year),
       }),
   };
 }
@@ -140,7 +140,7 @@ function contributionRoomAddedIn(
   return eachPartner((partnerKey) => ({
     rrsp: rrspContributionRoomFromEarnedIncome(
       careerPay(profile, partnerKey, yearBefore),
-      rules.yearlyFiguresIn(year).rrspDollarLimit,
+      rules.rrspDollarLimitIn(year),
     ),
     tfsa: rules.tfsaDollarLimitIn(year),
   }));
