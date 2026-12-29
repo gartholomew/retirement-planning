@@ -17,19 +17,11 @@ const september = { year: 2026, month: 9 };
 const october = { year: 2026, month: 10 };
 const november = { year: 2026, month: 11 };
 
-// Every balance, stated contribution room, amount of uncounted contributions and book value above zero, so setting one to 0 changes it.
+// The account fields the tests change, each above zero, so setting one to 0 changes it.
 const accountsAboveZero = {
-  rrsp: {
-    balance: 100_000,
-    statedContributionRoom: 12_000,
-    uncountedContributions: 2_000,
-  },
-  tfsa: {
-    balance: 50_000,
-    statedContributionRoom: 6_000,
-    uncountedContributions: 1_000,
-  },
-  nonRegistered: { balance: 20_000, bookValue: 15_000 },
+  rrsp: { statedContributionRoom: 12_000 },
+  tfsa: { balance: 50_000, uncountedContributions: 1_000 },
+  nonRegistered: { bookValue: 15_000 },
 };
 // Partner A's balances and the mortgage balance were updated in September, partner B's in July.
 const before = exampleStoredPlanWith({
@@ -71,15 +63,11 @@ describe("a household edit", () => {
     );
   });
 
+  // Each row changes a field other than the account's balance, so comparing only the balances would fail.
   test.each<[string, DeepPartial<Person>]>([
-    ["RRSP balance", { rrsp: { balance: 0 } }],
-    ["stated RRSP contribution room", { rrsp: { statedContributionRoom: 0 } }],
-    ["uncounted RRSP contributions", { rrsp: { uncountedContributions: 0 } }],
-    ["TFSA balance", { tfsa: { balance: 0 } }],
-    ["stated TFSA contribution room", { tfsa: { statedContributionRoom: 0 } }],
-    ["uncounted TFSA contributions", { tfsa: { uncountedContributions: 0 } }],
-    ["non-registered balance", { nonRegistered: { balance: 0 } }],
-    ["book value", { nonRegistered: { bookValue: 0 } }],
+    ["RRSP", { rrsp: { statedContributionRoom: 0 } }],
+    ["TFSA", { tfsa: { uncountedContributions: 0 } }],
+    ["non-registered account", { nonRegistered: { bookValue: 0 } }],
   ])("counts a change to the %s as a change to balances", (_, changedFacts) => {
     const edited = withFacts(before.plan.householdProfile, {
       people: { partnerA: changedFacts },
@@ -89,6 +77,26 @@ describe("a household edit", () => {
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.balancesLastUpdated.people",
       { partnerA: november, partnerB: july },
+    );
+  });
+
+  test("that changes a person's pay, and none of their accounts, doesn't mark their balances as updated", () => {
+    const storedPlanWithPay = (pay: number) =>
+      withFacts(before, {
+        plan: { householdProfile: { people: { partnerA: { pay } } } },
+      });
+    const store = inMemoryStoreOf(storedPlanWithPay(70_000));
+    store.changeStoredPlan(
+      householdEdit(storedPlanWithPay(80_000).plan.householdProfile, november),
+    );
+    // A refused edit would leave the months alone too.
+    expect(store.storedPlanCopy).toHaveProperty(
+      "storedPlan.plan.householdProfile.people.partnerA.pay",
+      80_000,
+    );
+    expect(store.storedPlanCopy).toHaveProperty(
+      "storedPlan.balancesLastUpdated.people",
+      { partnerA: september, partnerB: july },
     );
   });
 

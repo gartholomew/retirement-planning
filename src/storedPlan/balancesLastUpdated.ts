@@ -10,6 +10,7 @@ import {
   type Refusal,
   type YearMonth,
 } from "@/engine";
+import { holdsSameData } from "@/storedPlan/holdsSameData";
 import type { HouseholdAction } from "@/storedPlan/householdAction";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
@@ -53,7 +54,7 @@ export function markBalancesUpdated(
   return {
     people: eachPartner((partnerKey) =>
       lastUpdatedOnceMarked(
-        balancesChanged(
+        haveAccountsChanged(
           people[partnerKey],
           householdProfile.people[partnerKey],
         ),
@@ -109,19 +110,9 @@ export function balancesLastUpdatedRefusals(
   ];
 }
 
-/** Whether any of a person's balances, stated contribution room, uncounted contributions or book value differ. */
-function balancesChanged(before: Person, after: Person) {
-  const afterBalances = balancesOf(after);
-  return balancesOf(before).some((balance, i) => balance !== afterBalances[i]);
+/** Whether any field of a person's RRSP, TFSA or non-registered account differs. A field added to an account counts too. */
+function haveAccountsChanged(before: Person, after: Person) {
+  return (["rrsp", "tfsa", "nonRegistered"] as const).some(
+    (account) => !holdsSameData(before[account], after[account]),
+  );
 }
-
-const balancesOf = ({ rrsp, tfsa, nonRegistered }: Person) => [
-  rrsp.balance,
-  rrsp.statedContributionRoom,
-  rrsp.uncountedContributions,
-  tfsa.balance,
-  tfsa.statedContributionRoom,
-  tfsa.uncountedContributions,
-  nonRegistered.balance,
-  nonRegistered.bookValue,
-];
