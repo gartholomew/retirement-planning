@@ -134,6 +134,14 @@ describe("a death age's lowest value", () => {
     ).toEqual({ min: 98, max: 120 });
   });
 
+  test("rises for partner B when partner A dies before the last one-time cost", () => {
+    // Partner A, born 1985, dies at 95 in 2080, before the last cost, in 2083. Partner B, born 1987, is 96 then.
+    expect(
+      scenarioLimits(profile, scenarioWithPartnerBDyingAt(97)).assumptions
+        .deathAges.partnerB,
+    ).toEqual({ min: 96, max: 120 });
+  });
+
   test("stays at the age reached in the balance date's year when the other partner outlives the last one-time cost", () => {
     // Partner B, born 1987, dies at 97 in 2084, after the last cost. Partner A, born 1985, reaches 41 in 2026.
     expect(
