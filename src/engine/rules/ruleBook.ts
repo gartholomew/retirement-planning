@@ -102,7 +102,8 @@ export const lastPublishedTaxYear = Math.min(
 
 /**
  * `figuresIn`, working out each year's figures only once. Without this, every call would grow each indexed amount again
- * from its base amount's year.
+ * from its base amount's year. Every caller asking for the same year gets the same object, so make every field of
+ * `Figures` `readonly`, nested ones included.
  */
 function memoizeByYear<Figures extends object>(
   figuresIn: (year: number) => Figures,

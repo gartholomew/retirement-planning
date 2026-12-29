@@ -43,27 +43,23 @@ export function personTaxLines(
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: takes off no lifetime capital gains
   // exemption; take it off to reach taxable income.
   const taxableIncome = netIncome;
-  const income = { netIncome, taxableIncome };
-  const ageAndRrifPayments = {
+  const taxFacts = {
+    netIncome,
+    taxableIncome,
     ageAtYearEnd: ageReachedIn(born, year),
+    pay,
     rrifPayments,
+    payrollDeductions,
   };
   return {
     taxableCapitalGains,
     payrollDeductions,
     additionalCppDeduction,
     oasRecoveryTax,
-    ...income,
-    federal: federalTaxLines(
-      income,
-      { pay, ...payrollDeductions, ...ageAndRrifPayments },
-      federalTaxFigures,
-    ),
-    bc: bcTaxLines(
-      income,
-      { ...payrollDeductions, ...ageAndRrifPayments },
-      ruleBook.bcTaxFiguresIn(year),
-    ),
+    netIncome,
+    taxableIncome,
+    federal: federalTaxLines(taxFacts, federalTaxFigures),
+    bc: bcTaxLines(taxFacts, ruleBook.bcTaxFiguresIn(year)),
   };
 }
 

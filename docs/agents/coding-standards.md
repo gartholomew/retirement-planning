@@ -4,13 +4,13 @@ The conventions review has to catch. Review judges every new or changed name, co
 
 ## Names
 
-Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
+Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. An entry leaves out the law's rates and amounts, which belong in the code, beside their sources. An entry keeps an age or a date that says who a rule covers or when it applies. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
 A name answers "what?" on its own, in words a reader already knows, even where the function around it names the subject: `householdBalance`, not `held`; `shortfallLeft`, not `uncovered`; `unroundedRrspDollarLimit`, not `unrounded`. A type names what it holds, such as a step's result, not the step: `LimitCheckResult`, not `LimitCheck`. An exported name is judged at its import, away from its file: `FlaggedEarningsTableRow`, not `FlaggedRow`. A name with a second reading gets a clearer one: `retirementYears` could mean the years spent retired.
 
-A rename retires the old word, and narrowing a glossary entry retires the meaning it drops: once `AccountFlows` became `AccountYear`, no name kept "flows", and once "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
+A rename retires the old word, and narrowing a glossary entry retires the meaning it drops: once `AccountFlows` became `AccountYear`, no name kept "flows", and once "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo and the pull request's body for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
 A function that carries out a step is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`. A function that returns a boolean is always named as a yes/no question, which lint checks: `haveAccountsChanged`. Any other function is named with a noun for the value it returns: `deathsOf`, `storedPlanOf`, `exampleStoredPlanWith`. The noun says what sets the result apart from the input, so a function that fills in, checks or reshapes its input carries out a step: `resolvePersonBlanks`, not `personOf`.
 
@@ -59,6 +59,8 @@ A change that takes a function out of its module's index moves its tests to an i
 Shared test data that must be valid is built through the check the app uses, such as `householdDraftCheck`, and never gets a test of its own.
 
 A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. A test's name leaves nothing for the reader to fill in: "a year with more than one row", not "more than one".
+
+An e2e test is a Playwright test that takes one path through the planner, from opening it to an outcome, such as exploring the example household or opening a plan link. It runs in a real browser against the production image, and fails on any console error or accessibility violation. It's always called an e2e test, never a journey, browser test, UI test or scenario.
 
 An e2e test goes in the spec for its feature, such as `e2e/colorScheme.spec.ts`, or starts that feature's spec. It runs at every screen size, and skips one only where the screen lacks what it tests, such as "Hide levers" on a phone. A sheet that's in the way gets closed first, as `closeLevers` does.
 
