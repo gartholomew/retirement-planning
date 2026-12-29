@@ -1,4 +1,4 @@
-import { perPartner, z, type Partner } from "@/engine";
+import { z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
 // Version 3 moved the scenario limits out of the stored shape, and capped a working person's part-time pay at their
@@ -12,23 +12,23 @@ export const upgrade: Upgrade = {
   },
 };
 
+const v2Person = z.looseObject({ retired: z.boolean(), pay: z.number() });
+const v2Levers = z.looseObject({ partTimePay: z.number() });
 const v2Plan = z
   .looseObject({
     householdProfile: z.looseObject({
-      people: perPartner(
-        z.looseObject({ retired: z.boolean(), pay: z.number() }),
-      ),
+      people: z.strictObject({ first: v2Person, second: v2Person }),
     }),
     scenarios: z.array(
       z.looseObject({
-        people: perPartner(z.looseObject({ partTimePay: z.number() })),
+        people: z.strictObject({ first: v2Levers, second: v2Levers }),
       }),
     ),
   })
   .transform((plan) => ({
     ...plan,
     scenarios: plan.scenarios.map((scenario) => {
-      const leversWithinCareerPay = (partner: Partner) => {
+      const leversWithinCareerPay = (partner: "first" | "second") => {
         const levers = scenario.people[partner];
         const { retired, pay } = plan.householdProfile.people[partner];
         // Someone retired is paid their household profile's part-time pay, so theirs has no limit.

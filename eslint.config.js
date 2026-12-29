@@ -52,6 +52,9 @@ const hashPrivateMember = {
   message: "Mark a class's private member with `private`, not #.",
 };
 
+const upgradeImportsMessage =
+  "An upgrade writes out the shapes it reads. It imports only z from @/engine and the Upgrade type from @/storedPlan/migrations.";
+
 // A module is a directory with an index.ts. src is the root module, so main.tsx is checked too.
 // Sorted, so every module comes after the modules around it.
 const modules = [
@@ -307,6 +310,47 @@ export default defineConfig([
       ],
     },
   })),
+  {
+    // An upgrade gives the same result for good, so it imports nothing that can change its result except Zod, whose
+    // version is exact in package.json. It imports no engine type either, so the engine can rename its types. The
+    // pattern refuses every other path, so this block doesn't repeat `zodImport` or `relativeImport`.
+    files: ["src/storedPlan/versions/*/upgrade.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/engine",
+              allowImportNames: ["z"],
+              message: upgradeImportsMessage,
+            },
+            {
+              name: "@/storedPlan/migrations",
+              allowImportNames: ["Upgrade"],
+              message: upgradeImportsMessage,
+            },
+          ],
+          patterns: [
+            {
+              regex: "^(?!@/engine$|@/storedPlan/migrations$)",
+              message: upgradeImportsMessage,
+            },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        zodConfigCall,
+        hashPrivateMember,
+        // `import("@/engine")`, as a value or a type, which no-restricted-imports doesn't check.
+        {
+          selector: ":matches(ImportExpression, TSImportType)",
+          message: upgradeImportsMessage,
+        },
+      ],
+    },
+  },
   {
     // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test, every test
     // sits in a describe block named for what it tests, and a toThrow names the error it expects, since a bare one
