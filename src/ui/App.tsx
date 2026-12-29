@@ -63,7 +63,7 @@ function CurrentScreen() {
         // Another link starts afresh, without the passphrase typed for this one.
         key={arrivalCount}
         planLink={planLink}
-        willReplaceRefusedPlan={browserCopy.status === "refused"}
+        isBrowserPlanRefused={browserCopy.status === "refused"}
         onOpened={takePlanFromLink}
         onDismiss={dismissPlanLink}
       />

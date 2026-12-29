@@ -23,7 +23,7 @@ describe("the share reminder", () => {
   test.each([
     ["isn't due on the 7th day", "2026-12-08T12:00", false],
     ["is due on the 8th day", "2026-12-09T12:00", true],
-  ])("%s after the first unshared change", (_case, now, due) => {
+  ])("%s after the first unshared change", (_case, now, isShareReminderDue) => {
     const storedPlan = exampleStoredPlanWith({
       plan: changedPlan,
       lastShare: {
@@ -34,7 +34,7 @@ describe("the share reminder", () => {
     });
     expect(sharingStatusOf(storedPlan, Date.parse(now))).toHaveProperty(
       "isShareReminderDue",
-      due,
+      isShareReminderDue,
     );
   });
 });

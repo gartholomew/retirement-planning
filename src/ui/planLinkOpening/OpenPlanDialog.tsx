@@ -63,7 +63,7 @@ export function OpenPlanDialog({
         <DialogContent>
           <PlanLinkPassphraseForm
             wasPassphraseWrong={result.status === "wrongPassphrase"}
-            isOpening={isOpeningWithPassphrase}
+            isOpeningLink={isOpeningWithPassphrase}
             onSubmit={openWithPassphrase}
             dismissLabel="Keep this browser's plan"
             onDismiss={keepBrowserPlan}

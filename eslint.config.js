@@ -53,7 +53,7 @@ const hashPrivateMember = {
   message: "Mark a class's private member with `private`, not #.",
 };
 
-// Booleans the app can't name. The first ones are options of the library or browser beside them.
+// Booleans that keep their names. The library or browser beside each one names it, except `retired`.
 const booleansNamedElsewhere = [
   ...["abort", "inclusive", "jitless"], // Zod
   ...["checked", "exact", "force", "pressed", "selected", "visible"], // Playwright

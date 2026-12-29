@@ -230,11 +230,11 @@ function oneTimeEventCheck<T extends OneTimeEvent>(
   // A one-time event dated before its limits is past. The balances already hold one that happened.
   // Limits hold no year when the latest year they allow is before the earliest, such as the prepayment limits of a
   // mortgage paid off in the balance date's year.
-  const isDropped =
+  const isOneTimeEventDropped =
     oneTimeEvent.year < yearLimits.min || yearLimits.max < yearLimits.min;
   return {
     refusals,
-    insideLimits: isDropped ? null : { ...oneTimeEvent, year },
+    insideLimits: isOneTimeEventDropped ? null : { ...oneTimeEvent, year },
   };
 }
 

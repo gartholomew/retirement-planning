@@ -41,7 +41,7 @@ export interface ProjectionYear {
    */
   contributionRoomAdded: PerPartner<ContributionRoomByAccount>;
   /** Whether each person's RRSP has become a RRIF. */
-  rrifHeldByPerson: PerPartner<boolean>;
+  rrifConversionDoneByPerson: PerPartner<boolean>;
   /**
    * A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 until the year after the RRIF
    * conversion.
@@ -98,7 +98,7 @@ function projectionYearIn(
       scenario,
       rules,
     ),
-    rrifHeldByPerson: eachPartner(
+    rrifConversionDoneByPerson: eachPartner(
       (partnerKey) => year >= conversionYearByPerson[partnerKey],
     ),
     rrifMinimum: (partnerKey, startBalance) =>
