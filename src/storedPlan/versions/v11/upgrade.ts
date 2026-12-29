@@ -1,4 +1,4 @@
-import { perPartner, z } from "@/engine";
+import { z } from "@/engine";
 import type { Upgrade } from "@/storedPlan/migrations";
 
 // Version 11 keeps each RRSP's and TFSA's contribution room as the CRA shows it, and the contributions the CRA hasn't
@@ -20,11 +20,13 @@ const v10RegisteredAccount = z
     statedContributionRoom: contributionRoomLeft,
     uncountedContributions: 0,
   }));
+const v10Person = z.looseObject({
+  rrsp: v10RegisteredAccount,
+  tfsa: v10RegisteredAccount,
+});
 const v10Plan = z.looseObject({
   householdProfile: z.looseObject({
-    people: perPartner(
-      z.looseObject({ rrsp: v10RegisteredAccount, tfsa: v10RegisteredAccount }),
-    ),
+    people: z.strictObject({ first: v10Person, second: v10Person }),
   }),
 });
 const v10StoredPlan = z.looseObject({
