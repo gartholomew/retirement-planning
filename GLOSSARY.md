@@ -235,7 +235,7 @@ The most a year adds to a person's TFSA contribution room, not counting the year
 _Avoid_: TFSA limit, contribution limit
 
 **TFSA rule**:
-How the law sets a year's TFSA dollar limit: a base amount raised by each year's federal indexation factor, then rounded. A change in the law can set a year's limit apart from it, as it did for 2015.
+How the law sets a year's TFSA dollar limit: a base amount raised by each year's federal indexation factor since 2009, then rounded. A change in the law can set a year's limit apart from it, as it did for 2015.
 _Avoid_: TFSA formula
 
 **RRIF factor**:
@@ -313,7 +313,7 @@ The maximum pensionable earnings average: the average YMPE of the year a CPP pen
 _Avoid_: Average wage
 
 **Phase-in rate**:
-The share of a year's earnings up to the YMPE that the first additional part of CPP counts. It rises each year from 2019, and reaches all of them in 2023.
+The share of a year's earnings up to the YMPE that the first additional part of CPP counts. The share rises each year from 2019 to 2023.
 _Avoid_: Ramp, transition rate
 
 **Basic exemption**:
@@ -459,7 +459,7 @@ A slice of taxable income taxed at one rate. Its threshold is the taxable income
 _Avoid_: Tax band, tax tier
 
 **Credit amount**:
-An amount that lowers a person's tax by its value times the credit rate: at 10%, a credit amount of $1,000 takes off $100. The BC tax reduction credit isn't one, because it comes straight off the tax.
+An amount that lowers a person's tax by its value times the credit rate: at a rate of, say, 10%, a credit amount of $1,000 takes off $100. The BC tax reduction credit isn't one, because it comes straight off the tax.
 _Avoid_: Tax credit, claim amount
 
 **Credit rate**:

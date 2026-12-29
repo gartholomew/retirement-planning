@@ -4,7 +4,7 @@ The conventions review has to catch. Review judges every new or changed name, co
 
 ## Names
 
-Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. An entry leaves out the law's rates and amounts, which the code holds with their sources. It keeps an age or a date that says who or when. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
+Identifiers use the terms in `GLOSSARY.md`, spelled as it spells them: `balanceDate`, `householdProfile`, `sustainableSpending`. A domain concept the glossary lacks gets its entry in the same change. An entry leaves out the law's rates and amounts, which belong in the code, beside their sources. An entry keeps an age or a date that says who a rule covers or when it applies. A glossary concept is never named with a word from its entry's _Avoid_ line: a refusal is never an `error`. Other code may use that word, such as `result` for what a Zod parse returns.
 
 Types and helpers, test code's included, are named with a glossary term or a standard programming term, such as `DeepPartial`, so a reader already knows the concept.
 
