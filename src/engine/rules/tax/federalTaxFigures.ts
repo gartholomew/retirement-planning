@@ -7,24 +7,24 @@ import type { BaseAmount, Inflation } from "@/engine/rules/yearlyFigures";
 /** The figures federal tax is worked out from. */
 export interface FederalTaxFigures extends SeniorsCreditFigures {
   /** From the lowest. */
-  taxBrackets: TaxBracket[];
+  readonly taxBrackets: readonly TaxBracket[];
   /** What each dollar of a credit's amount takes off the tax. */
-  creditRate: number;
+  readonly creditRate: number;
   /** `maximum` up to `fullUpToNetIncome`, falling evenly to `minimum` at `minimumFromNetIncome`. */
-  basicPersonalAmount: {
-    maximum: number;
-    minimum: number;
-    fullUpToNetIncome: number;
-    minimumFromNetIncome: number;
+  readonly basicPersonalAmount: {
+    readonly maximum: number;
+    readonly minimum: number;
+    readonly fullUpToNetIncome: number;
+    readonly minimumFromNetIncome: number;
   };
   /** The most of a year's pay that counts as a credit amount. */
-  maximumCanadaEmploymentAmount: number;
+  readonly maximumCanadaEmploymentAmount: number;
   /** The net income, before the OAS recovery tax comes off it, that the tax starts above. */
-  oasRecoveryThreshold: number;
+  readonly oasRecoveryThreshold: number;
   /** The share of each dollar above the OAS recovery threshold that the tax takes. */
-  oasRecoveryTaxRate: number;
+  readonly oasRecoveryTaxRate: number;
   /** The share of a capital gain that's taxed. */
-  capitalGainsInclusionRate: number;
+  readonly capitalGainsInclusionRate: number;
 }
 
 /** The federal tax figures for any year from 2026, whose rates hold until the law changes them. */
