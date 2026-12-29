@@ -1,4 +1,4 @@
-import Stack from "@mui/material/Stack";
+import Box from "@mui/material/Box";
 import type { ComponentType } from "react";
 import {
   partners,
@@ -22,7 +22,10 @@ export interface PersonFieldsProps {
   refusalAt: (field: FieldPath<PersonDraft>) => string | undefined;
 }
 
-/** A step's fields for each person in a group headed by their name, side by side, or stacked on a phone. */
+/**
+ * A step's fields, in a group for each person with that person's name as its heading. The groups are two equal columns, or
+ * one column on a phone.
+ */
 export function PersonGroups({
   draft,
   balanceDate,
@@ -31,10 +34,8 @@ export function PersonGroups({
   Fields,
 }: StepProps & { Fields: ComponentType<PersonFieldsProps> }) {
   return (
-    <Stack
-      direction={{ xs: "column", md: "row" }}
-      spacing={3}
-      sx={{ "& > *": { flex: 1, minWidth: 0 } }}
+    <Box
+      sx={{ display: "grid", gridTemplateColumns: { md: "1fr 1fr" }, gap: 3 }}
     >
       {partners.map((partner) => {
         const person = draft.people[partner];
@@ -62,6 +63,6 @@ export function PersonGroups({
           </OutlinedGroup>
         );
       })}
-    </Stack>
+    </Box>
   );
 }

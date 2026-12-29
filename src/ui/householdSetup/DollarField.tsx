@@ -7,14 +7,14 @@ export function DollarField({
   label,
   value,
   onChange,
-  refusal,
+  refusalText,
   helperText,
 }: {
   label: string;
   /** null while blank. */
   value: number | null;
   onChange: (value: number | null) => void;
-  refusal: string | undefined;
+  refusalText: string | undefined;
   helperText?: ReactNode;
 }) {
   return (
@@ -25,8 +25,8 @@ export function DollarField({
       format={dollarFormat}
       min={0}
       step={1_000}
-      error={refusal !== undefined}
-      helperText={refusal ?? helperText}
+      error={refusalText !== undefined}
+      helperText={refusalText ?? helperText}
     />
   );
 }

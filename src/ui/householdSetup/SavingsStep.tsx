@@ -123,7 +123,7 @@ function NonRegisteredFields({
         onChange={(balance) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, balance } });
         }}
-        refusal={refusalAt("nonRegistered.balance")}
+        refusalText={refusalAt("nonRegistered.balance")}
         helperText="Include US holdings at their value in Canadian dollars."
       />
       <DollarField
@@ -132,8 +132,8 @@ function NonRegisteredFields({
         onChange={(bookValue) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, bookValue } });
         }}
-        refusal={refusalAt("nonRegistered.bookValue")}
-        helperText="What was paid in, as shown on the statement. If unsure, leave it blank. Tax is then overstated, because the whole value counts as a gain."
+        refusalText={refusalAt("nonRegistered.bookValue")}
+        helperText="What was paid in, as shown on the statement. If unsure, leave blank (tax is then overstated because the whole value counts as a gain)."
       />
     </OutlinedGroup>
   );
@@ -145,7 +145,7 @@ function EmployerSharesFields({
   onPersonChange,
   refusalAt,
 }: PersonFieldsProps) {
-  const purchaseYearRefusal = refusalAt("employerShares.purchaseYear");
+  const purchaseYearRefusalText = refusalAt("employerShares.purchaseYear");
   return (
     <>
       <FormControlLabel
@@ -174,8 +174,8 @@ function EmployerSharesFields({
           max={balanceDate.year}
           // The planner, not the field, refuses a typed year outside this range.
           allowOutOfRange
-          error={purchaseYearRefusal !== undefined}
-          helperText={purchaseYearRefusal}
+          error={purchaseYearRefusalText !== undefined}
+          helperText={purchaseYearRefusalText}
         />
       )}
     </>
