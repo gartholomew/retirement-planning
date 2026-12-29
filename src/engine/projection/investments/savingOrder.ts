@@ -14,18 +14,17 @@ import {
  *
  * 1. RRSP contribution room, the higher earned income first
  * 2. TFSA contribution room, split evenly until one person's is full
- * 3. non-registered, split by each person's income
+ * 3. non-registered, split by each person's cash income and RRIF minimum
  */
 export function contributionsFor({
   surplus,
   earnedIncome,
-  income,
+  cashIncomeAndRrifMinimum,
   usableContributionRoom,
 }: {
   surplus: number;
   earnedIncome: PerPartner<number>;
-  /** Each person's earned income and RRIF minimum. */
-  income: PerPartner<number>;
+  cashIncomeAndRrifMinimum: PerPartner<number>;
   /** $0 for the RRSP of anyone with a RRIF. */
   usableContributionRoom: PerPartner<ContributionRoomByAccount>;
 }): PerPartner<PerAccount<number>> {
@@ -63,10 +62,11 @@ export function contributionsFor({
   );
   if (leftForNonRegistered > 0)
     for (const partnerKey of partnerKeys) {
-      const shareOfIncome =
-        income[partnerKey] / (income.partnerA + income.partnerB);
+      const nonRegisteredShare =
+        cashIncomeAndRrifMinimum[partnerKey] /
+        (cashIncomeAndRrifMinimum.partnerA + cashIncomeAndRrifMinimum.partnerB);
       contributions[partnerKey].nonRegistered =
-        leftForNonRegistered * shareOfIncome;
+        leftForNonRegistered * nonRegisteredShare;
     }
   return contributions;
 }

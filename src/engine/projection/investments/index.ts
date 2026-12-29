@@ -8,7 +8,6 @@ export {
   investmentsTotal,
   investmentsYear,
   openingInvestments,
-  rrifMinimumsOf,
   rrspTotal,
   type Investments,
 } from "@/engine/projection/investments/investments";

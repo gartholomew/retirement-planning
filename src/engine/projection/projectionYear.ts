@@ -55,6 +55,8 @@ export function projectionYears(
   scenario: Scenario,
 ): ProjectionYear[] {
   const { inflation, wageGrowth } = scenario.assumptions;
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/84): shortcut: builds a rule book for every
+  // projection, so each projection works out its years' figures again; reuse one for each inflation and wage path.
   const rules = ruleBook({
     inflation: () => inflation,
     wageGrowth: () => wageGrowth,
