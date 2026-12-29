@@ -35,7 +35,16 @@ import {
 
 /** Every year's yearly figures under one set of indexation assumptions. */
 export interface RuleBook {
-  yearlyFiguresIn(year: number): YearlyFigures;
+  /**
+   * The most a year adds to RRSP contribution room, whatever the earned income of the year before, for any year from
+   * 2026.
+   */
+  rrspDollarLimitIn(year: number): number;
+  /**
+   * The share of a RRIF's value at the start of the year that must be withdrawn during it, by the owner's age at the
+   * start of the year, for any year from 2026.
+   */
+  rrifFactorIn(year: number): (ageAtStartOfYear: number) => number;
   /** The CPP figures for any year from 1966, since a pension counts a whole career's earnings. */
   cppFiguresIn(year: number): CppFigures;
   /** What a CPP pension starting in `year`, any after 1998, revalues each past year's earnings to. */
@@ -57,10 +66,9 @@ export interface RuleBook {
 export const ruleBook = (
   indexationAssumptions: IndexationAssumptions,
 ): RuleBook => ({
-  yearlyFiguresIn: (year) => ({
-    rrspDollarLimit: rrspDollarLimitIn(year, indexationAssumptions.wageGrowth),
-    rrifFactor: rrifFactorIn(year),
-  }),
+  rrspDollarLimitIn: (year) =>
+    rrspDollarLimitIn(year, indexationAssumptions.wageGrowth),
+  rrifFactorIn,
   cppFiguresIn: (year) => cppFiguresIn(year, indexationAssumptions.wageGrowth),
   mpeaIn: (year) => mpeaIn(year, indexationAssumptions.wageGrowth),
   cppContributionRatesIn,
@@ -89,14 +97,6 @@ export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOf(federalIndexationFactors),
   lastPublishedTaxYearOf(bcIndexationFactors),
 );
-
-/** The yearly figures for one tax year. */
-interface YearlyFigures {
-  /** The most a year adds to RRSP contribution room, whatever last year's earned income. */
-  rrspDollarLimit: number;
-  /** The share of a RRIF's value at the start of the year that must be withdrawn during it. */
-  rrifFactor: (ageAtStartOfYear: number) => number;
-}
 
 /** The inflation and wage growth assumed in each year, which index yearly figures after their last published year. */
 interface IndexationAssumptions {

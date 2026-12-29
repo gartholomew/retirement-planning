@@ -25,9 +25,9 @@ describe("the RRSP dollar limit", () => {
     ruleBookUnderTest: RuleBook,
     yearsAfterLastPublishedYear: number,
   ) =>
-    ruleBookUnderTest.yearlyFiguresIn(
+    ruleBookUnderTest.rrspDollarLimitIn(
       lastPublishedRrspDollarLimitYear + yearsAfterLastPublishedYear,
-    ).rrspDollarLimit;
+    );
 
   test.each([...rrspDollarLimits])(
     "is the published one in %i",
@@ -37,9 +37,7 @@ describe("the RRSP dollar limit", () => {
         inflation: () => 0.5,
         wageGrowth: () => 0.5,
       });
-      expect(highGrowth.yearlyFiguresIn(year).rrspDollarLimit).toBe(
-        rrspDollarLimit,
-      );
+      expect(highGrowth.rrspDollarLimitIn(year)).toBe(rrspDollarLimit);
     },
   );
 
@@ -140,7 +138,7 @@ describe("the RRSP dollar limit", () => {
 describe("the RRIF factor", () => {
   const lastPublishedRrifFactorYear = lastPublishedTaxYearOf(rrifFactors);
   const noGrowth = ruleBook({ inflation: () => 0, wageGrowth: () => 0 });
-  const { rrifFactor } = noGrowth.yearlyFiguresIn(lastPublishedRrifFactorYear);
+  const rrifFactor = noGrowth.rrifFactorIn(lastPublishedRrifFactorYear);
 
   // s.7308(4): 1 ÷ (90 − age) under 71, so 1 ÷ 25 at 65 and 1 ÷ 20 at 70.
   test.each([
@@ -166,7 +164,7 @@ describe("the RRIF factor", () => {
       inflation: () => 0.1,
       wageGrowth: () => 0.1,
     });
-    const { rrifFactor: laterRrifFactor } = tenPercentGrowth.yearlyFiguresIn(
+    const laterRrifFactor = tenPercentGrowth.rrifFactorIn(
       lastPublishedRrifFactorYear + 30,
     );
     expect(laterRrifFactor(65)).toBe(rrifFactor(65));
