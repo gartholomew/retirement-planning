@@ -3,9 +3,10 @@ import { defaultRuleBook } from "@/engine/rules";
 
 // ITA s.207.01(1) "unused TFSA contribution room" (a) and (b) B and C, 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
 /**
- * The most the TFSA dollar limits given to a person by the balance date can add up to: every year's from 2009, or from
- * the year they turned 18 if later, to the balance date's year. A whole year lived outside Canada gives none. Their
- * contribution room can be more, because a year's withdrawals add to the next year's contribution room.
+ * Every year's TFSA dollar limit added up, from 2009 or the year the person turned 18, whichever is later, to the
+ * balance date's year. The person may have been given less than this total, because they get no TFSA dollar limit for a
+ * year they lived entirely outside Canada. Their TFSA contribution room can still be higher than the total, because
+ * everything they withdraw, growth included, adds to the next year's contribution room.
  */
 export function maxTotalTfsaDollarLimitsAt(
   balanceDate: YearMonth,
