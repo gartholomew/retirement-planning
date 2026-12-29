@@ -26,7 +26,7 @@ Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming
 
 ## Pull requests
 
-Claim an issue before writing code for it. If `gh issue view <n> --json assignees` lists anyone, the issue is taken: stop and ask the owner. Otherwise make `gh issue edit <n> --add-assignee @me` the session's first write. Every session acts as the owner's GitHub account, so an assignee that is that account still means taken.
+Claim an issue before writing code for it. If `gh issue view <n> --json title,body,assignees,comments` lists any assignee, the issue is taken: stop and ask the owner. Otherwise make `gh issue edit <n> --add-assignee @me` the session's first write. Every session acts as the owner's GitHub account, so an assignee that is that account still means taken.
 
 An issue is done when its pull request is open. Rebase onto `origin/main`, rename a worktree's `worktree-<name>` branch to the pull request's name (`git branch -m <name>`), and push it: the pre-push hook runs `npm run check`, every gate but the e2e tests, which CI runs, and refuses the push if one fails. Then open the pull request with `Closes #<n>`. The owner reviews and merges.
 
@@ -35,6 +35,8 @@ When an issue will run past about 400 lines, count its ideas before writing code
 Before the review of a branch that changes the engine, run `npm run mutate`. It lists small breaks in that code that no test catches. It skips code that runs only as a file loads, such as a table or a schema, so check that code's tests by reading them. Write the missing test, or leave a break that changes no result, such as `<=` for `<` where both give the same figure.
 
 Act on every finding the `mattpocock-skills:code-review` skill reports, judgement calls included, before opening the pull request. Fix a finding whose fix stays in code the change already touches, however small the gain: the owner has overruled most findings declined as not worth it, and fixing one found a bug. A finding you think is mistaken, one whose fix reaches code the change doesn't touch, one that disputes a choice the issue made, or a name the reviewer couldn't improve goes to the owner in the message that hands over the open pull request, with the code left as it is until they answer. A name nobody can improve is a design question, not a naming one.
+
+A leftover use of a word the change renames or narrows counts as code the change touches, wherever it is. Fix it without asking, test names included, even when the issue says existing tests pass unchanged.
 
 Answer a review in one round: act on or reply to every comment, then run the `mattpocock-skills:code-review` skill's Standards axis on the new commits before pushing them. Fixes for the skill's own findings, before the pull request opens or after, go up without another review. Push the fixes as new commits on top of the reviewed ones, so the owner reviews only what changed; squash-merging tidies them up. Once a branch is pushed, bring in the one below it with a merge commit, such as main into a stack's layer once the layer under it merges. A force-push needs the owner's approval each time.
 
