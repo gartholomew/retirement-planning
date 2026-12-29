@@ -13,7 +13,7 @@ describe("the year the money runs out", () => {
   test("is the first year a shortfall is more than the investments hold", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
-      people: { first: { nonRegistered: { balance: 100_000 } } },
+      people: { partnerA: { nonRegistered: { balance: 100_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
       levers: { retirementSpending: 60_000 },
@@ -22,7 +22,7 @@ describe("the year the money runs out", () => {
     const { years, yearMoneyRunsOut } = runScenario(profile, scenario);
     // $60,000 in 2027 leaves $40,000 for 2028's $60,000.
     expect(yearMoneyRunsOut).toBe(2028);
-    expect(years[1]?.people.first.nonRegistered).toMatchObject({
+    expect(years[1]?.people.partnerA.nonRegistered).toMatchObject({
       withdrawals: 40_000,
       end: 0,
     });
@@ -31,7 +31,7 @@ describe("the year the money runs out", () => {
   test("is null when the investments reach $0 only at the last death", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
-      people: { first: { nonRegistered: { balance: 120_000 } } },
+      people: { partnerA: { nonRegistered: { balance: 120_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
       levers: { retirementSpending: 60_000 },
@@ -46,7 +46,7 @@ describe("the lowest point", () => {
   test("is the smallest the investments are at a year's end, in today's dollars", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
-      people: { first: { nonRegistered: { balance: 174_825 } } },
+      people: { partnerA: { nonRegistered: { balance: 174_825 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
       levers: { retirementSpending: 30_000 },
@@ -64,16 +64,16 @@ describe("the lowest point", () => {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking: 60_000,
       people: {
-        first: { pay: 0, nonRegistered: { balance: 400_000 } },
-        second: { pay: 0 },
+        partnerA: { pay: 0, nonRegistered: { balance: 400_000 } },
+        partnerB: { pay: 0 },
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
       levers: {
         retirementSpending: 30_000,
         people: {
-          first: { plannedRetirementYear: 2028 },
-          second: { plannedRetirementYear: 2028 },
+          partnerA: { plannedRetirementYear: 2028 },
+          partnerB: { plannedRetirementYear: 2028 },
         },
       },
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
@@ -88,7 +88,7 @@ describe("the lowest point", () => {
   test("is $0 in the year the money runs out", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
-      people: { first: { nonRegistered: { balance: 100_000 } } },
+      people: { partnerA: { nonRegistered: { balance: 100_000 } } },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2029), {
       levers: { retirementSpending: 60_000 },
@@ -106,11 +106,11 @@ describe("the lowest point", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
-        first: {
+        partnerA: {
           nonRegistered: { balance: 70_001 },
           tfsa: { balance: 13_337 },
         },
-        second: {
+        partnerB: {
           nonRegistered: { balance: 29_999 },
           tfsa: { balance: 7_123 },
         },
@@ -132,8 +132,8 @@ describe("the lowest point", () => {
     const scenario = newScenarioWith(profile, bothDyingIn(2030), {
       levers: {
         people: {
-          first: { plannedRetirementYear: 2040 },
-          second: { plannedRetirementYear: 2040 },
+          partnerA: { plannedRetirementYear: 2040 },
+          partnerB: { plannedRetirementYear: 2040 },
         },
       },
     });
@@ -146,8 +146,8 @@ describe("what's left", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
-        first: { nonRegistered: { balance: 174_825 } },
-        second: { rrsp: { balance: 22_050 } },
+        partnerA: { nonRegistered: { balance: 174_825 } },
+        partnerB: { rrsp: { balance: 22_050 } },
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2028), {
@@ -165,8 +165,8 @@ describe("what's left", () => {
     const profile = exampleProfileWith(noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {
-        first: { nonRegistered: { balance: 10_000 } },
-        second: { rrsp: { balance: 20_000 } },
+        partnerA: { nonRegistered: { balance: 10_000 } },
+        partnerB: { rrsp: { balance: 20_000 } },
       },
     });
     const scenario = newScenarioWith(profile, bothDyingIn(2026));

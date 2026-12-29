@@ -5,7 +5,7 @@ import {
 } from "@/ui/householdSetup/householdWizard";
 
 const nameMissing = {
-  path: "people.first.name",
+  path: "people.partnerA.name",
   reason: { kind: "missing", field: "name" },
 } as const;
 const spendingBelowZero = {
@@ -18,7 +18,7 @@ describe("a field's mark", () => {
     const nameRefusalText = (missingFieldsMarked: boolean) =>
       householdWizard({ currentStep: "Ages and pay", missingFieldsMarked }, [
         nameMissing,
-      ]).refusalTextAt("people.first.name");
+      ]).refusalTextAt("people.partnerA.name");
     expect(nameRefusalText(false)).toBeUndefined();
     expect(nameRefusalText(true)).toBe("Enter a first name or nickname");
   });
@@ -107,29 +107,29 @@ describe("a step's refusals", () => {
     const wizard = householdWizard(
       { currentStep: "Review", missingFieldsMarked: false },
       [
-        { path: "people.first.born", reason: { kind: "under18" } },
+        { path: "people.partnerA.born", reason: { kind: "under18" } },
         {
-          path: "people.second.yearsAbroad",
+          path: "people.partnerB.yearsAbroad",
           reason: { kind: "tooManyYearsAbroad", yearsSince18: 20 },
         },
         {
-          path: "people.first.employerShares.purchaseYear",
+          path: "people.partnerA.employerShares.purchaseYear",
           reason: { kind: "purchasedAfterBalanceDate" },
         },
         spendingBelowZero,
       ],
     );
     expect(wizard.refusalsIn("Ages and pay")).toEqual([
-      { partner: "first", text: "Must be 18 or older" },
+      { partnerKey: "partnerA", text: "Must be 18 or older" },
     ]);
     expect(wizard.refusalsIn("CPP and OAS")).toEqual([
-      { partner: "second", text: "At most 20" },
+      { partnerKey: "partnerB", text: "At most 20" },
     ]);
     expect(wizard.refusalsIn("Savings")).toEqual([
-      { partner: "first", text: "Can't be in the future" },
+      { partnerKey: "partnerA", text: "Can't be in the future" },
     ]);
     expect(wizard.refusalsIn("Spending")).toEqual([
-      { partner: null, text: "At least 0" },
+      { partnerKey: null, text: "At least 0" },
     ]);
   });
 
@@ -139,26 +139,26 @@ describe("a step's refusals", () => {
       [nameMissing],
     );
     expect(wizard.refusalsIn("Ages and pay")).toEqual([
-      { partner: "first", text: "Enter a first name or nickname" },
+      { partnerKey: "partnerA", text: "Enter a first name or nickname" },
     ]);
   });
 
-  test("list the first person's before the second person's", () => {
+  test("list partner A's before partner B's", () => {
     // The engine gives every missing field before any other refusal, so the two people's refusals arrive mixed.
     const wizard = householdWizard(
       { currentStep: "Review", missingFieldsMarked: false },
       [
         nameMissing,
         {
-          path: "people.second.pay",
+          path: "people.partnerB.pay",
           reason: { kind: "missing", field: "pay" },
         },
-        { path: "people.first.born", reason: { kind: "under18" } },
+        { path: "people.partnerA.born", reason: { kind: "under18" } },
       ],
     );
     expect(
-      wizard.refusalsIn("Ages and pay").map(({ partner }) => partner),
-    ).toEqual(["first", "first", "second"]);
+      wizard.refusalsIn("Ages and pay").map(({ partnerKey }) => partnerKey),
+    ).toEqual(["partnerA", "partnerA", "partnerB"]);
   });
 
   test("give a field refused twice only its last refusal", () => {
@@ -166,15 +166,15 @@ describe("a step's refusals", () => {
     const wizard = householdWizard(
       { currentStep: "Review", missingFieldsMarked: false },
       [
-        { path: "people.first.yearsAbroad", reason: { kind: "notWhole" } },
+        { path: "people.partnerA.yearsAbroad", reason: { kind: "notWhole" } },
         {
-          path: "people.first.yearsAbroad",
+          path: "people.partnerA.yearsAbroad",
           reason: { kind: "tooManyYearsAbroad", yearsSince18: 20 },
         },
       ],
     );
     expect(wizard.refusalsIn("CPP and OAS")).toEqual([
-      { partner: "first", text: "At most 20" },
+      { partnerKey: "partnerA", text: "At most 20" },
     ]);
   });
 });

@@ -1,6 +1,6 @@
 import {
   eachPartner,
-  partners,
+  partnerKeys,
   type PerPartner,
 } from "@/engine/householdProfile";
 import {
@@ -26,15 +26,15 @@ export function shortfallDrawdown(
   let leftToWithdraw = shortfall;
   for (const accountKind of drawdownOrder) {
     const householdBalance =
-      balances.first[accountKind] + balances.second[accountKind];
+      balances.partnerA[accountKind] + balances.partnerB[accountKind];
     const householdWithdrawal = Math.min(leftToWithdraw, householdBalance);
     if (householdWithdrawal === 0) continue;
     // A share of 1 takes exactly what each account holds, leaving it at $0.
     // A share below 1 never rounds to more than an account holds.
     const shareWithdrawn = householdWithdrawal / householdBalance;
-    for (const partner of partners) {
-      const balance = balances[partner][accountKind];
-      shortfallWithdrawals[partner][accountKind] = shareWithdrawn * balance;
+    for (const partnerKey of partnerKeys) {
+      const balance = balances[partnerKey][accountKind];
+      shortfallWithdrawals[partnerKey][accountKind] = shareWithdrawn * balance;
     }
     leftToWithdraw -= householdWithdrawal;
   }

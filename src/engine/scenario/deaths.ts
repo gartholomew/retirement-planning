@@ -16,11 +16,11 @@ export function deathsOf(
   { people }: HouseholdProfile,
   { assumptions }: Scenario,
 ): Deaths {
-  const yearByPerson = eachPartner((partner) =>
-    deathYearOf(people[partner].born, assumptions.deathAges[partner]),
+  const yearByPerson = eachPartner((partnerKey) =>
+    deathYearOf(people[partnerKey].born, assumptions.deathAges[partnerKey]),
   );
   return {
     yearByPerson,
-    lastDeathYear: Math.max(yearByPerson.first, yearByPerson.second),
+    lastDeathYear: Math.max(yearByPerson.partnerA, yearByPerson.partnerB),
   };
 }

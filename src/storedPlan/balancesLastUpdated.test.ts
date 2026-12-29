@@ -31,17 +31,17 @@ const accountsAboveZero = {
   },
   nonRegistered: { balance: 20_000, bookValue: 15_000 },
 };
-// The first person's balances and the mortgage balance were updated in September, the second's in July.
+// Partner A's balances and the mortgage balance were updated in September, partner B's in July.
 const before = exampleStoredPlanWith({
   plan: {
     householdProfile: {
-      people: { first: accountsAboveZero, second: accountsAboveZero },
+      people: { partnerA: accountsAboveZero, partnerB: accountsAboveZero },
       mortgage: fcacExampleMortgage,
       balanceDate: september,
     },
   },
   balancesLastUpdated: {
-    people: { first: september, second: july },
+    people: { partnerA: september, partnerB: july },
     mortgage: september,
   },
 });
@@ -58,13 +58,16 @@ const householdEdit = (
 describe("a household edit", () => {
   test("marks as updated only the people whose balances it changes", () => {
     const edited = withFacts(before.plan.householdProfile, {
-      people: { second: { tfsa: { balance: 70_000 } } },
+      people: { partnerB: { tfsa: { balance: 70_000 } } },
     });
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.balancesLastUpdated",
-      { people: { first: september, second: november }, mortgage: september },
+      {
+        people: { partnerA: september, partnerB: november },
+        mortgage: september,
+      },
     );
   });
 
@@ -77,15 +80,15 @@ describe("a household edit", () => {
     ["uncounted TFSA contributions", { tfsa: { uncountedContributions: 0 } }],
     ["non-registered balance", { nonRegistered: { balance: 0 } }],
     ["book value", { nonRegistered: { bookValue: 0 } }],
-  ])("counts a change to the %s as a change to balances", (_, first) => {
+  ])("counts a change to the %s as a change to balances", (_, changedFacts) => {
     const edited = withFacts(before.plan.householdProfile, {
-      people: { first },
+      people: { partnerA: changedFacts },
     });
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.balancesLastUpdated.people",
-      { first: november, second: july },
+      { partnerA: november, partnerB: july },
     );
   });
 
@@ -114,7 +117,7 @@ describe("a household edit", () => {
     store.changeStoredPlan(householdEdit(edited, november));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.balancesLastUpdated",
-      { people: { first: september, second: july }, mortgage: november },
+      { people: { partnerA: september, partnerB: july }, mortgage: november },
     );
   });
 
@@ -155,7 +158,10 @@ describe("a balance update", () => {
     });
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.balancesLastUpdated",
-      { people: { first: november, second: november }, mortgage: november },
+      {
+        people: { partnerA: november, partnerB: november },
+        mortgage: november,
+      },
     );
   });
 });
@@ -171,7 +177,10 @@ describe("the balances last updated a stored plan starts with", () => {
     );
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.balancesLastUpdated",
-      { people: { first: november, second: november }, mortgage: november },
+      {
+        people: { partnerA: november, partnerB: november },
+        mortgage: november,
+      },
     );
   });
 });
@@ -188,7 +197,7 @@ describe("the month the mortgage balance was last updated", () => {
           balanceDate: september,
         }),
         {
-          people: { first: september, second: september },
+          people: { partnerA: september, partnerB: september },
           mortgage: mortgageMonth,
         },
       );
@@ -210,7 +219,7 @@ describe("the balance date", () => {
     const refusalsWithBalanceDate = (balanceDate: YearMonth) =>
       balancesLastUpdatedRefusals(
         exampleProfileWith({ mortgage: fcacExampleMortgage, balanceDate }),
-        { people: { first: september, second: july }, mortgage: october },
+        { people: { partnerA: september, partnerB: july }, mortgage: october },
       );
     const refused = [
       {

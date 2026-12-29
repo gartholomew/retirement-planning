@@ -50,15 +50,15 @@ describe("a value outside its limits", () => {
   test("for a working person's missing retirement year is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
-      people: { first: { retired: false, born: { year: 1985, month: 3 } } },
+      people: { partnerA: { retired: false, born: { year: 1985, month: 3 } } },
     });
     const scenario = newScenarioWith(profile, {
-      levers: { people: { first: { plannedRetirementYear: null } } },
+      levers: { people: { partnerA: { plannedRetirementYear: null } } },
     });
     // The balance date is in 2026. Born 1985, they turn 70 in 2055.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["levers", "people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "partnerA", "plannedRetirementYear"],
         reason: { kind: "outsideLimits", limits: { min: 2027, max: 2055 } },
       },
     ]);
@@ -67,12 +67,12 @@ describe("a value outside its limits", () => {
   test("for the CPP start age is refused with its limits", () => {
     const profile = exampleProfileWith();
     const scenario = newScenarioWith(profile, {
-      levers: { people: { first: { cppStartAge: 71 } } },
+      levers: { people: { partnerA: { cppStartAge: 71 } } },
     });
     // The CPP start age's limit is the same for every household.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["levers", "people", "first", "cppStartAge"],
+        path: ["levers", "people", "partnerA", "cppStartAge"],
         reason: { kind: "outsideLimits", limits: { min: 60, max: 70 } },
       },
     ]);
@@ -95,16 +95,16 @@ describe("a value outside its limits", () => {
   test("for a death age is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
-      people: { first: { born: { year: 1985, month: 3 } } },
+      people: { partnerA: { born: { year: 1985, month: 3 } } },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 121 } },
+      assumptions: { deathAges: { partnerA: 121 } },
       oneTimeEvents: { equityPayout: null, oneTimeCosts: [] },
     });
     // Born 1985, they reach 41 in 2026. 120 is the oldest death age the planner offers.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["assumptions", "deathAges", "first"],
+        path: ["assumptions", "deathAges", "partnerA"],
         reason: { kind: "outsideLimits", limits: { min: 41, max: 120 } },
       },
     ]);
@@ -114,16 +114,16 @@ describe("a value outside its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
-        first: {
+        partnerA: {
           born: { year: 1985, month: 3 },
           employerShares: { purchaseYear: 2023 },
         },
       },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 95 } },
+      assumptions: { deathAges: { partnerA: 95 } },
       oneTimeEvents: {
-        equityPayout: { holder: "first", year: 2025, amount: 200_000 },
+        equityPayout: { holder: "partnerA", year: 2025, amount: 200_000 },
         oneTimeCosts: [],
       },
     });
@@ -159,18 +159,18 @@ describe("a value outside its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
-        first: { born: { year: 1985, month: 3 } },
-        second: { born: { year: 1987, month: 8 } },
+        partnerA: { born: { year: 1985, month: 3 } },
+        partnerB: { born: { year: 1987, month: 8 } },
       },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 95, second: 97 } },
+      assumptions: { deathAges: { partnerA: 95, partnerB: 97 } },
       oneTimeEvents: {
         equityPayout: null,
         oneTimeCosts: [{ id: "a", year: 2025, label: "Roof", amount: 25_000 }],
       },
     });
-    // The balance date is in 2026. The second, born 1987, dies last, at 97 in 2084.
+    // The balance date is in 2026. Partner B, born 1987, dies last, at 97 in 2084.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
         path: ["oneTimeEvents", "oneTimeCosts", 0, "year"],
@@ -185,23 +185,23 @@ describe("limits acting together", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
-        first: {
+        partnerA: {
           born: { year: 1985, month: 3 },
           employerShares: { purchaseYear: 2023 },
         },
       },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 94 } },
+      assumptions: { deathAges: { partnerA: 94 } },
       oneTimeEvents: {
-        equityPayout: { holder: "first", year: 2080, amount: 200_000 },
+        equityPayout: { holder: "partnerA", year: 2080, amount: 200_000 },
         oneTimeCosts: [],
       },
     });
     // Born 1985, they're 95 in the payout's year, 2080. At 94, they die in 2079.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["assumptions", "deathAges", "first"],
+        path: ["assumptions", "deathAges", "partnerA"],
         reason: { kind: "outsideLimits", limits: { min: 95, max: 120 } },
       },
       {
@@ -215,12 +215,12 @@ describe("limits acting together", () => {
     const profile = exampleProfileWith({
       balanceDate,
       people: {
-        first: { born: { year: 1985, month: 3 } },
-        second: { born: { year: 1987, month: 8 } },
+        partnerA: { born: { year: 1985, month: 3 } },
+        partnerB: { born: { year: 1987, month: 8 } },
       },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 95, second: 95 } },
+      assumptions: { deathAges: { partnerA: 95, partnerB: 95 } },
       oneTimeEvents: {
         equityPayout: null,
         oneTimeCosts: [
@@ -229,15 +229,15 @@ describe("limits acting together", () => {
         ],
       },
     });
-    // The first, born 1985, dies at 95 in 2080. The second, born 1987, dies at 95 in 2082. The last cost is in 2083.
-    // A death age of 98 for the first, or 96 for the second, keeps someone alive in 2083.
+    // Partner A, born 1985, dies at 95 in 2080. Partner B, born 1987, dies at 95 in 2082. The last cost is in 2083.
+    // A death age of 98 for partner A, or 96 for partner B, keeps someone alive in 2083.
     expect(scenarioRefusals(profile, scenario)).toEqual([
       {
-        path: ["assumptions", "deathAges", "first"],
+        path: ["assumptions", "deathAges", "partnerA"],
         reason: { kind: "outsideLimits", limits: { min: 98, max: 120 } },
       },
       {
-        path: ["assumptions", "deathAges", "second"],
+        path: ["assumptions", "deathAges", "partnerB"],
         reason: { kind: "outsideLimits", limits: { min: 96, max: 120 } },
       },
       {
@@ -267,39 +267,41 @@ describe("the headline solved for", () => {
   });
 
   test("can be the earliest retirement date when one is still working", () => {
-    const secondWorking = exampleProfileWith({
+    const profileWithPartnerBWorking = exampleProfileWith({
       balanceDate,
       people: {
-        first: { retired: true },
-        second: { retired: false, born: { year: 1987, month: 8 } },
+        partnerA: { retired: true },
+        partnerB: { retired: false, born: { year: 1987, month: 8 } },
       },
     });
-    const datingSecond = newScenarioWith(secondWorking, {
+    const datingPartnerB = newScenarioWith(profileWithPartnerBWorking, {
       levers: {
         solvedFor: "earliestRetirementDate",
-        people: { second: { plannedRetirementYear: 2052 } },
+        people: { partnerB: { plannedRetirementYear: 2052 } },
       },
     });
-    expect(scenarioRefusals(secondWorking, datingSecond)).toEqual([]);
+    expect(
+      scenarioRefusals(profileWithPartnerBWorking, datingPartnerB),
+    ).toEqual([]);
   });
 });
 
 describe("a planned retirement year", () => {
   test("is refused for someone already retired", () => {
     const profile = exampleProfileWith({
-      people: { first: { retired: true } },
+      people: { partnerA: { retired: true } },
     });
     const refusalsRetiredWith = (plannedRetirementYear: number | null) =>
       scenarioRefusals(
         profile,
         newScenarioWith(profile, {
-          levers: { people: { first: { plannedRetirementYear } } },
+          levers: { people: { partnerA: { plannedRetirementYear } } },
         }),
       );
     expect(refusalsRetiredWith(null)).toEqual([]);
     expect(refusalsRetiredWith(2030)).toEqual([
       {
-        path: ["levers", "people", "first", "plannedRetirementYear"],
+        path: ["levers", "people", "partnerA", "plannedRetirementYear"],
         reason: { kind: "retirementDateOnceRetired" },
       },
     ]);
@@ -309,11 +311,11 @@ describe("a planned retirement year", () => {
 describe("an equity payout", () => {
   test("is held by someone with employer shares", () => {
     const profile = exampleProfileWith({
-      people: { second: { employerShares: null } },
+      people: { partnerB: { employerShares: null } },
     });
     const scenario = newScenarioWith(profile, {
       oneTimeEvents: {
-        equityPayout: { holder: "second", year: 2030, amount: 200_000 },
+        equityPayout: { holder: "partnerB", year: 2030, amount: 200_000 },
       },
     });
     expect(scenarioRefusals(profile, scenario)).toEqual([
@@ -397,15 +399,15 @@ describe("a prepayment's or one-time cost's id", () => {
     balanceDate,
     mortgage: fcacExampleMortgage,
     people: {
-      first: { born: { year: 1985, month: 3 } },
-      second: { born: { year: 1987, month: 8 } },
+      partnerA: { born: { year: 1985, month: 3 } },
+      partnerB: { born: { year: 1987, month: 8 } },
     },
   });
   const refusalsWithIds = (prepaymentIds: string[], costIds: string[]) =>
     scenarioRefusals(
       profile,
       newScenarioWith(profile, {
-        assumptions: { deathAges: { first: 95, second: 95 } },
+        assumptions: { deathAges: { partnerA: 95, partnerB: 95 } },
         oneTimeEvents: {
           mortgagePrepayments: prepaymentIds.map((id, i) => ({
             id,

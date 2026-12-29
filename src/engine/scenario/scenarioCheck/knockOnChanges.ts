@@ -1,4 +1,4 @@
-import { partners } from "@/engine/householdProfile";
+import { partnerKeys } from "@/engine/householdProfile";
 import type {
   Headline,
   Levers,
@@ -149,10 +149,10 @@ const knockOnChangesByLeversKey: KnockOnChangesByKey<Levers> = {
   solvedFor: valueKnockOnChanges,
   retirementSpending: valueKnockOnChanges,
   people: (asGiven, insideLimits, path) =>
-    partners.flatMap((partner) =>
-      recordKnockOnChanges(asGiven[partner], insideLimits[partner], [
+    partnerKeys.flatMap((partnerKey) =>
+      recordKnockOnChanges(asGiven[partnerKey], insideLimits[partnerKey], [
         ...path,
-        partner,
+        partnerKey,
       ]),
     ),
 };

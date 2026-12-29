@@ -11,15 +11,15 @@ describe("a plain projection", () => {
     const profile = exampleProfileWith({
       balanceDate: { year: 2026, month: 9 },
       people: {
-        first: { born: { year: 1985, month: 3 } },
-        second: { born: { year: 1987, month: 8 } },
+        partnerA: { born: { year: 1985, month: 3 } },
+        partnerB: { born: { year: 1987, month: 8 } },
       },
     });
     const scenario = newScenarioWith(profile, {
-      assumptions: { deathAges: { first: 95, second: 92 } },
+      assumptions: { deathAges: { partnerA: 95, partnerB: 92 } },
     });
     const { years, lastDeathYear } = runScenario(profile, scenario);
-    // The first dies at the end of 2080, the second at the end of 2079: 2026 to 2080 is 55 years.
+    // Partner A dies at the end of 2080, partner B at the end of 2079: 2026 to 2080 is 55 years.
     expect(years).toHaveLength(55);
     expect(years[0]).toMatchObject({ year: 2026 });
     expect(years.at(-1)).toMatchObject({ year: 2080 });

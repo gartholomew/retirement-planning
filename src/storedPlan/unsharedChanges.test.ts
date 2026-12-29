@@ -11,7 +11,7 @@ const firstScenario = savedScenarioWith({
   name: "Retire at 65",
   levers: {
     retirementSpending: 60_000,
-    people: { first: { cppStartAge: 65 } },
+    people: { partnerA: { cppStartAge: 65 } },
   },
 });
 const secondScenario = savedScenarioWith({ id: "b", name: "Spend more" });
@@ -19,7 +19,7 @@ const { plan: sharedPlan } = exampleStoredPlanWith({
   plan: {
     householdProfile: {
       spendingWhileWorking: 64_000,
-      people: { first: { pay: 90_000 }, second: { pay: 46_000 } },
+      people: { partnerA: { pay: 90_000 }, partnerB: { pay: 46_000 } },
     },
     scenarios: [firstScenario, secondScenario],
   },
@@ -37,7 +37,7 @@ describe("the unshared changes", () => {
       plan: {
         householdProfile: {
           spendingWhileWorking: 65_000,
-          people: { first: { pay: 91_000 }, second: { pay: 47_000 } },
+          people: { partnerA: { pay: 91_000 }, partnerB: { pay: 47_000 } },
         },
         scenarios: [firstScenario, secondScenario],
       },
@@ -67,7 +67,7 @@ describe("the unshared changes", () => {
           name: "Retire at 65",
           levers: {
             retirementSpending: 61_000,
-            people: { first: { cppStartAge: 70 } },
+            people: { partnerA: { cppStartAge: 70 } },
           },
         }),
         secondScenario,

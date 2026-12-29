@@ -9,7 +9,7 @@ import { SCHEMA_VERSION } from "@/storedPlan/migrations";
 import { storedPlanFixtures } from "@/storedPlan/storage.helpers.test";
 import { openStoredPlanFromLink } from "@/storedPlan/storedPlanFromLink";
 import v5Fixture from "@/storedPlan/versions/v5/fixture.json";
-import v11Fixture from "@/storedPlan/versions/v11/fixture.json";
+import v12Fixture from "@/storedPlan/versions/v12/fixture.json";
 
 const sharedAt = Date.UTC(2026, 11, 1);
 
@@ -81,7 +81,7 @@ describe("the stored plan opened from a link", () => {
     ).toMatchObject({
       storedPlan: {
         balancesLastUpdated: {
-          people: { first: balanceDate, second: balanceDate },
+          people: { partnerA: balanceDate, partnerB: balanceDate },
           mortgage: balanceDate,
         },
       },
@@ -103,7 +103,7 @@ describe("the stored plan opened from a link", () => {
         { schemaVersion: 5, sharedAt, plan: v5Fixture.plan },
         passphraseKey,
       ),
-    ).toHaveProperty("storedPlan.plan", v11Fixture.plan);
+    ).toHaveProperty("storedPlan.plan", v12Fixture.plan);
   });
 
   test.each([

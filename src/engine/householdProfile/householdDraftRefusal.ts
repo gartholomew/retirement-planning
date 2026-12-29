@@ -4,7 +4,7 @@ import type {
 } from "@/engine/householdProfile/householdProfile";
 import type { Refusal } from "@/engine/refusal";
 
-/** A value the planner won't accept in a household draft, by its field's path, such as `people.first.born`. */
+/** A value the planner won't accept in a household draft, by its field's path, such as `people.partnerA.born`. */
 export type HouseholdDraftRefusal<Reason> = Refusal<
   Reason,
   FieldPath<HouseholdDraft>

@@ -23,7 +23,7 @@ import {
   deathsOf,
   defaultAssumptions,
   minimumPrepayment,
-  partners,
+  partnerKeys,
   realReturn,
   scenarioField,
   type HouseholdProfile,
@@ -49,10 +49,11 @@ export function LeversPanel(props: LeversPanelProps) {
       />
       {/* TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: no "One-time events" group,
           since no one-time event has a field yet; add it after the people's groups, folding and open at first. */}
-      {partners.map((partner) => {
-        const { name, born, retired } = props.householdProfile.people[partner];
+      {partnerKeys.map((partnerKey) => {
+        const { name, born, retired } =
+          props.householdProfile.people[partnerKey];
         return (
-          <FoldingGroup key={partner} title={name}>
+          <FoldingGroup key={partnerKey} title={name}>
             {retired ? (
               <Typography>
                 Retired from career job: no retirement date to choose
@@ -60,7 +61,7 @@ export function LeversPanel(props: LeversPanelProps) {
             ) : (
               <ScenarioSliderField
                 {...props}
-                path={`levers.people.${partner}.plannedRetirementYear`}
+                path={`levers.people.${partnerKey}.plannedRetirementYear`}
                 label="Retirement date"
                 helperTextOf={({ value }) =>
                   `Turns ${String(ageReachedIn(born, value))} that year`
@@ -140,16 +141,16 @@ function AssumptionsGroup(props: LeversPanelProps) {
         "Non-registered growth taxed as interest",
         "About 33% for an all-stock account",
       )}
-      {partners.map((partner) => (
+      {partnerKeys.map((partnerKey) => (
         <ScenarioSliderField
-          key={partner}
+          key={partnerKey}
           {...props}
-          path={`assumptions.deathAges.${partner}`}
-          label={`${householdProfile.people[partner].name}'s death age`}
+          path={`assumptions.deathAges.${partnerKey}`}
+          label={`${householdProfile.people[partnerKey].name}'s death age`}
           // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: a death age shows no
           // default; show it with its source and a reset, as the other assumptions do.
           helperTextOf={() =>
-            `Dies in ${String(deathsOf(householdProfile, scenario).yearByPerson[partner])}`
+            `Dies in ${String(deathsOf(householdProfile, scenario).yearByPerson[partnerKey])}`
           }
           format={ageFormat}
           step={1}

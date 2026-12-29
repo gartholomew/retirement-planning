@@ -18,12 +18,12 @@ export function AgesAndPayStep(props: StepProps) {
 }
 
 function AgesAndPayFields({
-  partner,
+  partnerKey,
   person,
   onPersonChange,
   refusalTextAt,
 }: PersonFieldsProps) {
-  const retiredHelpId = `${partner}-retired-help`;
+  const retiredHelpId = `${partnerKey}-retired-help`;
   return (
     <>
       <TextField

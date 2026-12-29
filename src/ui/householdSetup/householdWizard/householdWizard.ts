@@ -2,7 +2,7 @@ import type {
   FieldPath,
   HouseholdDraft,
   HouseholdDraftRefusalReason,
-  Partner,
+  PartnerKey,
   Refusal,
 } from "@/engine";
 import { refusalText } from "@/ui/householdSetup/householdWizard/refusalText";
@@ -24,7 +24,7 @@ export interface HouseholdWizardProgress {
 
 /** A refusal's text, and whose field it's for, or null for the household's. */
 export interface FieldRefusal {
-  partner: Partner | null;
+  partnerKey: PartnerKey | null;
   text: string;
 }
 
@@ -48,7 +48,7 @@ export function householdWizard(
     householdDraftFields.flatMap((field) => {
       const reason = reasonByPath.get(field.path);
       return field.topic === topic && reason
-        ? [{ partner: field.partner, text: refusalText(reason) }]
+        ? [{ partnerKey: field.partnerKey, text: refusalText(reason) }]
         : [];
     });
   const goTo = (step: HouseholdSetupStep): HouseholdWizardProgress => ({

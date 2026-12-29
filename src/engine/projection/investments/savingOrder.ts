@@ -1,6 +1,6 @@
 import {
   eachPartner,
-  partners,
+  partnerKeys,
   type PerPartner,
 } from "@/engine/householdProfile";
 import type { ContributionRoomByAccount } from "@/engine/projection/contributionRoom";
@@ -31,12 +31,12 @@ export function contributionsFor({
 }): PerPartner<PerAccount<number>> {
   const contributions = eachPartner(() => eachAccount(() => 0));
   let leftToSave = surplus;
-  for (const partner of higherEarnedIncomeFirst(earnedIncome)) {
+  for (const partnerKey of higherEarnedIncomeFirst(earnedIncome)) {
     const contribution = Math.min(
       leftToSave,
-      usableContributionRoom[partner].rrsp,
+      usableContributionRoom[partnerKey].rrsp,
     );
-    contributions[partner].rrsp = contribution;
+    contributions[partnerKey].rrsp = contribution;
     leftToSave -= contribution;
   }
   // Half each, or more for one person once the other's TFSA contribution room is full.
@@ -44,31 +44,35 @@ export function contributionsFor({
     leftToSave / 2,
     leftToSave -
       Math.min(
-        usableContributionRoom.first.tfsa,
-        usableContributionRoom.second.tfsa,
+        usableContributionRoom.partnerA.tfsa,
+        usableContributionRoom.partnerB.tfsa,
       ),
   );
-  for (const partner of partners)
-    contributions[partner].tfsa = Math.min(
+  for (const partnerKey of partnerKeys)
+    contributions[partnerKey].tfsa = Math.min(
       largerTfsaShare,
-      usableContributionRoom[partner].tfsa,
+      usableContributionRoom[partnerKey].tfsa,
     );
   // Subtracting the TFSA contribution room, not the TFSA contributions, keeps their rounding from leaving a stray
   // fraction of a cent.
   const leftForNonRegistered = Math.max(
     leftToSave -
-      (usableContributionRoom.first.tfsa + usableContributionRoom.second.tfsa),
+      (usableContributionRoom.partnerA.tfsa +
+        usableContributionRoom.partnerB.tfsa),
     0,
   );
   if (leftForNonRegistered > 0)
-    for (const partner of partners) {
-      const shareOfIncome = income[partner] / (income.first + income.second);
-      contributions[partner].nonRegistered =
+    for (const partnerKey of partnerKeys) {
+      const shareOfIncome =
+        income[partnerKey] / (income.partnerA + income.partnerB);
+      contributions[partnerKey].nonRegistered =
         leftForNonRegistered * shareOfIncome;
     }
   return contributions;
 }
 
-/** The partners, the one with the higher earned income first. */
+/** Both partner keys, the higher earned income first. */
 const higherEarnedIncomeFirst = (earnedIncome: PerPartner<number>) =>
-  partners.toSorted((one, other) => earnedIncome[other] - earnedIncome[one]);
+  partnerKeys.toSorted(
+    (oneKey, otherKey) => earnedIncome[otherKey] - earnedIncome[oneKey],
+  );

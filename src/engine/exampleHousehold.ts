@@ -9,14 +9,14 @@ export const exampleScenario: Scenario = {
     solvedFor: "sustainableSpending",
     retirementSpending: 60_000,
     people: {
-      first: {
+      partnerA: {
         plannedRetirementYear: 2050,
         partTimeYears: 0,
         partTimePay: 0,
         cppStartAge: 65,
         oasStartAge: 65,
       },
-      second: {
+      partnerB: {
         plannedRetirementYear: 2052,
         partTimeYears: 0,
         partTimePay: 0,
@@ -29,7 +29,7 @@ export const exampleScenario: Scenario = {
     ...defaultAssumptionValues,
     // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: death ages set by hand, where
     // every other assumption here is a default; use the default death ages from the planning-age table.
-    deathAges: { first: 95, second: 97 },
+    deathAges: { partnerA: 95, partnerB: 97 },
   },
   oneTimeEvents: {
     equityPayout: null,
@@ -47,7 +47,7 @@ const statementHeader = [
 
 export const exampleHouseholdProfile: HouseholdProfile = {
   people: {
-    first: {
+    partnerA: {
       name: "Alex",
       born: { year: 1985, month: 3 },
       retired: false,
@@ -88,7 +88,7 @@ export const exampleHouseholdProfile: HouseholdProfile = {
       nonRegistered: { balance: 42_000, bookValue: 35_500 },
       employerShares: { purchaseYear: 2023 },
     },
-    second: {
+    partnerB: {
       name: "Sam",
       born: { year: 1987, month: 8 },
       retired: false,

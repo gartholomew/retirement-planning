@@ -21,10 +21,10 @@ export { payoffMonth } from "@/engine/householdProfile/mortgage";
 export type { RequiredField } from "@/engine/householdProfile/resolveBlanks";
 export {
   eachPartner,
-  otherPartner,
-  partners,
+  otherPartnerKey,
+  partnerKeys,
   perPartner,
-  type Partner,
+  type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile/partners";
 export { maxTotalTfsaDollarLimitsAt } from "@/engine/householdProfile/maxTotalTfsaDollarLimits";

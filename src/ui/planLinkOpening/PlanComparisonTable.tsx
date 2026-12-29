@@ -106,7 +106,7 @@ function comparisonRowsOf(
 }
 
 const namesIn = ({ householdProfile: { people } }: Plan) =>
-  `${people.first.name} and ${people.second.name}`;
+  `${people.partnerA.name} and ${people.partnerB.name}`;
 
 /** Such as "Updated Dec 2026". */
 function balancesUpdatedIn({ householdProfile: { balanceDate } }: Plan) {

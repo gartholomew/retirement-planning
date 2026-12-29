@@ -79,8 +79,8 @@ describe("a plan link", () => {
           name: "Retire early",
           levers: {
             people: {
-              first: { plannedRetirementYear: 2045 },
-              second: { plannedRetirementYear: 2047 },
+              partnerA: { plannedRetirementYear: 2045 },
+              partnerB: { plannedRetirementYear: 2047 },
             },
           },
         }),

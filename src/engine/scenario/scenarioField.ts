@@ -55,7 +55,7 @@ export function scenarioField<S extends Scenario>(
 }
 
 /**
- * The path of a value with scenario limits, such as `levers.people.first.plannedRetirementYear`. A one-time event's
+ * The path of a value with scenario limits, such as `levers.people.partnerA.plannedRetirementYear`. A one-time event's
  * limits aren't laid out like the scenario, so its path wouldn't lead to its value.
  */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: leaves out a prepayment's fields; look them up here too.

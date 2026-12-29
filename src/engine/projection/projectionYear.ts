@@ -2,7 +2,7 @@ import { openingYearOf, type YearMonth } from "@/engine/dates";
 import {
   eachPartner,
   type HouseholdProfile,
-  type Partner,
+  type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile";
 import {
@@ -46,7 +46,7 @@ export interface ProjectionYear {
    * A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 until the year after the RRIF
    * conversion.
    */
-  rrifMinimum(partner: Partner, startBalance: number): number;
+  rrifMinimum(partnerKey: PartnerKey, startBalance: number): number;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -79,10 +79,10 @@ function projectionYearIn(
   const { balanceDate, people } = profile;
   const months = projectionYearMonths(balanceDate, year);
   const retirementDates = retirementDatesOf(scenario);
-  const conversionYearByPerson = eachPartner((partner) =>
+  const conversionYearByPerson = eachPartner((partnerKey) =>
     rrifConversionYear(
-      people[partner].born,
-      retirementDates.yearByPerson[partner],
+      people[partnerKey].born,
+      retirementDates.yearByPerson[partnerKey],
     ),
   );
   return {
@@ -96,14 +96,16 @@ function projectionYearIn(
       scenario,
       rules,
     ),
-    hasRrif: eachPartner((partner) => year >= conversionYearByPerson[partner]),
-    rrifMinimum: (partner, startBalance) =>
+    hasRrif: eachPartner(
+      (partnerKey) => year >= conversionYearByPerson[partnerKey],
+    ),
+    rrifMinimum: (partnerKey, startBalance) =>
       rrifMinimum({
         startBalance,
         year,
         months,
-        born: people[partner].born,
-        conversionYear: conversionYearByPerson[partner],
+        born: people[partnerKey].born,
+        conversionYear: conversionYearByPerson[partnerKey],
         rrifFactor: rules.yearlyFiguresIn(year).rrifFactor,
       }),
   };
@@ -111,7 +113,7 @@ function projectionYearIn(
 
 const inCareerJobByPerson = (year: number, scenario: Scenario) =>
   eachPartner(
-    (partner) => !retirementDatesOf(scenario).isRetiredIn(partner, year),
+    (partnerKey) => !retirementDatesOf(scenario).isRetiredIn(partnerKey, year),
   );
 
 // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts only career pay as earned
@@ -133,9 +135,9 @@ function contributionRoomAddedIn(
       scenario.assumptions,
     ),
   };
-  return eachPartner((partner) => ({
+  return eachPartner((partnerKey) => ({
     rrsp: rrspContributionRoomFromEarnedIncome(
-      careerPay(profile, partner, yearBefore),
+      careerPay(profile, partnerKey, yearBefore),
       rules.yearlyFiguresIn(year).rrspDollarLimit,
     ),
     tfsa: rules.tfsaDollarLimitIn(year),

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { testHouseholds } from "@/engine/exampleHousehold.helpers.test";
-import { partners, type PerPartner } from "@/engine/householdProfile";
+import { partnerKeys, type PerPartner } from "@/engine/householdProfile";
 import type { PersonYear } from "@/engine/projection/householdYear";
 import type { RegisteredAccountYear } from "@/engine/projection/investments";
 import { runScenario } from "@/engine/projection/runScenario";
@@ -19,22 +19,22 @@ describe.each(Object.entries(testHouseholds))(
 
     test("reconciles each account every year", () => {
       for (const { year, people } of years)
-        for (const partner of partners)
+        for (const partnerKey of partnerKeys)
           for (const kind of accountKinds) {
-            const account = people[partner][kind];
+            const account = people[partnerKey][kind];
             expect(
               account.start +
                 account.contributions +
                 account.return -
                 account.withdrawals,
-              `${String(year)} ${partner} ${kind}`,
+              `${String(year)} ${partnerKey} ${kind}`,
             ).toBeCloseTo(account.end);
           }
     });
 
     test("pays each year's spending and contributions from its pay and withdrawals, short by the shortfall left", () => {
       for (const { year, people, spending, shortfallLeft } of years) {
-        const pay = people.first.pay + people.second.pay;
+        const pay = people.partnerA.pay + people.partnerB.pay;
         const withdrawals = total(accountKinds, (kind) =>
           withdrawalsFrom(kind, people),
         );
@@ -49,11 +49,11 @@ describe.each(Object.entries(testHouseholds))(
 
     test("never takes an account below $0", () => {
       for (const { year, people } of years)
-        for (const partner of partners)
+        for (const partnerKey of partnerKeys)
           for (const kind of accountKinds)
             expect(
-              people[partner][kind].end,
-              `${String(year)} ${partner} ${kind}`,
+              people[partnerKey][kind].end,
+              `${String(year)} ${partnerKey} ${kind}`,
             ).toBeGreaterThanOrEqual(0);
     });
 
@@ -70,12 +70,13 @@ describe.each(Object.entries(testHouseholds))(
 
     test("never contributes more to an RRSP or TFSA than its contribution room", () => {
       for (const { year, people } of years)
-        for (const partner of partners)
+        for (const partnerKey of partnerKeys)
           for (const kind of ["rrsp", "tfsa"] as const) {
-            const { contributions, contributionRoom } = people[partner][kind];
+            const { contributions, contributionRoom } =
+              people[partnerKey][kind];
             expect(
               contributions,
-              `${String(year)} ${partner} ${kind}`,
+              `${String(year)} ${partnerKey} ${kind}`,
             ).toBeLessThanOrEqual(contributionRoom);
           }
     });
@@ -87,21 +88,21 @@ describe.each(Object.entries(testHouseholds))(
             contributionsTo("nonRegistered", people) >
           cent
         )
-          for (const partner of partners)
-            if (year < profile.people[partner].born.year + 65)
+          for (const partnerKey of partnerKeys)
+            if (year < profile.people[partnerKey].born.year + 65)
               expect(
-                contributionRoomAfterContributions(people[partner].rrsp),
-                `${String(year)} ${partner}`,
+                contributionRoomAfterContributions(people[partnerKey].rrsp),
+                `${String(year)} ${partnerKey}`,
               ).toBeCloseTo(0);
     });
 
     test("fills all TFSA contribution room before non-registered", () => {
       for (const { year, people } of years)
         if (contributionsTo("nonRegistered", people) > cent)
-          for (const partner of partners)
+          for (const partnerKey of partnerKeys)
             expect(
-              contributionRoomAfterContributions(people[partner].tfsa),
-              `${String(year)} ${partner}`,
+              contributionRoomAfterContributions(people[partnerKey].tfsa),
+              `${String(year)} ${partnerKey}`,
             ).toBeCloseTo(0);
     });
 
@@ -112,31 +113,32 @@ describe.each(Object.entries(testHouseholds))(
             shortfallDrawnFrom("tfsa", people) >
           cent
         )
-          for (const partner of partners)
+          for (const partnerKey of partnerKeys)
             expect(
-              people[partner].nonRegistered.end,
-              `${String(year)} ${partner}`,
+              people[partnerKey].nonRegistered.end,
+              `${String(year)} ${partnerKey}`,
             ).toBe(0);
     });
 
     test("empties each RRSP or RRIF before drawing from a TFSA", () => {
       for (const { year, people } of years)
         if (shortfallDrawnFrom("tfsa", people) > cent)
-          for (const partner of partners)
-            expect(people[partner].rrsp.end, `${String(year)} ${partner}`).toBe(
-              0,
-            );
+          for (const partnerKey of partnerKeys)
+            expect(
+              people[partnerKey].rrsp.end,
+              `${String(year)} ${partnerKey}`,
+            ).toBe(0);
     });
 
     test("gives each TFSA withdrawal back as contribution room the next 1 January, on top of the year's TFSA dollar limit", () => {
       for (const [index, { year, people }] of years.entries()) {
         const nextPeople = years[index + 1]?.people;
         if (!nextPeople) continue;
-        for (const partner of partners) {
-          const { tfsa } = people[partner];
+        for (const partnerKey of partnerKeys) {
+          const { tfsa } = people[partnerKey];
           expect(
-            nextPeople[partner].tfsa.contributionRoom,
-            `${String(year + 1)} ${partner}`,
+            nextPeople[partnerKey].tfsa.contributionRoom,
+            `${String(year + 1)} ${partnerKey}`,
           ).toBeCloseTo(
             contributionRoomAfterContributions(tfsa) +
               tfsa.withdrawals +
@@ -148,11 +150,11 @@ describe.each(Object.entries(testHouseholds))(
 
     test("contributes to no RRIF in a year with a RRIF minimum", () => {
       for (const { year, people } of years)
-        for (const partner of partners)
-          if (people[partner].rrifMinimum > 0)
+        for (const partnerKey of partnerKeys)
+          if (people[partnerKey].rrifMinimum > 0)
             expect(
-              people[partner].rrsp.contributions,
-              `${String(year)} ${partner}`,
+              people[partnerKey].rrsp.contributions,
+              `${String(year)} ${partnerKey}`,
             ).toBe(0);
     });
 
@@ -160,25 +162,25 @@ describe.each(Object.entries(testHouseholds))(
       for (const [index, { year, people }] of years.entries()) {
         const nextPeople = years[index + 1]?.people;
         if (!nextPeople) continue;
-        for (const partner of partners)
+        for (const partnerKey of partnerKeys)
           if (
-            people[partner].rrifMinimum > 0 &&
-            nextPeople[partner].rrsp.start > 0
+            people[partnerKey].rrifMinimum > 0 &&
+            nextPeople[partnerKey].rrsp.start > 0
           )
             expect(
-              nextPeople[partner].rrifMinimum,
-              `${String(year + 1)} ${partner}`,
+              nextPeople[partnerKey].rrifMinimum,
+              `${String(year + 1)} ${partnerKey}`,
             ).toBeGreaterThan(0);
       }
     });
 
     test("withdraws at least the RRIF minimum every year", () => {
       for (const { year, people } of years)
-        for (const partner of partners)
+        for (const partnerKey of partnerKeys)
           expect(
-            people[partner].rrsp.withdrawals,
-            `${String(year)} ${partner}`,
-          ).toBeGreaterThanOrEqual(people[partner].rrifMinimum);
+            people[partnerKey].rrsp.withdrawals,
+            `${String(year)} ${partnerKey}`,
+          ).toBeGreaterThanOrEqual(people[partnerKey].rrifMinimum);
     });
   },
 );
@@ -198,14 +200,14 @@ const contributionRoomAfterContributions = ({
 /** Both people's contributions to one kind of account. */
 const contributionsTo = (
   kind: AccountKind,
-  { first, second }: PerPartner<PersonYear>,
-) => first[kind].contributions + second[kind].contributions;
+  { partnerA, partnerB }: PerPartner<PersonYear>,
+) => partnerA[kind].contributions + partnerB[kind].contributions;
 
 /** Both people's withdrawals from one kind of account. */
 const withdrawalsFrom = (
   kind: AccountKind,
-  { first, second }: PerPartner<PersonYear>,
-) => first[kind].withdrawals + second[kind].withdrawals;
+  { partnerA, partnerB }: PerPartner<PersonYear>,
+) => partnerA[kind].withdrawals + partnerB[kind].withdrawals;
 
 /** Both people's withdrawals from one kind of account beyond their RRIF minimums, which only a shortfall asks for. */
 const shortfallDrawnFrom = (
@@ -213,7 +215,9 @@ const shortfallDrawnFrom = (
   people: PerPartner<PersonYear>,
 ) =>
   withdrawalsFrom(kind, people) -
-  (kind === "rrsp" ? people.first.rrifMinimum + people.second.rrifMinimum : 0);
+  (kind === "rrsp"
+    ? people.partnerA.rrifMinimum + people.partnerB.rrifMinimum
+    : 0);
 
 const total = <T>(items: readonly T[], amount: (item: T) => number) =>
   items.reduce((sum, item) => sum + amount(item), 0);

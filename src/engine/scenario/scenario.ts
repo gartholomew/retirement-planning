@@ -1,8 +1,8 @@
 import { z } from "@/engine/zod";
 import {
-  partners,
+  partnerKeys,
   perPartner,
-  type Partner,
+  type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile";
 
@@ -67,7 +67,7 @@ export interface OneTimeEvents {
 }
 
 export interface EquityPayout {
-  holder: Partner;
+  holder: PartnerKey;
   year: number;
   /** Cash before tax, in today's dollars. */
   amount: number;
@@ -125,7 +125,7 @@ const assumptionsSchema = z.strictObject({
 const oneTimeEventsSchema = z.strictObject({
   equityPayout: z
     .strictObject({
-      holder: z.enum(partners),
+      holder: z.enum(partnerKeys),
       year: z.int(),
       amount: z.number().positive(),
     })

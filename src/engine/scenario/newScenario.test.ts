@@ -17,8 +17,8 @@ describe("a new scenario", () => {
       balanceDate,
       spendingWhileWorking: 56_000,
       people: {
-        first: { born: { year: 1985, month: 3 } },
-        second: { born: { year: 1987, month: 8 } },
+        partnerA: { born: { year: 1985, month: 3 } },
+        partnerB: { born: { year: 1987, month: 8 } },
       },
     });
     const personLevers = {
@@ -35,8 +35,8 @@ describe("a new scenario", () => {
         // The household's spending while working, which, like retirement spending, leaves out the mortgage.
         retirementSpending: 56_000,
         people: {
-          first: { plannedRetirementYear: 2050, ...personLevers },
-          second: { plannedRetirementYear: 2052, ...personLevers },
+          partnerA: { plannedRetirementYear: 2050, ...personLevers },
+          partnerB: { plannedRetirementYear: 2052, ...personLevers },
         },
       },
       oneTimeEvents: {

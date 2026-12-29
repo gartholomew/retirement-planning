@@ -341,22 +341,22 @@ describe("an action the stored plan would refuse", () => {
       {
         type: "householdEdited",
         householdProfile: withFacts(storedPlan.plan.householdProfile, {
-          people: { first: { name: " " } },
+          people: { partnerA: { name: " " } },
         }),
         clockMonth: november,
       },
-      ["plan", "householdProfile", "people", "first", "name"],
+      ["plan", "householdProfile", "people", "partnerA", "name"],
     ],
     [
       "an updated balance",
       {
         type: "balancesUpdated",
         householdProfile: withFacts(storedPlan.plan.householdProfile, {
-          people: { first: { tfsa: { balance: -1 } } },
+          people: { partnerA: { tfsa: { balance: -1 } } },
         }),
         clockMonth: november,
       },
-      ["plan", "householdProfile", "people", "first", "tfsa", "balance"],
+      ["plan", "householdProfile", "people", "partnerA", "tfsa", "balance"],
     ],
     [
       "an edited scenario's spending",

@@ -41,12 +41,12 @@ export const newScenarioWith = (
 
 /** Both people already retired at the balance date. */
 export const bothRetired = {
-  people: { first: { retired: true }, second: { retired: true } },
+  people: { partnerA: { retired: true }, partnerB: { retired: true } },
 } satisfies DeepPartial<HouseholdProfile>;
 
 /** Both people still in their career job at the balance date. */
 export const bothWorking = {
-  people: { first: { retired: false }, second: { retired: false } },
+  people: { partnerA: { retired: false }, partnerB: { retired: false } },
 } satisfies DeepPartial<HouseholdProfile>;
 
 /** Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. */
@@ -54,8 +54,8 @@ export const bothDyingIn =
   (year: number) =>
   (profile: HouseholdProfile): DeepPartial<Scenario> => ({
     assumptions: {
-      deathAges: eachPartner((partner) =>
-        ageReachedIn(profile.people[partner].born, year),
+      deathAges: eachPartner((partnerKey) =>
+        ageReachedIn(profile.people[partnerKey].born, year),
       ),
     },
   });
@@ -65,8 +65,8 @@ export const bothRetiringIn = (year: number) =>
   ({
     levers: {
       people: {
-        first: { plannedRetirementYear: year },
-        second: { plannedRetirementYear: year },
+        partnerA: { plannedRetirementYear: year },
+        partnerB: { plannedRetirementYear: year },
       },
     },
   }) satisfies DeepPartial<Scenario>;
@@ -74,12 +74,12 @@ export const bothRetiringIn = (year: number) =>
 /** Every account of both people empty, for a test that sets the balances it depends on in a later fact. */
 export const noInvestments = {
   people: {
-    first: {
+    partnerA: {
       rrsp: { balance: 0 },
       tfsa: { balance: 0 },
       nonRegistered: { balance: 0 },
     },
-    second: {
+    partnerB: {
       rrsp: { balance: 0 },
       tfsa: { balance: 0 },
       nonRegistered: { balance: 0 },
@@ -117,23 +117,23 @@ export const testHouseholds = {
   "the example household": validHousehold(validProfileWith(), exampleScenario),
   "a large age gap": testHouseholdWith({
     people: {
-      first: { born: { year: 1960, month: 5 }, retired: false },
-      second: { born: { year: 1990, month: 1 } },
+      partnerA: { born: { year: 1960, month: 5 }, retired: false },
+      partnerB: { born: { year: 1990, month: 1 } },
     },
   }),
   "both retiring before 60": testHouseholdWith(
     {
       people: {
-        first: { born: { year: 1985, month: 3 }, retired: false },
-        second: { born: { year: 1987, month: 8 }, retired: false },
+        partnerA: { born: { year: 1985, month: 3 }, retired: false },
+        partnerB: { born: { year: 1987, month: 8 }, retired: false },
       },
     },
     {
       levers: {
         people: {
           // They retire at 55 and 57.
-          first: { plannedRetirementYear: 2040 },
-          second: { plannedRetirementYear: 2044 },
+          partnerA: { plannedRetirementYear: 2040 },
+          partnerB: { plannedRetirementYear: 2044 },
         },
       },
     },
@@ -141,21 +141,21 @@ export const testHouseholds = {
   // Reaches 69 in the balance date's year, the oldest someone still working can be.
   "a partner working at 69": testHouseholdWith({
     balanceDate: { year: 2026, month: 9 },
-    people: { first: { born: { year: 1957, month: 12 }, retired: false } },
+    people: { partnerA: { born: { year: 1957, month: 12 }, retired: false } },
   }),
   "an already-retired partner": testHouseholdWith({
-    people: { first: { retired: true } },
+    people: { partnerA: { retired: true } },
   }),
   "both retired": testHouseholdWith(bothRetired),
   "both retired with a RRIF": testHouseholdWith({
     people: {
-      first: { born: { year: 1950, month: 4 }, retired: true },
-      second: { born: { year: 1953, month: 11 }, retired: true },
+      partnerA: { born: { year: 1950, month: 4 }, retired: true },
+      partnerB: { born: { year: 1953, month: 11 }, retired: true },
     },
   }),
   "no mortgage": testHouseholdWith({ mortgage: null }),
   "no employer shares": testHouseholdWith({
-    people: { first: { employerShares: null } },
+    people: { partnerA: { employerShares: null } },
   }),
   "a December balance date": testHouseholdWith({
     balanceDate: { year: 2026, month: 12 },

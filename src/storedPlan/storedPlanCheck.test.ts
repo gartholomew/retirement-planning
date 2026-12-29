@@ -53,7 +53,7 @@ describe("a saved scenario", () => {
     const scenarioRetiringIn = (id: string, plannedRetirementYear: number) =>
       savedScenarioWith({
         id,
-        levers: { people: { first: { plannedRetirementYear } } },
+        levers: { people: { partnerA: { plannedRetirementYear } } },
       });
     // 2026 is the balance date's year, which has begun. The scenario rules' own tests pin the limits.
     const storedPlan = exampleStoredPlanWith({
@@ -74,7 +74,7 @@ describe("a saved scenario", () => {
             1,
             "levers",
             "people",
-            "first",
+            "partnerA",
             "plannedRetirementYear",
           ],
           reason: { kind: "outsideLimits" },
@@ -105,7 +105,7 @@ describe("the balances last updated", () => {
     const storedPlan = exampleStoredPlanWith({
       plan: { householdProfile: { mortgage: null, balanceDate: september } },
       balancesLastUpdated: {
-        people: { first: september, second: september },
+        people: { partnerA: september, partnerB: september },
         mortgage: september,
       },
     });

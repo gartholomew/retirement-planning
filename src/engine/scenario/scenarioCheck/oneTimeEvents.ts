@@ -1,10 +1,10 @@
 import { ageReachedIn, openingYearOf, type YearMonth } from "@/engine/dates";
 import {
   eachPartner,
-  otherPartner,
+  otherPartnerKey,
   payoffMonth,
   type HouseholdProfile,
-  type Partner,
+  type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile";
 import type { Refusal } from "@/engine/refusal";
@@ -42,10 +42,10 @@ export function oneTimeEventLimits(
   const openingYear = openingYearOf(balanceDate);
   return {
     equityPayoutYear: eachPartner(
-      (partner) =>
-        people[partner].employerShares && {
+      (partnerKey) =>
+        people[partnerKey].employerShares && {
           min: openingYear,
-          max: deaths.yearByPerson[partner],
+          max: deaths.yearByPerson[partnerKey],
         },
     ),
     // Prepayments are paid on 1 January, so the first is in the year after the balance date's.
@@ -69,11 +69,11 @@ export function lowestDeathAgeByPerson(
   oneTimeEvents: OneTimeEvents,
   deaths: Deaths,
 ): PerPartner<number> {
-  return eachPartner((partner) =>
+  return eachPartner((partnerKey) =>
     ageReachedIn(
-      people[partner].born,
+      people[partnerKey].born,
       latestYearNeedingThemAlive(
-        partner,
+        partnerKey,
         balanceDate,
         oneTimeEvents,
         deaths.yearByPerson,
@@ -138,16 +138,16 @@ export function idAndAmountRefusals({
 }
 
 function latestYearNeedingThemAlive(
-  partner: Partner,
+  partnerKey: PartnerKey,
   balanceDate: YearMonth,
   { equityPayout, oneTimeCosts }: OneTimeEvents,
   deathYearByPerson: PerPartner<number>,
 ): number {
   let year = balanceDate.year;
-  if (equityPayout?.holder === partner)
+  if (equityPayout?.holder === partnerKey)
     year = Math.max(year, equityPayout.year);
   for (const cost of oneTimeCosts)
-    if (deathYearByPerson[otherPartner(partner)] < cost.year)
+    if (deathYearByPerson[otherPartnerKey(partnerKey)] < cost.year)
       year = Math.max(year, cost.year);
   return year;
 }

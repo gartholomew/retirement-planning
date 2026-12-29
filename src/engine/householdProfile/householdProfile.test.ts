@@ -28,7 +28,7 @@ describe("the household draft schema", () => {
 describe("numbers", () => {
   test.each([Number.NaN, Infinity, -Infinity])("keep out %s", (balance) => {
     const profile = exampleProfileWith({
-      people: { first: { rrsp: { balance } } },
+      people: { partnerA: { rrsp: { balance } } },
     });
     expect(
       householdProfileSchema.safeParse(profile).error?.issues,
@@ -36,7 +36,7 @@ describe("numbers", () => {
       {
         code: "invalid_type",
         expected: "number",
-        path: ["people", "first", "rrsp", "balance"],
+        path: ["people", "partnerA", "rrsp", "balance"],
       },
     ]);
   });
