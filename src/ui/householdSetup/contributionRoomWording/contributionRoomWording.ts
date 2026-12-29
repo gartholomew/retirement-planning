@@ -22,6 +22,12 @@ export function rrspContributionRoomWording({
   // aims to assess one filed online within 2 weeks. Someone who files later can still see the year before's in July.
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/refunds.html
+  //
+  // Left out: ITA s.146(1) "RRSP deduction limit", 2026, adds 18% of the year before's earned income on January 1, up to
+  // the RRSP dollar limit, $33,810 for 2026. Until the CRA assesses the latest return, it shows the contribution room
+  // without that amount. The planner can't tell whether the CRA has, so it never adds the amount. RRSP contribution room
+  // can then be too low, by at most that limit, for someone who earned pay the year before.
+  // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
   if (month >= march && month <= june)
     return {
       statedContributionRoomLabel: "RRSP contribution room",
@@ -29,13 +35,11 @@ export function rrspContributionRoomWording({
       uncountedContributionsLabel:
         "Contributions not on the latest assessed tax return",
     };
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/419): shortcut: leaves out what January 1 adds for
-  // someone who earned pay the year before and sets up in January or February, when the CRA still shows the year before's
-  // contribution room; have the projection add it. ITA s.146(1) "RRSP deduction limit", 2026, adds 18% of that pay, up to
-  // the RRSP dollar limit, $33,810 for 2026, and the projection takes it as already included. Contribution room is then
-  // too low in every year of the projection. The same can happen from March to June, and stays too low, since the planner
-  // can't tell which year's contribution room the CRA shows then.
-  // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/419): shortcut: in January and February, asks for the
+  // year before's RRSP contribution room, which the projection takes as already including what January 1 added; have the
+  // projection add it.
+  // Until then, RRSP contribution room is too low in every projection year for someone who earned pay the year before, by
+  // at most the RRSP dollar limit.
   const contributionRoomYear = month < march ? year - 1 : year;
   return {
     statedContributionRoomLabel: `RRSP contribution room for ${String(contributionRoomYear)}`,
