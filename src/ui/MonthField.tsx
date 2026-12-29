@@ -9,13 +9,13 @@ export function MonthField({
   label,
   value,
   onChange,
-  refusal,
+  refusalText,
 }: {
   label: string;
   /** null while blank or partly typed. */
   value: YearMonth | null;
   onChange: (value: YearMonth | null) => void;
-  refusal: string | undefined;
+  refusalText: string | undefined;
 }) {
   return (
     <LocalizationProvider dateAdapter={AdapterDayjs}>
@@ -33,7 +33,10 @@ export function MonthField({
           );
         }}
         slotProps={{
-          textField: { error: refusal !== undefined, helperText: refusal },
+          textField: {
+            error: refusalText !== undefined,
+            helperText: refusalText,
+          },
         }}
       />
     </LocalizationProvider>

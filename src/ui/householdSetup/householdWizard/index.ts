@@ -1,5 +1,6 @@
 export {
   householdWizard,
+  type HouseholdSetupStep,
   type HouseholdWizardProgress,
   type FieldRefusal,
 } from "@/ui/householdSetup/householdWizard/householdWizard";

@@ -26,6 +26,8 @@ export function refusalText(reason: HouseholdDraftRefusalReason): string {
       return `At most ${dollars.format(reason.totalTfsaDollarLimit)}`;
     case "noRetirementDateLeft":
       return "Must be retired by the year they turn 70";
+    case "purchasedBeforeBirth":
+      return "Can't be before the year of birth";
     case "purchasedAfterBalanceDate":
       return "Can't be in the future";
     case "interestNotCovered":
@@ -50,7 +52,6 @@ function missingFieldText(field: RequiredField): string {
       return "Enter the month and year of birth";
     case "pay":
       return "Enter pay, or mark them as retired";
-    // TODO(https://github.com/gartholomew/retirement-planning/issues/70): shortcut: words the missing purchase year with drafted text no step shows; the Savings step's text.
     case "employerShares.purchaseYear":
       return "Enter the year of the most recent purchase";
     case "spendingWhileWorking":

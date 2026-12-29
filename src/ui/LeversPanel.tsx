@@ -31,6 +31,7 @@ import {
   type ScenarioFieldPath,
 } from "@/engine";
 import type { SavedScenario } from "@/storedPlan";
+import { calendarYearFormat } from "@/ui/calendarYearFormat";
 import { dollarFormat, dollars } from "@/ui/dollarFormat";
 import { SliderField } from "@/ui/SliderField";
 
@@ -338,8 +339,6 @@ function ScenarioSliderField({
   );
 }
 
-// A calendar year, such as 2050, without the thousands comma.
-const calendarYearFormat: Intl.NumberFormatOptions = { useGrouping: false };
 // An age, such as 95.
 const ageFormat: Intl.NumberFormatOptions = {};
 // A rate or share, such as 4.8% for 0.048.

@@ -10,6 +10,7 @@ import {
 import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSetup/AgesAndPayStep";
 import { CppAndOasStep } from "@/ui/householdSetup/CppAndOasStep";
+import { SavingsStep } from "@/ui/householdSetup/SavingsStep";
 import { SpendingStep } from "@/ui/householdSetup/SpendingStep";
 import type { HouseholdSetupTopic } from "@/ui/householdSetup/householdWizard";
 
@@ -19,7 +20,7 @@ export interface StepProps {
   balanceDate: YearMonth;
   onDraftChange: (draft: HouseholdDraft) => void;
   /** The refusal's text to mark a field with, by its path in the household draft, or undefined to leave it unmarked. */
-  refusalAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
+  refusalTextAt: (path: FieldPath<HouseholdDraft>) => string | undefined;
 }
 
 /** What a topic's step shows: its form, and its lines on "Review". */
@@ -28,7 +29,7 @@ export interface TopicContent {
   /** What "Review" says about a person, in one line after their name. */
   personFacts: (person: PersonDraft, balanceDate: YearMonth) => string[];
   /** What "Review" says about the household, a line each. */
-  householdFacts: (draft: HouseholdDraft) => string[];
+  householdFacts: (draft: HouseholdDraft, balanceDate: YearMonth) => string[];
   /** Whether the step offers "Skip for now", which does what "Next" does. */
   isSkippable?: (draft: HouseholdDraft) => boolean;
 }
@@ -37,9 +38,7 @@ export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
   "Ages and pay": {
     Form: AgesAndPayStep,
     personFacts: ({ born, retired, pay }) => [
-      ...(born
-        ? [`born ${monthYear.format(new Date(born.year, born.month - 1))}`]
-        : []),
+      ...(born ? [`born ${monthInWords(born)}`] : []),
       retired ? "retired" : "working",
       ...(pay === null
         ? []
@@ -67,6 +66,22 @@ export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
     isSkippable: ({ people }) =>
       partners.every((partner) => !people[partner].cppEarningsTable.trim()),
   },
+  Savings: {
+    Form: SavingsStep,
+    personFacts: ({ rrsp, tfsa, nonRegistered, employerShares }) => [
+      `RRSP or RRIF ${dollarsOrZero(rrsp.balance)} with ${dollarsOrZero(rrsp.contributionRoomLeft)} of contribution room left`,
+      `TFSA ${dollarsOrZero(tfsa.balance)} with ${dollarsOrZero(tfsa.contributionRoomLeft)} of contribution room left`,
+      `non-registered ${dollarsOrZero(nonRegistered.balance)} with a book value of ${dollarsOrZero(nonRegistered.bookValue)}`,
+      ...(employerShares && employerShares.purchaseYear !== null
+        ? [
+            `employer shares last bought in ${String(employerShares.purchaseYear)}`,
+          ]
+        : []),
+    ],
+    householdFacts: (_draft, balanceDate) => [
+      `Balances updated: ${monthInWords(balanceDate)}`,
+    ],
+  },
   Spending: {
     Form: SpendingStep,
     personFacts: () => [],
@@ -78,6 +93,12 @@ export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
           ],
   },
 };
+
+/** A blank amount counts as $0, so "Review" lists it as $0. */
+const dollarsOrZero = (amount: number | null) => dollars.format(amount ?? 0);
+
+const monthInWords = ({ year, month }: YearMonth) =>
+  monthYear.format(new Date(year, month - 1));
 
 const monthYear = new Intl.DateTimeFormat("en-CA", {
   month: "long",

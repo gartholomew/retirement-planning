@@ -4,14 +4,13 @@ import FormHelperText from "@mui/material/FormHelperText";
 import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import TextField from "@mui/material/TextField";
-import { dollarFormat } from "@/ui/dollarFormat";
+import { DollarField } from "@/ui/householdSetup/DollarField";
 import {
   PersonGroups,
   type PersonFieldsProps,
 } from "@/ui/householdSetup/PersonGroups";
 import type { StepProps } from "@/ui/householdSetup/topicContents";
 import { MonthField } from "@/ui/MonthField";
-import { NumberField } from "@/ui/NumberField";
 
 /** Each person's name, birth month, and whether and what they're paid. */
 export function AgesAndPayStep(props: StepProps) {
@@ -22,7 +21,7 @@ function AgesAndPayFields({
   partner,
   person,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
   const retiredHelpId = `${partner}-retired-help`;
   return (
@@ -33,8 +32,8 @@ function AgesAndPayFields({
         onChange={(event) => {
           onPersonChange({ name: event.target.value });
         }}
-        error={refusalAt("name") !== undefined}
-        helperText={refusalAt("name")}
+        error={refusalTextAt("name") !== undefined}
+        helperText={refusalTextAt("name")}
       />
       <MonthField
         label="Born"
@@ -42,9 +41,9 @@ function AgesAndPayFields({
         onChange={(born) => {
           onPersonChange({ born });
         }}
-        refusal={refusalAt("born")}
+        refusalText={refusalTextAt("born")}
       />
-      <FormControl error={refusalAt("retired") !== undefined}>
+      <FormControl error={refusalTextAt("retired") !== undefined}>
         <RadioGroup
           aria-label="Working or retired"
           aria-describedby={retiredHelpId}
@@ -65,26 +64,22 @@ function AgesAndPayFields({
           />
         </RadioGroup>
         <FormHelperText id={retiredHelpId} sx={{ "&:empty": { m: 0 } }}>
-          {refusalAt("retired")}
+          {refusalTextAt("retired")}
         </FormHelperText>
       </FormControl>
-      <NumberField
+      <DollarField
         label={
           person.retired ? "Annual gross part-time pay" : "Annual gross pay"
         }
         value={person.pay}
-        onValueChange={(pay) => {
+        onChange={(pay) => {
           onPersonChange({ pay });
         }}
-        format={dollarFormat}
-        min={0}
-        step={1_000}
-        error={refusalAt("pay") !== undefined}
+        refusalText={refusalTextAt("pay")}
         helperText={
-          refusalAt("pay") ??
-          (person.retired
+          person.retired
             ? "Leave blank if not working. Each scenario sets how many more years it lasts."
-            : "Like you'd see on a T4. It's assumed to grow with average wages until retirement.")
+            : "Like you'd see on a T4. Assumed to grow with average wages until retirement."
         }
       />
     </>
