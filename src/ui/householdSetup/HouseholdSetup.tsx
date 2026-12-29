@@ -35,7 +35,7 @@ export function HouseholdSetup({
   const [draft, setDraft] = useState(blankDraft);
   const [progress, setProgress] = useState<HouseholdWizardProgress>({
     currentStep: "Ages and pay",
-    missingFieldsMarked: false,
+    areMissingFieldsMarked: false,
   });
   const { refusals } = householdDraftCheck(draft, balanceDate);
   const wizard = householdWizard(progress, refusals);

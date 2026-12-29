@@ -31,11 +31,11 @@ export function PlanLinkSection({
     share: Share;
   } | null>(null);
   useEffect(() => {
-    let planLinkOutdated = false;
+    let isPlanLinkOutdated = false;
     const updatePlanLink = async () => {
       const share = { at: Date.now(), plan };
       const linkFragment = await makePlanLink(share, passphraseKey);
-      if (!planLinkOutdated)
+      if (!isPlanLinkOutdated)
         setPlanLinkAndShare({
           planLink: `${location.origin}${location.pathname}#${linkFragment}`,
           share,
@@ -43,7 +43,7 @@ export function PlanLinkSection({
     };
     void updatePlanLink();
     return () => {
-      planLinkOutdated = true;
+      isPlanLinkOutdated = true;
     };
     // A share has the time its link was made. The link is made again each day, so a panel left open overnight doesn't
     // record yesterday's date.

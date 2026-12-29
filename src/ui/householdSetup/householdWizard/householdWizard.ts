@@ -19,7 +19,7 @@ export type HouseholdSetupStep = HouseholdSetupTopic | "Review";
 export interface HouseholdWizardProgress {
   currentStep: HouseholdSetupStep;
   /** Whether the step's missing fields are marked, as they are once "Next" is pressed and the step has a refusal. */
-  missingFieldsMarked: boolean;
+  areMissingFieldsMarked: boolean;
 }
 
 /** A refusal's text, and whose field it's for, or null for the household's. */
@@ -53,7 +53,7 @@ export function householdWizard(
     });
   const goTo = (step: HouseholdSetupStep): HouseholdWizardProgress => ({
     currentStep: step,
-    missingFieldsMarked: false,
+    areMissingFieldsMarked: false,
   });
   return {
     /** Every step in order. */
@@ -68,7 +68,7 @@ export function householdWizard(
     refusalTextAt: (path: FieldPath<HouseholdDraft>) => {
       const reason = reasonByPath.get(path);
       return reason &&
-        (reason.kind !== "missing" || progress.missingFieldsMarked)
+        (reason.kind !== "missing" || progress.areMissingFieldsMarked)
         ? refusalText(reason)
         : undefined;
     },
@@ -85,7 +85,7 @@ export function householdWizard(
         currentTopic !== undefined && refusalsIn(currentTopic).length > 0;
       // Only "Review" has no step after it.
       return isBlocked
-        ? { ...progress, missingFieldsMarked: true }
+        ? { ...progress, areMissingFieldsMarked: true }
         : goTo(steps[currentStepIndex + 1] ?? "Review");
     },
   };

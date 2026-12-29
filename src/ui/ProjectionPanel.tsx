@@ -49,7 +49,7 @@ export function ProjectionPanel({
       <AuditView
         householdProfile={householdProfile}
         projection={projection}
-        open={auditViewOpen}
+        isOpen={auditViewOpen}
         onClose={() => {
           setAuditViewOpen(false);
         }}

@@ -14,14 +14,14 @@ export function keepOneRequestInFlight<Request, Reply>(
     onFailure,
   }: { onReply: (reply: Reply) => void; onFailure: () => void },
 ): (request: Request) => void {
-  let inFlight = false;
+  let isInFlight = false;
   let waiting: { request: Request } | null = null;
   const endRequestInFlight = () => {
     if (waiting) {
       worker.postMessage(waiting.request);
       waiting = null;
     } else {
-      inFlight = false;
+      isInFlight = false;
     }
   };
   worker.onmessage = ({ data }) => {
@@ -34,11 +34,11 @@ export function keepOneRequestInFlight<Request, Reply>(
     endRequestInFlight();
   };
   return (request) => {
-    if (inFlight) {
+    if (isInFlight) {
       waiting = { request };
       return;
     }
-    inFlight = true;
+    isInFlight = true;
     worker.postMessage(request);
   };
 }

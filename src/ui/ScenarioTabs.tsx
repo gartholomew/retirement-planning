@@ -184,7 +184,7 @@ export function ScenarioTabs({
           // A deleted scenario's dialog goes with it, rather than fade out with the next scenario's name in it.
           key={selectedScenario.id}
           scenarioName={selectedScenario.name}
-          open={deleteDialogOpen}
+          isOpen={deleteDialogOpen}
           onCancel={() => {
             setDeleteDialogOpen(false);
           }}
@@ -340,17 +340,17 @@ function ScenarioMenu({
 
 function DeleteScenarioDialog({
   scenarioName,
-  open,
+  isOpen,
   onCancel,
   onDelete,
 }: {
   scenarioName: string;
-  open: boolean;
+  isOpen: boolean;
   onCancel: () => void;
   onDelete: () => void;
 }) {
   return (
-    <Dialog open={open} onClose={onCancel}>
+    <Dialog open={isOpen} onClose={onCancel}>
       <DialogTitle>Delete "{scenarioName}"?</DialogTitle>
       <DialogActions>
         <Button onClick={onCancel}>Cancel</Button>

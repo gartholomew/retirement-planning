@@ -12,13 +12,13 @@ import { monthAndDay } from "@/ui/monthAndDay";
 
 /** The "Remove the plan from this browser" button, and the dialog that asks before removing it. */
 export function RemovePlanSection({
-  disabled,
+  isDisabled,
   savedScenarioCount,
   sharingStatus,
   onShareFirst,
   onRemove,
 }: {
-  disabled: boolean;
+  isDisabled: boolean;
   savedScenarioCount: number;
   sharingStatus: SharingStatus;
   /** Called once "Share first" has closed the dialog and the button has the focus back, so it can move the focus on. */
@@ -32,7 +32,7 @@ export function RemovePlanSection({
   return (
     <>
       <Button
-        disabled={disabled}
+        disabled={isDisabled}
         onClick={() => {
           setDialogOpen(true);
         }}
@@ -41,7 +41,7 @@ export function RemovePlanSection({
         Remove the plan from this browser
       </Button>
       <RemovePlanDialog
-        open={dialogOpen}
+        isOpen={dialogOpen}
         savedScenarioCount={savedScenarioCount}
         sharingStatus={sharingStatus}
         onCancel={closeDialog}
@@ -61,14 +61,14 @@ export function RemovePlanSection({
  * will be lost and offers "Share first".
  */
 function RemovePlanDialog({
-  open,
+  isOpen,
   savedScenarioCount,
   sharingStatus,
   onCancel,
   onShareFirst,
   onRemove,
 }: {
-  open: boolean;
+  isOpen: boolean;
   savedScenarioCount: number;
   sharingStatus: SharingStatus;
   onCancel: () => void;
@@ -79,7 +79,7 @@ function RemovePlanDialog({
   const scenarioOrScenarios =
     savedScenarioCount === 1 ? "scenario" : "scenarios";
   return (
-    <Dialog open={open} onClose={onCancel}>
+    <Dialog open={isOpen} onClose={onCancel}>
       <DialogTitle>Remove the plan from this browser?</DialogTitle>
       <DialogContent>
         <DialogContentText>

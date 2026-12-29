@@ -154,7 +154,7 @@ export function Workspace({
       <DialogDrawer
         label="Levers"
         anchor="bottom"
-        open={leversSheetOpen}
+        isOpen={leversSheetOpen}
         onClose={() => {
           setLeversSheetOpen(false);
         }}
@@ -162,7 +162,7 @@ export function Workspace({
         {leversPanel}
       </DialogDrawer>
       <SharePanel
-        open={sharePanelOpen}
+        isOpen={sharePanelOpen}
         onClose={() => {
           setSharePanelOpen(false);
         }}

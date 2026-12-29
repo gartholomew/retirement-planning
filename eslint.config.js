@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y-x";
 import perfectionist from "eslint-plugin-perfectionist";
 import promise from "eslint-plugin-promise";
+import unicorn from "eslint-plugin-unicorn";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
@@ -12,7 +13,6 @@ import boundaries from "eslint-plugin-boundaries";
 import vitest from "@vitest/eslint-plugin";
 import { globSync } from "node:fs";
 import { basename, dirname } from "node:path";
-import ts from "typescript";
 import tseslint from "typescript-eslint";
 
 // ESLint replaces a rule's options block by block, so every block that sets no-restricted-imports or
@@ -53,46 +53,16 @@ const hashPrivateMember = {
   message: "Mark a class's private member with `private`, not #.",
 };
 
-// The verbs that start a yes/no question in English. Grammar fixes the list, so new vocabulary never adds to it.
-const questionVerbs = new Set(
-  (
-    "am is are was were have has had do does did " +
-    "can could will would shall should may might must"
-  ).split(" "),
-);
-const booleanFunctionNamesRule = {
-  create(context) {
-    const { parserServices } = context.sourceCode;
-    const checker = parserServices.program.getTypeChecker();
-    const isBooleanFunction = (nameNode) =>
-      checker
-        .getNonNullableType(parserServices.getTypeAtLocation(nameNode))
-        .getCallSignatures()
-        .some(
-          (signature) =>
-            signature.getReturnType().flags & ts.TypeFlags.BooleanLike,
-        );
-    const isQuestion = (name) => {
-      const words = name.split(/(?=[A-Z0-9])/);
-      // A hook's name starts with `use`, before the question: `useIsPhone`.
-      const firstWord = words[0] === "use" ? words[1] : words[0];
-      return questionVerbs.has(firstWord?.toLowerCase());
-    };
-    return {
-      // An object literal's keys go unchecked, because a library's type may name them.
-      ":matches(FunctionDeclaration, VariableDeclarator) > Identifier.id, :matches(MethodDefinition, PropertyDefinition, AccessorProperty, TSAbstractMethodDefinition, TSAbstractPropertyDefinition, TSAbstractAccessorProperty, TSMethodSignature, TSPropertySignature) > Identifier.key"(
-        node,
-      ) {
-        if (isBooleanFunction(node) && !isQuestion(node.name))
-          context.report({
-            node,
-            message:
-              "Name a function that returns a boolean as a yes/no question, such as haveAccountsChanged.",
-          });
-      },
-    };
-  },
-};
+// Booleans the app can't name. The first ones are options of the library or browser beside them.
+const booleansNamedElsewhere = [
+  ...["abort", "inclusive", "jitless"], // Zod
+  ...["checked", "exact", "force", "pressed", "selected", "visible"], // Playwright
+  ...["disablePortal", "error"], // MUI
+  "eager", // Vite
+  ...["aria-modal", "readOnly", "spellCheck", "useGrouping"], // the browser
+  // The stored plan's own field, so renaming it takes a new schema version.
+  "retired",
+];
 
 const upgradeImportsMessage =
   "An upgrade writes out the shapes it reads. It imports only z from @/engine and the Upgrade type from @/storedPlan/migrations.";
@@ -147,6 +117,7 @@ export default defineConfig([
       "@eslint-community/eslint-comments": comments,
       perfectionist,
       promise,
+      unicorn,
     },
     languageOptions: {
       parserOptions: {
@@ -194,11 +165,20 @@ export default defineConfig([
     },
   },
   {
+    // The config files are left out, since tools name nearly every boolean in them.
     files: ["src/**/*.{ts,tsx}", "e2e/**/*.ts"],
-    plugins: {
-      local: { rules: { "boolean-function-names": booleanFunctionNamesRule } },
+    rules: {
+      "unicorn/consistent-boolean-name": [
+        "error",
+        {
+          checkMethods: "always",
+          checkFields: "always",
+          // Added to the rule's own list.
+          prefixes: { would: true },
+          ignore: [`^(${booleansNamedElsewhere.join("|")})$`],
+        },
+      ],
     },
-    rules: { "local/boolean-function-names": "error" },
   },
   {
     // No tsconfig includes these files, so type-aware rules can't run on them.

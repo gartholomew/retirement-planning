@@ -30,7 +30,7 @@ export function useOpenPlanLink(
       clearPlanLinkFromAddressBar(planLink);
   });
   useEffect(() => {
-    let outdated = false;
+    let isOutdated = false;
     const open = async () => {
       const result = await openPlanLink(
         planLink,
@@ -38,18 +38,18 @@ export function useOpenPlanLink(
         submission?.passphrase,
       );
       // Deriving a key takes long enough for the link to be dismissed first, or for another link to arrive.
-      if (!outdated) handleResult(result);
+      if (!isOutdated) handleResult(result);
     };
     void open();
     return () => {
-      outdated = true;
+      isOutdated = true;
     };
   }, [planLink, storedPassphraseKey, submission]);
   return {
     /** null until the link has been opened once, which takes a moment. */
     result: latestOpening?.result ?? null,
     /** Whether the link is being opened with the passphrase submitted last. */
-    openingWithPassphrase:
+    isOpeningWithPassphrase:
       submission !== null && latestOpening?.submission !== submission,
     openWithPassphrase: (passphrase: string) => {
       setSubmission({ passphrase });

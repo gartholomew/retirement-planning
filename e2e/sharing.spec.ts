@@ -271,12 +271,12 @@ test.describe("a share", () => {
 });
 
 test.describe("the browser", () => {
-  const persistRequestCounterScript = (storageProtected: boolean) => `
+  const persistRequestCounterScript = (isStorageProtected: boolean) => `
     globalThis.persistRequests = 0;
-    navigator.storage.persisted = () => Promise.resolve(${String(storageProtected)});
+    navigator.storage.persisted = () => Promise.resolve(${String(isStorageProtected)});
     navigator.storage.persist = () => {
       persistRequests++;
-      return Promise.resolve(${String(storageProtected)});
+      return Promise.resolve(${String(isStorageProtected)});
     };
   `;
 

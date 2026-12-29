@@ -28,7 +28,7 @@ export interface ProjectionYear {
   /** Whether the year is before each person's retirement date. */
   inCareerJob: PerPartner<boolean>;
   /** Whether the year is the first retirement date's year or later. */
-  retirementStarted: boolean;
+  hasRetirementStarted: boolean;
   /** This year's prices as a multiple of the balance date's year's. Dividing an amount by it gives today's dollars. */
   priceIndex: number;
   /** A yearly amount as it was in the balance date's year, risen with prices or wages, for this year's months. */
@@ -41,7 +41,7 @@ export interface ProjectionYear {
    */
   contributionRoomAdded: PerPartner<ContributionRoomByAccount>;
   /** Whether each person's RRSP has become a RRIF. */
-  hasRrif: PerPartner<boolean>;
+  rrifHeldByPerson: PerPartner<boolean>;
   /**
    * A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 until the year after the RRIF
    * conversion.
@@ -90,7 +90,7 @@ function projectionYearIn(
   return {
     year,
     inCareerJob: inCareerJobByPerson(year, scenario),
-    retirementStarted: retirementDates.hasRetirementStartedIn(year),
+    hasRetirementStarted: retirementDates.hasRetirementStartedIn(year),
     ...growthIn({ year, months }, balanceDate, scenario.assumptions),
     contributionRoomAdded: contributionRoomAddedIn(
       year,
@@ -98,7 +98,7 @@ function projectionYearIn(
       scenario,
       rules,
     ),
-    hasRrif: eachPartner(
+    rrifHeldByPerson: eachPartner(
       (partnerKey) => year >= conversionYearByPerson[partnerKey],
     ),
     rrifMinimum: (partnerKey, startBalance) =>

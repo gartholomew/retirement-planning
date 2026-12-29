@@ -48,9 +48,9 @@ export function markBalancesUpdated(
 ): BalancesLastUpdated {
   const { people, mortgage } = plan.householdProfile;
   const lastUpdatedOnceMarked = <Month extends YearMonth | null>(
-    changed: boolean,
+    hasChanged: boolean,
     lastUpdated: Month,
-  ) => (type === "balancesUpdated" || changed ? clockMonth : lastUpdated);
+  ) => (type === "balancesUpdated" || hasChanged ? clockMonth : lastUpdated);
   return {
     people: eachPartner((partnerKey) =>
       lastUpdatedOnceMarked(

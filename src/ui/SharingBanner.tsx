@@ -5,13 +5,13 @@ import { monthAndDay } from "@/ui/monthAndDay";
 
 /** Asks the household to share the plan when the share reminder is due, so a recent copy exists outside the browser. */
 export function SharingBanner({
-  sharingStatus: { unsharedChanges, shareReminderDue },
+  sharingStatus: { unsharedChanges, isShareReminderDue },
   onOpenSharePanel,
 }: {
   sharingStatus: SharingStatus;
   onOpenSharePanel: () => void;
 }) {
-  if (!shareReminderDue) return null;
+  if (!isShareReminderDue) return null;
   return (
     <Alert
       severity="warning"

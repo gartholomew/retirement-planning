@@ -32,10 +32,8 @@ export function OpenPlanDialog({
   /** Called when this browser's plan is kept, or a link that can't be opened is closed. */
   onDismiss: () => void;
 }) {
-  const { result, openingWithPassphrase, openWithPassphrase } = useOpenPlanLink(
-    planLink,
-    storedPlan.passphraseKey,
-  );
+  const { result, isOpeningWithPassphrase, openWithPassphrase } =
+    useOpenPlanLink(planLink, storedPlan.passphraseKey);
   const isPhone = useIsPhone();
   const titleId = useId();
   if (!result) return null;
@@ -64,8 +62,8 @@ export function OpenPlanDialog({
         result.status === "wrongPassphrase") && (
         <DialogContent>
           <PlanLinkPassphraseForm
-            passphraseWasWrong={result.status === "wrongPassphrase"}
-            opening={openingWithPassphrase}
+            wasPassphraseWrong={result.status === "wrongPassphrase"}
+            isOpening={isOpeningWithPassphrase}
             onSubmit={openWithPassphrase}
             dismissLabel="Keep this browser's plan"
             onDismiss={keepBrowserPlan}

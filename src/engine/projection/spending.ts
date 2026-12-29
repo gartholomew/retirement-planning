@@ -8,7 +8,7 @@ export function householdSpending(
   { levers: { retirementSpending } }: Scenario,
   projectionYear: ProjectionYear,
 ): number {
-  const spendingInTodaysDollars = projectionYear.retirementStarted
+  const spendingInTodaysDollars = projectionYear.hasRetirementStarted
     ? retirementSpending
     : spendingWhileWorking;
   return projectionYear.amount(spendingInTodaysDollars, "prices");
