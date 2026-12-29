@@ -120,7 +120,7 @@ function NonRegisteredFields({
           onPersonChange({ nonRegistered: { ...nonRegistered, bookValue } });
         }}
         refusalText={refusalAt("nonRegistered.bookValue")}
-        helperText="What was paid in, as shown on the statement. If unsure, leave it blank. Tax is then overstated, because the whole value counts as a gain."
+        helperText="What was paid in, as shown on the statement. If unsure, leave blank (tax is then overstated because the whole value counts as a gain)."
       />
     </OutlinedGroup>
   );

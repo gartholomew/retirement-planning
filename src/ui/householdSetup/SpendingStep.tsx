@@ -13,7 +13,7 @@ export function SpendingStep({ draft, onDraftChange, refusalAt }: StepProps) {
           onDraftChange({ ...draft, spendingWhileWorking });
         }}
         refusalText={refusalAt("spendingWhileWorking")}
-        helperText="Everything but mortgage payments: groceries, property tax, insurance, upkeep, travel. Retirement spending is set later, in each scenario."
+        helperText="Everything but mortgage payments. Retirement spending is set later."
       />
     </Paper>
   );
