@@ -9,7 +9,6 @@ import {
   type AccountYears,
   type Investments,
 } from "@/engine/projection/investments";
-import { careerPay } from "@/engine/projection/person";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
 import { householdSpending } from "@/engine/projection/spending";
 
@@ -27,7 +26,6 @@ export interface HouseholdYear extends Pick<
 
 /** A person's pay, RRIF minimum and accounts in a projection year. */
 export interface PersonYear extends AccountYears {
-  /** Career pay. */
   pay: number;
   /** Part of their RRIF's withdrawals. $0 until the year after the RRIF conversion. */
   rrifMinimum: number;
@@ -43,12 +41,11 @@ export function projectYear(
   projectionYear: ProjectionYear,
   investments: Investments,
 ): { householdYear: HouseholdYear; endInvestments: Investments } {
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
-  // the last death, so whoever dies first keeps any career pay they'd have had, and survivor spending is ignored; end a
-  // person's pay at their death, and use survivor spending after the first death.
   const cashIncome = eachPartner((partnerKey) => ({
-    pay: careerPay(profile, partnerKey, projectionYear),
+    pay: projectionYear.pay[partnerKey],
   }));
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
+  // the last death, so survivor spending is ignored; use survivor spending after the first death.
   const spending = householdSpending(profile, scenario, projectionYear);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
   // earnings record and CPP start age are ignored; add each person's CPP pension to their cash income.
@@ -62,8 +59,6 @@ export function projectYear(
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: counts no equity payout, so the
   // scenario's payout and the employer shares' purchase year are ignored; add the payout, in its year, to the cash income
   // of the person who holds the shares.
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts no part-time pay, whether
-  // after a retirement date or for someone already retired; add each person's part-time pay to their cash income.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
   // scenario's one-time costs are ignored; add each one to the costs in its year.
   const { rrifMinimum, accountYears, shortfallLeft, endInvestments } =

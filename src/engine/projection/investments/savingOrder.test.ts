@@ -16,7 +16,7 @@ describe("the saving order", () => {
     people: { partnerA: { pay: 40_000 }, partnerB: { pay: 60_000 } },
   };
 
-  test("fills the RRSP contribution room of the person with the higher earned income first", () => {
+  test("fills the RRSP contribution room of the person with the higher pay first", () => {
     const profile = exampleProfileWith(bothWorking, surplusOf40000, {
       people: {
         partnerA: { rrsp: contributionRoomFieldsWith(50_000) },

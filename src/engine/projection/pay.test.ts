@@ -6,7 +6,7 @@ import {
 import { newScenario } from "@/engine/scenario";
 import { runScenario } from "@/engine/projection/runScenario";
 
-describe("a person's pay", () => {
+describe("a person's career pay", () => {
   test("grows with wage growth until their retirement date, the first year without it", () => {
     const profile = exampleProfileWith({
       balanceDate: { year: 2026, month: 12 },

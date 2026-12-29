@@ -24,7 +24,7 @@ describe("a person's RRSP contribution room", () => {
     expect(y2026?.people.partnerA.rrsp.contributionRoom).toBe(1_000);
   });
 
-  test("gains 18% of the year before's earned income each 1 January", () => {
+  test("gains 18% of the year before's pay each 1 January", () => {
     const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 9 },
       // Spending is far above pay in every year, so nobody contributes.
@@ -53,7 +53,7 @@ describe("a person's RRSP contribution room", () => {
     expect(y2029?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(19_900);
   });
 
-  test("gains 18% of the balance date's year's earned income when the projection starts the next year", () => {
+  test("gains 18% of the balance date's year's pay when the projection starts the next year", () => {
     const profile = exampleProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
       people: {

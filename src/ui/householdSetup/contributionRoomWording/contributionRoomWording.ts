@@ -23,10 +23,10 @@ export function rrspContributionRoomWording({
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/refunds.html
   //
-  // Left out: ITA s.146(1) "RRSP deduction limit", 2026, adds 18% of the year before's earned income on January 1, up to
-  // the RRSP dollar limit, $33,810 for 2026. Until the CRA assesses the latest return, it shows the contribution room
-  // without that amount. The planner can't tell whether the CRA has, so it never adds the amount. RRSP contribution room
-  // can then be too low, by at most that limit, for someone who earned pay the year before.
+  // Left out: ITA s.146(1) "RRSP deduction limit", 2026, adds 18% of the year before's pay on January 1, up to the
+  // RRSP dollar limit, $33,810 for 2026. Until the CRA assesses the latest return, it shows the contribution room without
+  // that amount. The planner can't tell whether the CRA has, so it never adds the amount. RRSP contribution room can then
+  // be too low, by at most that limit, for someone who earned pay the year before.
   // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
   if (month >= march && month <= june)
     return {
