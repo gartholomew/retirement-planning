@@ -132,7 +132,7 @@ describe("a RRIF minimum", () => {
     expect(y2027?.people.partnerA.nonRegistered.withdrawals).toBeCloseTo(7_200);
   });
 
-  test("beyond spending goes to TFSA contribution room, then to non-registered, split by each person's income", () => {
+  test("beyond spending goes to TFSA contribution room, then to non-registered, split by each person's cash income and RRIF minimum", () => {
     const profile = exampleProfileWith(bothRetired, noInvestments, {
       balanceDate: { year: 2026, month: 12 },
       people: {

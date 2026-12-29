@@ -13,8 +13,6 @@ import {
  * A shortfall drawn from the balances in the drawdown strategy's order, each kind of account from both partners in
  * proportion to their balances: each person's withdrawals, and how much of the shortfall the balances can't pay.
  */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: withdraws only the shortfall, with no
-// tax; make each withdrawal big enough to cover its own tax.
 export function shortfallDrawdown(
   shortfall: number,
   balances: PerPartner<PerAccount<number>>,
