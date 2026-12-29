@@ -102,6 +102,8 @@ _Avoid_: Exit, liquidity event, windfall
 An equity payout, a prepayment or a one-time cost: an amount a scenario places in a single year.
 _Avoid_: Lump sum, windfall, event
 
+### Sharing the plan
+
 **Plan link**:
 A link that carries a plan, locked with the plan passphrase. It is how a plan moves between devices and partners, and the copy that survives if a browser loses its own.
 _Avoid_: Household link, share link, save file, export, backup
@@ -148,6 +150,16 @@ _Avoid_: Retirement phase, decumulation
 A span of part-time paid work that starts at a person's retirement date and lasts a set number of years.
 _Avoid_: Semi-retirement, bridge job, part-time retirement
 
+**Death age**:
+The age a scenario assumes a person dies at, on 31 December of the year they reach it.
+_Avoid_: Life expectancy, lifespan, end age
+
+**Planning age**:
+The age a projection runs to, set so there is only a one-in-four chance of living longer. For a couple, it is set on the chance that either partner is still alive.
+_Avoid_: Life expectancy, end age
+
+### Surplus and shortfall
+
 **Cash income**:
 What a person receives in a year from outside their accounts, before tax: pay, CPP, OAS and any equity payout.
 _Avoid_: Cash flow, net income
@@ -171,6 +183,16 @@ _Avoid_: Deficit, gap
 **Shortfall left**:
 The part of a year's shortfall the investments can't pay, because they have run out.
 _Avoid_: Unpaid spending, unfunded spending
+
+**Drawdown strategy**:
+The rule for which accounts fund a year's shortfall, and in what order.
+_Avoid_: Income strategy, withdrawal order, decumulation plan
+
+**Saving order**:
+The rule for which accounts receive a year's surplus, and in what order.
+_Avoid_: Contribution strategy, savings plan
+
+### Registered accounts
 
 **Registered account**:
 An RRSP, a RRIF or a TFSA: an account whose contributions the law limits. A non-registered account has no limit.
@@ -196,6 +218,32 @@ _Avoid_: Contribution deadline, RRSP season
 The pay a person earns in a year. The next 1 January adds 18% of it to their RRSP contribution room, up to the RRSP dollar limit.
 _Avoid_: Employment income, salary
 
+**RRIF conversion**:
+A person's RRSP becoming a RRIF, on 1 January of the year they turn 65 or reach their retirement date, whichever is later, and no later than the year they turn 71. From then on it takes no contributions.
+_Avoid_: Rollover, maturity
+
+**RRIF minimum**:
+The least a person must withdraw from their RRIF in a year: its value at the start of the year times the RRIF factor. There's none in the year of the RRIF conversion.
+_Avoid_: Mandatory withdrawal, minimum payment
+
+**RRSP dollar limit**:
+The most a year adds to a person's RRSP contribution room, whatever their earned income the year before.
+_Avoid_: RRSP limit, contribution limit
+
+**TFSA dollar limit**:
+The most a year adds to a person's TFSA contribution room, not counting the year before's withdrawals.
+_Avoid_: TFSA limit, contribution limit
+
+**TFSA rule**:
+How the law sets a year's TFSA dollar limit: $5,000 raised by each year's federal indexation factor since 2009, then rounded to the nearest $500. A change in the law can set a year's limit apart from it, as it did for 2015.
+_Avoid_: TFSA formula
+
+**RRIF factor**:
+The share of a RRIF's value at the start of a year that its owner must withdraw during the year, set by their age then.
+_Avoid_: RRIF rate, withdrawal rate
+
+### CPP, OAS and EI
+
 **Payroll deductions**:
 The CPP contributions and EI premium taken from a person's pay in a year.
 _Avoid_: Withholding, source deductions
@@ -207,22 +255,6 @@ _Avoid_: CPP premiums, enhanced contributions, CPP2
 **EI premium**:
 What a person pays into Employment Insurance out of their pay.
 _Avoid_: EI contribution
-
-**RRIF conversion**:
-A person's RRSP becoming a RRIF, on 1 January of the year they turn 65 or reach their retirement date, whichever is later, and no later than the year they turn 71. From then on it takes no contributions.
-_Avoid_: Rollover, maturity
-
-**RRIF minimum**:
-The least a person must withdraw from their RRIF in a year: its value at the start of the year times the RRIF factor. There's none in the year of the RRIF conversion.
-_Avoid_: Mandatory withdrawal, minimum payment
-
-**Drawdown strategy**:
-The rule for which accounts fund a year's shortfall, and in what order.
-_Avoid_: Income strategy, withdrawal order, decumulation plan
-
-**Saving order**:
-The rule for which accounts receive a year's surplus, and in what order.
-_Avoid_: Contribution strategy, savings plan
 
 **Benefit timing**:
 The ages at which each person starts their government retirement benefits (CPP and OAS).
@@ -268,13 +300,37 @@ _Avoid_: PRB, CPP top-up
 The CPP pension paid to a surviving partner, based on the deceased partner's CPP pension and reduced when the survivor also draws their own.
 _Avoid_: Widow's pension, spousal benefit, survivor benefit
 
-**Death age**:
-The age a scenario assumes a person dies at, on 31 December of the year they reach it.
-_Avoid_: Life expectancy, lifespan, end age
+**YMPE**:
+The year's maximum pensionable earnings: the most of a year's earnings that the base part and the first additional part of CPP count.
+_Avoid_: CPP limit, earnings cap
 
-**Planning age**:
-The age a projection runs to, set so there is only a one-in-four chance of living longer. For a couple, it is set on the chance that either partner is still alive.
-_Avoid_: Life expectancy, end age
+**YAMPE**:
+The year's additional maximum pensionable earnings: the most of a year's earnings that the second additional part of CPP counts, from 2024.
+_Avoid_: Second ceiling
+
+**MPEA**:
+The maximum pensionable earnings average: the average YMPE of the year a CPP pension starts and the four years before. Each past year's earnings are revalued to it.
+_Avoid_: Average wage
+
+**Phase-in rate**:
+The share of a year's earnings up to the YMPE that the first additional part of CPP counts: 15% in 2019, rising each year to all of them from 2023.
+_Avoid_: Ramp, transition rate
+
+**Basic exemption**:
+The earnings a year must be above to count for CPP. A year at or below it counts as zero, and CPP contributions are paid only on the earnings above it.
+_Avoid_: CPP minimum
+
+**CPP contribution rates**:
+The share an employee pays of the earnings each kind of CPP contribution is charged on: one rate for base contributions, one for first additional and one for second additional.
+_Avoid_: CPP premium rate
+
+**Maximum insurable earnings**:
+The most of a year's pay that EI premiums are charged on.
+_Avoid_: EI limit, EI ceiling, MIE
+
+**EI premium rate**:
+The share of their pay, up to the maximum insurable earnings, that an employee pays in EI premiums.
+_Avoid_: EI contribution rate
 
 ### Spending and outcomes
 
@@ -379,54 +435,6 @@ _Avoid_: Rule set, tax tables
 **Last published tax year**:
 The last tax year whose yearly figures are all published. Later years' figures are estimated.
 _Avoid_: Current tax year, latest year
-
-**YMPE**:
-The year's maximum pensionable earnings: the most of a year's earnings that the base part and the first additional part of CPP count.
-_Avoid_: CPP limit, earnings cap
-
-**YAMPE**:
-The year's additional maximum pensionable earnings: the most of a year's earnings that the second additional part of CPP counts, from 2024.
-_Avoid_: Second ceiling
-
-**MPEA**:
-The maximum pensionable earnings average: the average YMPE of the year a CPP pension starts and the four years before. Each past year's earnings are revalued to it.
-_Avoid_: Average wage
-
-**Phase-in rate**:
-The share of a year's earnings up to the YMPE that the first additional part of CPP counts: 15% in 2019, rising each year to all of them from 2023.
-_Avoid_: Ramp, transition rate
-
-**Basic exemption**:
-The earnings a year must be above to count for CPP. A year at or below it counts as zero, and CPP contributions are paid only on the earnings above it.
-_Avoid_: CPP minimum
-
-**CPP contribution rates**:
-The share an employee pays of the earnings each kind of CPP contribution is charged on: one rate for base contributions, one for first additional and one for second additional.
-_Avoid_: CPP premium rate
-
-**Maximum insurable earnings**:
-The most of a year's pay that EI premiums are charged on.
-_Avoid_: EI limit, EI ceiling, MIE
-
-**EI premium rate**:
-The share of their pay, up to the maximum insurable earnings, that an employee pays in EI premiums.
-_Avoid_: EI contribution rate
-
-**RRSP dollar limit**:
-The most a year adds to a person's RRSP contribution room, whatever their earned income the year before.
-_Avoid_: RRSP limit, contribution limit
-
-**TFSA dollar limit**:
-The most a year adds to a person's TFSA contribution room, not counting the year before's withdrawals.
-_Avoid_: TFSA limit, contribution limit
-
-**TFSA rule**:
-How the law sets a year's TFSA dollar limit: $5,000 raised by each year's federal indexation factor since 2009, then rounded to the nearest $500. A change in the law can set a year's limit apart from it, as it did for 2015.
-_Avoid_: TFSA formula
-
-**RRIF factor**:
-The share of a RRIF's value at the start of a year that its owner must withdraw during the year, set by their age then.
-_Avoid_: RRIF rate, withdrawal rate
 
 ### Tax
 
