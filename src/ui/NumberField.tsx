@@ -13,8 +13,7 @@ import { useId, type ReactNode } from "react";
  * MUI's outlined Number Field on Base UI's NumberField, copied in from MUI's docs without its stub for server
  * rendering, which this page never does: https://mui.com/material-ui/react-number-field/#outlined-field
  *
- * It also differs from the docs by keeping the label raised while the field is blank. A blank field's value is null. It
- * formats for en-CA.
+ * A blank field's value is null. It formats for en-CA.
  */
 export function NumberField({
   label,
@@ -45,16 +44,12 @@ export function NumberField({
         </FormControl>
       )}
     >
-      {/* Raised even while the field is blank, since a long label in the box is cut off on a phone. */}
-      <InputLabel htmlFor={id} shrink>
-        {label}
-      </InputLabel>
+      <InputLabel htmlFor={id}>{label}</InputLabel>
       <BaseNumberField.Input
         render={(props, state) => (
           <OutlinedInput
             aria-describedby={`${id}-helper-text`}
             label={label}
-            notched
             inputRef={props.ref}
             value={state.inputValue}
             onBlur={props.onBlur}
