@@ -90,7 +90,7 @@ function projectionYearIn(
   return {
     year,
     inCareerJob: inCareerJobByPerson(year, scenario),
-    retirementStarted: retirementDates.retirementStartedIn(year),
+    retirementStarted: retirementDates.hasRetirementStartedIn(year),
     ...growthIn({ year, months }, balanceDate, scenario.assumptions),
     contributionRoomAdded: contributionRoomAddedIn(
       year,

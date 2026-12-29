@@ -10,7 +10,7 @@ import {
   applySharingAction,
   type SharingAction,
 } from "@/storedPlan/sharingAction";
-import { holdsSameData } from "@/storedPlan/holdsSameData";
+import { haveSameData } from "@/storedPlan/haveSameData";
 import { storedPlanCheck } from "@/storedPlan/storedPlanCheck";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 import { updateFirstUnsharedChangeAt } from "@/storedPlan/unsharedChanges";
@@ -74,7 +74,7 @@ function updateLatestChangeAt(
   storedPlanAfterAction: StoredPlan,
   changedAt: number,
 ): StoredPlan {
-  return holdsSameData(storedPlanBefore.plan, storedPlanAfterAction.plan)
+  return haveSameData(storedPlanBefore.plan, storedPlanAfterAction.plan)
     ? storedPlanAfterAction
     : { ...storedPlanAfterAction, latestChangeAt: changedAt };
 }

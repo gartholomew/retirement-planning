@@ -200,7 +200,12 @@ function prepaymentsCheck(
           ...refusals,
           ...oneAYearRefusals(prepayment, i, prepayments, path),
         ],
-        insideLimits: changesToHeldYear(prepayment, i, prepayments, yearLimits)
+        insideLimits: wouldChangeToHeldYear(
+          prepayment,
+          i,
+          prepayments,
+          yearLimits,
+        )
           ? null
           : insideLimits,
       };
@@ -266,7 +271,7 @@ function oneAYearRefusals(
  * Whether a prepayment dated after its limits would change to a year another holds: one dated in the latest year they
  * allow, or an earlier one also dated after them. There's at most one prepayment a year, so this one is dropped.
  */
-function changesToHeldYear(
+function wouldChangeToHeldYear(
   { year }: MortgagePrepayment,
   i: number,
   prepayments: MortgagePrepayment[],

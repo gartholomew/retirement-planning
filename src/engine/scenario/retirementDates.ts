@@ -15,7 +15,7 @@ export interface RetirementDates {
   /** Whether a projection year is the person's retirement date's year or later. */
   isRetiredIn: (partnerKey: PartnerKey, year: number) => boolean;
   /** Whether a projection year is in the household's retirement: the first retirement date's year or later. */
-  retirementStartedIn: (year: number) => boolean;
+  hasRetirementStartedIn: (year: number) => boolean;
 }
 
 export function retirementDatesOf({ levers }: Scenario): RetirementDates {
@@ -29,7 +29,7 @@ export function retirementDatesOf({ levers }: Scenario): RetirementDates {
   return {
     yearByPerson,
     isRetiredIn,
-    retirementStartedIn: (year) =>
+    hasRetirementStartedIn: (year) =>
       partnerKeys.some((partnerKey) => isRetiredIn(partnerKey, year)),
   };
 }

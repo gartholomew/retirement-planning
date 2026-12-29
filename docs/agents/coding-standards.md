@@ -12,7 +12,7 @@ A name answers "what?" on its own, in words a reader already knows, even where t
 
 A rename retires the old word, and narrowing a glossary entry retires the meaning it drops: once `AccountFlows` became `AccountYear`, no name kept "flows", and once "Plan" stopped meaning everything one browser keeps, `examplePlan` became `exampleStoredPlan`. Review searches the whole repo for each word the change renames or narrows, in every name, comment, test name and doc line that still uses it the old way.
 
-A function that carries out a step is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`. Any other function is named with a noun for the value it returns: `deathsOf`, `storedPlanOf`, `exampleStoredPlanWith`. The noun says what sets the result apart from the input, so a function that fills in, checks or reshapes its input carries out a step: `resolvePersonBlanks`, not `personOf`.
+A function that carries out a step is named with a verb, even when it returns a new value and leaves its input alone: `applyHouseholdAction`, `markBalancesUpdated`. A function that returns a boolean is always named as a yes/no question, which lint checks: `haveAccountsChanged`. Any other function is named with a noun for the value it returns: `deathsOf`, `storedPlanOf`, `exampleStoredPlanWith`. The noun says what sets the result apart from the input, so a function that fills in, checks or reshapes its input carries out a step: `resolvePersonBlanks`, not `personOf`.
 
 A name that ends in a preposition reads as plain English with its first argument, as `tfsaDollarLimitIn(2027)` does. `inCareerJobIn(2027)` doesn't, so it became `inCareerJobByPerson`.
 
@@ -108,7 +108,7 @@ An `as` cast or a `@ts-expect-error` carries its reason. For a cast, the reason 
 
 Ranges are caret (`^`), except these, which `package.json` can't explain itself:
 
-- **`typescript` and `@typescript/native`**: two npm aliases. `@typescript/native` is TypeScript 7, which runs `tsc -b` and the editor. `typescript` is TypeScript 6 (`~6.0`), there only because typescript-eslint's type-aware rules need its API. Remove the 6 alias, and rename the 7 one to `typescript`, once typescript-eslint supports TypeScript 7.
+- **`typescript` and `@typescript/native`**: two npm aliases. `@typescript/native` is TypeScript 7, which runs `tsc -b` and the editor. `typescript` is TypeScript 6 (`~6.0`), there only because the type-aware lint rules, typescript-eslint's and our own in `eslint.config.js`, need its API. Remove the 6 alias, and rename the 7 one to `typescript`, once both support TypeScript 7.
 - **`@eslint-react/eslint-plugin`**: exact. It renames and removes rules in minor releases.
 - **`zod`**: exact, as [#13](https://github.com/gartholomew/retirement-planning/issues/13) decided. It guards the stored plan's load boundary, so upgrades are deliberate.
 

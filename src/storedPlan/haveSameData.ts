@@ -1,10 +1,10 @@
 /** Whether two values, of the kinds JSON can hold, have the same data. Their fields may be in different orders. */
-export function holdsSameData(one: unknown, other: unknown): boolean {
+export function haveSameData(one: unknown, other: unknown): boolean {
   if (!isObject(one) || !isObject(other)) return one === other;
   const fields = Object.keys(one);
   return (
     fields.length === Object.keys(other).length &&
-    fields.every((field) => holdsSameData(one[field], other[field]))
+    fields.every((field) => haveSameData(one[field], other[field]))
   );
 }
 
