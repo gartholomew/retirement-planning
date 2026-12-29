@@ -21,7 +21,7 @@ function AgesAndPayFields({
   partner,
   person,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
   const retiredHelpId = `${partner}-retired-help`;
   return (
@@ -32,8 +32,8 @@ function AgesAndPayFields({
         onChange={(event) => {
           onPersonChange({ name: event.target.value });
         }}
-        error={refusalAt("name") !== undefined}
-        helperText={refusalAt("name")}
+        error={refusalTextAt("name") !== undefined}
+        helperText={refusalTextAt("name")}
       />
       <MonthField
         label="Born"
@@ -41,9 +41,9 @@ function AgesAndPayFields({
         onChange={(born) => {
           onPersonChange({ born });
         }}
-        refusalText={refusalAt("born")}
+        refusalText={refusalTextAt("born")}
       />
-      <FormControl error={refusalAt("retired") !== undefined}>
+      <FormControl error={refusalTextAt("retired") !== undefined}>
         <RadioGroup
           aria-label="Working or retired"
           aria-describedby={retiredHelpId}
@@ -64,7 +64,7 @@ function AgesAndPayFields({
           />
         </RadioGroup>
         <FormHelperText id={retiredHelpId} sx={{ "&:empty": { m: 0 } }}>
-          {refusalAt("retired")}
+          {refusalTextAt("retired")}
         </FormHelperText>
       </FormControl>
       <DollarField
@@ -75,7 +75,7 @@ function AgesAndPayFields({
         onChange={(pay) => {
           onPersonChange({ pay });
         }}
-        refusalText={refusalAt("pay")}
+        refusalText={refusalTextAt("pay")}
         helperText={
           person.retired
             ? "Leave blank if not working. Each scenario sets how many more years it lasts."

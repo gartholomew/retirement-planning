@@ -75,7 +75,7 @@ function TfsaFields(props: PersonFieldsProps) {
 function NonRegisteredFields({
   person: { nonRegistered },
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
   return (
     <OutlinedGroup name="Non-registered" headingLevel="h3">
@@ -85,7 +85,7 @@ function NonRegisteredFields({
         onChange={(balance) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, balance } });
         }}
-        refusalText={refusalAt("nonRegistered.balance")}
+        refusalText={refusalTextAt("nonRegistered.balance")}
         helperText="Include US holdings at their value in Canadian dollars."
       />
       <DollarField
@@ -94,7 +94,7 @@ function NonRegisteredFields({
         onChange={(bookValue) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, bookValue } });
         }}
-        refusalText={refusalAt("nonRegistered.bookValue")}
+        refusalText={refusalTextAt("nonRegistered.bookValue")}
         helperText="What was paid in, as shown on the statement. If unsure, leave blank (tax is then overstated because the whole value counts as a gain)."
       />
     </OutlinedGroup>
@@ -105,9 +105,9 @@ function EmployerSharesFields({
   person: { born, employerShares },
   balanceDate,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
-  const purchaseYearRefusalText = refusalAt("employerShares.purchaseYear");
+  const purchaseYearRefusalText = refusalTextAt("employerShares.purchaseYear");
   return (
     <>
       <FormControlLabel

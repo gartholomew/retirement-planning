@@ -189,7 +189,7 @@ test.describe("setting up the household", () => {
     await nonRegistered.getByLabel("Value, including cash").fill("42000");
     await expect(
       nonRegistered.getByText(
-        "Tax is then overstated, because the whole value counts as a gain.",
+        "tax is then overstated because the whole value counts as a gain",
       ),
     ).toBeVisible();
 

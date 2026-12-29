@@ -16,9 +16,9 @@ function CppAndOasFields({
   person,
   balanceDate,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
-  const yearsAbroadRefusalText = refusalAt("yearsAbroad");
+  const yearsAbroadRefusalText = refusalTextAt("yearsAbroad");
   return (
     <>
       <EarningsTableField
@@ -28,7 +28,7 @@ function CppAndOasFields({
         }}
         born={person.born}
         balanceDate={balanceDate}
-        refusalText={refusalAt("cppEarningsTable")}
+        refusalText={refusalTextAt("cppEarningsTable")}
       />
       <NumberField
         label="Years lived outside Canada since turning 18"

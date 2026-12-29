@@ -14,8 +14,8 @@ export function RegisteredAccountFields({
   wording,
   person,
   onPersonChange,
-  refusalAt,
-}: Pick<PersonFieldsProps, "person" | "onPersonChange" | "refusalAt"> & {
+  refusalTextAt,
+}: Pick<PersonFieldsProps, "person" | "onPersonChange" | "refusalTextAt"> & {
   accountKind: "rrsp" | "tfsa";
   /** The heading over the fields. */
   name: string;
@@ -34,7 +34,7 @@ export function RegisteredAccountFields({
         onChange={(balance) => {
           changeAccount({ balance });
         }}
-        refusalText={refusalAt(`${accountKind}.balance`)}
+        refusalText={refusalTextAt(`${accountKind}.balance`)}
         helperText={balanceHelp}
       />
       <DollarField
@@ -43,7 +43,7 @@ export function RegisteredAccountFields({
         onChange={(statedContributionRoom) => {
           changeAccount({ statedContributionRoom });
         }}
-        refusalText={refusalAt(`${accountKind}.statedContributionRoom`)}
+        refusalText={refusalTextAt(`${accountKind}.statedContributionRoom`)}
         helperText={wording.statedContributionRoomHelp}
       />
       <DollarField
@@ -52,7 +52,7 @@ export function RegisteredAccountFields({
         onChange={(uncountedContributions) => {
           changeAccount({ uncountedContributions });
         }}
-        refusalText={refusalAt(`${accountKind}.uncountedContributions`)}
+        refusalText={refusalTextAt(`${accountKind}.uncountedContributions`)}
         helperText={wording.uncountedContributionsHelp}
       />
       <Typography>
