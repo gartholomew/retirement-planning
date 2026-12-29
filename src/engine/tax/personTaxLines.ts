@@ -1,5 +1,5 @@
 import { ageReachedIn, type YearMonth } from "@/engine/dates";
-import type { RuleBook } from "@/engine/rules";
+import type { FederalTaxFigures, RuleBook } from "@/engine/rules";
 import { bcTaxLines, type BcTaxLines } from "@/engine/tax/bcTaxLines";
 import {
   federalTaxLines,
@@ -14,7 +14,7 @@ import {
 /** A person's income and the federal and BC tax on it, by line of their return, for any year from 2026. */
 export function personTaxLines(
   born: YearMonth,
-  { pay, interest, capitalGains, rrifPayments }: PersonIncome,
+  { pay, interest, capitalGains, rrifPayments, oas }: PersonIncome,
   year: number,
   ruleBook: RuleBook,
 ): PersonTaxLines {
@@ -26,14 +26,20 @@ export function personTaxLines(
   const additionalCppDeduction =
     payrollDeductions.firstAdditionalCppContribution +
     payrollDeductions.secondAdditionalCppContribution;
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: takes off no OAS recovery tax; take it
-  // off to reach net income.
-  const netIncome =
+  const netIncomeBeforeOasRecoveryTax =
     pay +
     interest +
     taxableCapitalGains +
-    rrifPayments -
+    rrifPayments +
+    oas -
     additionalCppDeduction;
+  const oasRecoveryTax = oasRecoveryTaxAt(
+    netIncomeBeforeOasRecoveryTax,
+    oas,
+    federalTaxFigures,
+  );
+  // ITA s.60(w), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html
+  const netIncome = netIncomeBeforeOasRecoveryTax - oasRecoveryTax;
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: takes off no lifetime capital gains
   // exemption; take it off to reach taxable income.
   const taxableIncome = netIncome;
@@ -46,6 +52,7 @@ export function personTaxLines(
     taxableCapitalGains,
     payrollDeductions,
     additionalCppDeduction,
+    oasRecoveryTax,
     ...income,
     federal: federalTaxLines(
       income,
@@ -61,7 +68,6 @@ export function personTaxLines(
 }
 
 /** A person's income for a year, in that year's dollars. */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/65): shortcut: holds no OAS; add it.
 interface PersonIncome {
   /** Line 10100. */
   pay: number;
@@ -71,6 +77,8 @@ interface PersonIncome {
   capitalGains: number;
   /** Line 11500 from the year the person turns 65, and line 13000 before it. */
   rrifPayments: number;
+  /** Line 11300. */
+  oas: number;
 }
 
 // The 2025 return for BC, Steps 2 to 5: https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5010-r/5010-r-25e.pdf
@@ -81,6 +89,21 @@ interface PersonTaxLines extends NetAndTaxableIncome {
   payrollDeductions: PayrollDeductions;
   /** Line 22215: the first additional and second additional CPP contributions. */
   additionalCppDeduction: number;
+  /** Line 23500, which comes off net income, and line 42200, which adds it to the tax. */
+  oasRecoveryTax: number;
   federal: FederalTaxLines;
   bc: BcTaxLines;
 }
+
+// ITA s.180.2(1) "adjusted income" and (2), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-180.2.html
+const oasRecoveryTaxAt = (
+  netIncomeBeforeOasRecoveryTax: number,
+  oas: number,
+  { oasRecoveryThreshold, oasRecoveryTaxRate }: FederalTaxFigures,
+) => {
+  const incomeAboveThreshold = Math.max(
+    netIncomeBeforeOasRecoveryTax - oasRecoveryThreshold,
+    0,
+  );
+  return Math.min(oasRecoveryTaxRate * incomeAboveThreshold, oas);
+};

@@ -19,6 +19,10 @@ export interface FederalTaxFigures extends SeniorsCreditFigures {
   };
   /** The most of a year's pay that counts as a credit amount. */
   maximumCanadaEmploymentAmount: number;
+  /** The net income, before the OAS recovery tax comes off it, that the tax starts above. */
+  oasRecoveryThreshold: number;
+  /** The share of each dollar above the OAS recovery threshold that the tax takes. */
+  oasRecoveryTaxRate: number;
   /** The share of a capital gain that's taxed. */
   capitalGainsInclusionRate: number;
 }
@@ -65,6 +69,11 @@ export function federalTaxFiguresIn(
     maximumPensionIncomeAmount: 2_000,
     // ITA s.118(10), 2026, which states the amount for 2007: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
     maximumCanadaEmploymentAmount: indexedAmount({ amount: 1_000, year: 2007 }),
+    // ITA s.180.2(2), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-180.2.html
+    // The act states the threshold as $50,000, from before 2000, when another formula set the indexation factors. So
+    // this starts from the one CRA published for 2026: https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
+    oasRecoveryThreshold: indexedAmount({ amount: 95_323, year: 2026 }),
+    oasRecoveryTaxRate: 0.15,
     // ITA s.38(a), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-38.html
     capitalGainsInclusionRate: 0.5,
   };

@@ -4,7 +4,13 @@ import { personTaxLines } from "@/engine/tax";
 
 // Every figure for 2026 is published, so no growth assumed for later years reaches it.
 const noGrowth = ruleBook({ inflation: () => 0, wageGrowth: () => 0 });
-const noIncome = { pay: 0, interest: 0, capitalGains: 0, rrifPayments: 0 };
+const noIncome = {
+  pay: 0,
+  interest: 0,
+  capitalGains: 0,
+  rrifPayments: 0,
+  oas: 0,
+};
 
 describe("a person's tax", () => {
   const bornJune1986 = { year: 1986, month: 6 };
@@ -274,6 +280,69 @@ describe("a person's tax", () => {
   );
 });
 
+describe("a person's OAS recovery tax", () => {
+  // Recorded from the TaxTips.ca Canadian tax calculator on 27 December 2026, its rates "known as of December 9, 2026":
+  // https://www.taxtips.ca/calculators/canadian-tax/canadian-tax-calculator.htm
+  // Inputs: BC, 2026, single, born in June 1956, no Canada workers benefit, interest as "Other income", and $9,000 of
+  // OAS as "Old Age Security (OAS)". Outputs: lines 42200, 26000, 42000 and 42800, in whole dollars.
+  // CRA's OAS recovery threshold for 2026 is $95,323: https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
+  // At 15 cents a dollar, the tax takes back all $9,000 from a net income of $155,323, before the tax comes off it.
+  test.each([
+    {
+      about: "just below the OAS recovery threshold",
+      interest: 86_000,
+      oasRecoveryTax: 0,
+      taxableIncome: 95_000,
+      federalTax: 13_099,
+      bcTax: 5_517,
+    },
+    {
+      about: "just above the OAS recovery threshold",
+      interest: 87_000,
+      oasRecoveryTax: 102,
+      taxableIncome: 95_898,
+      federalTax: 13_302,
+      bcTax: 5_586,
+    },
+    {
+      about: "just below where it takes back all the OAS",
+      interest: 146_000,
+      oasRecoveryTax: 8_952,
+      taxableIncome: 146_048,
+      federalTax: 25_428,
+      bcTax: 11_397,
+    },
+    {
+      about: "just above where it takes back all the OAS",
+      interest: 147_000,
+      oasRecoveryTax: 9_000,
+      taxableIncome: 147_000,
+      federalTax: 25_675,
+      bcTax: 11_536,
+    },
+  ])(
+    "is within a dollar of TaxTips' OAS recovery tax, taxable income, and federal and BC tax $about",
+    ({ interest, oasRecoveryTax, taxableIncome, federalTax, bcTax }) => {
+      const taxLines = personTaxLines(
+        { year: 1956, month: 6 },
+        { ...noIncome, interest, oas: 9_000 },
+        2026,
+        noGrowth,
+      );
+      expect(
+        Math.abs(taxLines.oasRecoveryTax - oasRecoveryTax),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        Math.abs(taxLines.taxableIncome - taxableIncome),
+      ).toBeLessThanOrEqual(1);
+      expect(Math.abs(taxLines.federal.tax - federalTax)).toBeLessThanOrEqual(
+        1,
+      );
+      expect(Math.abs(taxLines.bc.tax - bcTax)).toBeLessThanOrEqual(1);
+    },
+  );
+});
+
 describe("a person's payroll deductions", () => {
   const bornUnder70 = { year: 2000, month: 6 };
   const deductionsFrom = (pay: number, year: number, born = bornUnder70) =>
@@ -414,6 +483,7 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     reductionRate,
   }: ShrinkingCreditFigures) =>
     Math.floor(fullUpToNetIncome + maximum / reductionRate);
+  const yearOfOas = 9_000;
   // The incomes where a tax bracket starts, or where a credit or payroll deduction starts or stops changing.
   const thresholds = [
     ...federalFigures.taxBrackets.map(({ threshold }) => threshold),
@@ -431,6 +501,11 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     cppFigures.yampe,
     eiFigures.maximumInsurableEarnings,
     federalFigures.maximumCanadaEmploymentAmount,
+    // The interest beside a year of OAS where the OAS recovery tax starts, then where it takes back all the OAS.
+    federalFigures.oasRecoveryThreshold - yearOfOas,
+    federalFigures.oasRecoveryThreshold -
+      yearOfOas +
+      yearOfOas / federalFigures.oasRecoveryTaxRate,
   ];
   // Every $5,000 too, up to well past the last of those.
   const amounts = [
@@ -455,6 +530,15 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
       }
     },
   );
+
+  test("includes an OAS recovery tax from $0 to the OAS received", () => {
+    for (const interest of amounts)
+      for (const oas of [0, yearOfOas]) {
+        const { oasRecoveryTax } = taxOn({ interest, oas });
+        expect(oasRecoveryTax, String(interest)).toBeGreaterThanOrEqual(0);
+        expect(oasRecoveryTax, String(interest)).toBeLessThanOrEqual(oas);
+      }
+  });
 
   test("has every credit and payroll deduction from $0 to its maximum", () => {
     const contributoryEarnings = cppFigures.ympe - cppFigures.basicExemption;
@@ -510,6 +594,13 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
   test.each([
     { about: "pay", startingKind: "pay", rising: "pay" },
     { about: "interest", startingKind: "interest", rising: "interest" },
+    { about: "OAS", startingKind: "interest", rising: "oas" },
+    {
+      about: "interest beside OAS",
+      startingKind: "interest",
+      rising: "interest",
+      oas: yearOfOas,
+    },
     {
       about: "capital gains",
       startingKind: "interest",
@@ -522,9 +613,9 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     },
   ] as const)(
     "never falls with a dollar more $about",
-    ({ startingKind, rising }) => {
+    ({ startingKind, rising, ...otherIncome }) => {
       for (const amount of amounts) {
-        const income = { ...noIncome, [startingKind]: amount };
+        const income = { ...noIncome, ...otherIncome, [startingKind]: amount };
         const tax = taxOn(income);
         const taxWithADollarMore = taxOn({
           ...income,
@@ -534,6 +625,10 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
           taxWithADollarMore.federal.tax,
           String(amount),
         ).toBeGreaterThanOrEqual(tax.federal.tax);
+        expect(
+          taxWithADollarMore.oasRecoveryTax,
+          String(amount),
+        ).toBeGreaterThanOrEqual(tax.oasRecoveryTax);
         expect(
           taxWithADollarMore.bc.tax,
           String(amount),

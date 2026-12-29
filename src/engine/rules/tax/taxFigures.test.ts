@@ -45,6 +45,13 @@ describe("the federal tax figures", () => {
     },
   );
 
+  test("include CRA's OAS recovery threshold for 2027, grown from its one for 2026 by the federal indexation factor", () => {
+    // CRA's table of indexed amounts, 2026 and 2027: https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html
+    expect(
+      unknownInflation.federalTaxFiguresIn(2027).oasRecoveryThreshold,
+    ).toBe(97_801);
+  });
+
   test("grow with the inflation of the year before, after the last published federal indexation factor", () => {
     // Prices double in 2027 and halve in 2028. The last published federal indexation factor is 2027's.
     const pricesDoubleThenHalve = ruleBook({
