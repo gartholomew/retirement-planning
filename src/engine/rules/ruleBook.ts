@@ -67,10 +67,12 @@ export const ruleBook = (
   eiFiguresIn: (year) => eiFiguresIn(year, indexationAssumptions.wageGrowth),
   tfsaDollarLimitIn: (year) =>
     tfsaDollarLimitIn(year, indexationAssumptions.inflation),
-  federalTaxFiguresIn: (year) =>
+  federalTaxFiguresIn: memoizeByYear((year) =>
     federalTaxFiguresIn(year, indexationAssumptions.inflation),
-  bcTaxFiguresIn: (year) =>
+  ),
+  bcTaxFiguresIn: memoizeByYear((year) =>
     bcTaxFiguresIn(year, indexationAssumptions.inflation),
+  ),
 });
 
 /**
@@ -89,6 +91,23 @@ export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOf(federalIndexationFactors),
   lastPublishedTaxYearOf(bcIndexationFactors),
 );
+
+/**
+ * `figuresIn`, working out each year's figures only once. Without this, every call would grow each indexed amount again
+ * from its base amount's year.
+ */
+function memoizeByYear<Figures extends object>(
+  figuresIn: (year: number) => Figures,
+): (year: number) => Figures {
+  const figuresByYear = new Map<number, Figures>();
+  return (year) => {
+    const rememberedFigures = figuresByYear.get(year);
+    if (rememberedFigures) return rememberedFigures;
+    const figures = figuresIn(year);
+    figuresByYear.set(year, figures);
+    return figures;
+  };
+}
 
 /** The yearly figures for one tax year. */
 interface YearlyFigures {
