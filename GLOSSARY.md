@@ -353,7 +353,7 @@ _Avoid_: Break-even return, hurdle rate, minimum rate of return
 ### Yearly figures
 
 **Yearly figure**:
-An amount the law sets for one year, such as a tax bracket, credit amount, contribution limit or benefit maximum.
+An amount the law sets for one year, such as a tax bracket, basic personal amount, contribution limit or benefit maximum.
 _Avoid_: Rule data, parameter, constant
 
 **Indexation**:
