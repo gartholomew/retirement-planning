@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useId, type ReactNode } from "react";
 
-/** Fields in an outlined box, with the group's name as the heading. */
+/** A group of fields in an outlined box, with the group's name as the box's heading. */
 export function OutlinedGroup({
   name,
   headingLevel,

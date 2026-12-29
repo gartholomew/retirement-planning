@@ -38,7 +38,7 @@ export function HouseholdSetup({
     missingFieldsMarked: false,
   });
   const { refusals } = householdDraftCheck(draft, balanceDate);
-  const wizard = householdWizard(progress, householdSetupTopics, refusals);
+  const wizard = householdWizard(progress, refusals);
   const { steps, currentStepIndex, previousStep } = wizard;
   const topicContent =
     wizard.currentTopic && topicContents[wizard.currentTopic];
@@ -47,9 +47,9 @@ export function HouseholdSetup({
     setProgress(wizard.goTo(step));
   };
   const next = () => {
-    // Setup marks every balance as updated in the month setup finishes, so each press checks the draft against the
-    // current month. A new month can bring a new refusal, such as for someone working who turns 70 in the new year, and
-    // "Review" lists that refusal.
+    // Setup marks every balance as updated in the month setup finishes, so each press of "Next", "Skip for now" or "Open
+    // the workspace" checks the draft against the current month. A new month can bring a new refusal, such as for someone
+    // working who turns 70 in the new year, and "Review" lists that refusal.
     const currentMonth = clockMonth();
     setBalanceDate(currentMonth);
     if (wizard.currentTopic) {
@@ -100,7 +100,7 @@ export function HouseholdSetup({
               draft={draft}
               balanceDate={balanceDate}
               onDraftChange={setDraft}
-              refusalAt={wizard.refusalAt}
+              refusalTextAt={wizard.refusalTextAt}
             />
           ) : (
             <ReviewStep
@@ -108,7 +108,7 @@ export function HouseholdSetup({
               draft={draft}
               balanceDate={balanceDate}
               refusalsIn={wizard.refusalsIn}
-              onChangeTopic={goTo}
+              onGoToTopic={goTo}
             />
           )}
           <Stack

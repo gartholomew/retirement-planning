@@ -17,9 +17,6 @@ export const householdSetupTopics = [
 /** A step's subject, which is also its title. */
 export type HouseholdSetupTopic = (typeof householdSetupTopics)[number];
 
-/** One of setup's steps, by its title. */
-export type HouseholdSetupStep = HouseholdSetupTopic | "Review";
-
 /** The step that asks for each field about a person. */
 const topicOfPersonField: Record<
   FieldPath<PersonDraft>,

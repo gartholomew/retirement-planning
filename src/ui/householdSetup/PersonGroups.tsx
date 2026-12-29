@@ -19,18 +19,18 @@ export interface PersonFieldsProps {
   /** Replaces these facts about the person and keeps the rest. */
   onPersonChange: (facts: Partial<PersonDraft>) => void;
   /** The refusal's text to mark a field with, by its path in the person, or undefined to leave it unmarked. */
-  refusalAt: (field: FieldPath<PersonDraft>) => string | undefined;
+  refusalTextAt: (field: FieldPath<PersonDraft>) => string | undefined;
 }
 
 /**
- * A step's fields, in a group for each person with that person's name as its heading. The groups are two equal columns, or
- * one column on a phone.
+ * A step's fields, in one group per person. Each group's heading is the person's name, or "First person" or "Second
+ * person" until a name is entered. The groups are two columns, or one below MUI's md breakpoint, 900px.
  */
 export function PersonGroups({
   draft,
   balanceDate,
   onDraftChange,
-  refusalAt,
+  refusalTextAt,
   Fields,
 }: StepProps & { Fields: ComponentType<PersonFieldsProps> }) {
   return (
@@ -58,7 +58,9 @@ export function PersonGroups({
                   },
                 });
               }}
-              refusalAt={(field) => refusalAt(personPath(partner, field))}
+              refusalTextAt={(field) =>
+                refusalTextAt(personPath(partner, field))
+              }
             />
           </OutlinedGroup>
         );
