@@ -3,7 +3,11 @@ import { DollarField } from "@/ui/householdSetup/DollarField";
 import type { StepProps } from "@/ui/householdSetup/topicContents";
 
 /** The household's spending while working. */
-export function SpendingStep({ draft, onDraftChange, refusalAt }: StepProps) {
+export function SpendingStep({
+  draft,
+  onDraftChange,
+  refusalTextAt,
+}: StepProps) {
   return (
     <Paper variant="outlined" sx={{ p: 2, maxWidth: 560, display: "grid" }}>
       <DollarField
@@ -12,7 +16,7 @@ export function SpendingStep({ draft, onDraftChange, refusalAt }: StepProps) {
         onChange={(spendingWhileWorking) => {
           onDraftChange({ ...draft, spendingWhileWorking });
         }}
-        refusalText={refusalAt("spendingWhileWorking")}
+        refusalText={refusalTextAt("spendingWhileWorking")}
         helperText="Everything but mortgage payments. Retirement spending is set later."
       />
     </Paper>

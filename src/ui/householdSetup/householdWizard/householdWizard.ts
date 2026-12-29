@@ -8,9 +8,12 @@ import type {
 import { refusalText } from "@/ui/householdSetup/householdWizard/refusalText";
 import {
   householdDraftFields,
-  type HouseholdSetupStep,
+  householdSetupTopics,
   type HouseholdSetupTopic,
 } from "@/ui/householdSetup/householdWizard/topics";
+
+/** One of setup's steps, by its title. */
+export type HouseholdSetupStep = HouseholdSetupTopic | "Review";
 
 /** How far the household is through the wizard's steps. */
 export interface HouseholdWizardProgress {
@@ -26,12 +29,11 @@ export interface FieldRefusal {
 }
 
 /**
- * The wizard at this progress, with a step for each of these topics and then "Review": its steps, its current topic, the
+ * The wizard at this progress, with a step for each topic and then "Review": its steps, its current topic, the
  * refusals to show, and where each button leads.
  */
 export function householdWizard(
   progress: HouseholdWizardProgress,
-  topics: readonly HouseholdSetupTopic[],
   refusals: Refusal<HouseholdDraftRefusalReason, FieldPath<HouseholdDraft>>[],
 ) {
   // A field can be refused twice, such as 100.5 years abroad. Its last refusal is the one shown.
@@ -40,7 +42,7 @@ export function householdWizard(
   );
   const { currentStep } = progress;
   const currentTopic = currentStep === "Review" ? undefined : currentStep;
-  const steps: HouseholdSetupStep[] = [...topics, "Review"];
+  const steps: HouseholdSetupStep[] = [...householdSetupTopics, "Review"];
   const currentStepIndex = steps.indexOf(currentStep);
   const refusalsIn = (topic: HouseholdSetupTopic): FieldRefusal[] =>
     householdDraftFields.flatMap((field) => {
@@ -63,7 +65,7 @@ export function householdWizard(
     /** The current step's topic, or undefined on "Review". */
     currentTopic,
     /** The refusal's text to mark a field with, or undefined to leave it unmarked. */
-    refusalAt: (path: FieldPath<HouseholdDraft>) => {
+    refusalTextAt: (path: FieldPath<HouseholdDraft>) => {
       const reason = reasonByPath.get(path);
       return reason &&
         (reason.kind !== "missing" || progress.missingFieldsMarked)
@@ -81,6 +83,7 @@ export function householdWizard(
     next: (): HouseholdWizardProgress => {
       const isBlocked =
         currentTopic !== undefined && refusalsIn(currentTopic).length > 0;
+      // Only "Review" has no step after it.
       return isBlocked
         ? { ...progress, missingFieldsMarked: true }
         : goTo(steps[currentStepIndex + 1] ?? "Review");

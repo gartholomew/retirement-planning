@@ -31,7 +31,7 @@ function RrspFields({
   person: { rrsp },
   balanceDate,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
   return (
     <OutlinedGroup name="RRSP or RRIF" headingLevel="h3">
@@ -41,7 +41,7 @@ function RrspFields({
         onChange={(balance) => {
           onPersonChange({ rrsp: { ...rrsp, balance } });
         }}
-        refusalText={refusalAt("rrsp.balance")}
+        refusalText={refusalTextAt("rrsp.balance")}
         helperText="Count a spousal RRSP under the person who owns it."
       />
       <DollarField
@@ -50,7 +50,7 @@ function RrspFields({
         onChange={(contributionRoomLeft) => {
           onPersonChange({ rrsp: { ...rrsp, contributionRoomLeft } });
         }}
-        refusalText={refusalAt("rrsp.contributionRoomLeft")}
+        refusalText={refusalTextAt("rrsp.contributionRoomLeft")}
         helperText={
           <>
             The available RRSP contribution room on the {balanceDate.year - 1}{" "}
@@ -67,7 +67,7 @@ function TfsaFields({
   person: { tfsa },
   balanceDate,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
   return (
     <OutlinedGroup name="TFSA" headingLevel="h3">
@@ -77,7 +77,7 @@ function TfsaFields({
         onChange={(balance) => {
           onPersonChange({ tfsa: { ...tfsa, balance } });
         }}
-        refusalText={refusalAt("tfsa.balance")}
+        refusalText={refusalTextAt("tfsa.balance")}
       />
       <DollarField
         label="Contribution room left"
@@ -85,7 +85,7 @@ function TfsaFields({
         onChange={(contributionRoomLeft) => {
           onPersonChange({ tfsa: { ...tfsa, contributionRoomLeft } });
         }}
-        refusalText={refusalAt("tfsa.contributionRoomLeft")}
+        refusalText={refusalTextAt("tfsa.contributionRoomLeft")}
         helperText={
           <>
             The TFSA contribution room on January 1, {balanceDate.year} in{" "}
@@ -100,7 +100,7 @@ function TfsaFields({
 function NonRegisteredFields({
   person: { nonRegistered },
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
   return (
     <OutlinedGroup name="Non-registered" headingLevel="h3">
@@ -110,7 +110,7 @@ function NonRegisteredFields({
         onChange={(balance) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, balance } });
         }}
-        refusalText={refusalAt("nonRegistered.balance")}
+        refusalText={refusalTextAt("nonRegistered.balance")}
         helperText="Include US holdings at their value in Canadian dollars."
       />
       <DollarField
@@ -119,7 +119,7 @@ function NonRegisteredFields({
         onChange={(bookValue) => {
           onPersonChange({ nonRegistered: { ...nonRegistered, bookValue } });
         }}
-        refusalText={refusalAt("nonRegistered.bookValue")}
+        refusalText={refusalTextAt("nonRegistered.bookValue")}
         helperText="What was paid in, as shown on the statement. If unsure, leave blank (tax is then overstated because the whole value counts as a gain)."
       />
     </OutlinedGroup>
@@ -130,9 +130,9 @@ function EmployerSharesFields({
   person: { born, employerShares },
   balanceDate,
   onPersonChange,
-  refusalAt,
+  refusalTextAt,
 }: PersonFieldsProps) {
-  const purchaseYearRefusalText = refusalAt("employerShares.purchaseYear");
+  const purchaseYearRefusalText = refusalTextAt("employerShares.purchaseYear");
   return (
     <>
       <FormControlLabel
