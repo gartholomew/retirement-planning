@@ -19,6 +19,7 @@ import { useStoredPlanState } from "@/ui/useStoredPlanState";
 import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
 import { LeversPanel } from "@/ui/workspace/LeversPanel";
 import { ProjectionPanel } from "@/ui/workspace/ProjectionPanel";
+import { SaveWarningBanner } from "@/ui/workspace/SaveWarningBanner";
 import { ScenarioTabs } from "@/ui/workspace/ScenarioTabs";
 import {
   SharePanel,
@@ -47,7 +48,7 @@ export function Workspace({
   );
   // App shows the workspace only while its store has a stored plan open, so this never blanks the screen.
   if (storedPlanState.status !== "opened") return null;
-  const { storedPlan } = storedPlanState;
+  const { storedPlan, isSaved } = storedPlanState;
   const { householdProfile, scenarios } = storedPlan.plan;
   const sharingStatus = sharingStatusOf(storedPlan, startOfToday);
   const changeStoredPlan = (action: StoredPlanAction) => {
@@ -76,10 +77,19 @@ export function Workspace({
             This is the fictional example household. Edits aren't saved.
           </Alert>
         ) : (
-          <SharingBanner
-            sharingStatus={sharingStatus}
-            onOpenSharePanel={openSharePanel}
-          />
+          <>
+            {isSaved ? (
+              <SharingBanner
+                sharingStatus={sharingStatus}
+                onOpenSharePanel={openSharePanel}
+              />
+            ) : (
+              <SaveWarningBanner
+                sharingStatus={sharingStatus}
+                onOpenSharePanel={openSharePanel}
+              />
+            )}
+          </>
         )}
         <Box
           sx={{

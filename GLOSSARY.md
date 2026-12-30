@@ -131,8 +131,12 @@ A difference between the plan and the plan as last shared. The household profile
 _Avoid_: Unsaved change, pending change
 
 **Share reminder**:
-The banner, amber chip and amber status box that ask the household to share the plan. They show when the plan was never shared, or has had an unshared change for more than 7 days.
+The banner, amber chip and amber status box that ask the household to share the plan. They show when the plan was never shared, or has had an unshared change for more than 7 days. The save warning takes the banner's place.
 _Avoid_: Time to share, backup reminder, alert, nudge
+
+**Save warning**:
+The red banner that says this browser can't save the plan. It shows from the time a save fails until a later save succeeds, and asks the household to share the plan unless the plan link has the latest plan.
+_Avoid_: Save error, unsaved plan banner
 
 **Sharing status**:
 When the plan was last shared, what has changed since, and whether the share reminder is due.

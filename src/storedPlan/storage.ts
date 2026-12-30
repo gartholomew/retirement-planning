@@ -7,10 +7,14 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 export const STORAGE_KEY = "plan";
 
 /**
- * Whether there's a stored plan now, and what opening it found. A stored plan the planner starts, changes or takes from
- * a plan link counts as opened.
+ * Whether there's a stored plan now, what opening it found, and whether the latest one is saved. A stored plan the
+ * planner starts, changes or takes from a plan link counts as opened.
  */
-export type StoredPlanState = { status: "none" } | StoredPlanOpenResult;
+export type StoredPlanState =
+  | { status: "none" }
+  // isSaved is false once a save of the stored plan fails, until a later save succeeds.
+  | { status: "opened"; storedPlan: StoredPlan; isSaved: boolean }
+  | Exclude<StoredPlanOpenResult, { status: "opened" }>;
 
 /** What opening a stored plan finds. */
 export type StoredPlanOpenResult =
@@ -37,20 +41,32 @@ export function loadStoredPlan(
   } catch {
     return { status: "refused" };
   }
-  return openStoredPlan(data);
+  const openResult = openStoredPlan(data);
+  return openResult.status === "opened"
+    ? { ...openResult, isSaved: true }
+    : openResult;
 }
 
-/** Throws rather than write a stored plan the next load would refuse. */
+/**
+ * Saves a stored plan, and returns it opened, with whether the storage took it. A browser's storage refuses a save when
+ * it's full, for example. Throws rather than write a stored plan the next load would refuse.
+ */
 export function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
-) {
+): StoredPlanState {
   const { refusals } = storedPlanCheck(storedPlan);
   if (refusals.length > 0)
     throw new Error(
       `The stored plan has refusals: ${JSON.stringify(refusals)}`,
     );
-  storage.setItem(STORAGE_KEY, JSON.stringify(storedPlan));
+  const text = JSON.stringify(storedPlan);
+  try {
+    storage.setItem(STORAGE_KEY, text);
+  } catch {
+    return { status: "opened", storedPlan, isSaved: false };
+  }
+  return { status: "opened", storedPlan, isSaved: true };
 }
 
 /** Storage held in memory, for as long as the page is open. */

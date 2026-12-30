@@ -12,7 +12,10 @@ export { expect };
 // Every e2e test fails on an uncaught exception in any tab it opens, or on a console error, except the one Firefox logs
 // for a cancelled font download. Chromium and Firefox both log what the CSP blocks as a console error.
 export const test = base.extend({
-  context: async ({ context }, use) => {
+  context: async ({ context, browserName }, use) => {
+    // Chrome lets the tab in use write to the clipboard, but Playwright's Chromium asks. Firefox has no such permission.
+    if (browserName === "chromium")
+      await context.grantPermissions(["clipboard-write"]);
     const problems: string[] = [];
     context.on("console", (message) => {
       if (

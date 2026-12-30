@@ -24,7 +24,6 @@ export function useOpenPlanLink(
   } | null>(null);
   const handleResult = useEffectEvent((result: PlanLinkOpenResult) => {
     setLatestOpening({ result, submission });
-    // Before the link is cleared, so a plan that can't be saved leaves its link in the address bar.
     if (result.status === "opened") onOpened?.(result.storedPlan);
     if (result.status === "opened" || result.status === "damaged")
       clearPlanLinkFromAddressBar(planLink);

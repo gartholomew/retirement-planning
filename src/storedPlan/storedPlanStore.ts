@@ -15,8 +15,9 @@ import {
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
 /**
- * Holds a stored plan while the page is open, and saves each change to its storage. A change is given as an action, never
- * as a changed stored plan, since a screen's own stored plan could be out of date.
+ * Holds a stored plan while the page is open, and saves each change to its storage. When a save fails, the store still
+ * holds the change, and the next change tries to save the whole stored plan again. A change is given as an action, never as a
+ * changed stored plan, since a screen's own stored plan could be out of date.
  */
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
@@ -100,11 +101,8 @@ export class StoredPlanStore {
     this.setStoredPlanState(loadStoredPlan(this.storage));
   }
 
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/330): shortcut: a failed save only throws, which no screen shows; tell the household.
   private setStoredPlan(storedPlan: StoredPlan) {
-    // Saved first, so a failed save leaves `storedPlanState` as it was.
-    saveStoredPlan(this.storage, storedPlan);
-    this.setStoredPlanState({ status: "opened", storedPlan });
+    this.setStoredPlanState(saveStoredPlan(this.storage, storedPlan));
   }
 
   private setStoredPlanState(storedPlanState: StoredPlanState) {
