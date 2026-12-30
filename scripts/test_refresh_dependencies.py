@@ -5,12 +5,14 @@ import unittest
 
 from npm_stand_in import SCRIPTS, NpmStandInTestCase
 
-INSTALL = "ci --no-audit --no-fund"
+CLEAN_INSTALL = "ci --no-audit --no-fund"
+INCREMENTAL_INSTALL = "install --no-save --no-audit --no-fund"
 
 
 class RefreshDependenciesTest(NpmStandInTestCase):
     # Installs what package-lock.json lists. The pause gives the next file Git writes a later time than the install.
-    npm_body = "mkdir -p node_modules && cp package-lock.json node_modules/.package-lock.json && sleep 0.02"
+    npm_body = """[ -z "$NPM_FAILS" ] || exit 1
+mkdir -p node_modules && cp package-lock.json node_modules/.package-lock.json && sleep 0.02"""
 
     def setUp(self):
         super().setUp()
@@ -24,14 +26,20 @@ class RefreshDependenciesTest(NpmStandInTestCase):
         installed_at = self.package_lock.stat().st_mtime_ns + seconds_after_package_lock * 10**9
         os.utime(self.installed_package_lock, ns=(installed_at, installed_at))
 
-    def test_an_install_cut_short_is_redone(self):
+    def test_an_install_cut_short_starts_again_from_nothing(self):
         self.run_script("refresh-dependencies.sh")
-        self.assertEqual(self.recorded_commands(), [INSTALL])
+        self.assertEqual(self.recorded_commands(), [CLEAN_INSTALL])
 
-    def test_an_install_older_than_package_lock_is_redone(self):
+    def test_an_install_older_than_package_lock_gets_only_the_changes(self):
         self.finish_install(seconds_after_package_lock=-1)
         self.run_script("refresh-dependencies.sh")
-        self.assertEqual(self.recorded_commands(), [INSTALL])
+        self.assertEqual(self.recorded_commands(), [INCREMENTAL_INSTALL])
+
+    def test_an_update_that_does_not_finish_starts_again_from_nothing(self):
+        self.finish_install(seconds_after_package_lock=-1)
+        self.run_script("refresh-dependencies.sh", NPM_FAILS="1")
+        self.run_script("refresh-dependencies.sh")
+        self.assertEqual(self.recorded_commands(), [INCREMENTAL_INSTALL, CLEAN_INSTALL])
 
     def test_an_install_no_older_than_package_lock_is_kept(self):
         for seconds in [0, 1]:

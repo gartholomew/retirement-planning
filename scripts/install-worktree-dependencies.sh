@@ -12,4 +12,4 @@ dir=$(printf '%s' "$payload" | jq -r '.tool_response.worktreePath // .cwd')
 root=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 (cd "$root" && sh "$(dirname "$0")/refresh-dependencies.sh" >/dev/null 2>&1) && exit 0
 jq -n --arg event "$event" --arg root "$root" \
-  '{hookSpecificOutput: {hookEventName: $event, additionalContext: "npm ci failed in \($root); run it before npm run check."}}'
+  '{hookSpecificOutput: {hookEventName: $event, additionalContext: "Installing node_modules failed in \($root); run npm ci once online, before npm run check."}}'

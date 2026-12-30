@@ -3,4 +3,5 @@
 # package-lock.json. Git runs this after `git worktree add` too.
 # Claude Code's worktrees skip git hooks, so scripts/install-worktree-dependencies.sh covers them instead.
 # CI checks out before `npm ci` sets core.hooksPath, so this never runs there.
-sh "$(dirname "$0")/../refresh-dependencies.sh" || echo "npm ci failed; run it before npm run check." >&2
+sh "$(dirname "$0")/../refresh-dependencies.sh" ||
+  echo "Installing node_modules failed; run npm ci once online, before npm run check." >&2
