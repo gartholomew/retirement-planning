@@ -44,8 +44,6 @@ export function runScenario(
   let investments = openingInvestments(householdProfile);
   for (const projectionYear of projectionYears(householdProfile, scenario)) {
     const { householdYear, endInvestments } = projectYear(
-      householdProfile,
-      scenario,
       projectionYear,
       investments,
     );

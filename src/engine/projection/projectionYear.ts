@@ -9,12 +9,13 @@ import {
   type PerPartner,
 } from "@/engine/householdProfile";
 import { payOf } from "@/engine/projection/pay";
+import { householdSpending } from "@/engine/projection/spending";
 import { ruleBook, type RuleBook } from "@/engine/ruleBook";
 import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
 
 /**
- * What a projection year is like before any money moves through the accounts: its months, each person's pay, whether
- * retirement has started, how prices and investments grow, who owns the accounts, and the rule book.
+ * What a projection year is like before any money moves through the accounts: its months, each person's cash income,
+ * the household's costs, how prices and investments grow, who owns the accounts, and the rule book.
  */
 export interface ProjectionYear {
   year: number;
@@ -22,10 +23,10 @@ export interface ProjectionYear {
   months: number;
   /** False only in an opening year that starts after 1 January. */
   doesStartOn1January: boolean;
-  /** Each person's pay over the year's months, in future dollars. */
-  pay: PerPartner<number>;
-  /** Whether the year is the first retirement date's year or later. */
-  hasRetirementStarted: boolean;
+  /** Each person's cash income over the year's months, in future dollars. */
+  cashIncome: PerPartner<CashIncome>;
+  /** The household's costs over the year's months, in future dollars. */
+  costs: Costs;
   /**
    * The projection year's prices as a multiple of the balance date's year's. Multiplying an amount in today's dollars by
    * the price index gives future dollars, and dividing an amount in future dollars by the price index gives today's
@@ -72,6 +73,12 @@ export function projectionYears(
   return years;
 }
 
+/** A person's cash income in a year, by kind. */
+type CashIncome = Record<"pay", number>;
+
+/** The household's costs in a year, by kind. */
+type Costs = Record<"spending", number>;
+
 function projectionYearIn(
   year: number,
   householdProfile: HouseholdProfile,
@@ -87,13 +94,39 @@ function projectionYearIn(
   );
   const retirementDates = retirementDatesOf(scenario);
   const payYearBefore = calendarYearPayIn(year - 1);
+  const priceIndex = (1 + inflation) ** (year - balanceDate.year);
+  const pay = projectionYearPayIn(year);
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
+  // earnings record and CPP start age are ignored; add each person's CPP pension to their cash income.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: counts no OAS, so each person's years
+  // lived outside Canada and OAS start age are ignored; add each person's OAS to their cash income.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: counts no equity payout, so the
+  // scenario's payout and the employer shares' purchase year are ignored; add the payout, in its year, to the cash
+  // income of the person who holds the shares.
+  const cashIncome = eachPartner((partnerKey) => ({ pay: pay[partnerKey] }));
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
+  // the last death, so survivor spending is ignored; use survivor spending after the first death.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: counts no mortgage payments, so the
+  // mortgage and its renewal rate are ignored; add the year's payments to the costs.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: counts no prepayments, so they and
+  // the prepayment privilege are ignored; add the year's prepayment to the costs, up to what the privilege allows that
+  // year.
+  // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
+  // scenario's one-time costs are ignored; add each one to the costs in its year.
+  const costs = {
+    spending: householdSpending(householdProfile, scenario, {
+      hasRetirementStarted: retirementDates.hasRetirementStartedIn(year),
+      priceIndex,
+      months,
+    }),
+  };
   return {
     year,
     months,
     doesStartOn1January: months === 12,
-    pay: projectionYearPayIn(year),
-    hasRetirementStarted: retirementDates.hasRetirementStartedIn(year),
-    priceIndex: (1 + inflation) ** (year - balanceDate.year),
+    cashIncome,
+    costs,
+    priceIndex,
     // The investment return compounds over the year's months.
     halfYearGrowth: (1 + investmentReturn) ** (months / 24),
     accountOwnerByPerson: eachPartner((partnerKey) => ({
