@@ -38,12 +38,12 @@ export interface TopicContent {
 export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
   "Ages and pay": {
     Form: AgesAndPayStep,
-    personFacts: ({ born, retired, pay }) => [
+    personFacts: ({ born, isRetired, pay }) => [
       ...(born ? [`born ${monthInWords(born)}`] : []),
-      retired ? "retired" : "working",
+      isRetired ? "retired" : "working",
       ...(pay === null
         ? []
-        : [`${dollars.format(pay)} a year${retired ? " part-time" : ""}`]),
+        : [`${dollars.format(pay)} a year${isRetired ? " part-time" : ""}`]),
     ],
     householdFacts: () => [],
   },

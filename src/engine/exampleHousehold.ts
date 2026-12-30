@@ -50,7 +50,7 @@ export const exampleHouseholdProfile: HouseholdProfile = {
     partnerA: {
       name: "Alex",
       born: { year: 1985, month: 3 },
-      retired: false,
+      isRetired: false,
       pay: 72_000,
       cppEarningsTable: [
         ...statementHeader,
@@ -91,7 +91,7 @@ export const exampleHouseholdProfile: HouseholdProfile = {
     partnerB: {
       name: "Sam",
       born: { year: 1987, month: 8 },
-      retired: false,
+      isRetired: false,
       pay: 64_000,
       cppEarningsTable: [
         ...statementHeader,

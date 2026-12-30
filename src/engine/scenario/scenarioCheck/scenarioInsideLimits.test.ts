@@ -21,7 +21,7 @@ const working = exampleProfileWith(bothWorking, {
   balanceDate: september2026,
 });
 const profileWithPartnerARetired = withFacts(working, {
-  people: { partnerA: { retired: true } },
+  people: { partnerA: { isRetired: true } },
 });
 const holdingShares = withFacts(working, {
   people: { partnerA: { employerShares: { purchaseYear: 2023 } } },
@@ -77,10 +77,10 @@ const cases: TestCase[] = [
   {
     name: "changes the headline solved for to sustainable spending once no one is working",
     profile: withFacts(profileWithPartnerARetired, {
-      people: { partnerB: { retired: true } },
+      people: { partnerB: { isRetired: true } },
     }),
     scenario: newScenarioWith(
-      withFacts(working, { people: { partnerB: { retired: true } } }),
+      withFacts(working, { people: { partnerB: { isRetired: true } } }),
       {
         levers: {
           solvedFor: "earliestRetirementDate",

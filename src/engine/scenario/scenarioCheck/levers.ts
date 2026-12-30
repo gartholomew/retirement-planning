@@ -72,11 +72,11 @@ interface PersonLeverLimits {
 }
 
 function personLeverLimits(
-  { retired, born, pay }: Person,
+  { isRetired, born, pay }: Person,
   balanceDate: YearMonth,
 ): PersonLeverLimits {
   // Someone already retired has no retirement date, and is paid their household profile's part-time pay.
-  if (retired)
+  if (isRetired)
     return {
       ...fixedLimits.personLevers,
       plannedRetirementYear: null,

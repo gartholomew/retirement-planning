@@ -50,11 +50,11 @@ export function LeversPanel(props: LeversPanelProps) {
       {/* TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: no "One-time events" group,
           since no one-time event has a field yet; add it after the people's groups, folding and open at first. */}
       {partnerKeys.map((partnerKey) => {
-        const { name, born, retired } =
+        const { name, born, isRetired } =
           props.householdProfile.people[partnerKey];
         return (
           <FoldingGroup key={partnerKey} title={name}>
-            {retired ? (
+            {isRetired ? (
               <Typography>
                 Retired from career job: no retirement date to choose
               </Typography>

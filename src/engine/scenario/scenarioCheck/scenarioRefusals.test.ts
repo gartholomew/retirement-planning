@@ -50,7 +50,9 @@ describe("a value outside its limits", () => {
   test("for a working person's missing retirement year is refused with its limits", () => {
     const profile = exampleProfileWith({
       balanceDate,
-      people: { partnerA: { retired: false, born: { year: 1985, month: 3 } } },
+      people: {
+        partnerA: { isRetired: false, born: { year: 1985, month: 3 } },
+      },
     });
     const scenario = newScenarioWith(profile, {
       levers: { people: { partnerA: { plannedRetirementYear: null } } },
@@ -270,8 +272,8 @@ describe("the headline solved for", () => {
     const profileWithPartnerBWorking = exampleProfileWith({
       balanceDate,
       people: {
-        partnerA: { retired: true },
-        partnerB: { retired: false, born: { year: 1987, month: 8 } },
+        partnerA: { isRetired: true },
+        partnerB: { isRetired: false, born: { year: 1987, month: 8 } },
       },
     });
     const datingPartnerB = newScenarioWith(profileWithPartnerBWorking, {
@@ -289,7 +291,7 @@ describe("the headline solved for", () => {
 describe("a planned retirement year", () => {
   test("is refused for someone already retired", () => {
     const profile = exampleProfileWith({
-      people: { partnerA: { retired: true } },
+      people: { partnerA: { isRetired: true } },
     });
     const refusalsRetiredWith = (plannedRetirementYear: number | null) =>
       scenarioRefusals(

@@ -38,7 +38,7 @@ describe("a RRIF minimum", () => {
         people: {
           partnerA: {
             born: { year: 1965, month: 6 },
-            retired: false,
+            isRetired: false,
             rrsp: { balance: 500_000 },
           },
         },
@@ -173,10 +173,10 @@ describe("a RRIF", () => {
         // Turns 65 in 2030.
         partnerA: {
           born: { year: 1965, month: 6 },
-          retired: true,
+          isRetired: true,
           rrsp: contributionRoomFieldsWith(1_000_000),
         },
-        partnerB: { retired: false, pay: 200_000 },
+        partnerB: { isRetired: false, pay: 200_000 },
       },
     });
     const scenario = newScenarioWith(profile, {
@@ -198,10 +198,10 @@ describe("a RRIF", () => {
         // Turned 65 in 2030.
         partnerA: {
           born: { year: 1965, month: 6 },
-          retired: false,
+          isRetired: false,
           rrsp: contributionRoomFieldsWith(1_000_000),
         },
-        partnerB: { retired: false, pay: 200_000 },
+        partnerB: { isRetired: false, pay: 200_000 },
       },
     });
     const scenario = newScenarioWith(profile, {

@@ -24,7 +24,8 @@ const topicOfPersonField: Record<
 > = {
   name: "Ages and pay",
   born: "Ages and pay",
-  retired: "Ages and pay",
+  // eslint-disable-next-line unicorn/consistent-boolean-name -- The value is the field's topic, not a boolean.
+  isRetired: "Ages and pay",
   pay: "Ages and pay",
   cppEarningsTable: "CPP and OAS",
   yearsAbroad: "CPP and OAS",

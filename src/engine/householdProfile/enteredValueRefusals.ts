@@ -96,7 +96,7 @@ function personRefusals(
 /** What a person's age at the balance date rules out: their birth month, years abroad, or still working. */
 function ageRefusals(
   partnerKey: PartnerKey,
-  { born, retired, yearsAbroad }: PersonDraft,
+  { born, isRetired, yearsAbroad }: PersonDraft,
   balanceDate: YearMonth,
 ): HouseholdDraftRefusal<CrossFieldProfileRefusalReason>[] {
   if (born === null) return [];
@@ -120,9 +120,9 @@ function ageRefusals(
     });
   const { min: firstRetirementYear, max: lastRetirementYear } =
     retirementYearLimits(born, balanceDate);
-  if (!retired && firstRetirementYear > lastRetirementYear)
+  if (!isRetired && firstRetirementYear > lastRetirementYear)
     refusals.push({
-      path: `people.${partnerKey}.retired`,
+      path: `people.${partnerKey}.isRetired`,
       reason: { kind: "noRetirementDateLeft" },
     });
   return refusals;

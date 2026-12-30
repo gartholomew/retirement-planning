@@ -3,7 +3,7 @@
  * fixture and the upgrade from the version before. The upgrade writes out the shapes it reads, keys included, so a later
  * change to the engine can't change its result.
  */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 
 export interface Upgrade {
   /** The version it takes a stored plan from, to the next. */

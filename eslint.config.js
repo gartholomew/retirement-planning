@@ -53,15 +53,13 @@ const hashPrivateMember = {
   message: "Mark a class's private member with `private`, not #.",
 };
 
-// Booleans that keep their names. The library or browser beside each one names it, except `retired`.
+// Booleans that keep their names. The library or browser beside each one names it.
 const booleansNamedElsewhere = [
   ...["abort", "inclusive", "jitless"], // Zod
   ...["checked", "exact", "force", "pressed", "selected", "visible"], // Playwright
   ...["disablePortal", "error"], // MUI
   "eager", // Vite
   ...["aria-modal", "readOnly", "spellCheck", "useGrouping"], // the browser
-  // The stored plan's own field, so renaming it takes a new schema version.
-  "retired",
 ];
 
 const upgradeImportsMessage =
@@ -167,6 +165,8 @@ export default defineConfig([
   {
     // The config files are left out, since tools name nearly every boolean in them.
     files: ["src/**/*.{ts,tsx}", "e2e/**/*.ts"],
+    // An upgrade's test writes out an old version's names, which never change.
+    ignores: ["src/storedPlan/versions/*/upgrade.test.ts"],
     rules: {
       "unicorn/consistent-boolean-name": [
         "error",
