@@ -1,12 +1,13 @@
 import CssBaseline from "@mui/material/CssBaseline";
 import { ThemeProvider } from "@mui/material/styles";
-import { Activity, useState, type ReactElement } from "react";
+import { Activity, useState } from "react";
 import type { HouseholdProfile } from "@/engine";
 import {
   exampleStoredPlan,
   inMemoryStoreOf,
   StoredPlanStore,
   type StoredPlan,
+  type StoredPlanState,
 } from "@/storedPlan";
 import { HouseholdSetup } from "@/ui/householdSetup";
 import {
@@ -39,18 +40,7 @@ function CurrentScreen() {
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,
   );
-  const [isSettingUpHousehold, setIsSettingUpHousehold] = useState(false);
   const { planLink, arrivalCount, dismissPlanLink } = useArrivedPlanLink();
-  // Setup ends once there's a stored plan, made here or in another tab. If another tab then removes the plan, this tab
-  // shows the start screen.
-  if (isSettingUpHousehold && browserStoredPlanState.status !== "none")
-    setIsSettingUpHousehold(false);
-  // A plan link stays in the address bar while this browser's plan is from a newer version of the planner. The start
-  // screen asks for the reload that opens both, so the example household gives way to it.
-  if (planLink !== null && browserStoredPlanState.status === "newer") {
-    setExampleStore(null);
-    dismissPlanLink();
-  }
   const takePlanFromLink = (storedPlan: StoredPlan) => {
     browserStore.takeStoredPlanFromLink(storedPlan);
     setExampleStore(null);
@@ -68,74 +58,81 @@ function CurrentScreen() {
         onDismiss={dismissPlanLink}
       />
     );
-  if (isSettingUpHousehold) {
-    return (
-      <SetupScreen
-        sharedPlanPage={sharedPlanPage}
-        onFinish={(householdProfile) => {
-          browserStore.startStoredPlan(householdProfile);
-          void requestPersistentStorage();
-        }}
-      />
-    );
-  }
-  if (sharedPlanPage) return sharedPlanPage;
-  const isExploringExample = exampleStore !== null;
+  // A plan link stays in the address bar while this browser's plan is from a newer version of the planner. The start
+  // screen asks for the reload that opens both, so it shows in place of the example household until the link is
+  // dismissed.
+  const isLinkWaitingForReload =
+    planLink !== null && browserStoredPlanState.status === "newer";
+  const isExploringExample = exampleStore !== null && !isLinkWaitingForReload;
   // The example household's stored plan is always open: no screen offers to remove it, and other tabs never change a
   // store held in memory.
-  if (isExploringExample || browserStoredPlanState.status === "opened") {
+  if (!isExploringExample && browserStoredPlanState.status !== "opened") {
     return (
       <>
-        <Workspace
-          // The workspace starts afresh on this browser's plan, without the example household's folded levers or open
-          // audit view.
-          key={isExploringExample ? "example" : "browser"}
-          store={exampleStore ?? browserStore}
-          isExample={isExploringExample}
-        />
-        {planLink !== null && browserStoredPlanState.status === "opened" && (
-          <OpenPlanDialog
-            key={arrivalCount}
-            planLink={planLink}
-            storedPlan={browserStoredPlanState.storedPlan}
-            onReplace={takePlanFromLink}
-            onDismiss={dismissPlanLink}
+        {/* Hidden rather than taken away, so "Not now" brings back what's been entered in household setup. */}
+        <Activity mode={sharedPlanPage ? "hidden" : "visible"}>
+          <StartOrSetupScreen
+            // A plan that opens takes this screen away, and setup with it. The key also ends setup when another tab
+            // stores a plan that this tab can't open.
+            key={browserStoredPlanState.status}
+            browserStoredPlanState={browserStoredPlanState}
+            onFinishSetup={(householdProfile) => {
+              browserStore.startStoredPlan(householdProfile);
+              void requestPersistentStorage();
+            }}
+            onExploreExample={() => {
+              setExampleStore(inMemoryStoreOf(exampleStoredPlan));
+              // A plan link that waits for the reload would keep the start screen up.
+              dismissPlanLink();
+            }}
           />
-        )}
+        </Activity>
+        {sharedPlanPage}
       </>
     );
   }
+  if (sharedPlanPage) return sharedPlanPage;
+  return (
+    <>
+      <Workspace
+        // The workspace starts afresh on this browser's plan, without the example household's folded levers or open
+        // audit view.
+        key={isExploringExample ? "example" : "browser"}
+        store={exampleStore ?? browserStore}
+        isExample={isExploringExample}
+      />
+      {planLink !== null && browserStoredPlanState.status === "opened" && (
+        <OpenPlanDialog
+          key={arrivalCount}
+          planLink={planLink}
+          storedPlan={browserStoredPlanState.storedPlan}
+          onReplace={takePlanFromLink}
+          onDismiss={dismissPlanLink}
+        />
+      )}
+    </>
+  );
+}
+
+/** The start screen, or household setup once it's started, while this browser has no stored plan open. */
+function StartOrSetupScreen({
+  browserStoredPlanState,
+  onFinishSetup,
+  onExploreExample,
+}: {
+  browserStoredPlanState: Exclude<StoredPlanState, { status: "opened" }>;
+  onFinishSetup: (householdProfile: HouseholdProfile) => void;
+  onExploreExample: () => void;
+}) {
+  const [isSettingUpHousehold, setIsSettingUpHousehold] = useState(false);
+  if (isSettingUpHousehold) return <HouseholdSetup onFinish={onFinishSetup} />;
   return (
     <StartScreen
       browserStoredPlanState={browserStoredPlanState}
       onSetUp={() => {
         setIsSettingUpHousehold(true);
       }}
-      onExploreExample={() => {
-        setExampleStore(inMemoryStoreOf(exampleStoredPlan));
-      }}
+      onExploreExample={onExploreExample}
     />
-  );
-}
-
-/**
- * Household setup, or the page a plan link opened during it. Setup is hidden behind the page rather than taken away, so
- * "Not now" brings back what's been entered.
- */
-function SetupScreen({
-  sharedPlanPage,
-  onFinish,
-}: {
-  /** false when no plan link has arrived. */
-  sharedPlanPage: ReactElement | false;
-  onFinish: (householdProfile: HouseholdProfile) => void;
-}) {
-  return (
-    <>
-      <Activity mode={sharedPlanPage ? "hidden" : "visible"}>
-        <HouseholdSetup onFinish={onFinish} />
-      </Activity>
-      {sharedPlanPage}
-    </>
   );
 }
