@@ -9,11 +9,11 @@ import type { PersonTaxFacts } from "@/engine/tax/personTaxFacts";
 // BC Income Tax Act s.4.31 and s.4.32, 2026, give BC's to whoever gets the federal ones: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01#section4.31
 export function seniorsCreditAmountsFrom(
   { netIncome, ageAtYearEnd, rrifPayments }: PersonTaxFacts,
-  { ageAmount, maximumPensionIncomeAmount }: SeniorsCreditFigures,
+  { ageAmountFigures, maximumPensionIncomeAmount }: SeniorsCreditFigures,
 ) {
   if (ageAtYearEnd < 65) return { ageAmount: 0, pensionIncomeAmount: 0 };
   return {
-    ageAmount: creditLeftAt(netIncome, ageAmount),
+    ageAmount: creditLeftAt(netIncome, ageAmountFigures),
     pensionIncomeAmount: Math.min(rrifPayments, maximumPensionIncomeAmount),
   };
 }
