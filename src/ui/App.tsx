@@ -80,38 +80,28 @@ function CurrentScreen() {
     );
   }
   if (sharedPlanPage) return sharedPlanPage;
-  const openPlanDialog = planLink !== null &&
-    browserStoredPlanState.status === "opened" && (
-      <OpenPlanDialog
-        key={arrivalCount}
-        planLink={planLink}
-        storedPlan={browserStoredPlanState.storedPlan}
-        onReplace={takePlanFromLink}
-        onDismiss={dismissPlanLink}
-      />
-    );
-  if (exampleStore) {
-    return (
-      <>
-        <ExampleWorkspace store={exampleStore} />
-        {openPlanDialog}
-      </>
-    );
-  }
-  if (browserStoredPlanState.status === "opened") {
+  const isExploringExample = exampleStore !== null;
+  // The example household's stored plan is always open: no screen offers to remove it, and other tabs never change a
+  // store held in memory.
+  if (isExploringExample || browserStoredPlanState.status === "opened") {
     return (
       <>
         <Workspace
-          storedPlan={browserStoredPlanState.storedPlan}
-          onStoredPlanAction={(action) => {
-            browserStore.changeStoredPlan(action);
-          }}
-          onRemovePlan={() => {
-            browserStore.removeStoredPlan();
-          }}
-          isExample={false}
+          // The workspace starts afresh on this browser's plan, without the example household's folded levers or open
+          // audit view.
+          key={isExploringExample ? "example" : "browser"}
+          store={exampleStore ?? browserStore}
+          isExample={isExploringExample}
         />
-        {openPlanDialog}
+        {planLink !== null && browserStoredPlanState.status === "opened" && (
+          <OpenPlanDialog
+            key={arrivalCount}
+            planLink={planLink}
+            storedPlan={browserStoredPlanState.storedPlan}
+            onReplace={takePlanFromLink}
+            onDismiss={dismissPlanLink}
+          />
+        )}
       </>
     );
   }
@@ -147,24 +137,5 @@ function SetupScreen({
       </Activity>
       {sharedPlanPage}
     </>
-  );
-}
-
-function ExampleWorkspace({ store }: { store: StoredPlanStore }) {
-  const storedPlanState = useStoredPlanState(store);
-  // The example household's stored plan is always open: no screen offers to remove it, and other tabs never change a
-  // store held in memory.
-  if (storedPlanState.status !== "opened") return null;
-  return (
-    <Workspace
-      storedPlan={storedPlanState.storedPlan}
-      onStoredPlanAction={(action) => {
-        store.changeStoredPlan(action);
-      }}
-      onRemovePlan={() => {
-        store.removeStoredPlan();
-      }}
-      isExample
-    />
   );
 }
