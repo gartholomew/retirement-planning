@@ -6,10 +6,10 @@ import {
   tfsaDollarLimitFromRuleIn,
   tfsaDollarLimits,
 } from "@/engine/ruleBook/accounts/tfsaDollarLimits";
-import { latestPublishedYearlyFigureIn } from "@/engine/ruleBook/yearlyFigures";
 import { roundHalfUp } from "@/engine/ruleBook/rounding";
 import {
   lastPublishedTaxYearOf,
+  latestPublishedYearlyFigureIn,
   publishedOrEstimatedYearlyFigureIn,
   wageIndexedYearlyFigureIn,
   type Inflation,

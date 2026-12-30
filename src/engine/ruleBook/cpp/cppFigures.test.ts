@@ -137,7 +137,7 @@ describe("the CPP contribution rates", () => {
     });
     const lastPublishedYear = lastPublishedTaxYearOf(cppContributionRates);
     expect(highGrowth.cppContributionRatesIn(lastPublishedYear + 30)).toEqual(
-      latestPublishedYearlyFigureIn(cppContributionRates, lastPublishedYear),
+      cppContributionRates.get(lastPublishedYear),
     );
   });
 });

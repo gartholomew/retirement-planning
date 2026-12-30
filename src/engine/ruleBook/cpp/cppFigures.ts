@@ -1,9 +1,9 @@
 import { cppContributionRates } from "@/engine/ruleBook/cpp/publishedContributionRates";
 import { ympes } from "@/engine/ruleBook/cpp/publishedYmpes";
-import { latestPublishedYearlyFigureIn } from "@/engine/ruleBook/yearlyFigures";
 import { roundDown } from "@/engine/ruleBook/rounding";
 import {
   lastPublishedTaxYearOf,
+  latestPublishedYearlyFigureIn,
   wageIndexedYearlyFigureIn,
   type WageGrowth,
 } from "@/engine/ruleBook/yearlyFigures";

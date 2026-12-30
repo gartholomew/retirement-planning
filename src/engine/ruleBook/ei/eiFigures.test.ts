@@ -72,8 +72,6 @@ describe("the EI premium rate", () => {
     const lastPublishedRateYear = lastPublishedTaxYearOf(eiPremiumRates);
     expect(
       highGrowth.eiFiguresIn(lastPublishedRateYear + 30).eiPremiumRate,
-    ).toBe(
-      latestPublishedYearlyFigureIn(eiPremiumRates, lastPublishedRateYear),
-    );
+    ).toBe(eiPremiumRates.get(lastPublishedRateYear));
   });
 });

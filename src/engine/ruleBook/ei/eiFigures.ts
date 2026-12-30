@@ -2,10 +2,10 @@ import {
   eiPremiumRates,
   maximumInsurableEarnings,
 } from "@/engine/ruleBook/ei/publishedYearlyFigures";
-import { latestPublishedYearlyFigureIn } from "@/engine/ruleBook/yearlyFigures";
 import { roundDown } from "@/engine/ruleBook/rounding";
 import {
   lastPublishedTaxYearOf,
+  latestPublishedYearlyFigureIn,
   wageIndexedYearlyFigureIn,
   type WageGrowth,
 } from "@/engine/ruleBook/yearlyFigures";
