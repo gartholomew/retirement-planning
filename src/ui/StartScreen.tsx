@@ -118,9 +118,9 @@ function HowItWorks() {
 /** What to know before trusting the results: that they're estimates, and what the planner doesn't do yet. */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: says results leave out tax; take that
 // out once the projection pays it.
-// TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: says results leave out CPP; take that
+// TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: says results leave out CPP pensions; take that
 // out once the projection pays it.
-// TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: says results leave out OAS; take that
+// TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: says results leave out OAS pensions; take that
 // out once the projection pays it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: says results leave out mortgage
 // payments; take that out once the projection makes them.
@@ -131,8 +131,8 @@ function ResultsNotice() {
     <Stack spacing={1} sx={{ color: "text.secondary" }}>
       <Typography>The results are estimates, not financial advice.</Typography>
       <Typography>
-        This thing is still being built; results leave out tax, CPP, OAS,
-        part-time pay and mortgage payments.
+        This thing is still being built; results leave out tax, CPP and OAS
+        pensions, part-time pay and mortgage payments.
       </Typography>
     </Stack>
   );
