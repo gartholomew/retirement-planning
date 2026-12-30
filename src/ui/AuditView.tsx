@@ -29,12 +29,12 @@ import { dollars } from "@/ui/dollarFormat";
 export function AuditView({
   householdProfile,
   projection,
-  open,
+  isOpen,
   onClose,
 }: {
   householdProfile: HouseholdProfile;
   projection: Projection;
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
 }) {
   const [dollarsShown, setDollarsShown] = useState<DollarsShown>("future");
@@ -52,7 +52,7 @@ export function AuditView({
   );
   return (
     <Dialog
-      open={open}
+      open={isOpen}
       onClose={onClose}
       fullScreen={isFullScreen}
       fullWidth

@@ -22,7 +22,7 @@ export function PlanComparisonTable({
 }: ComparedPlans) {
   const startOfToday = useStartOfToday();
   const { latestChangeAt } = browserStoredPlan;
-  const linkIsOlder = latestChangeAt !== null && linkMadeAt < latestChangeAt;
+  const isLinkOlder = latestChangeAt !== null && linkMadeAt < latestChangeAt;
   const rows = comparisonRowsOf(
     { linkPlan, linkMadeAt, browserStoredPlan },
     startOfToday,
@@ -50,7 +50,7 @@ export function PlanComparisonTable({
         <TableRow sx={{ "& td": { borderBottom: 0, fontWeight: 600 } }}>
           <TableCell />
           <TableCell>
-            {linkIsOlder && "Older than this browser's latest change"}
+            {isLinkOlder && "Older than this browser's latest change"}
           </TableCell>
           <TableCell>
             {unsharedChangesInWords(

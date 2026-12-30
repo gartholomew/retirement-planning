@@ -6,9 +6,9 @@ import type { ProjectionYear } from "@/engine/projection/projectionYear";
 export function householdSpending(
   { spendingWhileWorking }: HouseholdProfile,
   { levers: { retirementSpending } }: Scenario,
-  { retirementStarted, priceIndex, months }: ProjectionYear,
+  { hasRetirementStarted, priceIndex, months }: ProjectionYear,
 ): number {
-  const yearlySpendingInTodaysDollars = retirementStarted
+  const yearlySpendingInTodaysDollars = hasRetirementStarted
     ? retirementSpending
     : spendingWhileWorking;
   const yearlySpending = yearlySpendingInTodaysDollars * priceIndex;

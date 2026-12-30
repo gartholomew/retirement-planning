@@ -14,23 +14,20 @@ import { useOpenPlanLink } from "@/ui/planLinkOpening/useOpenPlanLink";
  */
 export function OpenSharedPlanPage({
   planLink,
-  replacesRefusedPlan,
+  isBrowserPlanRefused,
   onOpened,
   onDismiss,
 }: {
   planLink: string;
-  /** Whether this browser has a plan the planner refuses, which the link's plan would replace. */
-  replacesRefusedPlan: boolean;
+  /** Whether the planner refuses this browser's plan, which the link's plan would replace. */
+  isBrowserPlanRefused: boolean;
   /** Called with the stored plan this browser is to keep. */
   onOpened: (storedPlan: StoredPlan) => void;
   onDismiss: () => void;
 }) {
   // With no plan open, this browser has no passphrase key either.
-  const { result, openingWithPassphrase, openWithPassphrase } = useOpenPlanLink(
-    planLink,
-    null,
-    onOpened,
-  );
+  const { result, isOpeningWithPassphrase, openWithPassphrase } =
+    useOpenPlanLink(planLink, null, onOpened);
   if (!result) return null;
   return (
     <NarrowPage>
@@ -46,15 +43,15 @@ export function OpenSharedPlanPage({
         </>
       ) : (
         <>
-          {replacesRefusedPlan && (
+          {isBrowserPlanRefused && (
             <Alert severity="warning">
               This browser's plan can't be opened. Opening the shared plan will
               replace it.
             </Alert>
           )}
           <PlanLinkPassphraseForm
-            passphraseWasWrong={result.status === "wrongPassphrase"}
-            opening={openingWithPassphrase}
+            wasPassphraseWrong={result.status === "wrongPassphrase"}
+            isOpeningLink={isOpeningWithPassphrase}
             onSubmit={openWithPassphrase}
             dismissLabel="Not now"
             onDismiss={() => {

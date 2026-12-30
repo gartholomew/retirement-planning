@@ -99,10 +99,10 @@ function solvedForCheck(
   { people }: LeverLimits,
 ): LimitCheckResult<Levers["solvedFor"]> {
   // Only someone still working has limits on their retirement date.
-  const someoneWorking = partnerKeys.some(
+  const isSomeoneWorking = partnerKeys.some(
     (partnerKey) => people[partnerKey].plannedRetirementYear !== null,
   );
-  if (solvedFor !== "earliestRetirementDate" || someoneWorking)
+  if (solvedFor !== "earliestRetirementDate" || isSomeoneWorking)
     return { refusals: [], insideLimits: solvedFor };
   return {
     refusals: [

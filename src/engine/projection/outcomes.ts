@@ -13,11 +13,11 @@ export const yearMoneyRunsOut = (years: HouseholdYear[]) =>
 
 export function lowestPoint(
   years: HouseholdYear[],
-  { retirementStartedIn }: RetirementDates,
+  { hasRetirementStartedIn }: RetirementDates,
 ) {
   let lowest: { amount: number; year: number } | null = null;
   for (const { year, priceIndex, people } of years) {
-    if (!retirementStartedIn(year)) continue;
+    if (!hasRetirementStartedIn(year)) continue;
     const amount = endInvestmentsTotal(people) / priceIndex;
     if (!lowest || amount < lowest.amount) lowest = { amount, year };
   }

@@ -15,7 +15,7 @@ export interface SharingStatus {
     /** When the first of the changes was made. */
     firstChange: HowLongAgo;
   } | null;
-  shareReminderDue: boolean;
+  isShareReminderDue: boolean;
 }
 
 /** A stored plan's sharing status on the day `now` falls in. `now` is in milliseconds since 1970. */
@@ -25,7 +25,11 @@ export function sharingStatusOf(
 ): SharingStatus {
   const { lastShare } = storedPlan;
   if (!lastShare)
-    return { lastShared: null, unsharedChanges: null, shareReminderDue: true };
+    return {
+      lastShared: null,
+      unsharedChanges: null,
+      isShareReminderDue: true,
+    };
   const changes = unsharedChangesOf(storedPlan);
   const unsharedChanges =
     changes.length === 0
@@ -42,7 +46,7 @@ export function sharingStatusOf(
   return {
     lastShared: howLongAgo(lastShare.at, now),
     unsharedChanges,
-    shareReminderDue:
+    isShareReminderDue:
       unsharedChanges !== null && unsharedChanges.firstChange.daysAgo > 7,
   };
 }

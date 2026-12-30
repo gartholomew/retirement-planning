@@ -26,7 +26,7 @@ export interface ProjectionYear {
   /** Each person's pay over the year's months, in future dollars. */
   pay: PerPartner<number>;
   /** Whether the year is the first retirement date's year or later. */
-  retirementStarted: boolean;
+  hasRetirementStarted: boolean;
   /**
    * The projection year's prices as a multiple of the balance date's year's. Multiplying an amount in today's dollars by
    * the price index gives future dollars, and dividing an amount in future dollars by the price index gives today's
@@ -41,7 +41,7 @@ export interface ProjectionYear {
    */
   contributionRoomAdded: PerPartner<ContributionRoomByAccount>;
   /** Whether each person's RRSP has become a RRIF. */
-  hasRrif: PerPartner<boolean>;
+  rrifConversionDoneByPerson: PerPartner<boolean>;
   /**
    * A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 until the year after the RRIF
    * conversion.
@@ -93,7 +93,7 @@ function projectionYearIn(
     year,
     months,
     pay: projectionYearPayIn(year),
-    retirementStarted: retirementDates.retirementStartedIn(year),
+    hasRetirementStarted: retirementDates.hasRetirementStartedIn(year),
     priceIndex: (1 + inflation) ** (year - balanceDate.year),
     // The investment return compounds over the year's months.
     halfYearGrowth: (1 + investmentReturn) ** (months / 24),
@@ -101,7 +101,7 @@ function projectionYearIn(
       year === balanceDate.year
         ? eachPartner(() => ({ rrsp: 0, tfsa: 0 }))
         : contributionRoomAddedIn(year, calendarYearPayIn(year - 1), rules),
-    hasRrif: eachPartner(
+    rrifConversionDoneByPerson: eachPartner(
       (partnerKey) => year >= conversionYearByPerson[partnerKey],
     ),
     rrifMinimum: (partnerKey, startBalance) =>
