@@ -9,12 +9,12 @@ import {
   type PerPartner,
 } from "@/engine/householdProfile";
 import { payOf } from "@/engine/projection/pay";
-import { ruleBook, type RuleBook } from "@/engine/rules";
+import { ruleBook, type RuleBook } from "@/engine/ruleBook";
 import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
 
 /**
  * What a projection year is like before any money moves through the accounts: its months, each person's pay, whether
- * retirement has started, how prices and investments grow, who owns the accounts, and the year's rules.
+ * retirement has started, how prices and investments grow, who owns the accounts, and the rule book.
  */
 export interface ProjectionYear {
   year: number;
@@ -55,7 +55,7 @@ export function projectionYears(
   const { inflation, wageGrowth } = scenario.assumptions;
   // TODO(https://github.com/gartholomew/retirement-planning/issues/84): shortcut: builds a rule book for every
   // projection, so each projection works out its years' figures again; reuse one for each inflation and wage path.
-  const rules = ruleBook({
+  const scenarioRuleBook = ruleBook({
     inflation: () => inflation,
     wageGrowth: () => wageGrowth,
   });
@@ -66,7 +66,9 @@ export function projectionYears(
     year <= lastDeathYear;
     year++
   )
-    years.push(projectionYearIn(year, householdProfile, scenario, rules));
+    years.push(
+      projectionYearIn(year, householdProfile, scenario, scenarioRuleBook),
+    );
   return years;
 }
 
@@ -74,7 +76,7 @@ function projectionYearIn(
   year: number,
   householdProfile: HouseholdProfile,
   scenario: Scenario,
-  rules: RuleBook,
+  scenarioRuleBook: RuleBook,
 ): ProjectionYear {
   const { balanceDate, people } = householdProfile;
   const { inflation, investmentReturn } = scenario.assumptions;
@@ -99,6 +101,6 @@ function projectionYearIn(
       retirementYear: retirementDates.yearByPerson[partnerKey],
       payYearBefore: payYearBefore[partnerKey],
     })),
-    ruleBook: rules,
+    ruleBook: scenarioRuleBook,
   };
 }

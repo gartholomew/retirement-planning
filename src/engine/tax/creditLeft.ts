@@ -1,4 +1,4 @@
-import type { ShrinkingCreditFigures } from "@/engine/rules";
+import type { ShrinkingCreditFigures } from "@/engine/ruleBook";
 
 /** What a net income leaves of a shrinking credit, down to $0. */
 export function creditLeftAt(

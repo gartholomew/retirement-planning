@@ -1,4 +1,4 @@
-import type { FederalTaxFigures } from "@/engine/rules";
+import type { FederalTaxFigures } from "@/engine/ruleBook";
 import { nonRefundableCreditsFrom } from "@/engine/tax/nonRefundableCredits";
 import type { PersonTaxFacts } from "@/engine/tax/personTaxFacts";
 import { seniorsCreditAmountsFrom } from "@/engine/tax/seniorsCreditAmounts";

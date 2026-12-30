@@ -1,6 +1,6 @@
 # Yearly figures
 
-Every yearly figure and default assumption in the engine's `rules` module (`src/engine/rules/`): its source, how a yearly figure is estimated after its last published year, and when the next one is usually published. The yearly update adds every newly published figure, each citing its source and tax year, and every default from the new guidelines edition in one pull request.
+Every yearly figure in the engine's `ruleBook` module (`src/engine/ruleBook/`) and every default assumption: its source, how a yearly figure is estimated after its last published year, and when the next one is usually published. The yearly update adds every newly published figure, each citing its source and tax year, and every default from the new guidelines edition in one pull request.
 
 The last published tax year follows from the figures that grow: it's the last year all of them are published. A fixed figure holds until the law changes it, so it doesn't count. Neither does the EI premium rate, which is set anew each year but doesn't grow: it's published with the maximum insurable earnings, which do.
 
@@ -46,7 +46,7 @@ The maximum CPP pension isn't a figure in the rule book. It's what the `benefits
 
 ## Default assumptions
 
-Each assumption's default, but each person's death age, is in `defaultAssumptions.ts`, with the source the levers panel shows.
+Each assumption's default, but each person's death age, is in `src/engine/defaultAssumptions.ts`, with the source the levers panel shows. The $100 minimum prepayment is in `src/engine/minimumPrepayment.ts`.
 
 | Default                                          | Source                                                                                                                                                                                                                                                 | Usually published    |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |

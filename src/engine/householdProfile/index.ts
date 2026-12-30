@@ -27,4 +27,5 @@ export {
   type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile/partners";
+export { rrspDeadlineIn } from "@/engine/householdProfile/rrspDeadline";
 export { maxTotalTfsaDollarLimitsAt } from "@/engine/householdProfile/maxTotalTfsaDollarLimits";

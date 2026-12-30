@@ -52,7 +52,7 @@ A test reads differently from the code it tests. One that looks almost the same,
 
 A test calls the code through the interface the rest of the app uses, and asserts on what that interface returns, in the shape it returns it: a value a screen reads, such as a scenario limit, is tested where the interface returns it, not read back out of a refusal. A test that needs its own helper to reach the code, or to reshape its result into a test-only form such as a string, is at the wrong seam.
 
-A rule is tested once, at the deepest seam that owns it: the deepest interface another module can import. So a nested module is tested through its parent's interface: `scenarioRefusals` directly, since `scenario` re-exports it, and the RRSP dollar limit, which `rules` keeps internal, through the rule book. An outer seam, such as `StoredPlanStore`, tests only what it adds, such as applying a rule to every saved scenario in one save.
+A rule is tested once, at the deepest seam that owns it: the deepest interface another module can import. So a nested module is tested through its parent's interface: `scenarioRefusals` directly, since `scenario` re-exports it, and the RRSP dollar limit, which `ruleBook` keeps internal, through the rule book. An outer seam, such as `StoredPlanStore`, tests only what it adds, such as applying a rule to every saved scenario in one save.
 
 An internal function, one its module's index doesn't export, is tested directly only for what no public interface shows: one stored plan version's upgrade, a schema's shape, or which value was refused where the interface says only "refused". A test may still import an internal to set up its facts, such as `memoryStorage`.
 

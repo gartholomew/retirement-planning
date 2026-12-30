@@ -1,5 +1,5 @@
 import type { YearMonth } from "@/engine/dates";
-import { defaultRuleBook } from "@/engine/rules";
+import { defaultRuleBook } from "@/engine/ruleBook";
 
 // ITA s.207.01(1) "unused TFSA contribution room" (a) and (b) B and C, 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
 /**

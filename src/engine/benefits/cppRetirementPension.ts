@@ -3,7 +3,7 @@ import {
   monthsSinceYearZero,
   type YearMonth,
 } from "@/engine/dates";
-import type { CppFigures, RuleBook } from "@/engine/rules";
+import type { CppFigures, RuleBook } from "@/engine/ruleBook";
 
 // CPP Act s.46(1), 2026: https://laws-lois.justice.gc.ca/eng/acts/C-8/section-46.html
 /** The CPP retirement pension an earnings record gives, for a pension that starts in `start` at the factor for `startAge`. */

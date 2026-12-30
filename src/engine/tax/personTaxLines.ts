@@ -1,5 +1,5 @@
 import { ageReachedIn, type YearMonth } from "@/engine/dates";
-import type { FederalTaxFigures, RuleBook } from "@/engine/rules";
+import type { FederalTaxFigures, RuleBook } from "@/engine/ruleBook";
 import { bcTaxLines, type BcTaxLines } from "@/engine/tax/bcTaxLines";
 import {
   federalTaxLines,

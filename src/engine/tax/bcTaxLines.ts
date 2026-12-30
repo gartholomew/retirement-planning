@@ -1,4 +1,4 @@
-import type { BcTaxFigures } from "@/engine/rules";
+import type { BcTaxFigures } from "@/engine/ruleBook";
 import { creditLeftAt } from "@/engine/tax/creditLeft";
 import { nonRefundableCreditsFrom } from "@/engine/tax/nonRefundableCredits";
 import type { PersonTaxFacts } from "@/engine/tax/personTaxFacts";

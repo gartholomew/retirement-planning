@@ -1,0 +1,48 @@
+import {
+  rrifFactors,
+  rrspDollarLimits,
+} from "@/engine/ruleBook/accounts/publishedYearlyFigures";
+import {
+  tfsaDollarLimitFromRuleIn,
+  tfsaDollarLimits,
+} from "@/engine/ruleBook/accounts/tfsaDollarLimits";
+import { latestPublishedYearlyFigureIn } from "@/engine/ruleBook/yearlyFigures";
+import { roundHalfUp } from "@/engine/ruleBook/rounding";
+import {
+  lastPublishedTaxYearOf,
+  publishedOrEstimatedYearlyFigureIn,
+  wageIndexedYearlyFigureIn,
+  type Inflation,
+  type WageGrowth,
+} from "@/engine/ruleBook/yearlyFigures";
+
+/**
+ * The last tax year whose account figures are all published. RRIF factors hold until the law changes them, so only
+ * the RRSP and TFSA dollar limits count.
+ */
+export const lastPublishedTaxYearOfAccountFigures = Math.min(
+  lastPublishedTaxYearOf(rrspDollarLimits),
+  lastPublishedTaxYearOf(tfsaDollarLimits),
+);
+
+// ITA s.147.1(1) "money purchase limit", 2026: the 2009 limit times the growth in average wages since, rounded to the
+// nearest $10, and never below the year before's: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-147.1.html
+export const rrspDollarLimitIn = (year: number, wageGrowth: WageGrowth) =>
+  wageIndexedYearlyFigureIn(rrspDollarLimits, year, {
+    wageGrowth,
+    // A year's RRSP dollar limit is the money purchase limit for the year before (ITA s.146(1)), whose average wages
+    // are those of the 12 months to 30 June of the year before that: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
+    wageGrowthLagInYears: 2,
+    round: (unroundedRrspDollarLimit) =>
+      roundHalfUp(unroundedRrspDollarLimit, 10),
+  });
+
+/** The TFSA dollar limit for any year from 2009: as published, then as the TFSA rule gives it. */
+export const tfsaDollarLimitIn = (year: number, inflation: Inflation) =>
+  publishedOrEstimatedYearlyFigureIn(tfsaDollarLimits, year, () =>
+    tfsaDollarLimitFromRuleIn(year, inflation),
+  );
+
+/** RRIF factors hold until the law changes them, so later years have the last published ones. */
+export const rrifFactorIn = (year: number) =>
+  latestPublishedYearlyFigureIn(rrifFactors, year);

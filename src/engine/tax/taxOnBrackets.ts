@@ -1,4 +1,4 @@
-import type { TaxBracket } from "@/engine/rules";
+import type { TaxBracket } from "@/engine/ruleBook";
 
 /** The tax on taxable income before any credit: each tax bracket's rate on the income inside it. */
 export const taxOnBrackets = (

@@ -1,4 +1,4 @@
-import type { SeniorsCreditFigures } from "@/engine/rules";
+import type { SeniorsCreditFigures } from "@/engine/ruleBook";
 import { creditLeftAt } from "@/engine/tax/creditLeft";
 import type { PersonTaxFacts } from "@/engine/tax/personTaxFacts";
 

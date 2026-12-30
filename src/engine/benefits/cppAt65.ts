@@ -1,6 +1,6 @@
 import { cppRetirementPension } from "@/engine/benefits/cppRetirementPension";
 import type { YearMonth } from "@/engine/dates";
-import { defaultRuleBook } from "@/engine/rules";
+import { defaultRuleBook } from "@/engine/ruleBook";
 
 /**
  * A person's CPP at 65, in dollars a month: the pension their earnings record alone gives, as if it started the month

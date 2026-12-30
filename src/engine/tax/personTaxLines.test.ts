@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ruleBook, type ShrinkingCreditFigures } from "@/engine/rules";
+import { ruleBook, type ShrinkingCreditFigures } from "@/engine/ruleBook";
 import { personTaxLines } from "@/engine/tax";
 
 // Every figure for 2026 is published, so no growth assumed for later years reaches it.
