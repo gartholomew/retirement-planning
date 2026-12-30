@@ -26,6 +26,10 @@ _Avoid_: Form state, partial profile
 Entering a household draft for the first time, one topic a step and then a review, until it's the household profile a new stored plan starts from.
 _Avoid_: Onboarding, registration, household steps
 
+**Workspace**:
+The screen where the household changes a scenario's levers and sees its projection, with a tab for each saved scenario.
+_Avoid_: Dashboard, main screen
+
 **Balance date**:
 The latest month that any balances were last updated, taken as at its end. Projections start from it, and older balances count as current.
 _Avoid_: As-of date, snapshot date, stamp
