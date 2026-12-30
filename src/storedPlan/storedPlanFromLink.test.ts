@@ -16,12 +16,12 @@ const sharedAt = Date.UTC(2026, 11, 1);
 describe("the stored plan opened from a link", () => {
   test("holds the link's plan, as last shared when the link was made", () => {
     const { plan } = exampleStoredPlan;
-    const copy = openStoredPlanFromLink(
+    const storedPlanOpenResult = openStoredPlanFromLink(
       { schemaVersion: SCHEMA_VERSION, sharedAt, plan },
       passphraseKey,
     );
-    expect(copy).toHaveProperty("storedPlan.plan", plan);
-    expect(copy).toHaveProperty("storedPlan.lastShare", {
+    expect(storedPlanOpenResult).toHaveProperty("storedPlan.plan", plan);
+    expect(storedPlanOpenResult).toHaveProperty("storedPlan.lastShare", {
       at: sharedAt,
       plan,
       firstUnsharedChangeAt: null,

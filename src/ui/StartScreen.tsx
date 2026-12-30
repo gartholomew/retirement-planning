@@ -6,7 +6,7 @@ import Divider from "@mui/material/Divider";
 import Stack from "@mui/material/Stack";
 import { keyframes } from "@mui/material/styles";
 import Typography from "@mui/material/Typography";
-import type { StoredPlanCopy } from "@/storedPlan";
+import type { StoredPlanState } from "@/storedPlan";
 import { NarrowPage } from "@/ui/NarrowPage";
 import { productName } from "@/ui/productName";
 import { ReloadButton } from "@/ui/ReloadButton";
@@ -14,11 +14,11 @@ import photo from "@/ui/startScreenPhoto.webp";
 
 /** What the planner shows while this browser has no stored plan open. */
 export function StartScreen({
-  browserCopy,
+  browserStoredPlanState,
   onSetUp,
   onExploreExample,
 }: {
-  browserCopy: Exclude<StoredPlanCopy, { status: "opened" }>;
+  browserStoredPlanState: Exclude<StoredPlanState, { status: "opened" }>;
   onSetUp: () => void;
   onExploreExample: () => void;
 }) {
@@ -53,19 +53,19 @@ export function StartScreen({
           A retirement planner for couples in British Columbia. Find out when
           each person can stop working, and how much can be spent in retirement.
         </Typography>
-        {browserCopy.status === "newer" && (
+        {browserStoredPlanState.status === "newer" && (
           <Alert severity="warning" action={<ReloadButton />}>
             This browser's plan was saved by a newer version of the planner.
             Reload this page to get the new version.
           </Alert>
         )}
-        {browserCopy.status === "refused" && (
+        {browserStoredPlanState.status === "refused" && (
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}
         <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
           <Button
             variant="contained"
-            disabled={browserCopy.status !== "none"}
+            disabled={browserStoredPlanState.status !== "none"}
             onClick={onSetUp}
           >
             Set up the household

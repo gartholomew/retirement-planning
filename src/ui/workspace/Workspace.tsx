@@ -9,12 +9,13 @@ import Typography from "@mui/material/Typography";
 import { useState, type ReactNode } from "react";
 import {
   sharingStatusOf,
-  type StoredPlan,
   type StoredPlanAction,
+  type StoredPlanStore,
 } from "@/storedPlan";
 import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { productName } from "@/ui/productName";
 import { useStartOfToday } from "@/ui/useStartOfToday";
+import { useStoredPlanState } from "@/ui/useStoredPlanState";
 import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
 import { LeversPanel } from "@/ui/workspace/LeversPanel";
 import { ProjectionPanel } from "@/ui/workspace/ProjectionPanel";
@@ -27,18 +28,14 @@ import {
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
-  storedPlan,
-  onStoredPlanAction,
-  onRemovePlan,
+  store,
   isExample,
 }: {
-  storedPlan: StoredPlan;
-  onStoredPlanAction: (action: StoredPlanAction) => void;
-  onRemovePlan: () => void;
+  store: StoredPlanStore;
   isExample: boolean;
 }) {
-  const { householdProfile, scenarios } = storedPlan.plan;
-  const sharingStatus = sharingStatusOf(storedPlan, useStartOfToday());
+  const storedPlanState = useStoredPlanState(store);
+  const startOfToday = useStartOfToday();
   const [isLeversSheetOpen, setIsLeversSheetOpen] = useState(false);
   const [isSharePanelOpen, setIsSharePanelOpen] = useState(false);
   const openSharePanel = () => {
@@ -48,6 +45,14 @@ export function Workspace({
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(
     null,
   );
+  // App shows the workspace only while its store has a stored plan open, so this never blanks the screen.
+  if (storedPlanState.status !== "opened") return null;
+  const { storedPlan } = storedPlanState;
+  const { householdProfile, scenarios } = storedPlan.plan;
+  const sharingStatus = sharingStatusOf(storedPlan, startOfToday);
+  const changeStoredPlan = (action: StoredPlanAction) => {
+    store.changeStoredPlan(action);
+  };
   const selectedScenario =
     scenarios.find(({ id }) => id === selectedScenarioId) ?? scenarios[0];
   const leversPanel = selectedScenario && (
@@ -55,7 +60,7 @@ export function Workspace({
       householdProfile={householdProfile}
       scenario={selectedScenario}
       onScenarioChange={(scenario) => {
-        onStoredPlanAction({ type: "scenarioEdited", scenario });
+        changeStoredPlan({ type: "scenarioEdited", scenario });
       }}
     />
   );
@@ -96,7 +101,7 @@ export function Workspace({
                 scenarios={scenarios}
                 selectedScenario={selectedScenario}
                 onSelect={setSelectedScenarioId}
-                onStoredPlanAction={onStoredPlanAction}
+                onStoredPlanAction={changeStoredPlan}
               />
             )}
           </Box>
@@ -169,8 +174,10 @@ export function Workspace({
         }}
         storedPlan={storedPlan}
         sharingStatus={sharingStatus}
-        onStoredPlanAction={onStoredPlanAction}
-        onRemovePlan={onRemovePlan}
+        onStoredPlanAction={changeStoredPlan}
+        onRemovePlan={() => {
+          store.removeStoredPlan();
+        }}
       />
     </Box>
   );

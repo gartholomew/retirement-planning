@@ -54,7 +54,7 @@ describe("a household edit", () => {
     });
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated",
       {
         people: { partnerA: september, partnerB: november },
@@ -74,7 +74,7 @@ describe("a household edit", () => {
     });
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated.people",
       { partnerA: november, partnerB: july },
     );
@@ -90,11 +90,11 @@ describe("a household edit", () => {
       householdEdit(storedPlanWithPay(80_000).plan.householdProfile, november),
     );
     // A refused edit would leave the months alone too.
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.plan.householdProfile.people.partnerA.pay",
       80_000,
     );
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated.people",
       { partnerA: september, partnerB: july },
     );
@@ -107,11 +107,11 @@ describe("a household edit", () => {
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
     // A refused edit would leave the months alone too.
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.plan.householdProfile.spendingWhileWorking",
       70_000,
     );
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated",
       before.balancesLastUpdated,
     );
@@ -123,7 +123,7 @@ describe("a household edit", () => {
     });
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated",
       { people: { partnerA: september, partnerB: july }, mortgage: november },
     );
@@ -139,7 +139,7 @@ describe("a household edit", () => {
     });
     const store = inMemoryStoreOf(withoutMortgage);
     store.changeStoredPlan(householdEdit(edited, november));
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated.mortgage",
       november,
     );
@@ -149,7 +149,7 @@ describe("a household edit", () => {
     const edited = withFacts(before.plan.householdProfile, { mortgage: null });
     const store = inMemoryStoreOf(before);
     store.changeStoredPlan(householdEdit(edited, november));
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated.mortgage",
       null,
     );
@@ -164,7 +164,7 @@ describe("a balance update", () => {
       householdProfile: before.plan.householdProfile,
       clockMonth: november,
     });
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated",
       {
         people: { partnerA: november, partnerB: november },
@@ -183,7 +183,7 @@ describe("the balances last updated a stored plan starts with", () => {
         mortgage: fcacExampleMortgage,
       }),
     );
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.balancesLastUpdated",
       {
         people: { partnerA: november, partnerB: november },

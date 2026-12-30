@@ -104,12 +104,15 @@ export async function openPlanLink(
     await readContents(compressedContents),
   );
   if (!contents.success) return { status: unreadableStatus };
-  const storedPlanCopy = openStoredPlanFromLink(contents.data, passphraseKey);
-  switch (storedPlanCopy.status) {
+  const storedPlanOpenResult = openStoredPlanFromLink(
+    contents.data,
+    passphraseKey,
+  );
+  switch (storedPlanOpenResult.status) {
     case "opened":
-      return { ...storedPlanCopy, linkMadeAt: contents.data.sharedAt };
+      return { ...storedPlanOpenResult, linkMadeAt: contents.data.sharedAt };
     case "newer":
-      return storedPlanCopy;
+      return storedPlanOpenResult;
     case "refused":
       return { status: "damaged" };
   }

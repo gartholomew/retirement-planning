@@ -5,7 +5,7 @@ export {
   sharingStatusOf,
   type SharingStatus,
 } from "@/storedPlan/sharingStatus";
-export type { StoredPlanCopy } from "@/storedPlan/storage";
+export type { StoredPlanState } from "@/storedPlan/storage";
 export {
   openStoredPlanFromLink,
   type PlanLinkContents,
