@@ -1,5 +1,4 @@
 import type { Refusal } from "@/engine/refusal";
-import { keysOf } from "@/engine/scenario/scenarioCheck/keysOf";
 import type { ScenarioRefusalReason } from "@/engine/scenario/scenarioCheck/scenarioRefusalReason";
 
 /** The lowest and highest a value can take. */
@@ -77,3 +76,7 @@ export function refusalsUnlessInsideLimits(
 
 export const clamp = (value: number, { min, max }: Limits) =>
   Math.min(Math.max(value, min), max);
+
+const keysOf = <T extends object>(object: T) =>
+  // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- Object.keys types its keys as strings, but they're the object's own.
+  Object.keys(object) as (keyof T)[];
