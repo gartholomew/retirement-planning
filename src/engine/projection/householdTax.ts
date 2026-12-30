@@ -20,7 +20,7 @@ export const householdTax = ({
     const { payrollDeductions } = personTaxLines(
       accountOwners[partnerKey].born,
       {
-        pay: yearlyRateOf(cashIncome[partnerKey].pay, months),
+        pay: wholeYearAmountOf(cashIncome[partnerKey].pay, months),
         interest: 0,
         capitalGains: 0,
         rrifPayments: 0,
@@ -38,6 +38,6 @@ export const householdTax = ({
     );
   });
 
-/** What an amount paid evenly over this many months comes to in 12. */
-const yearlyRateOf = (amountOverMonths: number, months: number) =>
+/** What an amount paid evenly over this many months comes to in 12 months. */
+const wholeYearAmountOf = (amountOverMonths: number, months: number) =>
   (amountOverMonths * 12) / months;

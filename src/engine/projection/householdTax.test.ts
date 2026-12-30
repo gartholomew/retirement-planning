@@ -14,18 +14,21 @@ describe("a person's payroll deductions", () => {
       people: {
         partnerA: { born: { year: 1985, month: 3 }, pay: 100_000 },
         // Turned 70 in 2025, so they no longer contribute to CPP. Scenario limits don't allow career pay this late.
-        partnerB: { born: { year: 1955, month: 6 }, pay: 200_000 },
+        partnerB: { born: { year: 1955, month: 6 }, pay: 50_000 },
       },
     });
-    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050), {
+      assumptions: { wageGrowth: 0 },
+    });
     const [y2027] = runScenario(householdProfile, scenario).years;
-    // CRA's maximums for 2027, which both people's pay is high enough to reach: $4,209 of base and first additional CPP
-    // contributions, $428 of second additional contributions and a $1,161.12 EI premium.
+    // Partner A's pay is high enough to reach each of CRA's maximums for 2027: $4,209 of base and first additional CPP
+    // contributions, $428 of second additional contributions and a $1,161.12 EI premium. Partner B pays only an EI
+    // premium, 1.64% of $50,000.
     // https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html
     // https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/calculating-deductions/making-deductions/second-additional-cpp-contribution-rates-maximums.html
     // https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
     expect(y2027?.people.partnerA.payrollDeductions).toBeCloseTo(5_798.12);
-    expect(y2027?.people.partnerB.payrollDeductions).toBeCloseTo(1_161.12);
+    expect(y2027?.people.partnerB.payrollDeductions).toBeCloseTo(820);
   });
 
   test("in the opening year are its months' share of the payroll deductions on pay at its yearly rate", () => {

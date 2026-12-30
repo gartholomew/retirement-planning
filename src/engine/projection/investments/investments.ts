@@ -44,8 +44,9 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
   });
 
 /**
- * Moves a year's cash income, costs, tax and payroll deductions through the investments: each person's RRIF minimum, their year for each
- * account, how much of the shortfall the investments can't pay, and what the investments hold at the year's end.
+ * Moves a year's cash income, costs, tax and payroll deductions through the investments: each person's RRIF minimum,
+ * their year for each account, how much of the shortfall the investments can't pay, and what the investments hold at
+ * the year's end.
  */
 export function projectInvestments(
   investments: Investments,

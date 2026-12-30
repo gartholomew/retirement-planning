@@ -128,7 +128,7 @@ export const scenarioNameField = (page: Page) =>
   page.getByRole("textbox", { name: "Scenario name" });
 
 // The amounts under every column with this label in the audit view's row for a year, Alex's before Sam's.
-export async function amountsIn(
+export async function auditViewAmountsIn(
   auditView: Locator,
   year: number,
   columnLabel: string,
