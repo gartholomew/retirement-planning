@@ -18,9 +18,9 @@ import {
   partnerKeys,
   type AccountYear,
   type HouseholdProfile,
-  type HouseholdYear,
   type PersonYear,
   type Projection,
+  type ProjectionYear,
   type RegisteredAccountYear,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
@@ -139,18 +139,18 @@ export function AuditView({
             </TableRow>
           </TableHead>
           <TableBody>
-            {projection.years.map((householdYear) => (
-              <TableRow key={householdYear.year}>
+            {projection.years.map((projectionYear) => (
+              <TableRow key={projectionYear.year}>
                 <TableCell component="th" scope="row" sx={yearColumn}>
-                  {householdYear.year}
+                  {projectionYear.year}
                 </TableCell>
                 {columns.map(({ key, amount, sx }) => (
                   <TableCell key={key} align="right" sx={sx}>
                     {dollars.format(
                       amountIn(
                         dollarsShown,
-                        amount(householdYear),
-                        householdYear,
+                        amount(projectionYear),
+                        projectionYear,
                       ),
                     )}
                   </TableCell>
@@ -170,10 +170,10 @@ type DollarsShown = "future" | "today";
 interface ColumnGroup {
   key: string;
   label: string;
-  columns: Column<HouseholdYear>[];
+  columns: Column<ProjectionYear>[];
 }
 
-/** A column of amounts in future dollars, from a household year or a person's or an account's part of it. */
+/** A column of amounts in future dollars, from a projection year or a person's or an account's part of it. */
 interface Column<Year> {
   label: string;
   amount: (year: Year) => number;
@@ -183,8 +183,8 @@ interface Column<Year> {
 function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
   const personGroups = partnerKeys.flatMap((partnerKey) => {
     const { name } = people[partnerKey];
-    const personYearOf = (householdYear: HouseholdYear) =>
-      householdYear.people[partnerKey];
+    const personYearOf = (projectionYear: ProjectionYear) =>
+      projectionYear.people[partnerKey];
     const accountGroup = <Kind extends "rrsp" | "tfsa" | "nonRegistered">(
       kind: Kind,
       label: string,
@@ -192,16 +192,16 @@ function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
     ): ColumnGroup => ({
       key: `${partnerKey} ${kind}`,
       label: `${name}'s ${label}`,
-      columns: householdYearColumns(
+      columns: projectionYearColumns(
         columns,
-        (householdYear) => personYearOf(householdYear)[kind],
+        (projectionYear) => personYearOf(projectionYear)[kind],
       ),
     });
     return [
       {
         key: partnerKey,
         label: name,
-        columns: householdYearColumns(personColumns, personYearOf),
+        columns: projectionYearColumns(personColumns, personYearOf),
       },
       accountGroup("rrsp", "RRSP/RRIF", registeredAccountColumns),
       accountGroup("tfsa", "TFSA", registeredAccountColumns),
@@ -214,21 +214,21 @@ function columnGroupsOf({ people }: HouseholdProfile): ColumnGroup[] {
   ];
 }
 
-/** Columns of a part of the household year, such as a person's year, as columns of the whole household year. */
-const householdYearColumns = <Year,>(
+/** Columns of a part of the projection year, such as a person's year, as columns of the whole projection year. */
+const projectionYearColumns = <Year,>(
   columns: Column<Year>[],
-  yearOf: (householdYear: HouseholdYear) => Year,
-): Column<HouseholdYear>[] =>
+  yearOf: (projectionYear: ProjectionYear) => Year,
+): Column<ProjectionYear>[] =>
   columns.map(({ label, amount }) => ({
     label,
-    amount: (householdYear) => amount(yearOf(householdYear)),
+    amount: (projectionYear) => amount(yearOf(projectionYear)),
   }));
 
-/** An amount from a household year in the dollars shown. Dividing by the year's price index gives today's dollars. */
+/** An amount from a projection year in the dollars shown. Dividing by the year's price index gives today's dollars. */
 const amountIn = (
   dollarsShown: DollarsShown,
   amount: number,
-  { priceIndex }: HouseholdYear,
+  { priceIndex }: ProjectionYear,
 ) => (dollarsShown === "today" ? amount / priceIndex : amount);
 
 const personColumns: Column<PersonYear>[] = [
@@ -255,7 +255,7 @@ const registeredAccountColumns: Column<RegisteredAccountYear>[] = [
   ...accountColumns,
 ];
 
-const householdColumns: Column<HouseholdYear>[] = [
+const householdColumns: Column<ProjectionYear>[] = [
   { label: "Spending", amount: ({ spending }) => spending },
   { label: "Shortfall left", amount: ({ shortfallLeft }) => shortfallLeft },
 ];

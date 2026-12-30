@@ -1,6 +1,6 @@
 export type {
   AccountYear,
-  AccountYears,
+  PersonAccountYears,
   RegisteredAccountYear,
 } from "@/engine/projection/investments/accounts";
 export {

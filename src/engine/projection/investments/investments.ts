@@ -10,8 +10,8 @@ import {
 import {
   eachAccount,
   type AccountState,
-  type AccountYears,
   type PerAccount,
+  type PersonAccountYears,
   type RegisteredAccountState,
 } from "@/engine/projection/investments/accounts";
 import { shortfallDrawdown } from "@/engine/projection/investments/drawdown";
@@ -52,7 +52,7 @@ export function projectInvestments(
   scenarioYear: ScenarioYear,
 ): {
   rrifMinimum: PerPartner<number>;
-  accountYears: PerPartner<AccountYears>;
+  accountYears: PerPartner<PersonAccountYears>;
   shortfallLeft: number;
   endInvestments: Investments;
 } {
@@ -130,8 +130,8 @@ export const investmentsTotal = (investments: Investments) =>
 export const rrspTotal = (investments: Investments) =>
   total(partnerKeys.map((partnerKey) => investments[partnerKey].rrsp.balance));
 
-/** What every account of both partners holds at the end of a household year. */
-export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
+/** What every account of both partners holds at the end of a projection year. */
+export const endInvestmentsTotal = (people: PerPartner<PersonAccountYears>) =>
   total(
     partnerKeys.flatMap((partnerKey) =>
       Object.values(eachAccount((kind) => people[partnerKey][kind].end)),

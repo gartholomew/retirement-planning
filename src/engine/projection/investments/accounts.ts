@@ -39,7 +39,7 @@ export interface RegisteredAccountYear extends AccountYear {
 }
 
 /** Each of a person's accounts in a year. */
-export interface AccountYears extends PerAccount<AccountYear> {
+export interface PersonAccountYears extends PerAccount<AccountYear> {
   rrsp: RegisteredAccountYear;
   tfsa: RegisteredAccountYear;
 }

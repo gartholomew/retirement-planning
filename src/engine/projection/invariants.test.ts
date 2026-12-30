@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { testHouseholds } from "@/engine/exampleHousehold.helpers.test";
 import { partnerKeys, type PerPartner } from "@/engine/householdProfile";
-import type { PersonYear } from "@/engine/projection/householdYear";
+import type { PersonYear } from "@/engine/projection/projectionYear";
 import type { RegisteredAccountYear } from "@/engine/projection/investments";
 import { runScenario } from "@/engine/projection/runScenario";
 import { ruleBook } from "@/engine/ruleBook";
