@@ -15,7 +15,9 @@ describe("the RRSP contribution room's wording", () => {
     (_, balanceDate) => {
       // The RRSP deadline in 2026 is March 2, and in 2027 March 1:
       // https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/completing-slips-summaries/financial-slips-summaries/rrsp-contribution-receipt-return/contribution-year.html
-      expect(rrspContributionRoomWording(balanceDate)).toMatchObject({
+      expect(
+        rrspContributionRoomWording(balanceDate, { isRetired: false }),
+      ).toMatchObject({
         statedContributionRoomLabel: "RRSP contribution room for 2026",
         uncountedContributionsLabel: "Contributed after March 2, 2026",
       });
@@ -29,17 +31,32 @@ describe("the RRSP contribution room's wording", () => {
     "says in %s that the planner adds the year's contribution room",
     (_, balanceDate) => {
       expect(
-        rrspContributionRoomWording(balanceDate).statedContributionRoomHelp,
+        rrspContributionRoomWording(balanceDate, { isRetired: false })
+          .statedContributionRoomHelp,
       ).toContain("The planner adds 2027's contribution room from 2026's pay.");
     },
   );
+
+  test("says nothing in January of adding contribution room for someone already retired", () => {
+    expect(
+      rrspContributionRoomWording(
+        { year: 2027, month: 1 },
+        { isRetired: true },
+      ),
+    ).toMatchObject({
+      statedContributionRoomLabel: "RRSP contribution room for 2026",
+      statedContributionRoomHelp:
+        "Use the contribution room, not the deduction limit.",
+    });
+  });
 
   test.each([
     ["March", { year: 2026, month: 3 }],
     ["July", { year: 2026, month: 7 }],
   ])("says nothing in %s of adding contribution room", (_, balanceDate) => {
     expect(
-      rrspContributionRoomWording(balanceDate).statedContributionRoomHelp,
+      rrspContributionRoomWording(balanceDate, { isRetired: false })
+        .statedContributionRoomHelp,
     ).not.toContain("The planner adds");
   });
 
@@ -49,7 +66,9 @@ describe("the RRSP contribution room's wording", () => {
   ])(
     "names no date in %s, when the CRA may not have assessed the tax return",
     (_, balanceDate) => {
-      expect(rrspContributionRoomWording(balanceDate)).toMatchObject({
+      expect(
+        rrspContributionRoomWording(balanceDate, { isRetired: false }),
+      ).toMatchObject({
         statedContributionRoomLabel: "RRSP contribution room",
         uncountedContributionsLabel:
           "Contributions not on the latest assessed tax return",

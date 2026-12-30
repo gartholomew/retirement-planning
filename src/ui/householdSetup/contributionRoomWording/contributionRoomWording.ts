@@ -1,6 +1,7 @@
 import {
   doesStatedRrspContributionRoomIncludeJanuaryAdditionIn,
   rrspDeadlineIn,
+  type PersonDraft,
   type YearMonth,
 } from "@/engine";
 
@@ -17,6 +18,7 @@ export interface ContributionRoomWording {
  */
 export function rrspContributionRoomWording(
   balanceDate: YearMonth,
+  { isRetired }: Pick<PersonDraft, "isRetired">,
 ): ContributionRoomWording {
   const { year, month } = balanceDate;
   const statedContributionRoomHelp =
@@ -24,7 +26,11 @@ export function rrspContributionRoomWording(
   if (!doesStatedRrspContributionRoomIncludeJanuaryAdditionIn(balanceDate))
     return {
       ...datedRrspLabels(year - 1),
-      statedContributionRoomHelp: `${statedContributionRoomHelp} The planner adds ${String(year)}'s contribution room from ${String(year - 1)}'s pay.`,
+      // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: says nothing of the addition to
+      // someone already retired, since the planner counts no pay for them; say it once part-time pay is counted.
+      statedContributionRoomHelp: isRetired
+        ? statedContributionRoomHelp
+        : `${statedContributionRoomHelp} The planner adds ${String(year)}'s contribution room from ${String(year - 1)}'s pay.`,
     };
   // From March to June, the CRA may or may not have assessed the latest return, so the wording holds either way. By July
   // it has assessed most: a return is due by April 30, or June 15 for the self-employed and their partners, and the CRA
