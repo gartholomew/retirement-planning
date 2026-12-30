@@ -35,8 +35,24 @@ export interface PersonYear extends AccountYears {
  * Projects the household's money through a projection year: the household year, and the investments at the year's
  * end.
  */
+// TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
+// the last death, so survivor spending is ignored; use survivor spending after the first death.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
+// earnings record and CPP start age are ignored; add each person's CPP pension to their cash income.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: counts no OAS, so each person's years
+// lived outside Canada and OAS start age are ignored; add each person's OAS to their cash income.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: counts no mortgage payments, so the
+// mortgage and its renewal rate are ignored; add the year's payments to the costs.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: counts no prepayments, so they and
+// the prepayment privilege are ignored; add the year's prepayment to the costs, up to what the privilege allows that
+// year.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: counts no equity payout, so the
+// scenario's payout and the employer shares' purchase year are ignored; add the payout, in its year, to the cash income
+// of the person who holds the shares.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
+// scenario's one-time costs are ignored; add each one to the costs in its year.
 export function projectYear(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
   projectionYear: ProjectionYear,
   investments: Investments,
@@ -44,23 +60,11 @@ export function projectYear(
   const cashIncome = eachPartner((partnerKey) => ({
     pay: projectionYear.pay[partnerKey],
   }));
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
-  // the last death, so survivor spending is ignored; use survivor spending after the first death.
-  const spending = householdSpending(profile, scenario, projectionYear);
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
-  // earnings record and CPP start age are ignored; add each person's CPP pension to their cash income.
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: counts no OAS, so each person's years
-  // lived outside Canada and OAS start age are ignored; add each person's OAS to their cash income.
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/79): shortcut: counts no mortgage payments, so the
-  // mortgage and its renewal rate are ignored; add the year's payments to the costs.
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: counts no prepayments, so they and
-  // the prepayment privilege are ignored; add the year's prepayment to the costs, up to what the privilege allows that
-  // year.
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: counts no equity payout, so the
-  // scenario's payout and the employer shares' purchase year are ignored; add the payout, in its year, to the cash income
-  // of the person who holds the shares.
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
-  // scenario's one-time costs are ignored; add each one to the costs in its year.
+  const spending = householdSpending(
+    householdProfile,
+    scenario,
+    projectionYear,
+  );
   const { rrifMinimum, accountYears, shortfallLeft, endInvestments } =
     investmentsYear(
       investments,

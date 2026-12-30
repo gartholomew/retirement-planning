@@ -44,7 +44,9 @@ export type RequiredField = Extract<
 
 /**
  * Resolve each blank in the draft: fill it with what it counts as, such as $0, or mark it missing if the planner needs
- * it.
+ * it. The mark is an object keyed by a symbol, which no value in a draft can be. The mark sits where the field's value
+ * would go, so the walk that turns each mark into a refusal also has the refusal's path. The result has a household
+ * profile only when the walk finds no marks.
  */
 export function resolveBlanks(draft: HouseholdDraft): ResolveBlanksResult {
   const resolved = resolveHouseholdBlanks(draft);
@@ -55,7 +57,7 @@ export function resolveBlanks(draft: HouseholdDraft): ResolveBlanksResult {
     missingFieldRefusals,
     householdProfile:
       missingFieldRefusals.length === 0
-        ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- The walk reads its value as unknown, so finding no field marked missing can't narrow the type, though it makes the profile whole.
+        ? // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- The walk reads its value as unknown, so finding no field marked missing can't narrow the type, though it makes the household profile whole.
           (resolved as UndatedHouseholdProfile)
         : null,
   };

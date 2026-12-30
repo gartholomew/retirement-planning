@@ -1,7 +1,7 @@
 import { z } from "@/engine/zod";
 import {
   partnerKeys,
-  perPartner,
+  perPartnerSchema,
   type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile";
@@ -107,7 +107,7 @@ const leversSchema = z.strictObject({
     .enum(["sustainableSpending", "earliestRetirementDate"])
     .nullable(),
   retirementSpending: z.number().nonnegative(),
-  people: perPartner(personLeversSchema),
+  people: perPartnerSchema(personLeversSchema),
 });
 
 // A return, inflation or wage growth can be negative.
@@ -117,7 +117,7 @@ const assumptionsSchema = z.strictObject({
   wageGrowth: z.number(),
   survivorSpending: z.number().nonnegative(),
   nonRegisteredInterestShare: z.number().nonnegative(),
-  deathAges: perPartner(z.int().nonnegative()),
+  deathAges: perPartnerSchema(z.int().nonnegative()),
   mortgageRenewalRate: z.number().nonnegative(),
   mortgagePrepaymentPrivilege: z.number().nonnegative(),
 });

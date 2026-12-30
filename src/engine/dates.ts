@@ -15,8 +15,8 @@ export const monthsSinceYearZero = ({ year, month }: YearMonth) =>
   year * 12 + month - 1;
 
 /**
- * The year of a projection's opening year, which runs from the end of the balance date's month to 31 December. A
- * December balance date would leave it empty, so the opening year is then the next whole year.
+ * The calendar year a projection opens in. The opening year runs from the end of the balance date's month to 31
+ * December. A December balance date would leave it empty, so the opening year is then the next whole year.
  */
 export const openingYearOf = ({ year, month }: YearMonth) =>
   month === 12 ? year + 1 : year;

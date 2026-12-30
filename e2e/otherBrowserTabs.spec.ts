@@ -11,8 +11,10 @@ import {
   test,
 } from "@e2e/fixtures";
 
-test.describe("a tab opened earlier", () => {
-  test("keeps another tab's edit when it makes its own", async ({ page }) => {
+test.describe("a browser tab opened earlier", () => {
+  test("keeps another browser tab's edit when it makes its own", async ({
+    page,
+  }) => {
     await openSavedHousehold(page);
     const otherTab = await openAnotherTab(page);
     await openLevers(otherTab);
@@ -35,7 +37,7 @@ test.describe("a tab opened earlier", () => {
     }
   });
 
-  test("shows another tab's edit in place of a refused value", async ({
+  test("shows another browser tab's edit in place of a refused value", async ({
     page,
   }) => {
     await openSavedHousehold(page);
@@ -54,7 +56,7 @@ test.describe("a tab opened earlier", () => {
     await expect(page.getByText("Enter a number")).toBeHidden();
   });
 
-  test("closes the name field of a scenario another tab deletes", async ({
+  test("closes the name field of a scenario another browser tab deletes", async ({
     page,
   }) => {
     await openSavedHousehold(page);
@@ -66,7 +68,9 @@ test.describe("a tab opened earlier", () => {
     await expect(page.getByRole("tab")).toHaveText(["Scenario 1"]);
   });
 
-  test("shows another tab's rename in an open name field", async ({ page }) => {
+  test("shows another browser tab's rename in an open name field", async ({
+    page,
+  }) => {
     await openSavedHousehold(page);
     await page.getByRole("button", { name: "New scenario" }).click();
     await expect(scenarioNameField(page)).toHaveValue("Scenario 2");
@@ -78,7 +82,7 @@ test.describe("a tab opened earlier", () => {
     await expect(scenarioNameField(page)).toHaveValue("Retire early");
   });
 
-  test("forgets a deletion it was asking about once another tab leaves only that scenario", async ({
+  test("forgets a deletion it was asking about once another browser tab leaves only that scenario", async ({
     page,
   }) => {
     await openSavedHousehold(page);
@@ -99,7 +103,7 @@ test.describe("a tab opened earlier", () => {
     await expect(dialog).toBeHidden();
   });
 
-  test("says when another tab's plan is from a newer version of the planner", async ({
+  test("says when another browser tab's plan is from a newer version of the planner", async ({
     page,
   }) => {
     await openSavedHousehold(page);
@@ -113,7 +117,9 @@ test.describe("a tab opened earlier", () => {
     await expectAccessible(page);
   });
 
-  test("leaves setup for the plan another tab sets up", async ({ page }) => {
+  test("leaves setup for the plan another browser tab sets up", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Set up the household" }).click();
     await expect(
@@ -125,7 +131,7 @@ test.describe("a tab opened earlier", () => {
     await expectAccessible(page);
   });
 
-  test("goes back to the start screen once another tab removes the plan set up here", async ({
+  test("goes back to the start screen once another browser tab removes the plan set up here", async ({
     page,
   }) => {
     await setUpHousehold(page);

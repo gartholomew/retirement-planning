@@ -51,7 +51,7 @@ describe("a stored plan without a readable schema version", () => {
 });
 
 describe("the example household", () => {
-  test("opens, with something in every part of the profile", () => {
+  test("opens, with something in every part of the household profile", () => {
     expect(
       new StoredPlanStore(storageHolding(JSON.stringify(exampleStoredPlan)))
         .storedPlanState.status,

@@ -67,7 +67,10 @@ export function memoryStorage(): StoredPlanStorage {
   };
 }
 
-/** The load boundary: the wrapper and version, then each upgrade in turn, then the current schema. */
+/**
+ * Opens a stored plan's data: upgrades it to the current schema version, then checks the whole stored plan. Data
+ * without a valid schema version, or with a newer one than this planner's, is neither upgraded nor checked.
+ */
 export function openStoredPlan(data: unknown): StoredPlanOpenResult {
   const wrapper = z
     .looseObject({ schemaVersion: z.int().min(1) })

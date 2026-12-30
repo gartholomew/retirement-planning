@@ -9,8 +9,8 @@ import { ruleBook } from "@/engine/rules";
 // What holds in every year of every test household's projection. toBeCloseTo checks to the cent by default.
 describe.each(Object.entries(testHouseholds))(
   "the projection with %s",
-  (_household, { profile, scenario }) => {
-    const { years } = runScenario(profile, scenario);
+  (_household, { householdProfile, scenario }) => {
+    const { years } = runScenario(householdProfile, scenario);
     const { inflation, wageGrowth } = scenario.assumptions;
     const rules = ruleBook({
       inflation: () => inflation,
@@ -89,7 +89,7 @@ describe.each(Object.entries(testHouseholds))(
           cent
         )
           for (const partnerKey of partnerKeys)
-            if (year < profile.people[partnerKey].born.year + 65)
+            if (year < householdProfile.people[partnerKey].born.year + 65)
               expect(
                 contributionRoomAfterContributions(people[partnerKey].rrsp),
                 `${String(year)} ${partnerKey}`,

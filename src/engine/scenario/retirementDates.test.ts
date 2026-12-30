@@ -1,22 +1,22 @@
 import { describe, expect, test } from "vitest";
 import {
   bothWorking,
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
 import { newScenario, retirementDatesOf } from "@/engine/scenario";
 
 describe("a scenario's retirement dates", () => {
   test("have none for someone already retired", () => {
-    const profile = exampleProfileWith({
+    const householdProfile = exampleHouseholdProfileWith({
       people: { partnerA: { isRetired: true } },
     });
-    const { yearByPerson } = retirementDatesOf(newScenario(profile));
+    const { yearByPerson } = retirementDatesOf(newScenario(householdProfile));
     expect(yearByPerson.partnerA).toBeNull();
   });
 
   test("start the household's retirement in the first retirement date's year", () => {
-    const scenario = newScenarioWith(exampleProfileWith(bothWorking), {
+    const scenario = newScenarioWith(exampleHouseholdProfileWith(bothWorking), {
       levers: {
         people: {
           partnerA: { plannedRetirementYear: 2041 },
@@ -30,12 +30,12 @@ describe("a scenario's retirement dates", () => {
   });
 
   test("start the household's retirement by the opening year when someone is already retired", () => {
-    const profile = exampleProfileWith({
+    const householdProfile = exampleHouseholdProfileWith({
       // The opening year is 2026.
       balanceDate: { year: 2026, month: 9 },
       people: { partnerA: { isRetired: false }, partnerB: { isRetired: true } },
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       levers: { people: { partnerA: { plannedRetirementYear: 2040 } } },
     });
     expect(retirementDatesOf(scenario).hasRetirementStartedIn(2026)).toBe(true);

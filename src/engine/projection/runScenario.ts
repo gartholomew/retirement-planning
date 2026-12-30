@@ -37,14 +37,14 @@ export interface Projection {
 // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: projects without tax; work out and pay
 // each person's tax every year.
 export function runScenario(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): Projection {
   const years: HouseholdYear[] = [];
-  let investments = openingInvestments(profile);
-  for (const projectionYear of projectionYears(profile, scenario)) {
+  let investments = openingInvestments(householdProfile);
+  for (const projectionYear of projectionYears(householdProfile, scenario)) {
     const { householdYear, endInvestments } = projectYear(
-      profile,
+      householdProfile,
       scenario,
       projectionYear,
       investments,
@@ -54,7 +54,7 @@ export function runScenario(
   }
   return {
     years,
-    lastDeathYear: deathsOf(profile, scenario).lastDeathYear,
+    lastDeathYear: deathsOf(householdProfile, scenario).lastDeathYear,
     yearMoneyRunsOut: yearMoneyRunsOut(years),
     lowestPoint: lowestPoint(years, retirementDatesOf(scenario)),
     whatsLeft: whatsLeft(investments, years),

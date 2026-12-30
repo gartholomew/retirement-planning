@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { exampleProfileWith } from "@/engine/exampleHousehold.helpers.test";
+import { exampleHouseholdProfileWith } from "@/engine/exampleHousehold.helpers.test";
 import { exampleStoredPlan } from "@/storedPlan/exampleStoredPlan";
 import {
   examplePassphraseKey,
@@ -36,7 +36,7 @@ describe("a change", () => {
   test("is saved before subscribers hear of it", () => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
-    store.startStoredPlan(exampleProfileWith({}));
+    store.startStoredPlan(exampleHouseholdProfileWith({}));
     const savedStoredPlanStates: unknown[] = [];
     store.subscribe(() => {
       savedStoredPlanStates.push(new StoredPlanStore(storage).storedPlanState);
@@ -69,7 +69,7 @@ describe("a change", () => {
   test("that can't be saved leaves the stored plan as it was, and throws the storage's error", () => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
-    store.startStoredPlan(exampleProfileWith({}));
+    store.startStoredPlan(exampleHouseholdProfileWith({}));
     const storedPlanStateBefore = store.storedPlanState;
     const subscriber = vi.fn();
     store.subscribe(subscriber);
@@ -115,7 +115,7 @@ describe("starting a new stored plan", () => {
     const storage = storageHolding(text);
     const store = new StoredPlanStore(storage);
     expect(() => {
-      store.startStoredPlan(exampleProfileWith({}));
+      store.startStoredPlan(exampleHouseholdProfileWith({}));
     }).toThrow("already has a stored plan");
     expect(storage.text).toBe(text);
   });

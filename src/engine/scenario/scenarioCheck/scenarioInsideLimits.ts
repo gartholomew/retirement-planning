@@ -21,10 +21,10 @@ import { scenarioLimits } from "@/engine/scenario/scenarioCheck/scenarioLimits";
  * back with its id and name.
  */
 export function scenarioInsideLimits<S extends Scenario>(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: S,
 ): { scenario: S; knockOnChanges: KnockOnChange[] } {
-  const insideLimits = plainScenarioInsideLimits(profile, scenario);
+  const insideLimits = plainScenarioInsideLimits(householdProfile, scenario);
   return {
     scenario: { ...scenario, ...insideLimits },
     knockOnChanges: knockOnChangesBetween(scenario, insideLimits),
@@ -33,10 +33,10 @@ export function scenarioInsideLimits<S extends Scenario>(
 
 // Takes a plain scenario, not a saved one: spreading a generic type skips the check on each value written.
 function plainScenarioInsideLimits(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): Scenario {
-  const { people, balanceDate } = profile;
+  const { people, balanceDate } = householdProfile;
   // So that a one-time event past a new death year has its year changed rather than raising the death age, the death
   // ages first come inside limits that count no one-time event.
   const ageInBalanceDateYearByPerson = eachPartner((partnerKey) =>
@@ -44,11 +44,14 @@ function plainScenarioInsideLimits(
   );
   const withLeversAndAssumptionsInside = {
     ...scenario,
-    levers: leversCheck(profile, scenario.levers, leverLimits(profile))
-      .insideLimits,
+    levers: leversCheck(
+      householdProfile,
+      scenario.levers,
+      leverLimits(householdProfile),
+    ).insideLimits,
     assumptions: assumptionsCheck(
       scenario.assumptions,
-      assumptionLimits(profile, ageInBalanceDateYearByPerson),
+      assumptionLimits(householdProfile, ageInBalanceDateYearByPerson),
     ).insideLimits,
   };
   // Each one-time event's latest year comes from the death ages, once they're inside their limits.
@@ -56,7 +59,8 @@ function plainScenarioInsideLimits(
     ...withLeversAndAssumptionsInside,
     oneTimeEvents: oneTimeEventsCheck(
       withLeversAndAssumptionsInside.oneTimeEvents,
-      scenarioLimits(profile, withLeversAndAssumptionsInside).oneTimeEvents,
+      scenarioLimits(householdProfile, withLeversAndAssumptionsInside)
+        .oneTimeEvents,
     ).insideLimits,
   };
 }
