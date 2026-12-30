@@ -33,7 +33,7 @@ import {
 import type { SavedScenario } from "@/storedPlan";
 import { calendarYearFormat } from "@/ui/calendarYearFormat";
 import { dollarFormat, dollars } from "@/ui/dollarFormat";
-import { SliderField } from "@/ui/SliderField";
+import { SliderField } from "@/ui/workspace/SliderField";
 
 /** The levers and assumptions of the scenario on screen. */
 export function LeversPanel(props: LeversPanelProps) {

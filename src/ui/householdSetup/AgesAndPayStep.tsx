@@ -5,12 +5,12 @@ import Radio from "@mui/material/Radio";
 import RadioGroup from "@mui/material/RadioGroup";
 import TextField from "@mui/material/TextField";
 import { DollarField } from "@/ui/householdSetup/DollarField";
+import { MonthField } from "@/ui/householdSetup/MonthField";
 import {
   PersonGroups,
   type PersonFieldsProps,
 } from "@/ui/householdSetup/PersonGroups";
 import type { StepProps } from "@/ui/householdSetup/topicContents";
-import { MonthField } from "@/ui/MonthField";
 
 /** Each person's name, birth month, and whether and what they're paid. */
 export function AgesAndPayStep(props: StepProps) {

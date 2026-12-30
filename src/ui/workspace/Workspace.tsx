@@ -12,17 +12,19 @@ import {
   type StoredPlan,
   type StoredPlanAction,
 } from "@/storedPlan";
-import { DialogDrawer } from "@/ui/DialogDrawer";
 import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
-import { LeversPanel } from "@/ui/LeversPanel";
 import { productName } from "@/ui/productName";
-import { ProjectionPanel } from "@/ui/ProjectionPanel";
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
-import { ScenarioTabs } from "@/ui/ScenarioTabs";
-import { SharePanel } from "@/ui/SharePanel";
-import { SharingBanner } from "@/ui/SharingBanner";
-import { SharingStatusChip } from "@/ui/SharingStatusChip";
 import { useStartOfToday } from "@/ui/useStartOfToday";
+import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
+import { LeversPanel } from "@/ui/workspace/LeversPanel";
+import { ProjectionPanel } from "@/ui/workspace/ProjectionPanel";
+import { ScenarioTabs } from "@/ui/workspace/ScenarioTabs";
+import {
+  SharePanel,
+  SharingBanner,
+  SharingStatusChip,
+} from "@/ui/workspace/sharing";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({

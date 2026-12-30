@@ -4,9 +4,9 @@ import TextField from "@mui/material/TextField";
 import { useEffect, useState, type Ref } from "react";
 import { makePlanLink } from "@/planLink";
 import type { PassphraseKey, Plan, Share } from "@/storedPlan";
-import { CopyButton } from "@/ui/CopyButton";
-import { PlanLinkQrCode } from "@/ui/PlanLinkQrCode";
 import { useStartOfToday } from "@/ui/useStartOfToday";
+import { CopyButton } from "@/ui/workspace/sharing/CopyButton";
+import { PlanLinkQrCode } from "@/ui/workspace/sharing/PlanLinkQrCode";
 
 /**
  * The plan link and the ways to share it. The link is made again each time this section appears, the plan changes or a

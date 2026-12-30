@@ -8,7 +8,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { useState } from "react";
 import { flushSync } from "react-dom";
 import type { SharingStatus } from "@/storedPlan";
-import { monthAndDay } from "@/ui/monthAndDay";
+import { monthAndDay } from "@/ui/workspace/sharing/monthAndDay";
 
 /** The "Remove the plan from this browser" button, and the dialog that asks before removing it. */
 export function RemovePlanSection({

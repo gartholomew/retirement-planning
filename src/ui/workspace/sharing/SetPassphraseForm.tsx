@@ -3,7 +3,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useState, type Ref } from "react";
-import { CopyButton } from "@/ui/CopyButton";
+import { CopyButton } from "@/ui/workspace/sharing/CopyButton";
 
 /** Asks for a new plan passphrase, in plain text so a typo shows. */
 export function SetPassphraseForm({

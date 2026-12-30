@@ -1,7 +1,7 @@
 import Alert from "@mui/material/Alert";
 import Button from "@mui/material/Button";
 import type { SharingStatus } from "@/storedPlan";
-import { monthAndDay } from "@/ui/monthAndDay";
+import { monthAndDay } from "@/ui/workspace/sharing/monthAndDay";
 
 /** Asks the household to share the plan when the share reminder is due, so a recent copy exists outside the browser. */
 export function SharingBanner({
