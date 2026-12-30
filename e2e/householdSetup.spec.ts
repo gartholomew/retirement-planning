@@ -5,13 +5,14 @@ import {
   expectAccessible,
   isPhone,
   openAuditView,
+  openWorkspaceFromSetup,
   scenarioNameField,
   test,
 } from "@e2e/fixtures";
 import type { Page } from "@playwright/test";
 
 test.describe("setting up the household", () => {
-  test("opens the workspace to name the first scenario, and after a reload keeps the name", async ({
+  test("keeps the name typed for the first scenario as the workspace opens", async ({
     page,
   }) => {
     await page.goto("/");
@@ -91,15 +92,15 @@ test.describe("setting up the household", () => {
     await page.keyboard.type("Retire early");
     await page.keyboard.press("Enter");
     await expect(scenarioNameField(page)).toBeHidden();
-    const namedTab = page.getByRole("tab", {
+    const renamedTab = page.getByRole("tab", {
       name: "Retire early",
       selected: true,
     });
-    await expect(namedTab).toBeFocused();
+    await expect(renamedTab).toBeFocused();
     await expectAccessible(page);
 
     await page.reload();
-    await expect(namedTab).toBeVisible();
+    await expect(renamedTab).toBeVisible();
     await expect(scenarioNameField(page)).toBeHidden();
   });
 
@@ -225,9 +226,7 @@ test.describe("setting up the household", () => {
     ])
       await expect(page.getByText(line)).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole("button", { name: "Open the workspace" }).click();
-    // Saves the suggested name, since a click while the name field is open only closes it.
-    await scenarioNameField(page).press("Enter");
+    await openWorkspaceFromSetup(page);
 
     const auditView = await openAuditView(page);
     const openingYearRow = auditView.getByRole("row").filter({

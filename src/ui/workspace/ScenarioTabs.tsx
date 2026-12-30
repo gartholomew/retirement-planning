@@ -43,7 +43,8 @@ export function ScenarioTabs({
   const [nameFieldAnchor, setNameFieldAnchor] = useState<HTMLElement | null>(
     null,
   );
-  // The name field needs its tab on the page first. A layout effect opens the field before the tab shows without it.
+  // The name field needs its tab on the page first. A layout effect opens the field before the browser paints the tab
+  // without the field.
   useLayoutEffect(() => {
     if (isNameFieldOpenAtFirst) setNameFieldAnchor(selectedTabRef.current);
   }, [isNameFieldOpenAtFirst]);

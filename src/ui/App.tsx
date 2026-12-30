@@ -42,7 +42,8 @@ function CurrentScreen() {
   );
   const [isWorkspaceOpenedBySetup, setIsWorkspaceOpenedBySetup] =
     useState(false);
-  // Another browser tab can remove the plan set up here. A workspace opened after that isn't opened by setup.
+  // Another browser tab can take away the plan set up here, by removing it or storing one this tab can't open. The next
+  // workspace counts as opened by setup only if setup finishes again.
   if (isWorkspaceOpenedBySetup && browserStoredPlanState.status !== "opened")
     setIsWorkspaceOpenedBySetup(false);
   const { planLink, arrivalCount, dismissPlanLink } = useArrivedPlanLink();
