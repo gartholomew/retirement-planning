@@ -198,7 +198,11 @@ _Avoid_: Income strategy, withdrawal order, decumulation plan
 The rule for which accounts receive a year's surplus, and in what order.
 _Avoid_: Contribution strategy, savings plan
 
-### Registered accounts
+### Accounts
+
+**Account**:
+Where a person holds investments. Each person has three: an RRSP or the RRIF it becomes, a TFSA, and a non-registered account.
+_Avoid_: Pot, bucket, fund
 
 **Registered account**:
 An RRSP, a RRIF or a TFSA: an account whose contributions the law limits. A non-registered account has no limit.

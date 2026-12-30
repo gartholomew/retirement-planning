@@ -1,5 +1,25 @@
+import { total } from "@/engine/projection/investments/total";
+
 export type AccountKind = "rrsp" | "tfsa" | "nonRegistered";
 export type PerAccount<T> = Record<AccountKind, T>;
+
+/** What an account holds at the balance date, or at a projection year's end. */
+export interface AccountState {
+  balance: number;
+}
+
+/** A registered account's balance, and the contribution room left in it. */
+export interface RegisteredAccountState extends AccountState {
+  /** Before 1 January adds the next year's contribution room. */
+  contributionRoomLeft: number;
+}
+
+/** What the year's surplus puts into an account, and what the year's shortfall takes out of it. */
+export interface SavingAndDrawdown {
+  contributions: number;
+  /** Withdrawn to cover a shortfall, beyond the RRIF minimum. */
+  shortfallWithdrawal: number;
+}
 
 /** In dollars: start + contributions + return − withdrawals = end. */
 export interface AccountYear {
@@ -24,42 +44,51 @@ export interface AccountYears extends PerAccount<AccountYear> {
   tfsa: RegisteredAccountYear;
 }
 
-/** Contributions and withdrawals land halfway through the year, the average for amounts spread evenly through it. */
-export function accountYear({
+/**
+ * Starts the part of an account's year that every kind of account shares: its growth. Contributions and withdrawals land
+ * halfway through the year, the average for amounts spread evenly through it.
+ */
+export function startAccountYear({
   start,
-  rrifMinimum,
-  contributions,
-  shortfallWithdrawal,
   halfYearGrowth,
 }: {
   start: number;
-  rrifMinimum: number;
-  contributions: number;
-  /** Withdrawn to cover a shortfall, beyond the RRIF minimum. */
-  shortfallWithdrawal: number;
   halfYearGrowth: number;
-}): AccountYear {
-  // Pay is saved at month ends and spending withdrawn at month starts, so this mid-year return runs a little high.
-  // Subtracting the RRIF minimum first leaves an account that pays all it holds at exactly $0.
-  const end =
-    (balanceAtMidYear(start, halfYearGrowth) -
-      rrifMinimum +
-      contributions -
-      shortfallWithdrawal) *
-    halfYearGrowth;
-  const withdrawals = rrifMinimum + shortfallWithdrawal;
+}) {
+  const balanceAtMidYear = start * halfYearGrowth;
   return {
-    start,
-    contributions,
-    return: end - start - contributions + withdrawals,
-    withdrawals,
-    end,
+    /** Before the year's contributions and withdrawals. */
+    balanceAtMidYear,
+    finishYear: ({
+      contributions,
+      withdrawalsInOrder,
+    }: {
+      contributions: number;
+      /**
+       * Subtracted in this order. It must match the order the withdrawable balance was worked out in, since another
+       * order can round differently.
+       */
+      withdrawalsInOrder: number[];
+    }): AccountYear => {
+      // Adding the withdrawals together first could round, and leave an account that pays all it holds a tiny fraction
+      // of a cent off $0.
+      const balanceAfterWithdrawals = withdrawalsInOrder.reduce(
+        (balance, withdrawal) => balance - withdrawal,
+        balanceAtMidYear,
+      );
+      // Pay is saved at month ends and spending withdrawn at month starts, so this mid-year return runs a little high.
+      const end = (balanceAfterWithdrawals + contributions) * halfYearGrowth;
+      const withdrawals = total(withdrawalsInOrder);
+      return {
+        start,
+        contributions,
+        return: end - start - contributions + withdrawals,
+        withdrawals,
+        end,
+      };
+    },
   };
 }
-
-/** What an account holds halfway through the year, before that year's contributions and withdrawals land. */
-export const balanceAtMidYear = (start: number, halfYearGrowth: number) =>
-  start * halfYearGrowth;
 
 export const eachAccount = <T>(
   value: (kind: AccountKind) => T,

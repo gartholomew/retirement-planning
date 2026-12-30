@@ -1,28 +1,27 @@
-import { openingYearOf, projectionYearMonths } from "@/engine/dates";
+import {
+  openingYearOf,
+  projectionYearMonths,
+  type YearMonth,
+} from "@/engine/dates";
 import {
   eachPartner,
   type HouseholdProfile,
-  type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile";
-import {
-  rrspContributionRoomFromPay,
-  type ContributionRoomByAccount,
-} from "@/engine/projection/contributionRoom";
 import { payOf } from "@/engine/projection/pay";
-import { rrifConversionYear, rrifMinimum } from "@/engine/projection/rrif";
 import { ruleBook, type RuleBook } from "@/engine/rules";
 import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
 
 /**
  * What a projection year is like before any money moves through the accounts: its months, each person's pay, whether
- * retirement has started, how prices and investments grow, the contribution room the year adds, who has a RRIF, and how
- * to work out each RRIF minimum.
+ * retirement has started, how prices and investments grow, who owns the accounts, and the year's rules.
  */
 export interface ProjectionYear {
   year: number;
   /** How many months the year covers: 12, or fewer in the opening year. */
   months: number;
+  /** False only in an opening year that starts after 1 January. */
+  doesStartOn1January: boolean;
   /** Each person's pay over the year's months, in future dollars. */
   pay: PerPartner<number>;
   /** Whether the year is the first retirement date's year or later. */
@@ -35,18 +34,17 @@ export interface ProjectionYear {
   priceIndex: number;
   /** What a dollar invested grows to over half the year's months. */
   halfYearGrowth: number;
-  /**
-   * What 1 January adds to each person's contribution room, not counting the year before's TFSA withdrawals. $0 in the
-   * balance date's year: the contribution room left at the balance date already includes it.
-   */
-  contributionRoomAdded: PerPartner<ContributionRoomByAccount>;
-  /** Whether each person's RRSP has become a RRIF. */
-  rrifConversionDoneByPerson: PerPartner<boolean>;
-  /**
-   * A person's RRIF minimum, from what their RRIF holds as the projection year starts. $0 until the year after the RRIF
-   * conversion.
-   */
-  rrifMinimum(partnerKey: PartnerKey, startBalance: number): number;
+  accountOwnerByPerson: PerPartner<AccountOwner>;
+  ruleBook: RuleBook;
+}
+
+/** What the rules of a person's accounts need to know about that person in a projection year. */
+export interface AccountOwner {
+  born: YearMonth;
+  /** null for someone already retired at the balance date. */
+  retirementYear: number | null;
+  /** Their pay for January to December of the year before, in future dollars. */
+  payYearBefore: number;
 }
 
 /** Every year of a projection, from the opening year to the year of the last death. */
@@ -83,49 +81,21 @@ function projectionYearIn(
   const months = projectionYearMonths(balanceDate, year);
   const { calendarYearPayIn, projectionYearPayIn } = payOf(profile, scenario);
   const retirementDates = retirementDatesOf(scenario);
-  const conversionYearByPerson = eachPartner((partnerKey) =>
-    rrifConversionYear(
-      people[partnerKey].born,
-      retirementDates.yearByPerson[partnerKey],
-    ),
-  );
+  const payYearBefore = calendarYearPayIn(year - 1);
   return {
     year,
     months,
+    doesStartOn1January: months === 12,
     pay: projectionYearPayIn(year),
     hasRetirementStarted: retirementDates.hasRetirementStartedIn(year),
     priceIndex: (1 + inflation) ** (year - balanceDate.year),
     // The investment return compounds over the year's months.
     halfYearGrowth: (1 + investmentReturn) ** (months / 24),
-    contributionRoomAdded:
-      year === balanceDate.year
-        ? eachPartner(() => ({ rrsp: 0, tfsa: 0 }))
-        : contributionRoomAddedIn(year, calendarYearPayIn(year - 1), rules),
-    rrifConversionDoneByPerson: eachPartner(
-      (partnerKey) => year >= conversionYearByPerson[partnerKey],
-    ),
-    rrifMinimum: (partnerKey, startBalance) =>
-      rrifMinimum({
-        startBalance,
-        year,
-        months,
-        born: people[partnerKey].born,
-        conversionYear: conversionYearByPerson[partnerKey],
-        rrifFactor: rules.rrifFactorIn(year),
-      }),
+    accountOwnerByPerson: eachPartner((partnerKey) => ({
+      born: people[partnerKey].born,
+      retirementYear: retirementDates.yearByPerson[partnerKey],
+      payYearBefore: payYearBefore[partnerKey],
+    })),
+    ruleBook: rules,
   };
-}
-
-function contributionRoomAddedIn(
-  year: number,
-  payYearBefore: PerPartner<number>,
-  rules: RuleBook,
-): PerPartner<ContributionRoomByAccount> {
-  return eachPartner((partnerKey) => ({
-    rrsp: rrspContributionRoomFromPay(
-      payYearBefore[partnerKey],
-      rules.rrspDollarLimitIn(year),
-    ),
-    tfsa: rules.tfsaDollarLimitIn(year),
-  }));
 }
