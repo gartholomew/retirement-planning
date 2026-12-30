@@ -34,8 +34,8 @@ const linkWithUnreadableContents = await makePlanLink(
 // of the plan link after the "#". Version 1's passphrase types "é" as "e" and a combining acute accent, a space as a
 // no-break space, and "fi" as the ligature "ﬁ". NFC keeps the ligature, where NFKC would turn it into "f" and "i".
 // Version 1's fixture opens only while a passphrase's non-ASCII spaces become plain spaces and NFC applies after.
-// Version 1's fixture also opens only while AES-GCM checks a link's header, since its contents were encrypted with
-// every part before them as AES-GCM's additional data.
+// Version 1's fixture also opens only while AES-GCM checks a link's header, since its contents were encrypted with the
+// header, every part between the "#" and the contents, as AES-GCM's additional data.
 const fixtures = import.meta.glob<{ passphrase: string; link: string }>(
   "/src/planLink/versions/*/fixture.json",
   { eager: true, import: "default" },

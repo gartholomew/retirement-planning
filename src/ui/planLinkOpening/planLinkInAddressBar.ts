@@ -1,4 +1,4 @@
-/** This page's address, or null when it has nothing after a "#". */
+/** The whole address in the address bar, or null when it has nothing after a "#". */
 export const planLinkInAddressBar = () =>
   location.hash === "" ? null : location.href;
 

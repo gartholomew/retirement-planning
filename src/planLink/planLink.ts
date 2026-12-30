@@ -178,8 +178,9 @@ async function readContents(compressedContents: ArrayBuffer): Promise<unknown> {
 }
 
 /**
- * AES-GCM's settings for a link with this header. A link's header is every part before its contents. The header's last
- * part is the IV. AES-GCM checks the header along with the contents, so a link with any part changed doesn't decrypt.
+ * AES-GCM's settings for a link with this header. A link's header is every part between its "#" and its contents. The
+ * header's last part is the IV. AES-GCM checks the header along with the contents, so a link with either one changed
+ * doesn't decrypt.
  */
 const aesGcmParams = (header: string): AesGcmParams => ({
   name: "AES-GCM",
