@@ -4,7 +4,7 @@ import {
   bothRetiringIn,
   bothWorking,
   contributionRoomFieldsWith,
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -12,7 +12,7 @@ import { runScenario } from "@/engine/projection/runScenario";
 
 describe("an account", () => {
   test("earns the investment return, compounded over the opening year's months", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
       // No pay and no spending, so nothing is contributed or withdrawn.
       spendingWhileWorking: 0,
@@ -21,11 +21,11 @@ describe("an account", () => {
         partnerB: { pay: 0 },
       },
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
-    const [y2026, y2027] = runScenario(profile, scenario).years;
+    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
     // July to December, half a year: 1.1025^0.5 = 1.05.
     expect(y2026?.people.partnerA.rrsp.start).toBe(100_000);
     expect(y2026?.people.partnerA.rrsp.return).toBeCloseTo(5_000);
@@ -36,7 +36,7 @@ describe("an account", () => {
   });
 
   test("earns half the year's return on the year's contributions, which land mid-year", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking: 0,
       people: {
@@ -47,11 +47,11 @@ describe("an account", () => {
         partnerB: { pay: 0 },
       },
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025, inflation: 0, wageGrowth: 0 },
     });
-    const [y2027] = runScenario(profile, scenario).years;
+    const [y2027] = runScenario(householdProfile, scenario).years;
     const rrsp = y2027?.people.partnerA.rrsp;
     expect(rrsp?.contributions).toBe(20_000);
     // 10.25% of $100,000, and half a year's 5% of $20,000.
@@ -60,7 +60,7 @@ describe("an account", () => {
   });
 
   test("earns the return for half the opening year's months on its contributions", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
       spendingWhileWorking: 0,
       people: {
@@ -71,11 +71,11 @@ describe("an account", () => {
         partnerB: { pay: 0 },
       },
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025 },
     });
-    const [y2026] = runScenario(profile, scenario).years;
+    const [y2026] = runScenario(householdProfile, scenario).years;
     const rrsp = y2026?.people.partnerA.rrsp;
     // July to December: 6/12 × $40,000
     expect(rrsp?.contributions).toBe(20_000);
@@ -84,19 +84,23 @@ describe("an account", () => {
   });
 
   test("loses half the year's return on the year's withdrawals, which come out mid-year", () => {
-    const profile = exampleProfileWith(bothRetired, noInvestments, {
-      balanceDate: { year: 2026, month: 12 },
-      people: {
-        partnerA: {
-          nonRegistered: { balance: 100_000 },
+    const householdProfile = exampleHouseholdProfileWith(
+      bothRetired,
+      noInvestments,
+      {
+        balanceDate: { year: 2026, month: 12 },
+        people: {
+          partnerA: {
+            nonRegistered: { balance: 100_000 },
+          },
         },
       },
-    });
-    const scenario = newScenarioWith(profile, {
+    );
+    const scenario = newScenarioWith(householdProfile, {
       levers: { retirementSpending: 104_000 },
       assumptions: { investmentReturn: 0.1025, inflation: 0 },
     });
-    const [y2027] = runScenario(profile, scenario).years;
+    const [y2027] = runScenario(householdProfile, scenario).years;
     const nonRegistered = y2027?.people.partnerA.nonRegistered;
     // $104,000 is within the $105,000 the account holds mid-year.
     expect(nonRegistered?.withdrawals).toBe(104_000);

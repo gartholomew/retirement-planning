@@ -1,6 +1,6 @@
 import { yearMonthSchema, type YearMonth } from "@/engine/dates";
 import {
-  perPartner,
+  perPartnerSchema,
   type PerPartner,
 } from "@/engine/householdProfile/partners";
 import { z } from "@/engine/zod";
@@ -88,11 +88,13 @@ export type FieldPath<T, Leaf = YearMonth | number | string | boolean> = {
     : `${K}.${FieldPath<NonNullable<T[K]>, Leaf>}`;
 }[keyof T & string];
 
-export const householdProfileSchema = householdSchemaOf(false).extend({
+export const householdProfileSchema = householdSchemaOf(
+  "undatedHouseholdProfile",
+).extend({
   balanceDate: yearMonthSchema,
 });
 
-export const householdDraftSchema = householdSchemaOf(true);
+export const householdDraftSchema = householdSchemaOf("householdDraft");
 
 interface NonRegisteredAccount {
   /** Its value at the balance date, cash included. */
@@ -114,12 +116,17 @@ type Draft<T> = T extends number | YearMonth
     : T;
 
 /** The household profile's schema without its balance date, or a household draft's, where each number and month may be null. */
-function householdSchemaOf<IsDraft extends boolean>(isDraft: IsDraft) {
+function householdSchemaOf<
+  HouseholdKind extends "undatedHouseholdProfile" | "householdDraft",
+>(householdKind: HouseholdKind) {
+  const isDraft = householdKind === "householdDraft";
   const blankable = <T extends z.ZodType>(
     schema: T,
-  ): IsDraft extends true ? z.ZodNullable<T> : T =>
-    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- TypeScript doesn't narrow IsDraft by isDraft, but it's isDraft's type.
-    (isDraft ? schema.nullable() : schema) as IsDraft extends true
+  ): HouseholdKind extends "householdDraft" ? z.ZodNullable<T> : T =>
+    // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- isDraft says whether householdKind is "householdDraft", but checking isDraft doesn't narrow HouseholdKind.
+    (isDraft
+      ? schema.nullable()
+      : schema) as HouseholdKind extends "householdDraft"
       ? z.ZodNullable<T>
       : T;
   const dollars = blankable(z.number().nonnegative());
@@ -153,7 +160,7 @@ function householdSchemaOf<IsDraft extends boolean>(isDraft: IsDraft) {
     amountFirstBorrowed: dollars,
   });
   return z.strictObject({
-    people: perPartner(personSchema),
+    people: perPartnerSchema(personSchema),
     spendingWhileWorking: dollars,
     mortgage: mortgageSchema.nullable(),
   });

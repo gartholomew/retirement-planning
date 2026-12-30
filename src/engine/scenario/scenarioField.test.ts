@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
 import {
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   fcacExampleMortgage,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -14,7 +14,7 @@ import {
 const balanceDate = { year: 2026, month: 9 };
 
 describe("a scenario field", () => {
-  const profile = exampleProfileWith({
+  const householdProfile = exampleHouseholdProfileWith({
     balanceDate,
     people: {
       partnerA: { isRetired: false, born: { year: 1985, month: 3 } },
@@ -24,7 +24,7 @@ describe("a scenario field", () => {
   const savedScenarioWithPartnerBRetiringIn = (year: number) => ({
     id: "a",
     name: "Retire early",
-    ...newScenarioWith(profile, {
+    ...newScenarioWith(householdProfile, {
       levers: {
         people: {
           partnerA: { plannedRetirementYear: 2045 },
@@ -34,7 +34,7 @@ describe("a scenario field", () => {
     }),
   });
   const partnerBRetirementDateField = scenarioField(
-    profile,
+    householdProfile,
     savedScenarioWithPartnerBRetiringIn(2050),
     "levers.people.partnerB.plannedRetirementYear",
   );
@@ -55,10 +55,10 @@ describe("a scenario field", () => {
 
   test("is none when it doesn't apply, such as the renewal rate without a mortgage", () => {
     const renewalRateFieldWith = (mortgage: HouseholdProfile["mortgage"]) => {
-      const profile = exampleProfileWith({ mortgage });
+      const householdProfile = exampleHouseholdProfileWith({ mortgage });
       return scenarioField(
-        profile,
-        newScenario(profile),
+        householdProfile,
+        newScenario(householdProfile),
         "assumptions.mortgageRenewalRate",
       );
     };
@@ -78,14 +78,14 @@ describe("a scenario field's path", () => {
 
 describe("a scenario field's refusal", () => {
   test("is the field's own when the change also refuses a value before it", () => {
-    const profile = exampleProfileWith({
+    const householdProfile = exampleHouseholdProfileWith({
       balanceDate,
       people: {
         partnerA: { born: { year: 1985, month: 3 } },
         partnerB: { born: { year: 1987, month: 8 } },
       },
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       assumptions: { deathAges: { partnerA: 95, partnerB: 97 } },
       oneTimeEvents: {
         equityPayout: null,
@@ -96,7 +96,7 @@ describe("a scenario field's refusal", () => {
     // 95 no one is alive in it, and partner A's death age is refused too.
     expect(
       scenarioField(
-        profile,
+        householdProfile,
         scenario,
         "assumptions.deathAges.partnerB",
       )?.refusalOf(95),
@@ -107,15 +107,17 @@ describe("a scenario field's refusal", () => {
   });
 
   test("is another value's when the field has none, so the change never counts as taken", () => {
-    const profile = exampleProfileWith();
-    const scenario = newScenarioWith(profile, {
+    const householdProfile = exampleHouseholdProfileWith();
+    const scenario = newScenarioWith(householdProfile, {
       assumptions: { inflation: 0.07 },
     });
     // The limits on retirement spending and inflation are the same for every household. $60,000 is inside its own.
     expect(
-      scenarioField(profile, scenario, "levers.retirementSpending")?.refusalOf(
-        60_000,
-      ),
+      scenarioField(
+        householdProfile,
+        scenario,
+        "levers.retirementSpending",
+      )?.refusalOf(60_000),
     ).toEqual({
       path: ["assumptions", "inflation"],
       reason: { kind: "outsideLimits", limits: { min: 0, max: 0.06 } },

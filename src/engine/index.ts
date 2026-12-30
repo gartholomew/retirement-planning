@@ -15,7 +15,7 @@ export {
   householdDraftCheck,
   householdProfileSchema,
   partnerKeys,
-  perPartner,
+  perPartnerSchema,
   readEarningsTable,
   maxTotalTfsaDollarLimitsAt,
   type FieldPath,

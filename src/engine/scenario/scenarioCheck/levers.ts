@@ -6,7 +6,7 @@ import {
   type Person,
   type PerPartner,
 } from "@/engine/householdProfile";
-import { retirementYearLimits } from "@/engine/retirementDate";
+import { retirementYearLimits } from "@/engine/retirementYearLimits";
 import type { Levers, PersonLevers } from "@/engine/scenario/scenario";
 import {
   clamp,

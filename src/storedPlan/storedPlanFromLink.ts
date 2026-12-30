@@ -5,9 +5,9 @@ import { openStoredPlan, type StoredPlanCopy } from "@/storedPlan/storage";
 import type { PassphraseKey } from "@/storedPlan/storedPlanSchema";
 
 /**
- * Opens the plan a plan link carries as the stored plan a browser keeps once it takes that plan, through the same
- * upgrades and load boundary as a stored plan loaded from storage. The plan counts as shared when the link was made, and
- * the stored plan keeps the passphrase key that opened the link.
+ * Opens the plan a plan link carries as the stored plan a browser keeps once it takes that plan. The plan is upgraded,
+ * then checked, as a stored plan loaded from storage is. The plan counts as shared when the link was made, and the
+ * stored plan keeps the passphrase key that opened the link.
  */
 export function openStoredPlanFromLink(
   { schemaVersion, sharedAt, plan }: PlanLinkContents,
@@ -48,7 +48,7 @@ export interface PlanLinkContents {
   plan: unknown;
 }
 
-// Only the household profile and the last share are read before the load boundary checks the whole stored plan.
+// Only the household profile and the last share are read before `openStoredPlan` checks the whole stored plan.
 const upgradedStoredPlan = z.looseObject({
   plan: z.looseObject({ householdProfile: householdProfileSchema }),
   lastShare: z.looseObject({}),

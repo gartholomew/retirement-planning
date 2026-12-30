@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { newScenario } from "@/engine";
 import {
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   fcacExampleMortgage,
 } from "@/engine/exampleHousehold.helpers.test";
 import { memoryStorage } from "@/storedPlan/storage";
@@ -20,7 +20,9 @@ describe("a new stored plan", () => {
   ])("opens on the next load, %s", (_case, mortgage) => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
-    store.startStoredPlan(exampleProfileWith({ balanceDate, mortgage }));
+    store.startStoredPlan(
+      exampleHouseholdProfileWith({ balanceDate, mortgage }),
+    );
     expect(store.storedPlanCopy.status).toBe("opened");
     expect(new StoredPlanStore(storage).storedPlanCopy).toEqual(
       store.storedPlanCopy,
@@ -30,12 +32,12 @@ describe("a new stored plan", () => {
   test("with a refused household profile is never saved", () => {
     const storage = memoryStorage();
     // Spending must be a number.
-    const refusedProfile = exampleProfileWith({
+    const refusedHouseholdProfile = exampleHouseholdProfileWith({
       balanceDate,
       spendingWhileWorking: Number.NaN,
     });
     expect(() => {
-      new StoredPlanStore(storage).startStoredPlan(refusedProfile);
+      new StoredPlanStore(storage).startStoredPlan(refusedHouseholdProfile);
     }).toThrow(/spendingWhileWorking/);
     expect(new StoredPlanStore(storage).storedPlanCopy).toEqual({
       status: "none",
@@ -43,7 +45,7 @@ describe("a new stored plan", () => {
   });
 
   test("holds one scenario, Scenario 1, at the new-scenario defaults", () => {
-    const householdProfile = exampleProfileWith({ balanceDate });
+    const householdProfile = exampleHouseholdProfileWith({ balanceDate });
     const anyId: unknown = expect.any(String);
     const store = new StoredPlanStore(memoryStorage());
     store.startStoredPlan(householdProfile);
@@ -63,7 +65,7 @@ describe("a new stored plan", () => {
     const startedAt = Date.UTC(2026, 10, 3);
     vi.useFakeTimers({ now: startedAt });
     const store = new StoredPlanStore(memoryStorage());
-    store.startStoredPlan(exampleProfileWith({ balanceDate }));
+    store.startStoredPlan(exampleHouseholdProfileWith({ balanceDate }));
     expect(store.storedPlanCopy).toHaveProperty(
       "storedPlan.latestChangeAt",
       startedAt,

@@ -40,14 +40,14 @@ export function HeadlineCard({
         </Typography>
         {lowestPoint && (
           <Typography>
-            Lowest: <b>{dollars.format(lowestPoint.amount)}</b> in{" "}
+            Lowest: <b>{dollarsToNearest100.format(lowestPoint.amount)}</b> in{" "}
             <b>{lowestPoint.year}</b>
           </Typography>
         )}
         <Typography>
-          Left at end: <b>{dollars.format(whatsLeft.amount)}</b> (
-          <b>{dollars.format(whatsLeft.rrsp)}</b> untaxed RRSP/RRIF), before
-          estate costs
+          Left at end: <b>{dollarsToNearest100.format(whatsLeft.amount)}</b> (
+          <b>{dollarsToNearest100.format(whatsLeft.rrsp)}</b> untaxed
+          RRSP/RRIF), before estate costs
         </Typography>
       </CardContent>
     </Card>
@@ -55,7 +55,7 @@ export function HeadlineCard({
 }
 
 // The card's money is to the nearest $100, so it claims no more precision than the projection has.
-const dollars = new Intl.NumberFormat("en-CA", {
+const dollarsToNearest100 = new Intl.NumberFormat("en-CA", {
   ...dollarFormat,
   roundingIncrement: 100,
 });

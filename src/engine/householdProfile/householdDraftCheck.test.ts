@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   fcacExampleMortgage,
   withFacts,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -13,7 +13,7 @@ type DraftFacts = Parameters<typeof withFacts<HouseholdDraft>>[1];
 
 /** The check of the example household's profile as a draft with these facts, at `balanceDate`. */
 const checkWith = (facts: DraftFacts) => {
-  const { balanceDate: _, ...exampleDraft } = exampleProfileWith();
+  const { balanceDate: _, ...exampleDraft } = exampleHouseholdProfileWith();
   return householdDraftCheck(
     withFacts<HouseholdDraft>(exampleDraft, facts),
     balanceDate,

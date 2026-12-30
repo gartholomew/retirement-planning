@@ -23,7 +23,7 @@ export {
   eachPartner,
   otherPartnerKey,
   partnerKeys,
-  perPartner,
+  perPartnerSchema,
   type PartnerKey,
   type PerPartner,
 } from "@/engine/householdProfile/partners";

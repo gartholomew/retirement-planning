@@ -4,7 +4,7 @@ import {
   bothRetiringIn,
   bothWorking,
   contributionRoomFieldsWith,
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
@@ -12,7 +12,7 @@ import { runScenario } from "@/engine/projection/runScenario";
 
 describe("a person's TFSA contribution room", () => {
   test("starts from the stated contribution room less the uncounted contributions", () => {
-    const profile = exampleProfileWith({
+    const householdProfile = exampleHouseholdProfileWith({
       balanceDate: { year: 2026, month: 9 },
       people: {
         partnerA: {
@@ -20,26 +20,33 @@ describe("a person's TFSA contribution room", () => {
         },
       },
     });
-    const [y2026] = runScenario(profile, newScenarioWith(profile)).years;
+    const [y2026] = runScenario(
+      householdProfile,
+      newScenarioWith(householdProfile),
+    ).years;
     expect(y2026?.people.partnerA.tfsa.contributionRoom).toBe(1_000);
   });
 
   test("gains the year's TFSA dollar limit each 1 January, estimated with the scenario's inflation", () => {
-    const profile = exampleProfileWith(bothRetired, noInvestments, {
-      balanceDate: { year: 2026, month: 9 },
-      // Enough non-registered to pay every year's spending, so no TFSA is touched.
-      people: {
-        partnerA: {
-          tfsa: contributionRoomFieldsWith(1_000),
-          nonRegistered: { balance: 1_000_000 },
+    const householdProfile = exampleHouseholdProfileWith(
+      bothRetired,
+      noInvestments,
+      {
+        balanceDate: { year: 2026, month: 9 },
+        // Enough non-registered to pay every year's spending, so no TFSA is touched.
+        people: {
+          partnerA: {
+            tfsa: contributionRoomFieldsWith(1_000),
+            nonRegistered: { balance: 1_000_000 },
+          },
         },
       },
-    });
-    const scenario = newScenarioWith(profile, {
+    );
+    const scenario = newScenarioWith(householdProfile, {
       levers: { retirementSpending: 30_000 },
       assumptions: { inflation: 0.06, wageGrowth: 0 },
     });
-    const [, y2027, y2028] = runScenario(profile, scenario).years;
+    const [, y2027, y2028] = runScenario(householdProfile, scenario).years;
     // CRA's published limit for 2027 is $7,500.
     // https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
     expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(8_500);
@@ -50,19 +57,23 @@ describe("a person's TFSA contribution room", () => {
   });
 
   test("gets a withdrawal back the next 1 January, and not before", () => {
-    const profile = exampleProfileWith(bothRetired, noInvestments, {
-      balanceDate: { year: 2026, month: 9 },
-      people: {
-        partnerA: {
-          tfsa: { balance: 500_000, ...contributionRoomFieldsWith(1_000) },
+    const householdProfile = exampleHouseholdProfileWith(
+      bothRetired,
+      noInvestments,
+      {
+        balanceDate: { year: 2026, month: 9 },
+        people: {
+          partnerA: {
+            tfsa: { balance: 500_000, ...contributionRoomFieldsWith(1_000) },
+          },
         },
       },
-    });
-    const scenario = newScenarioWith(profile, {
+    );
+    const scenario = newScenarioWith(householdProfile, {
       levers: { retirementSpending: 40_000 },
       assumptions: { inflation: 0 },
     });
-    const [y2026, y2027] = runScenario(profile, scenario).years;
+    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
     // October to December's spending: 3/12 × $40,000.
     expect(y2026?.people.partnerA.tfsa).toMatchObject({
       withdrawals: 10_000,
@@ -73,7 +84,7 @@ describe("a person's TFSA contribution room", () => {
   });
 
   test("falls by the year's contributions", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 6 },
       spendingWhileWorking: 0,
       people: {
@@ -89,8 +100,8 @@ describe("a person's TFSA contribution room", () => {
         },
       },
     });
-    const scenario = newScenarioWith(profile, bothRetiringIn(2050));
-    const [y2026, y2027] = runScenario(profile, scenario).years;
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
+    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
     // July to December's pay: 6/12 × $40,000.
     expect(y2026?.people.partnerA.tfsa.contributions).toBe(20_000);
     // $5,000 left, and 2027's limit of $7,500.

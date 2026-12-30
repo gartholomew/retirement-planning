@@ -1,7 +1,7 @@
 import {
   eachPartner,
   monthsSinceYearZero,
-  perPartner,
+  perPartnerSchema,
   yearMonthSchema,
   z,
   type HouseholdProfile,
@@ -26,7 +26,7 @@ export type BalancesLastUpdatedRefusalReason =
   { kind: "mortgageMonthMismatch" } | { kind: "balanceDateNotLatest" };
 
 export const balancesLastUpdatedSchema = z.strictObject({
-  people: perPartner(yearMonthSchema),
+  people: perPartnerSchema(yearMonthSchema),
   mortgage: yearMonthSchema.nullable(),
 });
 
