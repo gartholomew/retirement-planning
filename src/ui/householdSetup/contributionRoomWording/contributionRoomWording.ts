@@ -1,5 +1,5 @@
 import {
-  doesStatedRrspContributionRoomIncludeYearOf,
+  doesStatedRrspContributionRoomIncludeJanuaryAdditionIn,
   rrspDeadlineIn,
   type YearMonth,
 } from "@/engine";
@@ -21,7 +21,7 @@ export function rrspContributionRoomWording(
   const { year, month } = balanceDate;
   const statedContributionRoomHelp =
     "Use the contribution room, not the deduction limit.";
-  if (!doesStatedRrspContributionRoomIncludeYearOf(balanceDate))
+  if (!doesStatedRrspContributionRoomIncludeJanuaryAdditionIn(balanceDate))
     return {
       ...datedRrspLabels(year - 1),
       statedContributionRoomHelp: `${statedContributionRoomHelp} The planner adds ${String(year)}'s contribution room from ${String(year - 1)}'s pay.`,
@@ -31,12 +31,8 @@ export function rrspContributionRoomWording(
   // aims to assess one filed online within 2 weeks. Someone who files later can still see the year before's in July.
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/refunds.html
-  //
-  // Left out: ITA s.146(1) "RRSP deduction limit", 2026, adds 18% of the year before's pay on January 1, up to the
-  // RRSP dollar limit, $33,810 for 2026. Until the CRA assesses the latest return, it shows the contribution room without
-  // that amount. From March, the planner can't tell whether the CRA has, so it doesn't add the amount. RRSP contribution
-  // room can then be too low, by at most that limit, for someone who earned pay the year before.
-  // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
+  // Until the CRA assesses the return, it shows the contribution room without what January 1 added. The planner can't tell
+  // whether the CRA has, so it doesn't add that amount, and RRSP contribution room can be too low.
   if (month <= june)
     return {
       statedContributionRoomLabel: "RRSP contribution room",

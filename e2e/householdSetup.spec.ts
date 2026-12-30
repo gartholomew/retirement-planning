@@ -1,4 +1,5 @@
 import {
+  contributionRoomsIn,
   enterAgesAndPay,
   expect,
   expectAccessible,
@@ -225,10 +226,13 @@ test.describe("setting up the household", () => {
       await expect(
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
-    // The $500 contributed above Alex's TFSA contribution room shows as $0 left, never as an amount below $0.
-    await expect(
-      openingYearRow.getByRole("cell", { name: "-$500", exact: true }),
-    ).toHaveCount(0);
+    // Alex contributed $500 more than their TFSA contribution room, which shows as $0. Sam's fields were left blank.
+    expect(await contributionRoomsIn(auditView, 2026)).toEqual([
+      "$21,400",
+      "$0",
+      "$0",
+      "$0",
+    ]);
   });
 
   test('"Next" still works after a warning that the TFSA contribution room is more than the TFSA dollar limits add up to', async ({

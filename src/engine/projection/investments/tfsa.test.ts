@@ -126,7 +126,7 @@ describe("a person's TFSA contribution room", () => {
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
     const [y2026, y2027] = runScenario(householdProfile, scenario).years;
-    // October to December's pay could be saved, but not here.
+    // October to December's pay leaves a surplus, but this TFSA can't take any of it.
     expect(y2026?.people.partnerA.tfsa).toMatchObject({
       contributionRoom: -2_000,
       contributions: 0,
@@ -135,7 +135,7 @@ describe("a person's TFSA contribution room", () => {
     expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(5_500);
   });
 
-  test("gains nothing in the opening year in January, when the stated contribution room already includes the year's limit", () => {
+  test("gains nothing in the opening year when the balance date is in January, since the stated contribution room already includes the year's TFSA dollar limit", () => {
     const householdProfile = exampleHouseholdProfileWith({
       balanceDate: { year: 2027, month: 1 },
       people: { partnerA: { tfsa: contributionRoomFieldsWith(1_000) } },

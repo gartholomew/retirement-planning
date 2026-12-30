@@ -405,7 +405,7 @@ describe("a person's RRSP contribution room", () => {
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
     const [y2026, y2027] = runScenario(householdProfile, scenario).years;
-    // October to December's pay could be saved, but not here.
+    // October to December's pay leaves a surplus, but this RRSP can't take any of it.
     expect(y2026?.people.partnerA.rrsp).toMatchObject({
       contributionRoom: -2_000,
       contributions: 0,
@@ -451,12 +451,11 @@ describe("a person's RRSP contribution room", () => {
     expect(y2027?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(15_713, 0);
   });
 
-  test("gains nothing in January for someone with no career pay the year before", () => {
+  test("gains nothing in the opening year when the balance date is in January, for someone with no pay the year before", () => {
     const householdProfile = exampleHouseholdProfileWith(bothRetired, {
       balanceDate: { year: 2027, month: 1 },
       people: {
-        // Part-time pay, since they're already retired.
-        partnerA: { pay: 20_000, rrsp: contributionRoomFieldsWith(1_000) },
+        partnerA: { pay: 0, rrsp: contributionRoomFieldsWith(1_000) },
       },
     });
     const [y2027] = runScenario(

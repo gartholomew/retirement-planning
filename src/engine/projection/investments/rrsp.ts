@@ -1,5 +1,5 @@
 import { ageAt, yearlyAmountOverMonths } from "@/engine/dates";
-import { doesStatedRrspContributionRoomIncludeYearOf } from "@/engine/householdProfile";
+import { doesStatedRrspContributionRoomIncludeJanuaryAdditionIn } from "@/engine/householdProfile";
 import {
   startAccountYear,
   type RegisteredAccountState,
@@ -103,7 +103,7 @@ function contributionRoomAddedIn(
   // Only an opening year in the balance date's year starts after 1 January.
   if (
     !doesStartOn1January &&
-    doesStatedRrspContributionRoomIncludeYearOf(balanceDate)
+    doesStatedRrspContributionRoomIncludeJanuaryAdditionIn(balanceDate)
   )
     return 0;
   // ITA s.146(1) "RRSP deduction limit", 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html

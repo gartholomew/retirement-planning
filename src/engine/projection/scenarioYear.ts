@@ -15,8 +15,8 @@ import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
 
 /**
  * All that a scenario, applied to its household profile, sets for a year before any money moves through the accounts:
- * the year's months, each person's cash income, the household's costs, how prices and investments grow, what the rules
- * of each person's accounts need to know about them, and the rule book.
+ * the balance date, the year's months, each person's cash income, the household's costs, how prices and investments
+ * grow, what the rules of each person's accounts need to know about them, and the rule book.
  */
 export interface ScenarioYear {
   /** The household profile's, the same in every projection year. */

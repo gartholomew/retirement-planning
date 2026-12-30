@@ -1,4 +1,5 @@
 import {
+  contributionRoomsIn,
   expect,
   expectAccessible,
   openExampleHousehold,
@@ -40,20 +41,11 @@ test.describe("the audit view, for the example household,", () => {
     await openExampleHousehold(page);
     await page.getByRole("button", { name: "Year by year" }).click();
     const auditView = page.getByRole("dialog", { name: "Year by year" });
-    const openingYear = auditView.getByRole("row").filter({
-      has: page.getByRole("rowheader", { name: "2026", exact: true }),
-    });
-    await expect(openingYear).toBeVisible();
-    // The second row of headings has one for each cell in a year's row.
-    const columnLabels = await auditView
-      .getByRole("row")
-      .nth(1)
-      .getByRole("columnheader")
-      .allTextContents();
-    const amounts = await openingYear.getByRole("cell").allTextContents();
-    // The contribution room left in Alex's RRSP and TFSA, then in Sam's.
-    expect(
-      amounts.filter((_, index) => columnLabels[index] === "Contribution room"),
-    ).toEqual(["$21,400", "$12,500", "$34,800", "$23,000"]);
+    expect(await contributionRoomsIn(auditView, 2026)).toEqual([
+      "$21,400",
+      "$12,500",
+      "$34,800",
+      "$23,000",
+    ]);
   });
 });

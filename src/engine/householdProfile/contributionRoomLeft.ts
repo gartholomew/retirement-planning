@@ -7,8 +7,9 @@ import type { RegisteredAccountDraft } from "@/engine/householdProfile/household
 // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-204.1.html
 // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-204.2.html
 /**
- * What a person can still contribute to an RRSP or TFSA at the balance date. A blank amount counts as $0. It's below $0
- * for someone who has contributed more than their contribution room.
+ * An RRSP's or TFSA's stated contribution room less its uncounted contributions, without any 1 January addition the CRA
+ * doesn't show yet. A blank amount counts as $0. The contribution room left is below $0 when the uncounted contributions
+ * are more than the stated contribution room.
  */
 export const contributionRoomLeftIn = ({
   statedContributionRoom,
