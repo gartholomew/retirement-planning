@@ -47,6 +47,7 @@ export {
   repeatedIdRefusals,
   type RepeatedIdRefusalReason,
 } from "@/engine/repeatedIdRefusals";
+export { lastPublishedTaxYear } from "@/engine/ruleBook";
 export {
   deathsOf,
   newScenario,

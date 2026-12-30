@@ -4,7 +4,17 @@ export type PublishedYearlyFigures<T> = ReadonlyMap<number, T>;
 export function lastPublishedTaxYearOf(
   publishedYearlyFigures: PublishedYearlyFigures<unknown>,
 ) {
-  return Math.max(...publishedYearlyFigures.keys());
+  const rememberedLastPublishedYear = lastPublishedYearByYearlyFigures.get(
+    publishedYearlyFigures,
+  );
+  if (rememberedLastPublishedYear !== undefined)
+    return rememberedLastPublishedYear;
+  const lastPublishedYear = Math.max(...publishedYearlyFigures.keys());
+  lastPublishedYearByYearlyFigures.set(
+    publishedYearlyFigures,
+    lastPublishedYear,
+  );
+  return lastPublishedYear;
 }
 
 /** The yearly figure published for `year`, or the last one published when `year` is after it. */
@@ -130,3 +140,13 @@ function publishedYearlyFigureIn<T>(
     throw new RangeError(`No yearly figure is published for ${String(year)}`);
   return yearlyFigure;
 }
+
+/**
+ * Each set of yearly figures' last published tax year, once `lastPublishedTaxYearOf` has found it. Finding it reads
+ * every year in the set, and a projection asks for the same sets' many times. A set never changes once it's built, so
+ * its last published tax year doesn't either.
+ */
+const lastPublishedYearByYearlyFigures = new WeakMap<
+  PublishedYearlyFigures<unknown>,
+  number
+>();
