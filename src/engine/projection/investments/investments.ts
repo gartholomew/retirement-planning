@@ -3,27 +3,32 @@ import {
   eachPartner,
   partnerKeys,
   type HouseholdProfile,
-  type Person,
+  type PartnerKey,
   type PerPartner,
   type RegisteredAccount,
 } from "@/engine/householdProfile";
-import type { ContributionRoomByAccount } from "@/engine/projection/contributionRoom";
 import {
-  accountYear,
   eachAccount,
-  balanceAtMidYear,
-  type AccountKind,
+  type AccountState,
   type AccountYears,
+  type PerAccount,
+  type RegisteredAccountState,
 } from "@/engine/projection/investments/accounts";
 import { shortfallDrawdown } from "@/engine/projection/investments/drawdown";
+import { startNonRegisteredYear } from "@/engine/projection/investments/nonRegistered";
+import { startRrspYear } from "@/engine/projection/investments/rrsp";
 import { contributionsFor } from "@/engine/projection/investments/savingOrder";
-import type { ProjectionYear } from "@/engine/projection/projectionYear";
+import { startTfsaYear } from "@/engine/projection/investments/tfsa";
+import type {
+  AccountOwner,
+  ProjectionYear,
+} from "@/engine/projection/projectionYear";
 
 /** What each person's accounts hold, and the contribution room left in their RRSPs and TFSAs. */
 export type Investments = PerPartner<{
   rrsp: RegisteredAccountState;
   tfsa: RegisteredAccountState;
-  nonRegistered: Pick<Person["nonRegistered"], "balance">;
+  nonRegistered: AccountState;
 }>;
 
 /** The investments at the balance date. */
@@ -51,9 +56,16 @@ export function investmentsYear(
   shortfallLeft: number;
   endInvestments: Investments;
 } {
-  const { halfYearGrowth, contributionRoomAdded, rrifConversionDoneByPerson } =
-    projectionYear;
-  const rrifMinimum = rrifMinimumsOf(investments, projectionYear);
+  const startedAccountYears = eachPartner((partnerKey) =>
+    startPersonAccountYears(
+      investments[partnerKey],
+      projectionYear.accountOwnerByPerson[partnerKey],
+      projectionYear,
+    ),
+  );
+  const rrifMinimum = eachPartner(
+    (partnerKey) => startedAccountYears[partnerKey].rrsp.rrifMinimum,
+  );
   const cashIncomeAndRrifMinimum = eachPartner(
     (partnerKey) =>
       total(Object.values(cashIncome[partnerKey])) + rrifMinimum[partnerKey],
@@ -66,54 +78,41 @@ export function investmentsYear(
     total(Object.values(costs));
   const surplus = Math.max(netCash, 0);
   const shortfall = Math.max(-netCash, 0);
-  const contributionRoom = contributionRoomOf(
-    investments,
-    contributionRoomAdded,
-  );
   const contributions = contributionsFor({
     surplus,
     pay: eachPartner((partnerKey) => cashIncome[partnerKey].pay),
     cashIncomeAndRrifMinimum,
-    usableContributionRoom: usableContributionRoomOf(
-      contributionRoom,
-      rrifConversionDoneByPerson,
-    ),
+    usableContributionRoom: eachPartner((partnerKey) => {
+      const { rrsp, tfsa } = startedAccountYears[partnerKey];
+      return {
+        rrsp: rrsp.usableContributionRoom,
+        tfsa: tfsa.usableContributionRoom,
+      };
+    }),
   });
   const { shortfallWithdrawals, shortfallLeft } = shortfallDrawdown(
     shortfall,
-    balancesAfterRrifMinimums(investments, rrifMinimum, halfYearGrowth),
+    eachPartner((partnerKey) =>
+      eachAccount(
+        (kind) => startedAccountYears[partnerKey][kind].withdrawableBalance,
+      ),
+    ),
   );
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: grows a non-registered account like
-  // an RRSP or TFSA, so its book value and the share of its growth taxed as interest are ignored; tax that share each
-  // year, and the rest as a capital gain on withdrawal.
-  const accountYears = eachPartner((partnerKey) => {
-    const personAccountYears = eachAccount((kind) =>
-      accountYear({
-        start: investments[partnerKey][kind].balance,
-        rrifMinimum: rrifMinimumFrom(kind, rrifMinimum[partnerKey]),
-        contributions: contributions[partnerKey][kind],
-        shortfallWithdrawal: shortfallWithdrawals[partnerKey][kind],
-        halfYearGrowth,
-      }),
-    );
-    return {
-      ...personAccountYears,
-      rrsp: {
-        ...personAccountYears.rrsp,
-        contributionRoom: contributionRoom[partnerKey].rrsp,
-      },
-      tfsa: {
-        ...personAccountYears.tfsa,
-        contributionRoom: contributionRoom[partnerKey].tfsa,
-      },
-    };
-  });
+  const finishedAccountYears = eachPartner((partnerKey) =>
+    finishPersonAccountYears(
+      startedAccountYears[partnerKey],
+      contributions[partnerKey],
+      shortfallWithdrawals[partnerKey],
+    ),
+  );
   return {
     rrifMinimum,
-    accountYears,
+    accountYears: eachPartner(
+      (partnerKey) => finishedAccountYears[partnerKey].accountYears,
+    ),
     shortfallLeft,
-    endInvestments: eachPartner((partnerKey) =>
-      endAccounts(accountYears[partnerKey]),
+    endInvestments: eachPartner(
+      (partnerKey) => finishedAccountYears[partnerKey].accountsAtYearEnd,
     ),
   };
 }
@@ -132,8 +131,10 @@ export const rrspTotal = (investments: Investments) =>
 
 /** What every account of both partners holds at the end of a household year. */
 export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
-  investmentsTotal(
-    eachPartner((partnerKey) => endAccounts(people[partnerKey])),
+  total(
+    partnerKeys.flatMap((partnerKey) =>
+      Object.values(eachAccount((kind) => people[partnerKey][kind].end)),
+    ),
   );
 
 /** A person's cash income in a year, by kind. */
@@ -141,12 +142,6 @@ type CashIncome = Record<"pay", number>;
 
 /** The household's costs in a year, by kind. */
 type Costs = Record<"spending", number>;
-
-/** What an RRSP or TFSA holds, and the contribution room left in it. */
-interface RegisteredAccountState {
-  balance: number;
-  contributionRoomLeft: number;
-}
 
 /** What an RRSP or TFSA holds at the balance date, and the contribution room left in it then. */
 const openingRegisteredAccount = (
@@ -156,82 +151,45 @@ const openingRegisteredAccount = (
   contributionRoomLeft: contributionRoomLeftIn(account),
 });
 
-/** What a person's accounts hold at the end of a year, and the contribution room left for the next year. */
-const endAccounts = ({ rrsp, tfsa, nonRegistered }: AccountYears) => ({
-  rrsp: {
-    balance: rrsp.end,
-    contributionRoomLeft: rrsp.contributionRoom - rrsp.contributions,
-  },
-  tfsa: {
-    balance: tfsa.end,
-    // ITA s.207.01(1) "unused TFSA contribution room" B, 2026: a withdrawal is contribution room again the next year.
-    // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-207.01.html
-    contributionRoomLeft:
-      tfsa.contributionRoom - tfsa.contributions + tfsa.withdrawals,
-  },
-  nonRegistered: { balance: nonRegistered.end },
+/** Starts the year of each of a person's accounts. */
+const startPersonAccountYears = (
+  { rrsp, tfsa, nonRegistered }: Investments[PartnerKey],
+  owner: AccountOwner,
+  projectionYear: ProjectionYear,
+) => ({
+  rrsp: startRrspYear(rrsp, owner, projectionYear),
+  tfsa: startTfsaYear(tfsa, projectionYear),
+  nonRegistered: startNonRegisteredYear(nonRegistered, projectionYear),
 });
 
-/** Each person's RRIF minimum in a projection year. $0 until the year after the RRIF conversion. */
-const rrifMinimumsOf = (
-  investments: Investments,
-  projectionYear: ProjectionYear,
-) =>
-  eachPartner((partnerKey) =>
-    projectionYear.rrifMinimum(
-      partnerKey,
-      investments[partnerKey].rrsp.balance,
-    ),
-  );
-
-/** Each person's contribution room before the year's contributions, with what the year adds to it. */
-const contributionRoomOf = (
-  investments: Investments,
-  contributionRoomAdded: PerPartner<ContributionRoomByAccount>,
-): PerPartner<ContributionRoomByAccount> =>
-  eachPartner((partnerKey) => ({
-    rrsp:
-      investments[partnerKey].rrsp.contributionRoomLeft +
-      contributionRoomAdded[partnerKey].rrsp,
-    tfsa:
-      investments[partnerKey].tfsa.contributionRoomLeft +
-      contributionRoomAdded[partnerKey].tfsa,
+/** Finishes the year of each of a person's accounts, with the year's contributions and shortfall withdrawals. */
+function finishPersonAccountYears(
+  startedAccountYears: ReturnType<typeof startPersonAccountYears>,
+  contributions: PerAccount<number>,
+  shortfallWithdrawals: PerAccount<number>,
+) {
+  const savingAndDrawdown = eachAccount((kind) => ({
+    contributions: contributions[kind],
+    shortfallWithdrawal: shortfallWithdrawals[kind],
   }));
-
-/**
- * The contribution room each person can use. A RRIF takes no contributions, so a person with a RRIF can't use their RRSP
- * contribution room.
- */
-const usableContributionRoomOf = (
-  contributionRoom: PerPartner<ContributionRoomByAccount>,
-  rrifConversionDoneByPerson: PerPartner<boolean>,
-): PerPartner<ContributionRoomByAccount> =>
-  eachPartner((partnerKey) => ({
-    rrsp: rrifConversionDoneByPerson[partnerKey]
-      ? 0
-      : contributionRoom[partnerKey].rrsp,
-    tfsa: contributionRoom[partnerKey].tfsa,
-  }));
-
-/** What each account holds halfway through the year, once each RRIF has paid its minimum. */
-const balancesAfterRrifMinimums = (
-  investments: Investments,
-  rrifMinimum: PerPartner<number>,
-  halfYearGrowth: number,
-) =>
-  eachPartner((partnerKey) =>
-    eachAccount(
-      (kind) =>
-        balanceAtMidYear(
-          investments[partnerKey][kind].balance,
-          halfYearGrowth,
-        ) - rrifMinimumFrom(kind, rrifMinimum[partnerKey]),
-    ),
+  const rrsp = startedAccountYears.rrsp.finishYear(savingAndDrawdown.rrsp);
+  const tfsa = startedAccountYears.tfsa.finishYear(savingAndDrawdown.tfsa);
+  const nonRegistered = startedAccountYears.nonRegistered.finishYear(
+    savingAndDrawdown.nonRegistered,
   );
-
-/** The part of a person's RRIF minimum that this kind of account pays: all of it from the RRIF. */
-const rrifMinimumFrom = (kind: AccountKind, rrifMinimum: number) =>
-  kind === "rrsp" ? rrifMinimum : 0;
+  return {
+    accountYears: {
+      rrsp: rrsp.accountYear,
+      tfsa: tfsa.accountYear,
+      nonRegistered: nonRegistered.accountYear,
+    },
+    accountsAtYearEnd: {
+      rrsp: rrsp.accountAtYearEnd,
+      tfsa: tfsa.accountAtYearEnd,
+      nonRegistered: nonRegistered.accountAtYearEnd,
+    },
+  };
+}
 
 const total = (amounts: number[]) =>
   amounts.reduce((sum, amount) => sum + amount, 0);

@@ -2,7 +2,10 @@ import { yearlyAmountOverMonths, projectionYearMonths } from "@/engine/dates";
 import { eachPartner, type HouseholdProfile } from "@/engine/householdProfile";
 import { retirementDatesOf, type Scenario } from "@/engine/scenario";
 
-/** Each person's pay in any year from the balance date's, in future dollars. */
+/**
+ * Each person's pay in any year, in future dollars. Before the balance date's year, pay is lower by each year's wage
+ * growth.
+ */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/82): shortcut: counts only career pay, so part-time
 // pay is left out of cash income and adds no RRSP contribution room, whether it comes after a retirement date or goes to
 // someone already retired; add each person's part-time pay.

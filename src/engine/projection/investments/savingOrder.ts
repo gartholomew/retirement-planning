@@ -3,7 +3,6 @@ import {
   partnerKeys,
   type PerPartner,
 } from "@/engine/householdProfile";
-import type { ContributionRoomByAccount } from "@/engine/projection/contributionRoom";
 import {
   eachAccount,
   type PerAccount,
@@ -69,6 +68,12 @@ export function contributionsFor({
         leftForNonRegistered * nonRegisteredShare;
     }
   return contributions;
+}
+
+/** Dollars of a person's contribution room in their RRSP and in their TFSA. */
+interface ContributionRoomByAccount {
+  rrsp: number;
+  tfsa: number;
 }
 
 /** Both partner keys, the higher pay first. */
