@@ -44,7 +44,7 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
   });
 
 /**
- * A year's cash income and costs moved through the investments: each person's RRIF minimum, their year for each
+ * Moves a year's cash income and costs through the investments: each person's RRIF minimum, their year for each
  * account, how much of the shortfall the investments can't pay, and what the investments hold at the year's end.
  */
 export function projectInvestments(
