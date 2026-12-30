@@ -90,7 +90,7 @@ function resolveHouseholdBlanks({
 function resolvePersonBlanks({
   name,
   born,
-  retired,
+  isRetired,
   pay,
   cppEarningsTable,
   yearsAbroad,
@@ -102,9 +102,9 @@ function resolvePersonBlanks({
   return {
     name: name.trim() ? name : missingField("name"),
     born: born ?? missingField("born"),
-    retired,
+    isRetired,
     // For someone retired, blank means no part-time pay.
-    pay: pay ?? (retired ? 0 : missingField("pay")),
+    pay: pay ?? (isRetired ? 0 : missingField("pay")),
     cppEarningsTable,
     yearsAbroad: yearsAbroad ?? 0,
     rrsp: resolveRegisteredAccountBlanks(rrsp),

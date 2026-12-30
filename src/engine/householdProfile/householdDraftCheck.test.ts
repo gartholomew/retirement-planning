@@ -75,8 +75,8 @@ describe("a blank field", () => {
   });
 
   test("is missing as pay only while working", () => {
-    const blankPay = (retired: boolean) =>
-      checkWith({ people: { partnerA: { retired, pay: null } } });
+    const blankPay = (isRetired: boolean) =>
+      checkWith({ people: { partnerA: { isRetired, pay: null } } });
     expect(blankPay(false).refusals).toEqual([
       {
         path: "people.partnerA.pay",
@@ -267,7 +267,7 @@ describe("each person", () => {
   test("reaches at most 120 in the balance date's year", () => {
     const bornIn = (year: number) =>
       refusalsWith({
-        people: { partnerA: { born: { year, month: 1 }, retired: true } },
+        people: { partnerA: { born: { year, month: 1 }, isRetired: true } },
       });
     // A death age is at most 120, and at least the age reached in the balance date's year.
     expect(bornIn(1906)).toEqual([]);
@@ -305,16 +305,16 @@ describe("each person", () => {
   });
 
   test("still working, reaches at most 69 in the balance date's year", () => {
-    const bornIn = (year: number, retired: boolean) =>
+    const bornIn = (year: number, isRetired: boolean) =>
       refusalsWith({
-        people: { partnerA: { born: { year, month: 12 }, retired } },
+        people: { partnerA: { born: { year, month: 12 }, isRetired } },
       });
     // Reaches 69 in 2026, so can still retire in 2027, the year they turn 70.
     expect(bornIn(1957, false)).toEqual([]);
     // Reaches 70 in 2026, so every retirement date from 2027 on is too late.
     expect(bornIn(1956, false)).toEqual([
       {
-        path: "people.partnerA.retired",
+        path: "people.partnerA.isRetired",
         reason: { kind: "noRetirementDateLeft" },
       },
     ]);

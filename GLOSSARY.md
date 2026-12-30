@@ -74,6 +74,20 @@ _Avoid_: Move (for the change itself), adjustment, correction
 The saved scenario another scenario is compared with, solved the same way.
 _Avoid_: Reference scenario, benchmark
 
+**Employer shares**:
+The shares a person holds in a company they work or worked for.
+_Avoid_: Equity, stock, holdings, lot
+
+**Equity payout**:
+A one-time sale for cash of all the shares one person holds in their employer, for an assumed amount in an assumed year.
+_Avoid_: Exit, liquidity event, windfall
+
+**One-time event**:
+An equity payout, a prepayment or a one-time cost: an amount a scenario places in a single year.
+_Avoid_: Lump sum, windfall, event
+
+### Projections
+
 **Projection**:
 The year-by-year calculation of a scenario's incomes, taxes, spending and account balances, from the opening year until the last death.
 _Avoid_: Simulation, forecast, model run
@@ -89,18 +103,6 @@ _Avoid_: First period, first year, partial year, stub year
 **Audit view**:
 A scenario's projection laid out as a table, one row per projection year, for the household to check its figures.
 _Avoid_: Ledger, cash-flow table, detail view
-
-**Employer shares**:
-The shares a person holds in a company they work or worked for.
-_Avoid_: Equity, stock, holdings, lot
-
-**Equity payout**:
-A one-time sale for cash of all the shares one person holds in their employer, for an assumed amount in an assumed year.
-_Avoid_: Exit, liquidity event, windfall
-
-**One-time event**:
-An equity payout, a prepayment or a one-time cost: an amount a scenario places in a single year.
-_Avoid_: Lump sum, windfall, event
 
 ### Sharing the plan
 
@@ -136,7 +138,7 @@ _Avoid_: Backup status, sync status
 The secret both partners know that opens a plan link.
 _Avoid_: Household passphrase, password, encryption key
 
-### Working and retiring
+### Retirement and death
 
 **Retirement date**:
 The date a person leaves their career job. Any part-time work after it is phased retirement.
@@ -225,6 +227,10 @@ _Avoid_: Rollover, maturity
 **RRIF minimum**:
 The least a person must withdraw from their RRIF in a year: its value at the start of the year times the RRIF factor. There's none in the year of the RRIF conversion.
 _Avoid_: Mandatory withdrawal, minimum payment
+
+**RRIF payments**:
+Everything a person takes out of their RRIF in a year: the RRIF minimum and any more they withdraw.
+_Avoid_: RRIF income
 
 **RRSP dollar limit**:
 The most a year adds to a person's RRSP contribution room, whatever their pay the year before.
@@ -485,10 +491,6 @@ _Avoid_: Seniors' amount, age credit
 **Pension income amount**:
 A credit amount, federal and BC, for a person who is 65 or older by the end of the year and has a RRIF: the year's RRIF payments, up to a maximum that never grows. CPP and OAS don't count for it.
 _Avoid_: Pension credit, pension amount
-
-**RRIF payments**:
-Everything a person takes out of their RRIF in a year: the RRIF minimum and any more they withdraw.
-_Avoid_: RRIF income
 
 **Seniors' credit amounts**:
 The age amount and the pension income amount, which a person can get from the year they turn 65.

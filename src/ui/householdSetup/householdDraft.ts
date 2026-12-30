@@ -14,7 +14,7 @@ export const blankDraft: HouseholdDraft = {
   people: eachPartner(() => ({
     name: "",
     born: null,
-    retired: false,
+    isRetired: false,
     pay: null,
     cppEarningsTable: "",
     yearsAbroad: 0,

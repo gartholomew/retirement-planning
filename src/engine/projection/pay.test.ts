@@ -10,7 +10,7 @@ describe("a person's career pay", () => {
   test("grows with wage growth until their retirement date, the first year without it", () => {
     const profile = exampleProfileWith({
       balanceDate: { year: 2026, month: 12 },
-      people: { partnerA: { retired: false, pay: 72_000 } },
+      people: { partnerA: { isRetired: false, pay: 72_000 } },
     });
     const scenario = newScenarioWith(profile, {
       levers: { people: { partnerA: { plannedRetirementYear: 2028 } } },
@@ -25,7 +25,7 @@ describe("a person's career pay", () => {
   test("is scaled to the opening year's months", () => {
     const profile = exampleProfileWith({
       balanceDate: { year: 2026, month: 9 },
-      people: { partnerA: { retired: false, pay: 72_000 } },
+      people: { partnerA: { isRetired: false, pay: 72_000 } },
     });
     const scenario = newScenarioWith(profile, {
       levers: { people: { partnerA: { plannedRetirementYear: 2050 } } },
@@ -37,7 +37,7 @@ describe("a person's career pay", () => {
 
   test("is none for someone already retired, whose household profile's pay is part-time pay", () => {
     const profile = exampleProfileWith({
-      people: { partnerA: { retired: true, pay: 20_000 } },
+      people: { partnerA: { isRetired: true, pay: 20_000 } },
     });
     const [openingYear] = runScenario(profile, newScenario(profile)).years;
     expect(openingYear?.people.partnerA.pay).toBe(0);

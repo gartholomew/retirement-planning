@@ -19,7 +19,9 @@ describe("a planned retirement year", () => {
   test("for someone working, is from the year after the balance date's to the year they turn 70", () => {
     const profile = exampleProfileWith({
       balanceDate,
-      people: { partnerA: { retired: false, born: { year: 1985, month: 3 } } },
+      people: {
+        partnerA: { isRetired: false, born: { year: 1985, month: 3 } },
+      },
     });
     // The balance date is in 2026. Born 1985, they turn 70 in 2055.
     expect(
@@ -30,7 +32,7 @@ describe("a planned retirement year", () => {
 
   test("for someone already retired, is none", () => {
     const profile = exampleProfileWith({
-      people: { partnerA: { retired: true } },
+      people: { partnerA: { isRetired: true } },
     });
     expect(
       scenarioLimits(profile, newScenario(profile)).levers.people.partnerA
@@ -42,7 +44,7 @@ describe("a planned retirement year", () => {
 describe("part-time pay", () => {
   test("is from $0 to the person's career pay", () => {
     const profile = exampleProfileWith({
-      people: { partnerA: { retired: false, pay: 72_500 } },
+      people: { partnerA: { isRetired: false, pay: 72_500 } },
     });
     expect(
       scenarioLimits(profile, newScenario(profile)).levers.people.partnerA
@@ -52,7 +54,7 @@ describe("part-time pay", () => {
 
   test("is none for someone already retired, who is paid their household profile's part-time pay", () => {
     const profile = exampleProfileWith({
-      people: { partnerA: { retired: true } },
+      people: { partnerA: { isRetired: true } },
     });
     expect(
       scenarioLimits(profile, newScenario(profile)).levers.people.partnerA

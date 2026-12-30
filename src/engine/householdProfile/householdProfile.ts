@@ -24,7 +24,7 @@ export interface Person {
   name: string;
   born: YearMonth;
   /** Retired from their career job, maybe working part-time. */
-  retired: boolean;
+  isRetired: boolean;
   /** Gross pay a year, in today's dollars: career pay, or for someone retired their part-time pay. */
   pay: number;
   /** The earnings table pasted from the Statement of Contributions, or typed "year amount" lines. */
@@ -132,7 +132,8 @@ function householdSchemaOf<IsDraft extends boolean>(isDraft: IsDraft) {
     // A draft's blank name is a missing field, not a refused one.
     name: isDraft ? z.string() : z.string().regex(/\S/),
     born: blankable(yearMonthSchema),
-    retired: z.boolean(),
+    // eslint-disable-next-line unicorn/consistent-boolean-name -- The value is the field's schema, not a boolean.
+    isRetired: z.boolean(),
     pay: dollars,
     cppEarningsTable: z.string(),
     yearsAbroad: blankable(z.int().nonnegative()),
