@@ -1,4 +1,5 @@
 import { ageAt, yearlyAmountOverMonths } from "@/engine/dates";
+import { doesStatedRrspContributionRoomIncludeJanuaryAdditionIn } from "@/engine/householdProfile";
 import {
   startAccountYear,
   type RegisteredAccountState,
@@ -33,7 +34,7 @@ export function startRrspYear(
     // ITA s.146.3(2)(f), 2026: a RRIF takes transfers from other plans, but no contributions.
     // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.3.html
     usableContributionRoom:
-      scenarioYear.year >= conversionYear ? 0 : contributionRoom,
+      scenarioYear.year >= conversionYear ? 0 : Math.max(contributionRoom, 0),
     /** The most a shortfall can take: what the account holds halfway through the year, less the RRIF minimum. */
     withdrawableBalance: balanceAtMidYear - rrifMinimum,
     finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
@@ -91,15 +92,20 @@ function rrifMinimumIn(
 }
 
 /**
- * What 1 January adds to a person's RRSP contribution room: 18% of their pay the year before, up to the year's RRSP
- * dollar limit. $0 in a year that starts after 1 January: the contribution room left at the balance date is taken as
- * already including it.
+ * What a projection year adds to a person's RRSP contribution room: 1 January's addition, 18% of their pay the year
+ * before, up to the year's RRSP dollar limit. $0 in an opening year whose addition the stated contribution room is taken
+ * as already including.
  */
 function contributionRoomAddedIn(
-  { year, doesStartOn1January, ruleBook }: ScenarioYear,
+  { balanceDate, year, doesStartOn1January, ruleBook }: ScenarioYear,
   { payYearBefore }: AccountOwner,
 ) {
-  if (!doesStartOn1January) return 0;
+  // Only an opening year in the balance date's year starts after 1 January.
+  if (
+    !doesStartOn1January &&
+    doesStatedRrspContributionRoomIncludeJanuaryAdditionIn(balanceDate)
+  )
+    return 0;
   // ITA s.146(1) "RRSP deduction limit", 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
   return Math.min(0.18 * payYearBefore, ruleBook.rrspDollarLimitIn(year));
 }

@@ -107,4 +107,43 @@ describe("a person's TFSA contribution room", () => {
     // $5,000 left, and 2027's limit of $7,500.
     expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(12_500);
   });
+
+  test("stays below $0 for someone who contributed too much, so 1 January's addition starts from there", () => {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
+      balanceDate: { year: 2026, month: 9 },
+      spendingWhileWorking: 0,
+      people: {
+        partnerA: {
+          pay: 90_000,
+          rrsp: contributionRoomFieldsWith(0),
+          tfsa: {
+            statedContributionRoom: 5_000,
+            uncountedContributions: 7_000,
+          },
+        },
+        partnerB: { pay: 0, tfsa: contributionRoomFieldsWith(0) },
+      },
+    });
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
+    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
+    // October to December's pay leaves a surplus, but this TFSA can't take any of it.
+    expect(y2026?.people.partnerA.tfsa).toMatchObject({
+      contributionRoom: -2_000,
+      contributions: 0,
+    });
+    // $2,000 over, and 2027's limit of $7,500.
+    expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(5_500);
+  });
+
+  test("gains nothing in the opening year when the balance date is in January, since the stated contribution room already includes the year's TFSA dollar limit", () => {
+    const householdProfile = exampleHouseholdProfileWith({
+      balanceDate: { year: 2027, month: 1 },
+      people: { partnerA: { tfsa: contributionRoomFieldsWith(1_000) } },
+    });
+    const [y2027] = runScenario(
+      householdProfile,
+      newScenarioWith(householdProfile),
+    ).years;
+    expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(1_000);
+  });
 });

@@ -17,7 +17,7 @@ export function startTfsaYear(
     halfYearGrowth: scenarioYear.halfYearGrowth,
   });
   return {
-    usableContributionRoom: contributionRoom,
+    usableContributionRoom: Math.max(contributionRoom, 0),
     withdrawableBalance: balanceAtMidYear,
     finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
       const accountYear = finishYear({

@@ -77,7 +77,7 @@ describe.each(Object.entries(testHouseholds))(
             expect(
               contributions,
               `${String(year)} ${partnerKey} ${kind}`,
-            ).toBeLessThanOrEqual(contributionRoom);
+            ).toBeLessThanOrEqual(Math.max(contributionRoom, 0));
           }
     });
 
@@ -93,7 +93,7 @@ describe.each(Object.entries(testHouseholds))(
               expect(
                 contributionRoomAfterContributions(people[partnerKey].rrsp),
                 `${String(year)} ${partnerKey}`,
-              ).toBeCloseTo(0);
+              ).toBeLessThan(cent);
     });
 
     test("fills all TFSA contribution room before non-registered", () => {
@@ -103,7 +103,7 @@ describe.each(Object.entries(testHouseholds))(
             expect(
               contributionRoomAfterContributions(people[partnerKey].tfsa),
               `${String(year)} ${partnerKey}`,
-            ).toBeCloseTo(0);
+            ).toBeLessThan(cent);
     });
 
     test("empties non-registered before drawing a shortfall from an RRSP, a RRIF or a TFSA", () => {
@@ -191,7 +191,7 @@ type AccountKind = (typeof accountKinds)[number];
 // Rounding can leave a total a tiny fraction of a cent off $0.
 const cent = 0.01;
 
-/** The contribution room left once the year's contributions are made. */
+/** The contribution room left once the year's contributions are made, below $0 for someone who contributed too much. */
 const contributionRoomAfterContributions = ({
   contributionRoom,
   contributions,

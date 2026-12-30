@@ -127,6 +127,27 @@ export async function chooseFromScenarioTabMenu(
 export const scenarioNameField = (page: Page) =>
   page.getByRole("textbox", { name: "Scenario name" });
 
+// Each person's RRSP and then TFSA contribution room in the audit view's row for a year, Alex's before Sam's.
+export async function contributionRoomsIn(auditView: Locator, year: number) {
+  const yearRow = auditView.getByRole("row").filter({
+    has: auditView.page().getByRole("rowheader", {
+      name: String(year),
+      exact: true,
+    }),
+  });
+  await expect(yearRow).toBeVisible();
+  // The second row of headings has one for each cell in a year's row.
+  const columnLabels = await auditView
+    .getByRole("row")
+    .nth(1)
+    .getByRole("columnheader")
+    .allTextContents();
+  const amounts = await yearRow.getByRole("cell").allTextContents();
+  return amounts.filter(
+    (_, index) => columnLabels[index] === "Contribution room",
+  );
+}
+
 // Opens the "Share the plan" panel from the status chip, and gives it back.
 export async function openSharePanel(page: Page) {
   await page.getByRole("button", { name: "Not shared yet" }).click();

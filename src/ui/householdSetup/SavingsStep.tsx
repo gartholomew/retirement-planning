@@ -59,7 +59,7 @@ function RrspFields(props: PersonFieldsProps) {
       accountKind="rrsp"
       name="RRSP or RRIF"
       balanceHelp="Count a spousal RRSP under the person who owns it."
-      wording={rrspContributionRoomWording(props.balanceDate)}
+      wording={rrspContributionRoomWording(props.balanceDate, props.person)}
     />
   );
 }

@@ -213,15 +213,15 @@ An RRSP, a RRIF or a TFSA: an account whose contributions the law limits. A non-
 _Avoid_: Tax-sheltered account, plan
 
 **Contribution room**:
-The most a person can still contribute to their RRSP or their TFSA. RRSP contribution room and TFSA contribution room are separate, and each can grow on 1 January.
+The most a person can still contribute to their RRSP or their TFSA. RRSP contribution room and TFSA contribution room are separate, and each can grow on 1 January. It is below $0 for someone who has contributed too much, and a screen then shows $0.
 _Avoid_: Room, contribution limit, allowance
 
 **Stated contribution room**:
-The contribution room the CRA shows for a person's RRSP or TFSA. It can be out of date, because the CRA learns of a contribution only later.
+The contribution room the CRA shows for a person's RRSP or TFSA. It can be out of date, because the CRA learns of a contribution only later, and shows what 1 January added to RRSP contribution room only once it has assessed the tax return of the year before.
 _Avoid_: Deduction limit, available room
 
 **Uncounted contributions**:
-The contributions to a person's RRSP or TFSA that the CRA hasn't subtracted from the stated contribution room yet. Taking them from it gives the contribution room, never below $0.
+The contributions to a person's RRSP or TFSA that the CRA hasn't subtracted from the stated contribution room yet. Taking them from it gives the contribution room, without any 1 January addition the CRA doesn't show yet.
 _Avoid_: Recent contributions, unused contributions
 
 **RRSP deadline**:

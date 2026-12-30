@@ -138,7 +138,10 @@ export const endInvestmentsTotal = (people: PerPartner<PersonAccountYears>) =>
     ),
   );
 
-/** What an RRSP or TFSA holds at the balance date, and the contribution room left in it then. */
+/**
+ * What an RRSP or TFSA holds at the balance date, and the contribution room left in it then, without any 1 January
+ * addition the CRA doesn't show yet.
+ */
 const openingRegisteredAccount = (
   account: RegisteredAccount,
 ): RegisteredAccountState => ({

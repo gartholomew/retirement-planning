@@ -388,4 +388,80 @@ describe("a person's RRSP contribution room", () => {
     // $5,000 left, and 18% of 2026's $40,000.
     expect(y2027?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(12_200);
   });
+
+  test("stays below $0 for someone who contributed too much, so 1 January's addition starts from there", () => {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
+      balanceDate: { year: 2026, month: 9 },
+      spendingWhileWorking: 0,
+      people: {
+        partnerA: {
+          pay: 90_000,
+          rrsp: {
+            statedContributionRoom: 5_000,
+            uncountedContributions: 7_000,
+          },
+        },
+      },
+    });
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
+    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
+    // October to December's pay leaves a surplus, but this RRSP can't take any of it.
+    expect(y2026?.people.partnerA.rrsp).toMatchObject({
+      contributionRoom: -2_000,
+      contributions: 0,
+    });
+    // $2,000 over, and 18% of 2026's $90,000: $16,200.
+    expect(y2027?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(14_200);
+  });
+
+  test("gains 18% of the year before's pay in the opening year when the balance date is in February", () => {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
+      balanceDate: { year: 2027, month: 2 },
+      people: {
+        partnerA: {
+          pay: 90_000,
+          // Contributed $8,000 in January, more than the stated contribution room.
+          rrsp: {
+            statedContributionRoom: 5_000,
+            uncountedContributions: 8_000,
+          },
+        },
+      },
+    });
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050), {
+      assumptions: { wageGrowth: 0 },
+    });
+    const [y2027] = runScenario(householdProfile, scenario).years;
+    // $5,000 + 18% of 2026's $90,000 − $8,000
+    expect(y2027?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(13_200);
+  });
+
+  test("counts the year before's pay a year of wage growth lower when the balance date is in January", () => {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
+      balanceDate: { year: 2027, month: 1 },
+      people: {
+        partnerA: { pay: 90_000, rrsp: contributionRoomFieldsWith(0) },
+      },
+    });
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050), {
+      assumptions: { wageGrowth: 0.031 },
+    });
+    const [y2027] = runScenario(householdProfile, scenario).years;
+    // 18% of 2026's $87,294, to the nearest dollar.
+    expect(y2027?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(15_713, 0);
+  });
+
+  test("gains nothing in the opening year when the balance date is in January, for someone with no pay the year before", () => {
+    const householdProfile = exampleHouseholdProfileWith(bothRetired, {
+      balanceDate: { year: 2027, month: 1 },
+      people: {
+        partnerA: { pay: 0, rrsp: contributionRoomFieldsWith(1_000) },
+      },
+    });
+    const [y2027] = runScenario(
+      householdProfile,
+      newScenarioWith(householdProfile),
+    ).years;
+    expect(y2027?.people.partnerA.rrsp.contributionRoom).toBe(1_000);
+  });
 });

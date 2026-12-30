@@ -166,6 +166,16 @@ export const testHouseholds = {
   "a December balance date": testHouseholdWith({
     balanceDate: { year: 2026, month: 12 },
   }),
+  "contributions above contribution room in February": testHouseholdWith({
+    balanceDate: { year: 2027, month: 2 },
+    people: {
+      partnerA: {
+        // Still above it once 1 January's addition, at most 2027's RRSP dollar limit of $35,390, is made.
+        rrsp: { statedContributionRoom: 0, uncountedContributions: 60_000 },
+        tfsa: { statedContributionRoom: 0, uncountedContributions: 20_000 },
+      },
+    },
+  }),
 };
 
 /** `T` with every field optional, all the way down. An array is given whole. */

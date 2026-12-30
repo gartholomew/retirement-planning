@@ -28,4 +28,5 @@ export {
   type PerPartner,
 } from "@/engine/householdProfile/partners";
 export { rrspDeadlineIn } from "@/engine/householdProfile/rrspDeadline";
+export { doesStatedRrspContributionRoomIncludeJanuaryAdditionIn } from "@/engine/householdProfile/statedContributionRoom";
 export { maxTotalTfsaDollarLimitsAt } from "@/engine/householdProfile/maxTotalTfsaDollarLimits";
