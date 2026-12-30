@@ -12,25 +12,25 @@ import {
 /**
  * Each person's contributions from a year's surplus, in the saving order:
  *
- * 1. RRSP contribution room, the higher earned income first
+ * 1. RRSP contribution room, the higher pay first
  * 2. TFSA contribution room, split evenly until one person's is full
  * 3. non-registered, split by each person's cash income and RRIF minimum
  */
 export function contributionsFor({
   surplus,
-  earnedIncome,
+  pay,
   cashIncomeAndRrifMinimum,
   usableContributionRoom,
 }: {
   surplus: number;
-  earnedIncome: PerPartner<number>;
+  pay: PerPartner<number>;
   cashIncomeAndRrifMinimum: PerPartner<number>;
   /** $0 for the RRSP of anyone with a RRIF. */
   usableContributionRoom: PerPartner<ContributionRoomByAccount>;
 }): PerPartner<PerAccount<number>> {
   const contributions = eachPartner(() => eachAccount(() => 0));
   let leftToSave = surplus;
-  for (const partnerKey of higherEarnedIncomeFirst(earnedIncome)) {
+  for (const partnerKey of higherPayFirst(pay)) {
     const contribution = Math.min(
       leftToSave,
       usableContributionRoom[partnerKey].rrsp,
@@ -71,8 +71,6 @@ export function contributionsFor({
   return contributions;
 }
 
-/** Both partner keys, the higher earned income first. */
-const higherEarnedIncomeFirst = (earnedIncome: PerPartner<number>) =>
-  partnerKeys.toSorted(
-    (oneKey, otherKey) => earnedIncome[otherKey] - earnedIncome[oneKey],
-  );
+/** Both partner keys, the higher pay first. */
+const higherPayFirst = (pay: PerPartner<number>) =>
+  partnerKeys.toSorted((oneKey, otherKey) => pay[otherKey] - pay[oneKey]);

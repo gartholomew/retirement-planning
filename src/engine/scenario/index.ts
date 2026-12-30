@@ -5,11 +5,7 @@ export {
   retirementDatesOf,
   type RetirementDates,
 } from "@/engine/scenario/retirementDates";
-export {
-  scenarioSchema,
-  type Assumptions,
-  type Scenario,
-} from "@/engine/scenario/scenario";
+export { scenarioSchema, type Scenario } from "@/engine/scenario/scenario";
 export {
   scenarioInsideLimits,
   scenarioRefusals,

@@ -72,7 +72,7 @@ export function investmentsYear(
   );
   const contributions = contributionsFor({
     surplus,
-    earnedIncome: eachPartner((partnerKey) => cashIncome[partnerKey].pay),
+    pay: eachPartner((partnerKey) => cashIncome[partnerKey].pay),
     cashIncomeAndRrifMinimum,
     usableContributionRoom: usableContributionRoomOf(
       contributionRoom,

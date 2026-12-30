@@ -35,10 +35,7 @@ import {
 
 /** Every year's yearly figures under one set of indexation assumptions. */
 export interface RuleBook {
-  /**
-   * The most a year adds to RRSP contribution room, whatever the earned income of the year before, for any year from
-   * 2026.
-   */
+  /** The most a year adds to RRSP contribution room, whatever the pay of the year before, for any year from 2026. */
   rrspDollarLimitIn(year: number): number;
   /**
    * The share of a RRIF's value at the start of the year that must be withdrawn during it, by the owner's age at the

@@ -21,6 +21,10 @@ export const monthsSinceYearZero = ({ year, month }: YearMonth) =>
 export const openingYearOf = ({ year, month }: YearMonth) =>
   month === 12 ? year + 1 : year;
 
+/** The months in a projection year: those after the balance date's month in the opening year, and 12 in later years. */
+export const projectionYearMonths = (balanceDate: YearMonth, year: number) =>
+  year === balanceDate.year ? 12 - balanceDate.month : 12;
+
 /** Age in whole years at the end of `date`'s month. */
 export const ageAt = (born: YearMonth, date: YearMonth) =>
   Math.floor((monthsSinceYearZero(date) - monthsSinceYearZero(born)) / 12);

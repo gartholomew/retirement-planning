@@ -162,6 +162,10 @@ _Avoid_: Life expectancy, end age
 
 ### Surplus and shortfall
 
+**Pay**:
+What a person's job pays them, before tax: career pay until their retirement date, and any part-time pay after it.
+_Avoid_: Earned income, employment income, salary
+
 **Cash income**:
 What a person receives in a year from outside their accounts, before tax: pay, CPP, OAS and any equity payout.
 _Avoid_: Cash flow, net income
@@ -216,10 +220,6 @@ _Avoid_: Recent contributions, unused contributions
 The last day in a year to contribute to an RRSP for the tax return of the year before: day 60 of the year, or the next Monday if day 60 is on a weekend.
 _Avoid_: Contribution deadline, RRSP season
 
-**Earned income**:
-The pay a person earns in a year. The next 1 January adds a share of it to their RRSP contribution room, up to the RRSP dollar limit.
-_Avoid_: Employment income, salary
-
 **RRIF conversion**:
 A person's RRSP becoming a RRIF, on 1 January of the year they turn 65 or reach their retirement date, whichever is later, and no later than the year they turn 71. From then on it takes no contributions.
 _Avoid_: Rollover, maturity
@@ -233,7 +233,7 @@ Everything a person takes out of their RRIF in a year: the RRIF minimum and any 
 _Avoid_: RRIF income
 
 **RRSP dollar limit**:
-The most a year adds to a person's RRSP contribution room, whatever their earned income the year before.
+The most a year adds to a person's RRSP contribution room, whatever their pay the year before.
 _Avoid_: RRSP limit, contribution limit
 
 **TFSA dollar limit**:
@@ -397,12 +397,16 @@ Every account of both partners: their RRSPs or RRIFs, TFSAs and non-registered a
 _Avoid_: Portfolio, savings, assets, nest egg
 
 **Today's dollars**:
-An amount expressed in this year's purchasing power, with assumed inflation taken out of later years' amounts.
+An amount expressed in the purchasing power of the balance date's year, with assumed inflation taken out of later years' amounts.
 _Avoid_: Real dollars, constant dollars, inflation-adjusted dollars
 
 **Future dollars**:
 An amount as it will actually be paid in its own year, with inflation left in.
 _Avoid_: Nominal dollars, current dollars
+
+**Price index**:
+A projection year's prices as a multiple of the balance date's year's, such as 1.05 after one year of 5% inflation. An amount in today's dollars times the price index is in future dollars.
+_Avoid_: Inflation index, deflator
 
 **Investment return**:
 The yearly rate the household's investment accounts earn, with inflation left in.
