@@ -44,12 +44,11 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
   });
 
 /**
- * A year's cash income and costs moved through the investments: each person's RRIF minimum, their year for each
+ * Moves a year's cash income and costs through the investments: each person's RRIF minimum, their year for each
  * account, how much of the shortfall the investments can't pay, and what the investments hold at the year's end.
  */
-export function investmentsYear(
+export function projectInvestments(
   investments: Investments,
-  { cashIncome, costs }: { cashIncome: PerPartner<CashIncome>; costs: Costs },
   projectionYear: ProjectionYear,
 ): {
   rrifMinimum: PerPartner<number>;
@@ -57,10 +56,11 @@ export function investmentsYear(
   shortfallLeft: number;
   endInvestments: Investments;
 } {
+  const { cashIncome, costs, accountOwnerByPerson } = projectionYear;
   const startedAccountYears = eachPartner((partnerKey) =>
     startPersonAccountYears(
       investments[partnerKey],
-      projectionYear.accountOwnerByPerson[partnerKey],
+      accountOwnerByPerson[partnerKey],
       projectionYear,
     ),
   );
@@ -137,12 +137,6 @@ export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
       Object.values(eachAccount((kind) => people[partnerKey][kind].end)),
     ),
   );
-
-/** A person's cash income in a year, by kind. */
-type CashIncome = Record<"pay", number>;
-
-/** The household's costs in a year, by kind. */
-type Costs = Record<"spending", number>;
 
 /** What an RRSP or TFSA holds at the balance date, and the contribution room left in it then. */
 const openingRegisteredAccount = (

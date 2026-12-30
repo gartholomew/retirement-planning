@@ -6,8 +6,8 @@ export type {
 export {
   endInvestmentsTotal,
   investmentsTotal,
-  investmentsYear,
   openingInvestments,
+  projectInvestments,
   rrspTotal,
   type Investments,
 } from "@/engine/projection/investments/investments";
