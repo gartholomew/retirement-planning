@@ -1,7 +1,7 @@
 #!/bin/sh
-# A new worktree starts without node_modules, so install them once. Git runs this after `git worktree add` too.
+# Installs node_modules in a new worktree, which starts without node_modules, and again after a switch that changes
+# package-lock.json. Git runs this after `git worktree add` too.
 # Claude Code's worktrees skip git hooks, so scripts/install-worktree-dependencies.sh covers them instead.
 # CI checks out before `npm ci` sets core.hooksPath, so this never runs there.
-# npm writes node_modules/.package-lock.json once an install finishes, so an install cut short still gets redone.
-[ -f node_modules/.package-lock.json ] || npm ci ||
-  echo "post-checkout: npm ci failed; run it before npm run check." >&2
+sh "$(dirname "$0")/../refresh-dependencies.sh" ||
+  echo "Installing node_modules failed; run npm ci once online, before npm run check." >&2

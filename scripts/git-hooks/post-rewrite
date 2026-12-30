@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git runs post-checkout when a rebase starts, before the branch's own commits can change package-lock.json, and this
+# when the rebase ends.
+exec "$(dirname "$0")/post-checkout"

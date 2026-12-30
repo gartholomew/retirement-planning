@@ -1,0 +1,3 @@
+#!/bin/sh
+# Git runs this after a merge or a fast-forward, a pull's included, and doesn't run post-checkout.
+exec "$(dirname "$0")/post-checkout"
