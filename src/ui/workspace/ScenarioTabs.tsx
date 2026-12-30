@@ -13,7 +13,7 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { newScenario, type HouseholdProfile } from "@/engine";
 import type { SavedScenario, StoredPlanAction } from "@/storedPlan";
@@ -23,12 +23,15 @@ export function ScenarioTabs({
   householdProfile,
   scenarios,
   selectedScenario,
+  isNameFieldOpenAtFirst,
   onSelect,
   onStoredPlanAction,
 }: {
   householdProfile: HouseholdProfile;
   scenarios: SavedScenario[];
   selectedScenario: SavedScenario;
+  /** Whether the tabs first show with the selected scenario's name field open. */
+  isNameFieldOpenAtFirst: boolean;
   onSelect: (scenarioId: string) => void;
   /** Called with each change to the saved scenarios. */
   onStoredPlanAction: (action: StoredPlanAction) => void;
@@ -40,6 +43,10 @@ export function ScenarioTabs({
   const [nameFieldAnchor, setNameFieldAnchor] = useState<HTMLElement | null>(
     null,
   );
+  // The name field needs its tab on the page first. A layout effect opens the field before the tab shows without it.
+  useLayoutEffect(() => {
+    if (isNameFieldOpenAtFirst) setNameFieldAnchor(selectedTabRef.current);
+  }, [isNameFieldOpenAtFirst]);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   // Another browser tab can delete the selected scenario. Whatever was open on the scenario's tab here closes, rather
   // than rename or delete the scenario selected in its place.

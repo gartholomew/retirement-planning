@@ -5,12 +5,13 @@ import {
   expectAccessible,
   isPhone,
   openAuditView,
+  scenarioNameField,
   test,
 } from "@e2e/fixtures";
 import type { Page } from "@playwright/test";
 
 test.describe("setting up the household", () => {
-  test("opens the workspace on the stored plan, after a reload too", async ({
+  test("opens the workspace to name the first scenario, and after a reload keeps the name", async ({
     page,
   }) => {
     await page.goto("/");
@@ -83,15 +84,23 @@ test.describe("setting up the household", () => {
     await expectAccessible(page);
 
     await page.getByRole("button", { name: "Open the workspace" }).click();
-    await expect(
-      page.getByRole("tab", { name: "Scenario 1", selected: true }),
-    ).toBeVisible();
+    await expect(scenarioNameField(page)).toHaveValue("Scenario 1");
+    await expect(scenarioNameField(page)).toBeFocused();
+    await expectAccessible(page);
+    // Typed over the selected name.
+    await page.keyboard.type("Retire early");
+    await page.keyboard.press("Enter");
+    await expect(scenarioNameField(page)).toBeHidden();
+    const namedTab = page.getByRole("tab", {
+      name: "Retire early",
+      selected: true,
+    });
+    await expect(namedTab).toBeFocused();
     await expectAccessible(page);
 
     await page.reload();
-    await expect(
-      page.getByRole("tab", { name: "Scenario 1", selected: true }),
-    ).toBeVisible();
+    await expect(namedTab).toBeVisible();
+    await expect(scenarioNameField(page)).toBeHidden();
   });
 
   test("won't continue past an earnings record with a line it can't read", async ({
@@ -217,6 +226,8 @@ test.describe("setting up the household", () => {
       await expect(page.getByText(line)).toBeVisible();
     await expectAccessible(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
+    // Saves the suggested name, since a click while the name field is open only closes it.
+    await scenarioNameField(page).press("Enter");
 
     const auditView = await openAuditView(page);
     const openingYearRow = auditView.getByRole("row").filter({

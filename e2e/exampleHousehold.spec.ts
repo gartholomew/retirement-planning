@@ -4,6 +4,7 @@ import {
   expectAccessible,
   isPhone,
   openExampleHousehold,
+  scenarioNameField,
   test,
 } from "@e2e/fixtures";
 
@@ -39,6 +40,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await expect(
         page.getByRole("tab", { name: "Retire at 65", selected: true }),
       ).toBeVisible();
+      await expect(scenarioNameField(page)).toBeHidden();
       // Only screen readers find the workspace's heading.
       await expect(
         page.getByRole("heading", { level: 1, name: "Are We There Yet?" }),

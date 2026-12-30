@@ -128,6 +128,7 @@ test.describe("a browser tab opened earlier", () => {
 
     await setUpHousehold(await openAnotherTab(page));
     await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+    await expect(scenarioNameField(page)).toBeHidden();
     await expectAccessible(page);
   });
 
@@ -145,6 +146,23 @@ test.describe("a browser tab opened earlier", () => {
       page.getByRole("button", { name: "Set up the household" }),
     ).toBeEnabled();
     await expectAccessible(page);
+  });
+
+  test("opens the example household without its name field once another browser tab removes the plan set up here", async ({
+    page,
+  }) => {
+    await setUpHousehold(page);
+    const otherTab = await openAnotherTab(page);
+    await otherTab.evaluate(() => {
+      localStorage.removeItem("plan");
+    });
+    await page
+      .getByRole("button", { name: "Explore the example household" })
+      .click();
+    await expect(
+      page.getByRole("tab", { name: "Retire at 65", selected: true }),
+    ).toBeVisible();
+    await expect(scenarioNameField(page)).toBeHidden();
   });
 });
 

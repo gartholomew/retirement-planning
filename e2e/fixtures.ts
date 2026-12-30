@@ -55,7 +55,8 @@ export async function openExampleHousehold(page: Page) {
     .click();
 }
 
-// Clicks through setup for a fictional household, with only what setup requires, up to its workspace.
+// Clicks through setup for a fictional household, with only what setup requires, up to its workspace, and keeps the
+// first scenario's suggested name.
 export async function setUpHousehold(page: Page) {
   await enterAgesAndPay(page);
   await page.getByRole("button", { name: "Skip for now" }).click();
@@ -66,6 +67,8 @@ export async function setUpHousehold(page: Page) {
     .fill("56000");
   await page.getByRole("button", { name: "Next" }).click();
   await page.getByRole("button", { name: "Open the workspace" }).click();
+  // Closes the name field, since a click while it's open only closes it.
+  await scenarioNameField(page).press("Enter");
 }
 
 // Starts setup for a fictional household, Alex and Sam, and completes its first step, "Ages and pay".
