@@ -1,7 +1,7 @@
 import Typography from "@mui/material/Typography";
 import type { ReactNode } from "react";
-import { contributionRoomLeftIn, type RegisteredAccountDraft } from "@/engine";
-import { dollars } from "@/ui/dollarFormat";
+import type { RegisteredAccountDraft } from "@/engine";
+import { contributionRoomLeftText } from "@/ui/householdSetup/contributionRoomLeftText";
 import type { ContributionRoomWording } from "@/ui/householdSetup/contributionRoomWording";
 import { DollarField } from "@/ui/householdSetup/DollarField";
 import { OutlinedGroup } from "@/ui/householdSetup/OutlinedGroup";
@@ -59,8 +59,7 @@ export function RegisteredAccountFields({
         refusalText={refusalTextAt(`${accountKind}.uncountedContributions`)}
       />
       <Typography>
-        Contribution room left:{" "}
-        {dollars.format(contributionRoomLeftIn(account))}
+        Contribution room left: {contributionRoomLeftText(account)}
       </Typography>
       {children}
     </OutlinedGroup>

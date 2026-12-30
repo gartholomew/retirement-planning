@@ -13,6 +13,7 @@ export {
 } from "@/engine/exampleHousehold";
 export {
   contributionRoomLeftIn,
+  doesStatedRrspContributionRoomIncludeYearOf,
   eachPartner,
   householdDraftCheck,
   householdProfileSchema,

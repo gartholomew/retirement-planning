@@ -23,6 +23,27 @@ describe("the RRSP contribution room's wording", () => {
   );
 
   test.each([
+    ["January", { year: 2027, month: 1 }],
+    ["February", { year: 2027, month: 2 }],
+  ])(
+    "says in %s that the planner adds the year's contribution room",
+    (_, balanceDate) => {
+      expect(
+        rrspContributionRoomWording(balanceDate).statedContributionRoomHelp,
+      ).toContain("The planner adds 2027's contribution room from 2026's pay.");
+    },
+  );
+
+  test.each([
+    ["March", { year: 2026, month: 3 }],
+    ["July", { year: 2026, month: 7 }],
+  ])("says nothing in %s of adding contribution room", (_, balanceDate) => {
+    expect(
+      rrspContributionRoomWording(balanceDate).statedContributionRoomHelp,
+    ).not.toContain("The planner adds");
+  });
+
+  test.each([
     ["March", { year: 2026, month: 3 }],
     ["June", { year: 2026, month: 6 }],
   ])(

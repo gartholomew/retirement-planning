@@ -10,7 +10,10 @@ export interface AccountState {
 
 /** A registered account's balance, and the contribution room left in it. */
 export interface RegisteredAccountState extends AccountState {
-  /** Before 1 January adds the next year's contribution room. */
+  /**
+   * Without any 1 January addition the projection still has to make. Below $0 for someone who has contributed more than
+   * their contribution room.
+   */
   contributionRoomLeft: number;
 }
 
@@ -33,7 +36,9 @@ export interface AccountYear {
 /** A registered account's year. */
 export interface RegisteredAccountYear extends AccountYear {
   /**
-   * Before the year's contributions: 1 January's contribution room, or the contribution room left at the balance date.
+   * Before the year's contributions: 1 January's contribution room, or in an opening year that starts later, the
+   * contribution room left at the balance date with any 1 January addition the CRA didn't show yet. Below $0 for someone
+   * who has contributed more than their contribution room.
    */
   contributionRoom: number;
 }

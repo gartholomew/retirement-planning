@@ -250,7 +250,8 @@ const accountColumns: Column<AccountYear>[] = [
 const registeredAccountColumns: Column<RegisteredAccountYear>[] = [
   {
     label: "Contribution room",
-    amount: (accountYear) => accountYear.contributionRoom,
+    // Below $0 for someone who contributed too much, who can contribute $0.
+    amount: (accountYear) => Math.max(accountYear.contributionRoom, 0),
   },
   ...accountColumns,
 ];

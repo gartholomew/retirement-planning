@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import {
-  contributionRoomLeftIn,
   partnerKeys,
   readEarningsTable,
   type FieldPath,
@@ -10,6 +9,7 @@ import {
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
 import { AgesAndPayStep } from "@/ui/householdSetup/AgesAndPayStep";
+import { contributionRoomLeftText } from "@/ui/householdSetup/contributionRoomLeftText";
 import { CppAndOasStep } from "@/ui/householdSetup/CppAndOasStep";
 import { SavingsStep } from "@/ui/householdSetup/SavingsStep";
 import { SpendingStep } from "@/ui/householdSetup/SpendingStep";
@@ -72,8 +72,8 @@ export const topicContents: Record<HouseholdSetupTopic, TopicContent> = {
   Savings: {
     Form: SavingsStep,
     personFacts: ({ rrsp, tfsa, nonRegistered, employerShares }) => [
-      `RRSP or RRIF ${dollarsOrZero(rrsp.balance)} with ${dollars.format(contributionRoomLeftIn(rrsp))} of contribution room left`,
-      `TFSA ${dollarsOrZero(tfsa.balance)} with ${dollars.format(contributionRoomLeftIn(tfsa))} of contribution room left`,
+      `RRSP or RRIF ${dollarsOrZero(rrsp.balance)} with ${contributionRoomLeftText(rrsp)} of contribution room left`,
+      `TFSA ${dollarsOrZero(tfsa.balance)} with ${contributionRoomLeftText(tfsa)} of contribution room left`,
       `non-registered ${dollarsOrZero(nonRegistered.balance)} with a book value of ${dollarsOrZero(nonRegistered.bookValue)}`,
       ...(employerShares && employerShares.purchaseYear !== null
         ? [

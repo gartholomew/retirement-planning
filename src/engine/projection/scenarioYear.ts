@@ -19,6 +19,8 @@ import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
  * of each person's accounts need to know about them, and the rule book.
  */
 export interface ScenarioYear {
+  /** The household profile's, the same in every projection year. */
+  balanceDate: YearMonth;
   year: number;
   /** How many months the year covers: 12, or fewer in the opening year. */
   months: number;
@@ -95,6 +97,7 @@ function scenarioYearFor(
     year - 1,
   );
   return {
+    balanceDate,
     year,
     months,
     doesStartOn1January: months === 12,
