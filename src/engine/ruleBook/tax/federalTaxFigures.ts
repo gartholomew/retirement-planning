@@ -10,7 +10,10 @@ export interface FederalTaxFigures extends SeniorsCreditFigures {
   readonly taxBrackets: readonly TaxBracket[];
   /** What each dollar of a credit amount takes off the tax. */
   readonly creditRate: number;
-  /** `maximum` up to `fullUpToNetIncome`, falling evenly to `minimum` at `minimumFromNetIncome`. */
+  /**
+   * A person's amount is `maximum` up to `fullUpToNetIncome`, then falls evenly to `minimum` at
+   * `minimumFromNetIncome`.
+   */
   readonly basicPersonalAmountFigures: {
     readonly maximum: number;
     readonly minimum: number;

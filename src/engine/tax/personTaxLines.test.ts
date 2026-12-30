@@ -477,7 +477,7 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
   const cppFigures = risingPrices.cppFiguresIn(year);
   const cppRates = risingPrices.cppContributionRatesIn(year);
   const eiFigures = risingPrices.eiFiguresIn(year);
-  const lastNetIncomeWith = ({
+  const lastNetIncomeWithCreditLeft = ({
     maximum,
     fullUpToNetIncome,
     reductionRate,
@@ -489,11 +489,11 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     ...federalFigures.taxBrackets.map(({ threshold }) => threshold),
     ...bcFigures.taxBrackets.map(({ threshold }) => threshold),
     bcFigures.taxReductionCreditFigures.fullUpToNetIncome,
-    lastNetIncomeWith(bcFigures.taxReductionCreditFigures),
+    lastNetIncomeWithCreditLeft(bcFigures.taxReductionCreditFigures),
     federalFigures.ageAmountFigures.fullUpToNetIncome,
-    lastNetIncomeWith(federalFigures.ageAmountFigures),
+    lastNetIncomeWithCreditLeft(federalFigures.ageAmountFigures),
     bcFigures.ageAmountFigures.fullUpToNetIncome,
-    lastNetIncomeWith(bcFigures.ageAmountFigures),
+    lastNetIncomeWithCreditLeft(bcFigures.ageAmountFigures),
     federalFigures.maximumPensionIncomeAmount,
     bcFigures.maximumPensionIncomeAmount,
     cppFigures.basicExemption,
