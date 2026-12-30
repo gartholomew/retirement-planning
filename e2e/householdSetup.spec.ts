@@ -4,6 +4,7 @@ import {
   expect,
   expectAccessible,
   isPhone,
+  openAuditView,
   test,
 } from "@e2e/fixtures";
 import type { Page } from "@playwright/test";
@@ -217,8 +218,7 @@ test.describe("setting up the household", () => {
     await expectAccessible(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
 
-    await page.getByRole("button", { name: "Year by year" }).click();
-    const auditView = page.getByRole("dialog", { name: "Year by year" });
+    const auditView = await openAuditView(page);
     const openingYearRow = auditView.getByRole("row").filter({
       has: page.getByRole("rowheader", { name: "2026", exact: true }),
     });

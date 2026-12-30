@@ -84,11 +84,7 @@ export const ruleBook = (
  * The last tax year whose yearly figures are all published: later years' are estimated. A fixed figure holds until the
  * law changes it, so only figures that grow count. The EI premium rate is set anew each year without growing, but it's
  * published with the maximum insurable earnings, which do grow.
- *
- * @internal
  */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: tagged @internal, since only tests use
-// it; the planner names the last published tax year.
 export const lastPublishedTaxYear = Math.min(
   lastPublishedTaxYearOfAccountFigures,
   lastPublishedTaxYearOfCppFigures,

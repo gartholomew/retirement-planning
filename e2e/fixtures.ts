@@ -127,6 +127,12 @@ export async function chooseFromScenarioTabMenu(
 export const scenarioNameField = (page: Page) =>
   page.getByRole("textbox", { name: "Scenario name" });
 
+// Opens the audit view from the workspace, and returns its pop-up.
+export async function openAuditView(page: Page) {
+  await page.getByRole("button", { name: "Year by year" }).click();
+  return page.getByRole("dialog", { name: "Year by year" });
+}
+
 // Each person's RRSP and then TFSA contribution room in the audit view's row for a year, Alex's before Sam's.
 export async function contributionRoomsIn(auditView: Locator, year: number) {
   const yearRow = auditView.getByRole("row").filter({
