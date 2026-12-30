@@ -46,10 +46,14 @@ export async function derivePassphraseKey(
   return { key: encodeBase64url(new Uint8Array(key)), salt };
 }
 
-/** The part of a plan link after the "#". The share is compressed, then encrypted with a new random IV. */
+/**
+ * A link to the planner's page that carries the share after its "#". The share is compressed, then encrypted with a new
+ * random IV.
+ */
 export async function makePlanLink(
   share: Share,
   passphraseKey: PassphraseKey,
+  pageAddress: string,
 ): Promise<string> {
   const contents: PlanLinkContents = {
     schemaVersion: SCHEMA_VERSION,
@@ -67,19 +71,19 @@ export async function makePlanLink(
     await importAesKey(passphraseKey),
     await compress(JSON.stringify(contents)),
   );
-  return `${header}.${encodeBase64url(new Uint8Array(ciphertext))}`;
+  return `${pageAddress}#${header}.${encodeBase64url(new Uint8Array(ciphertext))}`;
 }
 
 /**
- * Opens the part of a plan link after the "#" as the stored plan a browser keeps once it takes the link's plan. A link
- * with the salt of this browser's stored passphrase key opens with that key, and any other link needs its passphrase.
+ * Opens a plan link as the stored plan a browser keeps once it takes the link's plan. A link with the salt of this
+ * browser's stored passphrase key opens with that key, and any other link needs its passphrase.
  */
 export async function openPlanLink(
   link: string,
   storedPassphraseKey: PassphraseKey | null,
   passphrase?: string,
 ): Promise<PlanLinkOpenResult> {
-  const unreadParts = link.split(".");
+  const unreadParts = new URL(link).hash.slice(1).split(".");
   // A newer version of the planner may change every part after the link version.
   if (Number(unreadParts[0]) > LINK_VERSION) return { status: "newer" };
   const parts = planLinkPartsSchema.safeParse(unreadParts);
