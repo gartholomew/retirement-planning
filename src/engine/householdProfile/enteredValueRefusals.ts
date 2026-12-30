@@ -22,7 +22,7 @@ import {
   type PartnerKey,
 } from "@/engine/householdProfile/partners";
 import { schemaRefusals, type SchemaRefusalReason } from "@/engine/refusal";
-import { retirementYearLimits } from "@/engine/retirementDate";
+import { retirementYearLimits } from "@/engine/retirementYearLimits";
 
 /** Why the planner refuses a value entered in a household draft. */
 export type EnteredValueRefusalReason =

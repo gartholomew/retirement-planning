@@ -222,7 +222,7 @@ test.describe("a share", () => {
     await expect(statusChip(page, "Shared today")).toBeVisible();
   });
 
-  test("records the plan its link contains, though another tab has changed the plan since", async ({
+  test("records the plan its link contains, though another browser tab has changed the plan since", async ({
     page,
     context,
   }) => {

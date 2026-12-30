@@ -15,8 +15,8 @@ import {
 } from "@/engine/scenario";
 
 // Test helpers. A test names every fact its expectations depend on, by value or by a name such as `bothRetired`. The
-// example household's profile, and the new scenario for the profile a test builds, fill in the rest. The example
-// household's own test keeps it valid.
+// example household's profile, and the new scenario for the household profile a test builds, fill in the rest. The
+// example household's own test keeps it valid.
 
 /** The example household's profile with these facts, a later fact winning over an earlier one. */
 export const exampleHouseholdProfileWith = (
@@ -24,9 +24,9 @@ export const exampleHouseholdProfileWith = (
 ) => withFacts(exampleHouseholdProfile, ...facts);
 
 /**
- * The new scenario for this profile with these facts, a later fact winning over an earlier one. A fact given as a
- * function of a profile, such as `bothDyingIn(2029)`, is called with `householdProfile`. The scenario agrees with the
- * profile as the planner's would: someone already retired has no retirement date.
+ * The new scenario for this household profile with these facts, a later fact winning over an earlier one. A fact given
+ * as a function of a household profile, such as `bothDyingIn(2029)`, is called with `householdProfile`. The scenario
+ * agrees with the household profile as the planner's would: someone already retired has no retirement date.
  */
 export const newScenarioWith = (
   householdProfile: HouseholdProfile,
@@ -52,7 +52,7 @@ export const bothWorking = {
   people: { partnerA: { isRetired: false }, partnerB: { isRetired: false } },
 } satisfies DeepPartial<HouseholdProfile>;
 
-/** Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. */
+/** Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its household profile. */
 export const bothDyingIn =
   (year: number) =>
   (householdProfile: HouseholdProfile): DeepPartial<Scenario> => ({
