@@ -1,3 +1,4 @@
+import { yearlyAmountOverMonths } from "@/engine/dates";
 import type { HouseholdProfile } from "@/engine/householdProfile";
 import type { Scenario } from "@/engine/scenario";
 import type { ProjectionYear } from "@/engine/projection/projectionYear";
@@ -12,5 +13,5 @@ export function householdSpending(
     ? retirementSpending
     : spendingWhileWorking;
   const yearlySpending = yearlySpendingInTodaysDollars * priceIndex;
-  return (yearlySpending * months) / 12;
+  return yearlyAmountOverMonths(yearlySpending, months);
 }
