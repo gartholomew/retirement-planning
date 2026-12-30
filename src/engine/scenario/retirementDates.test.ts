@@ -9,7 +9,7 @@ import { newScenario, retirementDatesOf } from "@/engine/scenario";
 describe("a scenario's retirement dates", () => {
   test("have none for someone already retired", () => {
     const profile = exampleProfileWith({
-      people: { partnerA: { retired: true } },
+      people: { partnerA: { isRetired: true } },
     });
     const { yearByPerson } = retirementDatesOf(newScenario(profile));
     expect(yearByPerson.partnerA).toBeNull();
@@ -33,7 +33,7 @@ describe("a scenario's retirement dates", () => {
     const profile = exampleProfileWith({
       // The opening year is 2026.
       balanceDate: { year: 2026, month: 9 },
-      people: { partnerA: { retired: false }, partnerB: { retired: true } },
+      people: { partnerA: { isRetired: false }, partnerB: { isRetired: true } },
     });
     const scenario = newScenarioWith(profile, {
       levers: { people: { partnerA: { plannedRetirementYear: 2040 } } },

@@ -43,13 +43,13 @@ function AgesAndPayFields({
         }}
         refusalText={refusalTextAt("born")}
       />
-      <FormControl error={refusalTextAt("retired") !== undefined}>
+      <FormControl error={refusalTextAt("isRetired") !== undefined}>
         <RadioGroup
           aria-label="Working or retired"
           aria-describedby={retiredHelpId}
-          value={person.retired ? "retired" : "working"}
+          value={person.isRetired ? "retired" : "working"}
           onChange={(event) => {
-            onPersonChange({ retired: event.target.value === "retired" });
+            onPersonChange({ isRetired: event.target.value === "retired" });
           }}
         >
           <FormControlLabel
@@ -64,12 +64,12 @@ function AgesAndPayFields({
           />
         </RadioGroup>
         <FormHelperText id={retiredHelpId} sx={{ "&:empty": { m: 0 } }}>
-          {refusalTextAt("retired")}
+          {refusalTextAt("isRetired")}
         </FormHelperText>
       </FormControl>
       <DollarField
         label={
-          person.retired ? "Annual gross part-time pay" : "Annual gross pay"
+          person.isRetired ? "Annual gross part-time pay" : "Annual gross pay"
         }
         value={person.pay}
         onChange={(pay) => {
@@ -77,7 +77,7 @@ function AgesAndPayFields({
         }}
         refusalText={refusalTextAt("pay")}
         helperText={
-          person.retired
+          person.isRetired
             ? "Leave blank if not working. Each scenario sets how many more years it lasts."
             : "Like you'd see on a T4. Assumed to grow with average wages until retirement."
         }

@@ -88,8 +88,8 @@ describe("a household action that leaves saved scenarios outside their scenario 
     plan: {
       householdProfile: {
         people: {
-          partnerA: { retired: false, born: { year: 1985, month: 3 } },
-          partnerB: { retired: false, born: { year: 1987, month: 8 } },
+          partnerA: { isRetired: false, born: { year: 1985, month: 3 } },
+          partnerB: { isRetired: false, born: { year: 1987, month: 8 } },
         },
         balanceDate: september,
       },

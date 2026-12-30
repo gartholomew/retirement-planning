@@ -41,12 +41,12 @@ export const newScenarioWith = (
 
 /** Both people already retired at the balance date. */
 export const bothRetired = {
-  people: { partnerA: { retired: true }, partnerB: { retired: true } },
+  people: { partnerA: { isRetired: true }, partnerB: { isRetired: true } },
 } satisfies DeepPartial<HouseholdProfile>;
 
 /** Both people still in their career job at the balance date. */
 export const bothWorking = {
-  people: { partnerA: { retired: false }, partnerB: { retired: false } },
+  people: { partnerA: { isRetired: false }, partnerB: { isRetired: false } },
 } satisfies DeepPartial<HouseholdProfile>;
 
 /** Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. */
@@ -117,15 +117,15 @@ export const testHouseholds = {
   "the example household": validHousehold(validProfileWith(), exampleScenario),
   "a large age gap": testHouseholdWith({
     people: {
-      partnerA: { born: { year: 1960, month: 5 }, retired: false },
+      partnerA: { born: { year: 1960, month: 5 }, isRetired: false },
       partnerB: { born: { year: 1990, month: 1 } },
     },
   }),
   "both retiring before 60": testHouseholdWith(
     {
       people: {
-        partnerA: { born: { year: 1985, month: 3 }, retired: false },
-        partnerB: { born: { year: 1987, month: 8 }, retired: false },
+        partnerA: { born: { year: 1985, month: 3 }, isRetired: false },
+        partnerB: { born: { year: 1987, month: 8 }, isRetired: false },
       },
     },
     {
@@ -141,16 +141,16 @@ export const testHouseholds = {
   // Reaches 69 in the balance date's year, the oldest someone still working can be.
   "a partner working at 69": testHouseholdWith({
     balanceDate: { year: 2026, month: 9 },
-    people: { partnerA: { born: { year: 1957, month: 12 }, retired: false } },
+    people: { partnerA: { born: { year: 1957, month: 12 }, isRetired: false } },
   }),
   "an already-retired partner": testHouseholdWith({
-    people: { partnerA: { retired: true } },
+    people: { partnerA: { isRetired: true } },
   }),
   "both retired": testHouseholdWith(bothRetired),
   "both retired with a RRIF": testHouseholdWith({
     people: {
-      partnerA: { born: { year: 1950, month: 4 }, retired: true },
-      partnerB: { born: { year: 1953, month: 11 }, retired: true },
+      partnerA: { born: { year: 1950, month: 4 }, isRetired: true },
+      partnerB: { born: { year: 1953, month: 11 }, isRetired: true },
     },
   }),
   "no mortgage": testHouseholdWith({ mortgage: null }),

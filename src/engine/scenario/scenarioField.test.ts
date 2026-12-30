@@ -17,8 +17,8 @@ describe("a scenario field", () => {
   const profile = exampleProfileWith({
     balanceDate,
     people: {
-      partnerA: { retired: false, born: { year: 1985, month: 3 } },
-      partnerB: { retired: false, born: { year: 1987, month: 8 } },
+      partnerA: { isRetired: false, born: { year: 1985, month: 3 } },
+      partnerB: { isRetired: false, born: { year: 1987, month: 8 } },
     },
   });
   const savedScenarioWithPartnerBRetiringIn = (year: number) => ({
