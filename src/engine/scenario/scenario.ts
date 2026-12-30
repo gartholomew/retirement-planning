@@ -81,7 +81,9 @@ export interface MortgagePrepayment {
   amount: number;
 }
 
-export interface OneTimeCost {
+export type OneTimeEvent = EquityPayout | MortgagePrepayment | OneTimeCost;
+
+interface OneTimeCost {
   /** Unique among the scenario's one-time costs. */
   id: string;
   year: number;
@@ -89,8 +91,6 @@ export interface OneTimeCost {
   /** In today's dollars. */
   amount: number;
 }
-
-export type OneTimeEvent = EquityPayout | MortgagePrepayment | OneTimeCost;
 
 // Only what each value's type requires. Every limit is in the scenario limits, outside the stored shape, so a limit can
 // change without a schema version.

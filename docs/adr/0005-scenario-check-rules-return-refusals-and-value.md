@@ -12,5 +12,6 @@ Each scenario check rule that brings a value inside its scenario limits returns 
 
 - The scenario check needs helpers that put results together, such as `recordCheck` for a record's values and `listCheck` for a list of one-time events.
 - `recordCheck` and `valueCheckByKey` each end in a cast, because `Object.fromEntries` types its keys as strings.
+- One function compares the two scenarios and lists each knock-on change. It has two casts, because it takes a value of any type. These casts are safer than the cast in the list design above: this function only lists changes, and never writes a value into the scenario.
 
 Decided in [Apply knock-on changes with type checks and without passing a recorder down](https://github.com/gartholomew/retirement-planning/issues/218) and [Refuse a value and bring it back inside with one rule](https://github.com/gartholomew/retirement-planning/issues/219), and kept in the review of [refactor(engine): refuse a value and bring it back inside its limits in one walk](https://github.com/gartholomew/retirement-planning/pull/238).
