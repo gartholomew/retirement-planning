@@ -1,35 +1,17 @@
 """Tests for check.sh and the pre-push hook that runs it, with a stand-in for npm that records the scripts it's given."""
 import json
-import os
-import subprocess
-import tempfile
 import unittest
-from pathlib import Path
 
-SCRIPTS = Path(__file__).parent
+from npm_stand_in import SCRIPTS, NpmStandInTestCase
+
 NO_COMMIT = "0" * 40
 
 
-class GatesTest(unittest.TestCase):
-    def setUp(self):
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        self.folder = Path(folder.name)
-        self.log = self.folder / "npm.log"
-        self.log.touch()
-        npm = self.folder / "npm"
-        npm.write_text(f'#!/bin/sh\necho "$2" >>"{self.log}"\ncase " $FAILING_GATES " in *" $2 "*) exit 1 ;; esac\n')
-        npm.chmod(0o755)
-        # Git sets GIT_DIR while a hook runs, which would point the git commands below at this repo.
-        self.env = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
-        self.env |= {"PATH": f"{self.folder}:{os.environ['PATH']}", "FAILING_GATES": ""}
-
-    def run_script(self, script, stdin="", **env):
-        return subprocess.run(["sh", SCRIPTS / script], cwd=self.folder, env=self.env | env, input=stdin,
-                              capture_output=True, text=True)
+class GatesTest(NpmStandInTestCase):
+    npm_body = 'case " $FAILING_GATES " in *" $2 "*) exit 1 ;; esac'
 
     def npm_scripts_run(self):
-        return sorted(self.log.read_text().split())
+        return sorted(command.removeprefix("run ") for command in self.recorded_commands())
 
     def test_every_gate_in_package_json_runs(self):
         package = json.loads((SCRIPTS.parent / "package.json").read_text())
@@ -64,12 +46,9 @@ class GatesTest(unittest.TestCase):
         self.assertNotEqual(self.push_a_commit(FAILING_GATES="check").returncode, 0)
 
     def push_a_commit(self, **env):
-        def git(*args):
-            return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@example.com", *args],
-                                  cwd=self.folder, env=self.env, check=True, capture_output=True, text=True).stdout
-        git("init", "-q")
-        git("commit", "-q", "--allow-empty", "-m", "feat: add a plan")
-        refs = f"refs/heads/a {git('rev-parse', 'HEAD').strip()} refs/heads/a {NO_COMMIT}\n"
+        self.git("init", "-q")
+        self.git("commit", "-q", "--allow-empty", "-m", "feat: add a plan")
+        refs = f"refs/heads/a {self.git('rev-parse', 'HEAD').strip()} refs/heads/a {NO_COMMIT}\n"
         return self.run_script("git-hooks/pre-push", refs, **env)
 
 
