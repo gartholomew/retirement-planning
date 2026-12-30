@@ -109,7 +109,7 @@ export function projectInvestments(
   return {
     rrifMinimum,
     accountYears: eachPartner(
-      (partnerKey) => finishedAccountYears[partnerKey].accountYears,
+      (partnerKey) => finishedAccountYears[partnerKey].personAccountYears,
     ),
     shortfallLeft,
     endInvestments: eachPartner(
@@ -159,7 +159,7 @@ const startPersonAccountYears = (
 
 /** Finishes the year of each of a person's accounts, with the year's contributions and shortfall withdrawals. */
 function finishPersonAccountYears(
-  startedAccountYears: ReturnType<typeof startPersonAccountYears>,
+  startedPersonAccountYears: ReturnType<typeof startPersonAccountYears>,
   contributions: PerAccount<number>,
   shortfallWithdrawals: PerAccount<number>,
 ) {
@@ -167,13 +167,17 @@ function finishPersonAccountYears(
     contributions: contributions[kind],
     shortfallWithdrawal: shortfallWithdrawals[kind],
   }));
-  const rrsp = startedAccountYears.rrsp.finishYear(savingAndDrawdown.rrsp);
-  const tfsa = startedAccountYears.tfsa.finishYear(savingAndDrawdown.tfsa);
-  const nonRegistered = startedAccountYears.nonRegistered.finishYear(
+  const rrsp = startedPersonAccountYears.rrsp.finishYear(
+    savingAndDrawdown.rrsp,
+  );
+  const tfsa = startedPersonAccountYears.tfsa.finishYear(
+    savingAndDrawdown.tfsa,
+  );
+  const nonRegistered = startedPersonAccountYears.nonRegistered.finishYear(
     savingAndDrawdown.nonRegistered,
   );
   return {
-    accountYears: {
+    personAccountYears: {
       rrsp: rrsp.accountYear,
       tfsa: tfsa.accountYear,
       nonRegistered: nonRegistered.accountYear,

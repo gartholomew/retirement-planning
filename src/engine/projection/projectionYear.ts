@@ -6,7 +6,10 @@ import {
 } from "@/engine/projection/investments";
 import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
-/** The household's pay, RRIF minimums, spending and accounts in a projection year, in future dollars. */
+/**
+ * What the household's money does in a year, in future dollars: each person's pay, RRIF minimum and accounts, the
+ * household's spending, and the shortfall left.
+ */
 export interface ProjectionYear extends Pick<
   ScenarioYear,
   "year" | "priceIndex"
