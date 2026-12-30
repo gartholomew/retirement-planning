@@ -12,15 +12,18 @@ export function startTfsaYear(
 ) {
   const contributionRoom =
     contributionRoomLeft + contributionRoomAddedIn(projectionYear);
-  const { withdrawableBalance, finishYear } = startAccountYear({
+  const { balanceAtMidYear, finishYear } = startAccountYear({
     start: balance,
     halfYearGrowth: projectionYear.halfYearGrowth,
   });
   return {
     usableContributionRoom: contributionRoom,
-    withdrawableBalance,
-    finishYear: (savingAndDrawdown: SavingAndDrawdown) => {
-      const accountYear = finishYear(savingAndDrawdown);
+    withdrawableBalance: balanceAtMidYear,
+    finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
+      const accountYear = finishYear({
+        contributions,
+        withdrawalsInOrder: [shortfallWithdrawal],
+      });
       return {
         accountYear: { ...accountYear, contributionRoom },
         accountAtYearEnd: {

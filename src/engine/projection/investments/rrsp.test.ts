@@ -241,6 +241,25 @@ describe("a RRIF", () => {
       rrsp: { start: 0, withdrawals: 0, end: 0 },
     });
   });
+
+  // Adding the RRIF minimum and the shortfall withdrawal together before subtracting them would leave the first balance
+  // a tiny fraction of a cent below $0, and the second above it.
+  test.each([54_700, 50_300])(
+    "of $%i that pays its RRIF minimum and everything left ends the year without a stray fraction of a cent",
+    (balance) => {
+      const profile = exampleProfileWith(bothRetired, noInvestments, {
+        balanceDate: { year: 2026, month: 12 },
+        people: { partnerA: { ...bornIn1955, rrsp: { balance } } },
+      });
+      const scenario = newScenarioWith(profile, {
+        levers: { retirementSpending: 100_000 },
+        assumptions: { investmentReturn: 0.03, inflation: 0 },
+      });
+      const [y2027] = runScenario(profile, scenario).years;
+      expect(y2027?.people.partnerA.rrifMinimum).toBeGreaterThan(0);
+      expect(y2027?.people.partnerA.rrsp.end).toBe(0);
+    },
+  );
 });
 
 describe("a person's RRSP contribution room", () => {

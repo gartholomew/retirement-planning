@@ -19,6 +19,7 @@ import { startNonRegisteredYear } from "@/engine/projection/investments/nonRegis
 import { startRrspYear } from "@/engine/projection/investments/rrsp";
 import { contributionsFor } from "@/engine/projection/investments/savingOrder";
 import { startTfsaYear } from "@/engine/projection/investments/tfsa";
+import { total } from "@/engine/projection/investments/total";
 import type {
   AccountOwner,
   ProjectionYear,
@@ -190,6 +191,3 @@ function finishPersonAccountYears(
     },
   };
 }
-
-const total = (amounts: number[]) =>
-  amounts.reduce((sum, amount) => sum + amount, 0);

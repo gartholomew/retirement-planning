@@ -24,10 +24,9 @@ export function startRrspYear(
   );
   const contributionRoom =
     contributionRoomLeft + contributionRoomAddedIn(projectionYear, owner);
-  const { withdrawableBalance, finishYear } = startAccountYear({
+  const { balanceAtMidYear, finishYear } = startAccountYear({
     start: balance,
     halfYearGrowth: projectionYear.halfYearGrowth,
-    rrifMinimum,
   });
   return {
     rrifMinimum,
@@ -35,9 +34,15 @@ export function startRrspYear(
     // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.3.html
     usableContributionRoom:
       projectionYear.year >= conversionYear ? 0 : contributionRoom,
-    withdrawableBalance,
-    finishYear: (savingAndDrawdown: SavingAndDrawdown) => {
-      const accountYear = finishYear(savingAndDrawdown);
+    /** The most a shortfall can take: what the account holds halfway through the year, less the RRIF minimum. */
+    withdrawableBalance: balanceAtMidYear - rrifMinimum,
+    finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
+      const accountYear = finishYear({
+        contributions,
+        // The RRIF minimum comes first, as in the withdrawable balance, so a shortfall that takes all of that balance
+        // leaves exactly $0.
+        withdrawalsInOrder: [rrifMinimum, shortfallWithdrawal],
+      });
       return {
         accountYear: { ...accountYear, contributionRoom },
         accountAtYearEnd: {

@@ -1,3 +1,5 @@
+import { total } from "@/engine/projection/investments/total";
+
 export type AccountKind = "rrsp" | "tfsa" | "nonRegistered";
 export type PerAccount<T> = Record<AccountKind, T>;
 
@@ -49,27 +51,34 @@ export interface AccountYears extends PerAccount<AccountYear> {
 export function startAccountYear({
   start,
   halfYearGrowth,
-  rrifMinimum = 0,
 }: {
   start: number;
   halfYearGrowth: number;
-  /** Left out for a TFSA or a non-registered account, which no law makes a person withdraw from. */
-  rrifMinimum?: number;
 }) {
-  // Subtracting the RRIF minimum first leaves an account that pays all it holds at exactly $0.
-  const withdrawableBalance = start * halfYearGrowth - rrifMinimum;
+  const balanceAtMidYear = start * halfYearGrowth;
   return {
-    /** The most a shortfall can take: what the account holds halfway through the year, less any RRIF minimum. */
-    withdrawableBalance,
+    /** Before the year's contributions and withdrawals. */
+    balanceAtMidYear,
     finishYear: ({
       contributions,
-      shortfallWithdrawal,
-    }: SavingAndDrawdown): AccountYear => {
+      withdrawalsInOrder,
+    }: {
+      contributions: number;
+      /**
+       * Subtracted in this order. It must match the order the withdrawable balance was worked out in, since another
+       * order can round differently.
+       */
+      withdrawalsInOrder: number[];
+    }): AccountYear => {
+      // Adding the withdrawals together first could round, and leave an account that pays all it holds a tiny fraction
+      // of a cent off $0.
+      const balanceAfterWithdrawals = withdrawalsInOrder.reduce(
+        (balance, withdrawal) => balance - withdrawal,
+        balanceAtMidYear,
+      );
       // Pay is saved at month ends and spending withdrawn at month starts, so this mid-year return runs a little high.
-      const end =
-        (withdrawableBalance + contributions - shortfallWithdrawal) *
-        halfYearGrowth;
-      const withdrawals = rrifMinimum + shortfallWithdrawal;
+      const end = (balanceAfterWithdrawals + contributions) * halfYearGrowth;
+      const withdrawals = total(withdrawalsInOrder);
       return {
         start,
         contributions,

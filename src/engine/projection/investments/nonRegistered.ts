@@ -13,14 +13,17 @@ export function startNonRegisteredYear(
   { balance }: AccountState,
   { halfYearGrowth }: ProjectionYear,
 ) {
-  const { withdrawableBalance, finishYear } = startAccountYear({
+  const { balanceAtMidYear, finishYear } = startAccountYear({
     start: balance,
     halfYearGrowth,
   });
   return {
-    withdrawableBalance,
-    finishYear: (savingAndDrawdown: SavingAndDrawdown) => {
-      const accountYear = finishYear(savingAndDrawdown);
+    withdrawableBalance: balanceAtMidYear,
+    finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
+      const accountYear = finishYear({
+        contributions,
+        withdrawalsInOrder: [shortfallWithdrawal],
+      });
       return { accountYear, accountAtYearEnd: { balance: accountYear.end } };
     },
   };
