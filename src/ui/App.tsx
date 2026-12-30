@@ -38,14 +38,15 @@ function CurrentScreen() {
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,
   );
-  const [settingUp, setSettingUp] = useState(false);
+  const [isSettingUpHousehold, setIsSettingUpHousehold] = useState(false);
   const store = exampleStore ?? browserStore;
   const storedPlanCopy = useStoredPlanCopy(store);
   const browserCopy = useStoredPlanCopy(browserStore);
   const { planLink, arrivalCount, dismissPlanLink } = useArrivedPlanLink();
   // Setup ends once there's a stored plan, made here or in another tab. If another tab then removes the plan, this tab
   // shows the start screen.
-  if (settingUp && storedPlanCopy.status !== "none") setSettingUp(false);
+  if (isSettingUpHousehold && storedPlanCopy.status !== "none")
+    setIsSettingUpHousehold(false);
   // A plan link stays in the address bar while this browser's plan is from a newer version of the planner. The start
   // screen asks for the reload that opens both, so the example household gives way to it.
   if (planLink !== null && browserCopy.status === "newer") {
@@ -68,7 +69,7 @@ function CurrentScreen() {
         onDismiss={dismissPlanLink}
       />
     );
-  if (settingUp) {
+  if (isSettingUpHousehold) {
     return (
       <SetupScreen
         sharedPlanPage={sharedPlanPage}
@@ -109,7 +110,7 @@ function CurrentScreen() {
     <StartScreen
       browserCopy={storedPlanCopy}
       onSetUp={() => {
-        setSettingUp(true);
+        setIsSettingUpHousehold(true);
       }}
       onExploreExample={() => {
         setExampleStore(inMemoryStoreOf(exampleStoredPlan));

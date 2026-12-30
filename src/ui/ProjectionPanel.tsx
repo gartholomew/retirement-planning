@@ -21,11 +21,11 @@ export function ProjectionPanel({
   scenario: Scenario;
 }) {
   const latestProjection = useProjection(householdProfile, scenario);
-  const [auditViewOpen, setAuditViewOpen] = useState(false);
+  const [isAuditViewOpen, setIsAuditViewOpen] = useState(false);
   if (latestProjection.status === "none") return null;
   if (latestProjection.status === "failed") {
     // The message replaces an open audit view, which would otherwise open again by itself when a projection arrives.
-    if (auditViewOpen) setAuditViewOpen(false);
+    if (isAuditViewOpen) setIsAuditViewOpen(false);
     return (
       <Alert severity="error" action={<ReloadButton />}>
         The planner couldn't work out the results. Reload this page to try
@@ -40,7 +40,7 @@ export function ProjectionPanel({
       <Button
         variant="outlined"
         onClick={() => {
-          setAuditViewOpen(true);
+          setIsAuditViewOpen(true);
         }}
         sx={{ alignSelf: "flex-start" }}
       >
@@ -49,9 +49,9 @@ export function ProjectionPanel({
       <AuditView
         householdProfile={householdProfile}
         projection={projection}
-        isOpen={auditViewOpen}
+        isOpen={isAuditViewOpen}
         onClose={() => {
-          setAuditViewOpen(false);
+          setIsAuditViewOpen(false);
         }}
       />
     </Stack>

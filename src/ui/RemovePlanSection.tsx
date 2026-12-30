@@ -25,29 +25,29 @@ export function RemovePlanSection({
   onShareFirst: () => void;
   onRemove: () => void;
 }) {
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const closeDialog = () => {
-    setDialogOpen(false);
+  const [isRemovePlanDialogOpen, setIsRemovePlanDialogOpen] = useState(false);
+  const closeRemovePlanDialog = () => {
+    setIsRemovePlanDialogOpen(false);
   };
   return (
     <>
       <Button
         disabled={isDisabled}
         onClick={() => {
-          setDialogOpen(true);
+          setIsRemovePlanDialogOpen(true);
         }}
         sx={{ alignSelf: "flex-start" }}
       >
         Remove the plan from this browser
       </Button>
       <RemovePlanDialog
-        isOpen={dialogOpen}
+        isOpen={isRemovePlanDialogOpen}
         savedScenarioCount={savedScenarioCount}
         sharingStatus={sharingStatus}
-        onCancel={closeDialog}
+        onCancel={closeRemovePlanDialog}
         onShareFirst={() => {
           // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- a closing dialog gives the focus back to the button that opened it, which has to happen before `onShareFirst` moves the focus.
-          flushSync(closeDialog);
+          flushSync(closeRemovePlanDialog);
           onShareFirst();
         }}
         onRemove={onRemove}

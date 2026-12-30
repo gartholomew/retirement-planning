@@ -38,10 +38,10 @@ export function Workspace({
 }) {
   const { householdProfile, scenarios } = storedPlan.plan;
   const sharingStatus = sharingStatusOf(storedPlan, useStartOfToday());
-  const [leversSheetOpen, setLeversSheetOpen] = useState(false);
-  const [sharePanelOpen, setSharePanelOpen] = useState(false);
+  const [isLeversSheetOpen, setIsLeversSheetOpen] = useState(false);
+  const [isSharePanelOpen, setIsSharePanelOpen] = useState(false);
   const openSharePanel = () => {
-    setSharePanelOpen(true);
+    setIsSharePanelOpen(true);
   };
   // null at first, which selects the first scenario.
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(
@@ -138,7 +138,7 @@ export function Workspace({
             variant="extended"
             color="primary"
             onClick={() => {
-              setLeversSheetOpen(true);
+              setIsLeversSheetOpen(true);
             }}
             sx={{
               display: { md: "none" },
@@ -154,17 +154,17 @@ export function Workspace({
       <DialogDrawer
         label="Levers"
         anchor="bottom"
-        isOpen={leversSheetOpen}
+        isOpen={isLeversSheetOpen}
         onClose={() => {
-          setLeversSheetOpen(false);
+          setIsLeversSheetOpen(false);
         }}
       >
         {leversPanel}
       </DialogDrawer>
       <SharePanel
-        isOpen={sharePanelOpen}
+        isOpen={isSharePanelOpen}
         onClose={() => {
-          setSharePanelOpen(false);
+          setIsSharePanelOpen(false);
         }}
         storedPlan={storedPlan}
         sharingStatus={sharingStatus}
@@ -186,7 +186,7 @@ export function Workspace({
  * them back. They move up with the page until their bottom shows, then stay put.
  */
 function LeversAside({ children }: { children: ReactNode }) {
-  const [folded, setFolded] = useState(false);
+  const [areLeversFolded, setAreLeversFolded] = useState(false);
   const [stickyTop, setStickyTop] = useState(0);
   // A box taller than the window sticks once its bottom shows, and a shorter one sticks at the window's top.
   const stickyBoxRef = (box: HTMLElement | null) => {
@@ -209,7 +209,7 @@ function LeversAside({ children }: { children: ReactNode }) {
       aria-label="Levers"
       sx={{
         display: { xs: "none", md: "block" },
-        width: folded ? "auto" : 340,
+        width: areLeversFolded ? "auto" : 340,
         borderRight: 1,
         borderColor: "divider",
       }}
@@ -217,12 +217,12 @@ function LeversAside({ children }: { children: ReactNode }) {
       <Box ref={stickyBoxRef} sx={{ position: "sticky", top: stickyTop }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1, pb: 0 }}>
           <IconButton
-            aria-label={folded ? "Show levers" : "Hide levers"}
+            aria-label={areLeversFolded ? "Show levers" : "Hide levers"}
             onClick={() => {
-              setFolded(!folded);
+              setAreLeversFolded(!areLeversFolded);
             }}
           >
-            {folded ? (
+            {areLeversFolded ? (
               <KeyboardDoubleArrowRightIcon />
             ) : (
               <KeyboardDoubleArrowLeftIcon />
@@ -230,7 +230,9 @@ function LeversAside({ children }: { children: ReactNode }) {
           </IconButton>
         </Box>
         {/* Folded levers stay built, so folding them away changes neither their groups nor a refused value. */}
-        <Box sx={{ display: folded ? "none" : "block" }}>{children}</Box>
+        <Box sx={{ display: areLeversFolded ? "none" : "block" }}>
+          {children}
+        </Box>
       </Box>
     </Box>
   );

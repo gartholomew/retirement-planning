@@ -19,7 +19,7 @@ export function SetPassphraseForm({
   onCancel: () => void;
 }) {
   const [passphrase, setPassphrase] = useState("");
-  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [hasTriedToSubmit, setHasTriedToSubmit] = useState(false);
   // An emoji is one character, though its length in JavaScript is 2.
   const characterCount = Array.from(passphrase).length;
   const isPassphraseTooShort = characterCount < minimumPassphraseLength;
@@ -28,7 +28,7 @@ export function SetPassphraseForm({
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        setSubmitAttempted(true);
+        setHasTriedToSubmit(true);
         if (!isPassphraseTooShort) onSubmit(passphrase);
       }}
     >
@@ -48,7 +48,7 @@ export function SetPassphraseForm({
               setPassphrase(event.target.value);
             }}
             error={
-              isPassphraseTooShort && (submitAttempted || passphrase !== "")
+              isPassphraseTooShort && (hasTriedToSubmit || passphrase !== "")
             }
             helperText={`At least ${String(minimumPassphraseLength)} characters (${String(characterCount)} so far)`}
             autoComplete="off"
