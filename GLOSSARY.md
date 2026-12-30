@@ -152,10 +152,6 @@ _Avoid_: Retirement phase, decumulation
 A span of part-time paid work that starts at a person's retirement date and lasts a set number of years.
 _Avoid_: Semi-retirement, bridge job, part-time retirement
 
-**Pay**:
-What a person's job pays them, before tax: career pay until their retirement date, and any part-time pay after it.
-_Avoid_: Earned income, employment income, salary
-
 **Death age**:
 The age a scenario assumes a person dies at, on 31 December of the year they reach it.
 _Avoid_: Life expectancy, lifespan, end age
@@ -165,6 +161,10 @@ The age a projection runs to, set so there is only a one-in-four chance of livin
 _Avoid_: Life expectancy, end age
 
 ### Surplus and shortfall
+
+**Pay**:
+What a person's job pays them, before tax: career pay until their retirement date, and any part-time pay after it.
+_Avoid_: Earned income, employment income, salary
 
 **Cash income**:
 What a person receives in a year from outside their accounts, before tax: pay, CPP, OAS and any equity payout.
