@@ -10,12 +10,12 @@ import type {
   SharingStatus,
   StoredPlan,
 } from "@/storedPlan";
-import { DialogDrawer } from "@/ui/DialogDrawer";
-import { PlanLinkSection } from "@/ui/PlanLinkSection";
-import { RemovePlanSection } from "@/ui/RemovePlanSection";
-import { SetPassphraseForm } from "@/ui/SetPassphraseForm";
-import { SharingStatusBox } from "@/ui/SharingStatusBox";
 import { useIsPhone } from "@/ui/useIsPhone";
+import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
+import { PlanLinkSection } from "@/ui/workspace/sharing/PlanLinkSection";
+import { RemovePlanSection } from "@/ui/workspace/sharing/RemovePlanSection";
+import { SetPassphraseForm } from "@/ui/workspace/sharing/SetPassphraseForm";
+import { SharingStatusBox } from "@/ui/workspace/sharing/SharingStatusBox";
 
 /**
  * The "Share the plan" panel: a side panel, or a bottom sheet on a phone. It shows when the plan was last shared and what

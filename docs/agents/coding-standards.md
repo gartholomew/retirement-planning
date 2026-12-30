@@ -30,6 +30,8 @@ Lint enforces these imports, absolute paths (`@/` and `@e2e/`) and the engine mo
 
 A helper, or test data, stays in the file that uses it until a second file needs it. A one-line literal, such as `{ refusals: [], insideLimits: x }`, is written in place: a helper for it is one more way to do the same thing.
 
+A file in `src/ui` goes in the innermost module that holds every file that uses it: `DialogDrawer` is in `workspace`, since only `Workspace` and `SharePanel` use it.
+
 Values that only happen to match are each written out, and share a constant only when they're the same thing: inflation and wage growth both run from 0% to 6% today, but each is a different assumption's limit and can change on its own.
 
 The engine holds the rules, and the screens hold everything about showing them. An engine limit is the rule's own value, such as a person's career pay, and the slider snaps it to its steps. Screen code draws what a person can see, so the e2e tests reach it through the screen. Code a screen uses whose behaviour the screen can't show, such as `keepOneRequestInFlight`, goes in a module of its own, so its tests have an interface to go through.

@@ -18,7 +18,7 @@ import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
 import { useStoredPlanCopy } from "@/ui/useStoredPlanCopy";
-import { Workspace } from "@/ui/Workspace";
+import { Workspace } from "@/ui/workspace";
 
 export function App() {
   return (

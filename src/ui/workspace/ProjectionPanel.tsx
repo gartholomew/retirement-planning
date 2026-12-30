@@ -3,10 +3,10 @@ import Button from "@mui/material/Button";
 import Stack from "@mui/material/Stack";
 import { useState } from "react";
 import type { HouseholdProfile, Scenario } from "@/engine";
-import { AuditView } from "@/ui/AuditView";
-import { HeadlineCard } from "@/ui/HeadlineCard";
 import { ReloadButton } from "@/ui/ReloadButton";
-import { useProjection } from "@/ui/useProjection";
+import { AuditView } from "@/ui/workspace/AuditView";
+import { HeadlineCard } from "@/ui/workspace/HeadlineCard";
+import { useProjection } from "@/ui/workspace/useProjection";
 
 /**
  * A scenario's projection: its headline card, and "Year by year", which opens its audit view. Shows nothing until the
