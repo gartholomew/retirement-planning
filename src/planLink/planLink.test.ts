@@ -12,23 +12,30 @@ import {
 } from "@/storedPlan/exampleStoredPlan.helpers.test";
 
 const passphrase = "a fictional passphrase";
+const pageAddress = "https://planner.example/";
 // Set once, as the plan passphrase is set the first time the plan is shared.
 const passphraseKey = await derivePassphraseKey(passphrase);
 const sharedAt = Date.UTC(2026, 11, 1);
 const exampleShare = { at: sharedAt, plan: exampleStoredPlan.plan };
-const exampleLink = await makePlanLink(exampleShare, passphraseKey);
+const exampleLink = await makePlanLink(
+  exampleShare,
+  passphraseKey,
+  pageAddress,
+);
 // A share time before 1970, which no link holds, so the passphrase decrypts this link's contents but they can't be
 // read.
 const linkWithUnreadableContents = await makePlanLink(
   { ...exampleShare, at: -1 },
   passphraseKey,
+  pageAddress,
 );
 
-// One fictional plan link for each link version, with the passphrase that opens it. Version 1's passphrase types "é"
-// as "e" and a combining acute accent, a space as a no-break space, and "fi" as the ligature "ﬁ". NFC keeps the
-// ligature, where NFKC would turn it into "f" and "i". Version 1's fixture opens only while a passphrase's non-ASCII
-// spaces become plain spaces and NFC applies after. Version 1's fixture also opens only while AES-GCM checks a link's
-// header, since its contents were encrypted with every part before them as AES-GCM's additional data.
+// One fictional plan link for each link version, with the passphrase that opens it. A fixture's `link` is only the part
+// of the plan link after the "#". Version 1's passphrase types "é" as "e" and a combining acute accent, a space as a
+// no-break space, and "fi" as the ligature "ﬁ". NFC keeps the ligature, where NFKC would turn it into "f" and "i".
+// Version 1's fixture opens only while a passphrase's non-ASCII spaces become plain spaces and NFC applies after.
+// Version 1's fixture also opens only while AES-GCM checks a link's header, since its contents were encrypted with the
+// header, every part between the "#" and the contents, as AES-GCM's additional data.
 const fixtures = import.meta.glob<{ passphrase: string; link: string }>(
   "/src/planLink/versions/*/fixture.json",
   { eager: true, import: "default" },
@@ -45,7 +52,11 @@ describe("a committed fixture", () => {
     "%s opens with its passphrase",
     async (_path, fixture) => {
       expect(
-        await openPlanLink(fixture.link, null, fixture.passphrase),
+        await openPlanLink(
+          `${pageAddress}#${fixture.link}`,
+          null,
+          fixture.passphrase,
+        ),
       ).toMatchObject({ status: "opened" });
     },
   );
@@ -91,11 +102,19 @@ describe("a plan link", () => {
         }),
       ],
     };
-    const link = await makePlanLink({ at: sharedAt, plan }, passphraseKey);
+    const link = await makePlanLink(
+      { at: sharedAt, plan },
+      passphraseKey,
+      pageAddress,
+    );
     expect(await openPlanLink(link, passphraseKey)).toHaveProperty(
       "storedPlan.plan",
       plan,
     );
+  });
+
+  test("starts with the address of the planner's page", () => {
+    expect(exampleLink.split("#")[0]).toBe(pageAddress);
   });
 
   test("records when it was made, as when the plan was last shared", async () => {
@@ -106,9 +125,9 @@ describe("a plan link", () => {
   });
 
   test("gets a new IV each time, so two links of the same plan differ", async () => {
-    expect(await makePlanLink(exampleShare, passphraseKey)).not.toBe(
-      exampleLink,
-    );
+    expect(
+      await makePlanLink(exampleShare, passphraseKey, pageAddress),
+    ).not.toBe(exampleLink);
   });
 
   test("opened with its passphrase, gives the stored plan the key the passphrase was set with", async () => {
@@ -156,13 +175,14 @@ describe("a plan link", () => {
     ["with a character no link holds", `${exampleLink}*`, null],
     [
       "with its salt cut short",
-      exampleLinkWithSalt((salt) => salt.slice(4)),
+      exampleLink.replace(passphraseKey.salt, (salt) => salt.slice(4)),
       null,
     ],
     // Decoding ignores the four spare bits in a salt's last character, so the next character spells the same salt.
     [
       "with its salt spelled another way",
-      exampleLinkWithSalt(
+      exampleLink.replace(
+        passphraseKey.salt,
         (salt) =>
           salt.slice(0, -1) +
           String.fromCharCode(salt.charCodeAt(salt.length - 1) + 1),
@@ -194,8 +214,8 @@ describe("a plan link", () => {
 
   test("is refused as newer, before asking for its passphrase, when its link version is newer", async () => {
     const newerLink = exampleLink.replace(
-      /^\d+\./,
-      `${String(LINK_VERSION + 1)}.`,
+      /#\d+\./,
+      `#${String(LINK_VERSION + 1)}.`,
     );
     expect(await openPlanLink(newerLink, null)).toEqual({ status: "newer" });
   });
@@ -205,17 +225,10 @@ describe("a plan link", () => {
     const link = await makePlanLink(
       { at: sharedAt, plan: noSavedScenarios },
       passphraseKey,
+      pageAddress,
     );
     expect(await openPlanLink(link, passphraseKey)).toEqual({
       status: "damaged",
     });
   });
 });
-
-/** The example link with its salt replaced by what `changeSalt` makes of it. */
-function exampleLinkWithSalt(changeSalt: (salt: string) => string) {
-  return exampleLink
-    .split(".")
-    .map((part, i) => (i === 2 ? changeSalt(part) : part))
-    .join(".");
-}

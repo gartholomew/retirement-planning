@@ -18,7 +18,7 @@ export const SALT_BYTES = 16;
 // 96 bits, the IV length NIST SP 800-38D recommends for AES-GCM: https://csrc.nist.gov/pubs/sp/800/38/d/final.
 export const IV_BYTES = 12;
 
-/** A plan link's parts, separated by dots in the link. */
+/** The parts a plan link has after its "#", separated by dots. */
 export const planLinkPartsSchema = z.tuple([
   z.literal(String(LINK_VERSION)),
   // The PBKDF2 iterations that derived the key.
@@ -38,7 +38,7 @@ export const planLinkPartsSchema = z.tuple([
   z.base64url(),
 ]);
 
-/** What a plan link carries, once it's decrypted and decompressed. */
+/** Checks that a link's contents, once they're decrypted and decompressed, are `PlanLinkContents`. */
 export const planLinkContentsSchema = z.strictObject({
   schemaVersion: z.int().min(1),
   sharedAt: z.int().nonnegative(),

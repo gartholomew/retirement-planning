@@ -1,5 +1,6 @@
-/** The part of this page's address after the "#", or null when there's nothing after it. */
-export const planLinkInAddressBar = () => location.hash.slice(1) || null;
+/** The whole address in the address bar, or null when it has nothing after a "#". */
+export const planLinkInAddressBar = () =>
+  location.hash === "" ? null : location.href;
 
 export function clearPlanLinkFromAddressBar(planLink: string) {
   // Another link may have been pasted over this one a moment ago.

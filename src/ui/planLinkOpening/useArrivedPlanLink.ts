@@ -24,7 +24,7 @@ export function useArrivedPlanLink() {
     };
   }, []);
   return {
-    /** The part after the "#". null when there's no plan link, or once it's dismissed. */
+    /** null when there's no plan link, or once it's dismissed. */
     planLink: arrival.planLink,
     /** Different each time a link arrives, even the same link again. As a `key`, it makes each arrival start afresh. */
     arrivalCount: arrival.arrivalCount,

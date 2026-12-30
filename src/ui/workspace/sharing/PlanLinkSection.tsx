@@ -34,12 +34,12 @@ export function PlanLinkSection({
     let isPlanLinkOutdated = false;
     const updatePlanLink = async () => {
       const share = { at: Date.now(), plan };
-      const linkFragment = await makePlanLink(share, passphraseKey);
-      if (!isPlanLinkOutdated)
-        setPlanLinkAndShare({
-          planLink: `${location.origin}${location.pathname}#${linkFragment}`,
-          share,
-        });
+      const planLink = await makePlanLink(
+        share,
+        passphraseKey,
+        location.origin + location.pathname,
+      );
+      if (!isPlanLinkOutdated) setPlanLinkAndShare({ planLink, share });
     };
     void updatePlanLink();
     return () => {

@@ -41,7 +41,7 @@ export function openStoredPlanFromLink(
   });
 }
 
-/** What a plan link carries, once it's decrypted and decompressed. */
+/** A plan link's contents, once they're decrypted and decompressed. */
 export interface PlanLinkContents {
   /** A whole number from 1. */
   schemaVersion: number;
