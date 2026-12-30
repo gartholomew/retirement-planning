@@ -47,7 +47,7 @@ describe("a household action", () => {
         }),
         clockMonth: november,
       });
-      expect(store.storedPlanCopy).toHaveProperty(
+      expect(store.storedPlanState).toHaveProperty(
         "storedPlan.plan.householdProfile.balanceDate",
         september,
       );
@@ -105,7 +105,7 @@ describe("a household action that leaves saved scenarios outside their scenario 
   test("brings each scenario back inside its limits", () => {
     const store = inMemoryStoreOf(twoScenarios);
     store.changeStoredPlan(januaryUpdate);
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan.scenarios", [
+    expect(store.storedPlanState).toHaveProperty("storedPlan.plan.scenarios", [
       retiringIn2027InsideLimits,
       retiringIn2030,
     ]);

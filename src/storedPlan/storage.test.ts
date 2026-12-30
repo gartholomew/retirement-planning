@@ -21,31 +21,31 @@ describe("a committed fixture", () => {
     (_path, fixture) => {
       expect(
         new StoredPlanStore(storageHolding(JSON.stringify(fixture)))
-          .storedPlanCopy.status,
+          .storedPlanState.status,
       ).toBe("opened");
     },
   );
 });
 
-describe("a copy from a newer version of the planner", () => {
+describe("a stored plan from a newer version of the planner", () => {
   test("is refused as newer, not as damaged", () => {
     const newer = JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1 });
     expect(
-      new StoredPlanStore(storageHolding(newer)).storedPlanCopy.status,
+      new StoredPlanStore(storageHolding(newer)).storedPlanState.status,
     ).toBe("newer");
   });
 });
 
-describe("a copy without a readable schema version", () => {
+describe("a stored plan without a readable schema version", () => {
   test.each([
     ["null", "null"],
     ["a string", '"plan"'],
     ["an empty object", "{}"],
     ["version 0", '{"schemaVersion": 0}'],
     ["an array", "[]"],
-  ])("is refused: %s", (_copy, text) => {
+  ])("is refused: %s", (_data, text) => {
     expect(
-      new StoredPlanStore(storageHolding(text)).storedPlanCopy.status,
+      new StoredPlanStore(storageHolding(text)).storedPlanState.status,
     ).toBe("refused");
   });
 });
@@ -54,7 +54,7 @@ describe("the example household", () => {
   test("opens, with something in every part of the profile", () => {
     expect(
       new StoredPlanStore(storageHolding(JSON.stringify(exampleStoredPlan)))
-        .storedPlanCopy.status,
+        .storedPlanState.status,
     ).toBe("opened");
     const { people, mortgage } = exampleStoredPlan.plan.householdProfile;
     const both = Object.values(people);
@@ -71,13 +71,13 @@ describe("the example household", () => {
 
 describe("a browser with nothing stored", () => {
   test("has no stored plan", () => {
-    expect(new StoredPlanStore(storageHolding(null)).storedPlanCopy).toEqual({
+    expect(new StoredPlanStore(storageHolding(null)).storedPlanState).toEqual({
       status: "none",
     });
   });
 });
 
-describe("a refused copy", () => {
+describe("a refused stored plan", () => {
   test.each([
     ["can't be read", '{"schemaVersion": 1, "plan": '],
     [
@@ -85,20 +85,32 @@ describe("a refused copy", () => {
       JSON.stringify({ ...exampleStoredPlan, passphraseKey: "" }),
     ],
     // 16 bytes is an AES-128 key, and AES has no 33-byte key. In base64url, they're 22 and 44 characters.
-    ["has a 16-byte key", copyWithPassphraseKey({ key: "A".repeat(22) })],
-    ["has a 33-byte key", copyWithPassphraseKey({ key: "A".repeat(44) })],
+    [
+      "has a 16-byte key",
+      exampleStoredPlanTextWithPassphraseKey({ key: "A".repeat(22) }),
+    ],
+    [
+      "has a 33-byte key",
+      exampleStoredPlanTextWithPassphraseKey({ key: "A".repeat(44) }),
+    ],
     // In base64url, 15 bytes are 20 characters and 17 bytes are 23.
-    ["has a 15-byte salt", copyWithPassphraseKey({ salt: "A".repeat(20) })],
-    ["has a 17-byte salt", copyWithPassphraseKey({ salt: "A".repeat(23) })],
+    [
+      "has a 15-byte salt",
+      exampleStoredPlanTextWithPassphraseKey({ salt: "A".repeat(20) }),
+    ],
+    [
+      "has a 17-byte salt",
+      exampleStoredPlanTextWithPassphraseKey({ salt: "A".repeat(23) }),
+    ],
   ])("is left as it was when it %s", (_reason, text) => {
     const storage = storageHolding(text);
-    expect(new StoredPlanStore(storage).storedPlanCopy.status).toBe("refused");
+    expect(new StoredPlanStore(storage).storedPlanState.status).toBe("refused");
     expect(storage.text).toBe(text);
   });
 });
 
-/** The example stored plan's copy, with a passphrase key that has these facts. */
-function copyWithPassphraseKey(facts: Partial<PassphraseKey>) {
+/** The example stored plan as text, with a passphrase key that has these facts. */
+function exampleStoredPlanTextWithPassphraseKey(facts: Partial<PassphraseKey>) {
   return JSON.stringify({
     ...exampleStoredPlan,
     passphraseKey: { ...examplePassphraseKey, ...facts },

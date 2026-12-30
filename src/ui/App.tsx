@@ -17,7 +17,7 @@ import {
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
-import { useStoredPlanCopy } from "@/ui/useStoredPlanCopy";
+import { useStoredPlanState } from "@/ui/useStoredPlanState";
 import { Workspace } from "@/ui/workspace";
 
 export function App() {
@@ -34,22 +34,20 @@ export function App() {
 
 function CurrentScreen() {
   const [browserStore] = useState(() => StoredPlanStore.openFromBrowser());
+  const browserStoredPlanState = useStoredPlanState(browserStore);
   // null until the example household is explored.
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,
   );
   const [isSettingUpHousehold, setIsSettingUpHousehold] = useState(false);
-  const store = exampleStore ?? browserStore;
-  const storedPlanCopy = useStoredPlanCopy(store);
-  const browserCopy = useStoredPlanCopy(browserStore);
   const { planLink, arrivalCount, dismissPlanLink } = useArrivedPlanLink();
   // Setup ends once there's a stored plan, made here or in another tab. If another tab then removes the plan, this tab
   // shows the start screen.
-  if (isSettingUpHousehold && storedPlanCopy.status !== "none")
+  if (isSettingUpHousehold && browserStoredPlanState.status !== "none")
     setIsSettingUpHousehold(false);
   // A plan link stays in the address bar while this browser's plan is from a newer version of the planner. The start
   // screen asks for the reload that opens both, so the example household gives way to it.
-  if (planLink !== null && browserCopy.status === "newer") {
+  if (planLink !== null && browserStoredPlanState.status === "newer") {
     setExampleStore(null);
     dismissPlanLink();
   }
@@ -59,12 +57,13 @@ function CurrentScreen() {
     dismissPlanLink();
   };
   const sharedPlanPage = planLink !== null &&
-    (browserCopy.status === "none" || browserCopy.status === "refused") && (
+    (browserStoredPlanState.status === "none" ||
+      browserStoredPlanState.status === "refused") && (
       <OpenSharedPlanPage
         // Another link starts afresh, without the passphrase typed for this one.
         key={arrivalCount}
         planLink={planLink}
-        isBrowserPlanRefused={browserCopy.status === "refused"}
+        isBrowserPlanRefused={browserStoredPlanState.status === "refused"}
         onOpened={takePlanFromLink}
         onDismiss={dismissPlanLink}
       />
@@ -81,34 +80,44 @@ function CurrentScreen() {
     );
   }
   if (sharedPlanPage) return sharedPlanPage;
-  if (storedPlanCopy.status === "opened") {
+  const openPlanDialog = planLink !== null &&
+    browserStoredPlanState.status === "opened" && (
+      <OpenPlanDialog
+        key={arrivalCount}
+        planLink={planLink}
+        storedPlan={browserStoredPlanState.storedPlan}
+        onReplace={takePlanFromLink}
+        onDismiss={dismissPlanLink}
+      />
+    );
+  if (exampleStore) {
+    return (
+      <>
+        <ExampleWorkspace store={exampleStore} />
+        {openPlanDialog}
+      </>
+    );
+  }
+  if (browserStoredPlanState.status === "opened") {
     return (
       <>
         <Workspace
-          storedPlan={storedPlanCopy.storedPlan}
+          storedPlan={browserStoredPlanState.storedPlan}
           onStoredPlanAction={(action) => {
-            store.changeStoredPlan(action);
+            browserStore.changeStoredPlan(action);
           }}
           onRemovePlan={() => {
-            store.removeStoredPlan();
+            browserStore.removeStoredPlan();
           }}
-          isExample={exampleStore !== null}
+          isExample={false}
         />
-        {planLink !== null && browserCopy.status === "opened" && (
-          <OpenPlanDialog
-            key={arrivalCount}
-            planLink={planLink}
-            storedPlan={browserCopy.storedPlan}
-            onReplace={takePlanFromLink}
-            onDismiss={dismissPlanLink}
-          />
-        )}
+        {openPlanDialog}
       </>
     );
   }
   return (
     <StartScreen
-      browserCopy={storedPlanCopy}
+      browserStoredPlanState={browserStoredPlanState}
       onSetUp={() => {
         setIsSettingUpHousehold(true);
       }}
@@ -138,5 +147,24 @@ function SetupScreen({
       </Activity>
       {sharedPlanPage}
     </>
+  );
+}
+
+function ExampleWorkspace({ store }: { store: StoredPlanStore }) {
+  const storedPlanState = useStoredPlanState(store);
+  // The example household's stored plan is always open: no screen offers to remove it, and other tabs never change a
+  // store held in memory.
+  if (storedPlanState.status !== "opened") return null;
+  return (
+    <Workspace
+      storedPlan={storedPlanState.storedPlan}
+      onStoredPlanAction={(action) => {
+        store.changeStoredPlan(action);
+      }}
+      onRemovePlan={() => {
+        store.removeStoredPlan();
+      }}
+      isExample
+    />
   );
 }

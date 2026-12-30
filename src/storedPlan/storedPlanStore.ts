@@ -5,7 +5,7 @@ import {
   memoryStorage,
   saveStoredPlan,
   STORAGE_KEY,
-  type StoredPlanCopy,
+  type StoredPlanState,
   type StoredPlanStorage,
 } from "@/storedPlan/storage";
 import {
@@ -20,12 +20,12 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
  */
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
-  private latestStoredPlanCopy: StoredPlanCopy;
+  private latestStoredPlanState: StoredPlanState;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
     this.storage = storage;
-    this.latestStoredPlanCopy = loadStoredPlan(storage);
+    this.latestStoredPlanState = loadStoredPlan(storage);
   }
 
   /** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
@@ -41,21 +41,21 @@ export class StoredPlanStore {
   }
 
   /** The same object until the stored plan is changed or reloaded, as React's `useSyncExternalStore` needs. */
-  get storedPlanCopy(): StoredPlanCopy {
-    return this.latestStoredPlanCopy;
+  get storedPlanState(): StoredPlanState {
+    return this.latestStoredPlanState;
   }
 
-  /** Calls `onCopyChange` each time `storedPlanCopy` changes, until the returned function is called. */
-  subscribe(onCopyChange: () => void): () => void {
-    this.subscribers.add(onCopyChange);
+  /** Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called. */
+  subscribe(onStoredPlanStateChange: () => void): () => void {
+    this.subscribers.add(onStoredPlanStateChange);
     return () => {
-      this.subscribers.delete(onCopyChange);
+      this.subscribers.delete(onStoredPlanStateChange);
     };
   }
 
   /** Starts a new stored plan. Throws if there's one already, since starting would overwrite it. */
   startStoredPlan(householdProfile: HouseholdProfile) {
-    if (this.latestStoredPlanCopy.status !== "none")
+    if (this.latestStoredPlanState.status !== "none")
       throw new Error("Can't start: this browser already has a stored plan");
     this.setStoredPlan(
       newStoredPlan(householdProfile, crypto.randomUUID(), Date.now()),
@@ -67,7 +67,7 @@ export class StoredPlanStore {
    * newer version of the planner, which reloading the page would open.
    */
   takeStoredPlanFromLink(storedPlan: StoredPlan) {
-    if (this.latestStoredPlanCopy.status === "newer")
+    if (this.latestStoredPlanState.status === "newer")
       throw new Error(
         "Can't take a link's plan: this browser's stored plan is from a newer version",
       );
@@ -76,9 +76,9 @@ export class StoredPlanStore {
 
   /** Applies an action to the latest stored plan, as made now. Throws unless a stored plan is open. */
   changeStoredPlan(action: StoredPlanAction) {
-    if (this.latestStoredPlanCopy.status !== "opened")
+    if (this.latestStoredPlanState.status !== "opened")
       throw new Error(`Can't apply a ${action.type}: no stored plan is open`);
-    const { storedPlan } = this.latestStoredPlanCopy;
+    const { storedPlan } = this.latestStoredPlanState;
     const changedStoredPlan = applyStoredPlanAction(
       storedPlan,
       action,
@@ -90,26 +90,27 @@ export class StoredPlanStore {
 
   /** Removes the stored plan, with the key made from the plan passphrase. Throws unless a stored plan is open. */
   removeStoredPlan() {
-    if (this.latestStoredPlanCopy.status !== "opened")
+    if (this.latestStoredPlanState.status !== "opened")
       throw new Error("Can't remove the stored plan: no stored plan is open");
     this.storage.removeItem(STORAGE_KEY);
-    this.setStoredPlanCopy({ status: "none" });
+    this.setStoredPlanState({ status: "none" });
   }
 
   private reloadStoredPlan() {
-    this.setStoredPlanCopy(loadStoredPlan(this.storage));
+    this.setStoredPlanState(loadStoredPlan(this.storage));
   }
 
   // TODO(https://github.com/gartholomew/retirement-planning/issues/330): shortcut: a failed save only throws, which no screen shows; tell the household.
   private setStoredPlan(storedPlan: StoredPlan) {
-    // Saved first, so a failed save leaves `storedPlanCopy` as it was.
+    // Saved first, so a failed save leaves `storedPlanState` as it was.
     saveStoredPlan(this.storage, storedPlan);
-    this.setStoredPlanCopy({ status: "opened", storedPlan });
+    this.setStoredPlanState({ status: "opened", storedPlan });
   }
 
-  private setStoredPlanCopy(storedPlanCopy: StoredPlanCopy) {
-    this.latestStoredPlanCopy = storedPlanCopy;
-    for (const onCopyChange of this.subscribers) onCopyChange();
+  private setStoredPlanState(storedPlanState: StoredPlanState) {
+    this.latestStoredPlanState = storedPlanState;
+    for (const onStoredPlanStateChange of this.subscribers)
+      onStoredPlanStateChange();
   }
 }
 

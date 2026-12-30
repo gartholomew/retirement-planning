@@ -1,7 +1,10 @@
 import { householdProfileSchema, z } from "@/engine";
 import { markBalancesUpdatedAtBalanceDate } from "@/storedPlan/balancesLastUpdated";
 import { SCHEMA_VERSION, upgrade } from "@/storedPlan/migrations";
-import { openStoredPlan, type StoredPlanCopy } from "@/storedPlan/storage";
+import {
+  openStoredPlan,
+  type StoredPlanOpenResult,
+} from "@/storedPlan/storage";
 import type { PassphraseKey } from "@/storedPlan/storedPlanSchema";
 
 /**
@@ -12,7 +15,7 @@ import type { PassphraseKey } from "@/storedPlan/storedPlanSchema";
 export function openStoredPlanFromLink(
   { schemaVersion, sharedAt, plan }: PlanLinkContents,
   passphraseKey: PassphraseKey,
-): Exclude<StoredPlanCopy, { status: "none" }> {
+): StoredPlanOpenResult {
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   // The last share is built before the upgrades, so they upgrade both the plan and the plan as last shared. The stored
   // plan they upgrade has no latest change, balances last updated, first unshared change or passphrase key yet.

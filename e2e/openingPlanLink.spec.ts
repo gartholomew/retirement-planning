@@ -1,5 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import {
+  chooseFromScenarioTabMenu,
   expect,
   expectAccessible,
   isPhone,
@@ -127,6 +128,20 @@ test.describe("a plan link opened with no plan in the browser", () => {
     await pasteIntoAddressBar(page, planLink);
     await submitPassphrase(page, passphrase);
     await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+  });
+
+  test('pasted into a tab showing the edited example household, leaves the edits in place after "Not now"', async ({
+    page,
+    browser,
+  }) => {
+    const planLink = await sharedPlanLink(browser);
+    await openExampleHousehold(page);
+    await chooseFromScenarioTabMenu(page, "Retire at 65", "Duplicate");
+    await pasteIntoAddressBar(page, planLink);
+    await page.getByRole("button", { name: "Not now" }).click();
+    await expect(
+      page.getByRole("tab", { name: "Retire at 65 (copy)" }),
+    ).toBeVisible();
   });
 
   test("is refused when it's damaged", async ({ page, browser }) => {

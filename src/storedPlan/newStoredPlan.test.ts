@@ -21,9 +21,9 @@ describe("a new stored plan", () => {
     const storage = memoryStorage();
     const store = new StoredPlanStore(storage);
     store.startStoredPlan(exampleProfileWith({ balanceDate, mortgage }));
-    expect(store.storedPlanCopy.status).toBe("opened");
-    expect(new StoredPlanStore(storage).storedPlanCopy).toEqual(
-      store.storedPlanCopy,
+    expect(store.storedPlanState.status).toBe("opened");
+    expect(new StoredPlanStore(storage).storedPlanState).toEqual(
+      store.storedPlanState,
     );
   });
 
@@ -37,7 +37,7 @@ describe("a new stored plan", () => {
     expect(() => {
       new StoredPlanStore(storage).startStoredPlan(refusedProfile);
     }).toThrow(/spendingWhileWorking/);
-    expect(new StoredPlanStore(storage).storedPlanCopy).toEqual({
+    expect(new StoredPlanStore(storage).storedPlanState).toEqual({
       status: "none",
     });
   });
@@ -47,7 +47,7 @@ describe("a new stored plan", () => {
     const anyId: unknown = expect.any(String);
     const store = new StoredPlanStore(memoryStorage());
     store.startStoredPlan(householdProfile);
-    expect(store.storedPlanCopy).toHaveProperty("storedPlan.plan", {
+    expect(store.storedPlanState).toHaveProperty("storedPlan.plan", {
       householdProfile,
       scenarios: [
         {
@@ -64,7 +64,7 @@ describe("a new stored plan", () => {
     vi.useFakeTimers({ now: startedAt });
     const store = new StoredPlanStore(memoryStorage());
     store.startStoredPlan(exampleProfileWith({ balanceDate }));
-    expect(store.storedPlanCopy).toHaveProperty(
+    expect(store.storedPlanState).toHaveProperty(
       "storedPlan.latestChangeAt",
       startedAt,
     );

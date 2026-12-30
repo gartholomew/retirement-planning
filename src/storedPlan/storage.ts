@@ -6,10 +6,16 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 // Still "plan": a new key would lose the stored plan every browser already keeps.
 export const STORAGE_KEY = "plan";
 
-/** What opening a stored plan finds: no stored plan, or one that opened, is from a newer version, or was refused. */
-export type StoredPlanCopy =
-  | { status: "none" }
+/**
+ * Whether there's a stored plan now, and what opening it found. A stored plan the planner starts, changes or takes from
+ * a plan link counts as opened.
+ */
+export type StoredPlanState = { status: "none" } | StoredPlanOpenResult;
+
+/** What opening a stored plan finds. */
+export type StoredPlanOpenResult =
   | { status: "opened"; storedPlan: StoredPlan }
+  // From a newer version of the planner.
   | { status: "newer" }
   | { status: "refused" };
 
@@ -19,10 +25,10 @@ export type StoredPlanStorage = Pick<
   "getItem" | "setItem" | "removeItem"
 >;
 
-/** Opens this browser's stored plan. A refused copy is left as it was. */
+/** Opens this browser's stored plan. A refused stored plan is left as it was. */
 export function loadStoredPlan(
   storage: Pick<Storage, "getItem">,
-): StoredPlanCopy {
+): StoredPlanState {
   const text = storage.getItem(STORAGE_KEY);
   if (text === null) return { status: "none" };
   let data: unknown;
@@ -62,9 +68,7 @@ export function memoryStorage(): StoredPlanStorage {
 }
 
 /** The load boundary: the wrapper and version, then each upgrade in turn, then the current schema. */
-export function openStoredPlan(
-  data: unknown,
-): Exclude<StoredPlanCopy, { status: "none" }> {
+export function openStoredPlan(data: unknown): StoredPlanOpenResult {
   const wrapper = z
     .looseObject({ schemaVersion: z.int().min(1) })
     .safeParse(data);
