@@ -1,7 +1,7 @@
 import { yearlyAmountOverMonths } from "@/engine/dates";
 import type { HouseholdProfile } from "@/engine/householdProfile";
 import { retirementDatesOf, type Scenario } from "@/engine/scenario";
-import type { ProjectionYear } from "@/engine/projection/projectionYear";
+import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
 /** The household's living spending: spending while working, then retirement spending from the first retirement date. */
 export function householdSpending(
@@ -11,7 +11,7 @@ export function householdSpending(
     year,
     months,
     priceIndex,
-  }: Pick<ProjectionYear, "year" | "months" | "priceIndex">,
+  }: Pick<ScenarioYear, "year" | "months" | "priceIndex">,
 ): number {
   const { hasRetirementStartedIn } = retirementDatesOf(scenario);
   const yearlySpendingInTodaysDollars = hasRetirementStartedIn(year)

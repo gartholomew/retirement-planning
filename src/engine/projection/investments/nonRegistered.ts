@@ -3,7 +3,7 @@ import {
   type AccountState,
   type SavingAndDrawdown,
 } from "@/engine/projection/investments/accounts";
-import type { ProjectionYear } from "@/engine/projection/projectionYear";
+import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
 /** Starts the year of a person's non-registered account. */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: grows a non-registered account like an
@@ -11,7 +11,7 @@ import type { ProjectionYear } from "@/engine/projection/projectionYear";
 // and the rest as a capital gain on withdrawal.
 export function startNonRegisteredYear(
   { balance }: AccountState,
-  { halfYearGrowth }: ProjectionYear,
+  { halfYearGrowth }: ScenarioYear,
 ) {
   const { balanceAtMidYear, finishYear } = startAccountYear({
     start: balance,

@@ -14,10 +14,11 @@ import { ruleBook, type RuleBook } from "@/engine/ruleBook";
 import { deathsOf, retirementDatesOf, type Scenario } from "@/engine/scenario";
 
 /**
- * What a projection year is like before any money moves through the accounts: its months, each person's cash income,
- * the household's costs, how prices and investments grow, who owns the accounts, and the rule book.
+ * All that a scenario, applied to its household profile, sets for a year before any money moves through the accounts:
+ * the year's months, each person's cash income, the household's costs, how prices and investments grow, what the rules
+ * of each person's accounts need to know about them, and the rule book.
  */
-export interface ProjectionYear {
+export interface ScenarioYear {
   year: number;
   /** How many months the year covers: 12, or fewer in the opening year. */
   months: number;
@@ -35,7 +36,7 @@ export interface ProjectionYear {
   priceIndex: number;
   /** What a dollar invested grows to over half the year's months. */
   halfYearGrowth: number;
-  accountOwnerByPerson: PerPartner<AccountOwner>;
+  accountOwners: PerPartner<AccountOwner>;
   ruleBook: RuleBook;
 }
 
@@ -48,11 +49,11 @@ export interface AccountOwner {
   payYearBefore: number;
 }
 
-/** Every year of a projection, from the opening year to the year of the last death. */
-export function projectionYears(
+/** Every scenario year, from the opening year to the year of the last death. */
+export function scenarioYears(
   householdProfile: HouseholdProfile,
   scenario: Scenario,
-): ProjectionYear[] {
+): ScenarioYear[] {
   const { inflation, wageGrowth } = scenario.assumptions;
   // TODO(https://github.com/gartholomew/retirement-planning/issues/84): shortcut: builds a rule book for every
   // projection, so each projection works out its years' figures again; reuse one for each inflation and wage path.
@@ -61,14 +62,14 @@ export function projectionYears(
     wageGrowth: () => wageGrowth,
   });
   const { lastDeathYear } = deathsOf(householdProfile, scenario);
-  const years: ProjectionYear[] = [];
+  const years: ScenarioYear[] = [];
   for (
     let year = openingYearOf(householdProfile.balanceDate);
     year <= lastDeathYear;
     year++
   )
     years.push(
-      projectionYearIn(year, householdProfile, scenario, scenarioRuleBook),
+      scenarioYearFor(year, householdProfile, scenario, scenarioRuleBook),
     );
   return years;
 }
@@ -79,12 +80,12 @@ type CashIncome = Record<"pay", number>;
 /** The household's costs in a year, by kind. */
 type Costs = Record<"spending", number>;
 
-function projectionYearIn(
+function scenarioYearFor(
   year: number,
   householdProfile: HouseholdProfile,
   scenario: Scenario,
   scenarioRuleBook: RuleBook,
-): ProjectionYear {
+): ScenarioYear {
   const { balanceDate, people } = householdProfile;
   const { inflation, investmentReturn } = scenario.assumptions;
   const months = projectionYearMonths(balanceDate, year);
@@ -102,7 +103,7 @@ function projectionYearIn(
     priceIndex,
     // The investment return compounds over the year's months.
     halfYearGrowth: (1 + investmentReturn) ** (months / 24),
-    accountOwnerByPerson: eachPartner((partnerKey) => ({
+    accountOwners: eachPartner((partnerKey) => ({
       born: people[partnerKey].born,
       retirementYear: retirementDates.yearByPerson[partnerKey],
       payYearBefore: payYearBefore[partnerKey],
@@ -137,9 +138,9 @@ function cashIncomeIn(
 // TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: counts no one-time costs, so the
 // scenario's one-time costs are ignored; add each one to the costs in its year.
 const costsIn = (
-  projectionYear: Pick<ProjectionYear, "year" | "months" | "priceIndex">,
+  scenarioYear: Pick<ScenarioYear, "year" | "months" | "priceIndex">,
   householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): Costs => ({
-  spending: householdSpending(householdProfile, scenario, projectionYear),
+  spending: householdSpending(householdProfile, scenario, scenarioYear),
 });

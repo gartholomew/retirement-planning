@@ -4,11 +4,11 @@ import {
   type AccountYears,
   type Investments,
 } from "@/engine/projection/investments";
-import type { ProjectionYear } from "@/engine/projection/projectionYear";
+import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
 /** The household's pay, RRIF minimums, spending and accounts in a projection year, in future dollars. */
 export interface HouseholdYear extends Pick<
-  ProjectionYear,
+  ScenarioYear,
   "year" | "priceIndex"
 > {
   people: PerPartner<PersonYear>;
@@ -30,12 +30,12 @@ export interface PersonYear extends AccountYears {
  * end.
  */
 export function projectYear(
-  projectionYear: ProjectionYear,
+  scenarioYear: ScenarioYear,
   investments: Investments,
 ): { householdYear: HouseholdYear; endInvestments: Investments } {
-  const { year, priceIndex, cashIncome, costs } = projectionYear;
+  const { year, priceIndex, cashIncome, costs } = scenarioYear;
   const { rrifMinimum, accountYears, shortfallLeft, endInvestments } =
-    projectInvestments(investments, projectionYear);
+    projectInvestments(investments, scenarioYear);
   const householdYear = {
     year,
     priceIndex,
