@@ -1,5 +1,5 @@
 import {
-  contributionRoomsIn,
+  amountsIn,
   enterAgesAndPay,
   expect,
   expectAccessible,
@@ -227,7 +227,7 @@ test.describe("setting up the household", () => {
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
     // Alex contributed $500 more than their TFSA contribution room, which shows as $0. Sam's fields were left blank.
-    expect(await contributionRoomsIn(auditView, 2026)).toEqual([
+    expect(await amountsIn(auditView, 2026, "Contribution room")).toEqual([
       "$21,400",
       "$0",
       "$0",

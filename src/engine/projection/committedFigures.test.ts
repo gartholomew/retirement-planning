@@ -15,8 +15,8 @@ describe("the example household's projection", () => {
     );
     expect(yearMoneyRunsOut).toBeNull();
     expect(lowestPoint?.year).toBe(2050);
-    expect(lowestPoint?.amount).toBeCloseTo(3_975_830.79);
-    expect(whatsLeft.amount).toBeCloseTo(6_535_785.82);
-    expect(whatsLeft.rrsp).toBeCloseTo(159_201.73);
+    expect(lowestPoint?.amount).toBeCloseTo(3_611_833.72);
+    expect(whatsLeft.amount).toBeCloseTo(5_637_347.4);
+    expect(whatsLeft.rrsp).toBeCloseTo(159_190.1);
   });
 });

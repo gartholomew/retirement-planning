@@ -8,7 +8,12 @@ import {
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
+import {
+  openingInvestments,
+  projectInvestments,
+} from "@/engine/projection/investments";
 import { runScenario } from "@/engine/projection/runScenario";
+import { scenarioYears } from "@/engine/projection/scenarioYear";
 
 describe("a person's TFSA contribution room", () => {
   test("starts from the stated contribution room less the uncounted contributions", () => {
@@ -101,11 +106,22 @@ describe("a person's TFSA contribution room", () => {
       },
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
+    let investments = openingInvestments(householdProfile);
+    const [y2026, y2027] = scenarioYears(householdProfile, scenario).map(
+      (scenarioYear) => {
+        const investmentsYear = projectInvestments(
+          investments,
+          scenarioYear,
+          0,
+        );
+        investments = investmentsYear.endInvestments;
+        return investmentsYear;
+      },
+    );
     // July to December's pay: 6/12 × $40,000.
-    expect(y2026?.people.partnerA.tfsa.contributions).toBe(20_000);
+    expect(y2026?.accountYears.partnerA.tfsa.contributions).toBe(20_000);
     // $5,000 left, and 2027's limit of $7,500.
-    expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(12_500);
+    expect(y2027?.accountYears.partnerA.tfsa.contributionRoom).toBe(12_500);
   });
 
   test("stays below $0 for someone who contributed too much, so 1 January's addition starts from there", () => {

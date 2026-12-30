@@ -3,9 +3,6 @@
   // The ! marks src as app code, so `knip --production` reports exports only tests import. Plain `knip` also checks
   // e2e and the config files.
   "project": ["src/**/*.{ts,tsx}!", "e2e/**/*.ts", "*.ts"],
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: counts the tax module as used, though
-  // only its tests import it; remove this once the projection works out tax.
-  "entry": ["src/engine/tax/index.ts!"],
   // Left to themselves, the Vite and Vitest plugins make every *.test.ts an entry file, and Knip never checks an entry
   // file's exports. With the test helpers left out, a helper's export that no test imports is reported.
   "vite": { "entry": [] },

@@ -1,5 +1,5 @@
 import {
-  contributionRoomsIn,
+  amountsIn,
   expect,
   expectAccessible,
   openExampleHousehold,
@@ -41,11 +41,25 @@ test.describe("the audit view, for the example household,", () => {
     await openExampleHousehold(page);
     await page.getByRole("button", { name: "Year by year" }).click();
     const auditView = page.getByRole("dialog", { name: "Year by year" });
-    expect(await contributionRoomsIn(auditView, 2026)).toEqual([
+    expect(await amountsIn(auditView, 2026, "Contribution room")).toEqual([
       "$21,400",
       "$12,500",
       "$34,800",
       "$23,000",
+    ]);
+  });
+
+  test("shows each person's CPP contributions and EI premium in the opening year", async ({
+    page,
+  }) => {
+    await openExampleHousehold(page);
+    await page.getByRole("button", { name: "Year by year" }).click();
+    const auditView = page.getByRole("dialog", { name: "Year by year" });
+    // October to December: 3/12 of the $5,198.82 due on Alex's $72,000 in 2026, and of the $4,642.95 due on Sam's
+    // $64,000. householdTax.test.ts cites the rates.
+    expect(await amountsIn(auditView, 2026, "CPP and EI")).toEqual([
+      "$1,300",
+      "$1,161",
     ]);
   });
 });

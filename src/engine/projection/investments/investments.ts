@@ -44,12 +44,13 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
   });
 
 /**
- * Moves a year's cash income and costs through the investments: each person's RRIF minimum, their year for each
+ * Moves a year's cash income, costs, tax and payroll deductions through the investments: each person's RRIF minimum, their year for each
  * account, how much of the shortfall the investments can't pay, and what the investments hold at the year's end.
  */
 export function projectInvestments(
   investments: Investments,
   scenarioYear: ScenarioYear,
+  taxAndPayrollDeductions: number,
 ): {
   rrifMinimum: PerPartner<number>;
   accountYears: PerPartner<PersonAccountYears>;
@@ -71,12 +72,11 @@ export function projectInvestments(
     (partnerKey) =>
       total(Object.values(cashIncome[partnerKey])) + rrifMinimum[partnerKey],
   );
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: leaves tax and payroll deductions out
-  // of the net cash; subtract them.
   const netCash =
     cashIncomeAndRrifMinimum.partnerA +
     cashIncomeAndRrifMinimum.partnerB -
-    total(Object.values(costs));
+    total(Object.values(costs)) -
+    taxAndPayrollDeductions;
   const surplus = Math.max(netCash, 0);
   const shortfall = Math.max(-netCash, 0);
   const contributions = contributionsFor({
