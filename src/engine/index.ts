@@ -36,9 +36,9 @@ export {
 export {
   runScenario,
   type AccountYear,
-  type HouseholdYear,
   type PersonYear,
   type Projection,
+  type ProjectionYear,
   type RegisteredAccountYear,
 } from "@/engine/projection";
 export { schemaRefusals, type Refusal } from "@/engine/refusal";

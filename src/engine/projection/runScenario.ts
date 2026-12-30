@@ -9,12 +9,12 @@ import {
 import { scenarioYears } from "@/engine/projection/scenarioYear";
 import {
   projectYear,
-  type HouseholdYear,
-} from "@/engine/projection/householdYear";
+  type ProjectionYear,
+} from "@/engine/projection/projectionYear";
 
 /** A scenario projected year by year, and what it comes to. */
 export interface Projection {
-  years: HouseholdYear[];
+  years: ProjectionYear[];
   /** The last projection year, or the balance date's year when there are no projection years. */
   lastDeathYear: number;
   /**
@@ -40,14 +40,14 @@ export function runScenario(
   householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): Projection {
-  const years: HouseholdYear[] = [];
+  const years: ProjectionYear[] = [];
   let investments = openingInvestments(householdProfile);
   for (const scenarioYear of scenarioYears(householdProfile, scenario)) {
-    const { householdYear, endInvestments } = projectYear(
+    const { projectionYear, endInvestments } = projectYear(
       scenarioYear,
       investments,
     );
-    years.push(householdYear);
+    years.push(projectionYear);
     investments = endInvestments;
   }
   return {

@@ -3,7 +3,7 @@ export type {
   RegisteredAccountYear,
 } from "@/engine/projection/investments";
 export type {
-  HouseholdYear,
   PersonYear,
-} from "@/engine/projection/householdYear";
+  ProjectionYear,
+} from "@/engine/projection/projectionYear";
 export { runScenario, type Projection } from "@/engine/projection/runScenario";

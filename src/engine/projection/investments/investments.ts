@@ -10,8 +10,8 @@ import {
 import {
   eachAccount,
   type AccountState,
-  type AccountYears,
   type PerAccount,
+  type PersonAccountYears,
   type RegisteredAccountState,
 } from "@/engine/projection/investments/accounts";
 import { shortfallDrawdown } from "@/engine/projection/investments/drawdown";
@@ -52,7 +52,7 @@ export function projectInvestments(
   scenarioYear: ScenarioYear,
 ): {
   rrifMinimum: PerPartner<number>;
-  accountYears: PerPartner<AccountYears>;
+  accountYears: PerPartner<PersonAccountYears>;
   shortfallLeft: number;
   endInvestments: Investments;
 } {
@@ -109,7 +109,7 @@ export function projectInvestments(
   return {
     rrifMinimum,
     accountYears: eachPartner(
-      (partnerKey) => finishedAccountYears[partnerKey].accountYears,
+      (partnerKey) => finishedAccountYears[partnerKey].personAccountYears,
     ),
     shortfallLeft,
     endInvestments: eachPartner(
@@ -130,8 +130,8 @@ export const investmentsTotal = (investments: Investments) =>
 export const rrspTotal = (investments: Investments) =>
   total(partnerKeys.map((partnerKey) => investments[partnerKey].rrsp.balance));
 
-/** What every account of both partners holds at the end of a household year. */
-export const endInvestmentsTotal = (people: PerPartner<AccountYears>) =>
+/** What every account of both partners holds at the end of a projection year. */
+export const endInvestmentsTotal = (people: PerPartner<PersonAccountYears>) =>
   total(
     partnerKeys.flatMap((partnerKey) =>
       Object.values(eachAccount((kind) => people[partnerKey][kind].end)),
@@ -159,7 +159,7 @@ const startPersonAccountYears = (
 
 /** Finishes the year of each of a person's accounts, with the year's contributions and shortfall withdrawals. */
 function finishPersonAccountYears(
-  startedAccountYears: ReturnType<typeof startPersonAccountYears>,
+  startedPersonAccountYears: ReturnType<typeof startPersonAccountYears>,
   contributions: PerAccount<number>,
   shortfallWithdrawals: PerAccount<number>,
 ) {
@@ -167,13 +167,17 @@ function finishPersonAccountYears(
     contributions: contributions[kind],
     shortfallWithdrawal: shortfallWithdrawals[kind],
   }));
-  const rrsp = startedAccountYears.rrsp.finishYear(savingAndDrawdown.rrsp);
-  const tfsa = startedAccountYears.tfsa.finishYear(savingAndDrawdown.tfsa);
-  const nonRegistered = startedAccountYears.nonRegistered.finishYear(
+  const rrsp = startedPersonAccountYears.rrsp.finishYear(
+    savingAndDrawdown.rrsp,
+  );
+  const tfsa = startedPersonAccountYears.tfsa.finishYear(
+    savingAndDrawdown.tfsa,
+  );
+  const nonRegistered = startedPersonAccountYears.nonRegistered.finishYear(
     savingAndDrawdown.nonRegistered,
   );
   return {
-    accountYears: {
+    personAccountYears: {
       rrsp: rrsp.accountYear,
       tfsa: tfsa.accountYear,
       nonRegistered: nonRegistered.accountYear,

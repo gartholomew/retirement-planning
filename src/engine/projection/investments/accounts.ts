@@ -38,8 +38,8 @@ export interface RegisteredAccountYear extends AccountYear {
   contributionRoom: number;
 }
 
-/** Each of a person's accounts in a year. */
-export interface AccountYears extends PerAccount<AccountYear> {
+/** One year, for each of a person's accounts. */
+export interface PersonAccountYears extends PerAccount<AccountYear> {
   rrsp: RegisteredAccountYear;
   tfsa: RegisteredAccountYear;
 }

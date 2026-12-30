@@ -8,7 +8,7 @@ import {
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
-describe("a household year", () => {
+describe("a projection year", () => {
   test("carries the part of the year's shortfall the investments couldn't pay", () => {
     const householdProfile = exampleHouseholdProfileWith(
       bothRetired,
