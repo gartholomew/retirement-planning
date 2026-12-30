@@ -139,6 +139,7 @@ export default defineConfig([
       ],
       "no-restricted-syntax": ["error", zodConfigCall, hashPrivateMember],
       "no-nested-ternary": "error",
+      "no-duplicate-imports": "error",
       // Strict, so `await x.then()` in a function is refused too. The rule never checks code outside functions.
       "promise/prefer-await-to-then": ["error", { strict: true }],
       // What a file exports comes before what it keeps private, each in any order. The rule never moves code past a
