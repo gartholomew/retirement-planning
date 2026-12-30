@@ -1,4 +1,4 @@
-import { projectionYearMonths } from "@/engine/dates";
+import { amountOverMonths, projectionYearMonths } from "@/engine/dates";
 import { eachPartner, type HouseholdProfile } from "@/engine/householdProfile";
 import { retirementDatesOf, type Scenario } from "@/engine/scenario";
 
@@ -29,8 +29,8 @@ export function payOf(
   const projectionYearPayIn = (year: number) => {
     const calendarYearPay = calendarYearPayIn(year);
     const months = projectionYearMonths(balanceDate, year);
-    return eachPartner(
-      (partnerKey) => (calendarYearPay[partnerKey] * months) / 12,
+    return eachPartner((partnerKey) =>
+      amountOverMonths(calendarYearPay[partnerKey], months),
     );
   };
 

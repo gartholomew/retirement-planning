@@ -1,4 +1,4 @@
-import { ageAt, type YearMonth } from "@/engine/dates";
+import { ageAt, amountOverMonths, type YearMonth } from "@/engine/dates";
 
 /**
  * The year a person's RRSP becomes a RRIF, on 1 January: the year they turn 65 or reach their retirement date,
@@ -43,5 +43,5 @@ export function rrifMinimum({
   if (year <= conversionYear) return 0;
   const ageAtStartOfYear = ageAt(born, { year: year - 1, month: 12 });
   const yearlyMinimum = startBalance * rrifFactor(ageAtStartOfYear);
-  return (yearlyMinimum * months) / 12;
+  return amountOverMonths(yearlyMinimum, months);
 }
