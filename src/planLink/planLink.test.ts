@@ -175,13 +175,14 @@ describe("a plan link", () => {
     ["with a character no link holds", `${exampleLink}*`, null],
     [
       "with its salt cut short",
-      exampleLinkWithSalt((salt) => salt.slice(4)),
+      exampleLink.replace(passphraseKey.salt, (salt) => salt.slice(4)),
       null,
     ],
     // Decoding ignores the four spare bits in a salt's last character, so the next character spells the same salt.
     [
       "with its salt spelled another way",
-      exampleLinkWithSalt(
+      exampleLink.replace(
+        passphraseKey.salt,
         (salt) =>
           salt.slice(0, -1) +
           String.fromCharCode(salt.charCodeAt(salt.length - 1) + 1),
@@ -231,11 +232,3 @@ describe("a plan link", () => {
     });
   });
 });
-
-/** The example link with its salt replaced by what `changeSalt` makes of it. */
-function exampleLinkWithSalt(changeSalt: (salt: string) => string) {
-  return exampleLink
-    .split(".")
-    .map((part, i) => (i === 2 ? changeSalt(part) : part))
-    .join(".");
-}
