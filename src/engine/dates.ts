@@ -26,7 +26,7 @@ export const projectionYearMonths = (balanceDate: YearMonth, year: number) =>
   year === balanceDate.year ? 12 - balanceDate.month : 12;
 
 /** The part of a yearly amount that falls in this many of the year's months, spread evenly over the year. */
-export const amountOverMonths = (yearlyAmount: number, months: number) =>
+export const yearlyAmountOverMonths = (yearlyAmount: number, months: number) =>
   (yearlyAmount * months) / 12;
 
 /** Age in whole years at the end of `date`'s month. */
