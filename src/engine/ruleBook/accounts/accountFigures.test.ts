@@ -202,7 +202,7 @@ describe("the TFSA dollar limit", () => {
 
   // The rule book returns a published year's limit as published, so only the rule itself shows what it gives that year.
   test.each([...tfsaDollarLimitsFromRule])(
-    "is $5,000 grown by the federal indexation factors since 2009, to the nearest $500, in %i",
+    "is 5,000 dollars grown by the federal indexation factors since 2009, to the nearest 500 dollars, in %i",
     (year, tfsaDollarLimit) => {
       // Not a number, so a year with no stored federal indexation factor fails.
       const unknownInflation = () => NaN;

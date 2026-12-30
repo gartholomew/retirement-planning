@@ -50,7 +50,7 @@ describe("the maximum insurable earnings", () => {
     [99, 0],
     [199, 100],
   ])(
-    "round a rise of $%i to $%i, down to a multiple of $100",
+    "round a rise of %i dollars to %i dollars, down to a multiple of 100 dollars",
     (rise, roundedRise) => {
       const wagesRise = ruleBook({
         inflation: () => 0,
