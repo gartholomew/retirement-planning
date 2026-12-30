@@ -59,6 +59,12 @@ export function StartScreen({
             Reload this page to get the new version.
           </Alert>
         )}
+        {browserStoredPlanState.status === "none" &&
+          browserStoredPlanState.isStorageBlocked && (
+            <Alert severity="warning">
+              This browser is blocking storage, so it can't open or save a plan.
+            </Alert>
+          )}
         {browserStoredPlanState.status === "refused" && (
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}

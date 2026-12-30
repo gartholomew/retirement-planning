@@ -1,6 +1,7 @@
 import type { HouseholdProfile } from "@/engine";
 import { newStoredPlan } from "@/storedPlan/newStoredPlan";
 import {
+  blockedStorage,
   loadStoredPlan,
   memoryStorage,
   saveStoredPlan,
@@ -29,9 +30,21 @@ export class StoredPlanStore {
     this.latestStoredPlanState = loadStoredPlan(storage);
   }
 
-  /** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
+  /**
+   * Opens a store of this browser's stored plan, which follows each change another tab makes to it. When the browser
+   * blocks storage as the page opens, the store saves nothing until the page is reloaded, even if the browser stops
+   * blocking storage. Saving could overwrite a stored plan that the store couldn't read.
+   */
   static openFromBrowser(): StoredPlanStore {
-    const store = new StoredPlanStore(localStorage);
+    let storage: StoredPlanStorage;
+    try {
+      storage = localStorage;
+      // A browser may block storage only once it's read.
+      storage.getItem(STORAGE_KEY);
+    } catch {
+      return new StoredPlanStore(blockedStorage);
+    }
+    const store = new StoredPlanStore(storage);
     // The browser sends this event only to the tabs that didn't make the change.
     window.addEventListener("storage", ({ key }) => {
       // The key is null when another tab clears local storage. Any other key is something else's, such as the colour
@@ -93,8 +106,12 @@ export class StoredPlanStore {
   removeStoredPlan() {
     if (this.latestStoredPlanState.status !== "opened")
       throw new Error("Can't remove the stored plan: no stored plan is open");
-    this.storage.removeItem(STORAGE_KEY);
-    this.setStoredPlanState({ status: "none" });
+    try {
+      this.storage.removeItem(STORAGE_KEY);
+    } catch {
+      // Blocked storage refuses the removal. The reload then leaves no stored plan open, and says storage is blocked.
+    }
+    this.reloadStoredPlan();
   }
 
   private reloadStoredPlan() {

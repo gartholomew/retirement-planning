@@ -7,11 +7,12 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 export const STORAGE_KEY = "plan";
 
 /**
- * Whether there's a stored plan now, what opening it found, and whether the latest one is saved. A stored plan the
+ * Whether a stored plan was found, what opening it found, and whether the latest one is saved. A stored plan the
  * planner starts, changes or takes from a plan link counts as opened.
  */
 export type StoredPlanState =
-  | { status: "none" }
+  // isStorageBlocked is true when the browser doesn't let the page read its storage, which may hold a stored plan.
+  | { status: "none"; isStorageBlocked: boolean }
   // isSaved is false once a save of the stored plan fails, until a later save succeeds.
   | { status: "opened"; storedPlan: StoredPlan; isSaved: boolean }
   | Exclude<StoredPlanOpenResult, { status: "opened" }>;
@@ -33,8 +34,13 @@ export type StoredPlanStorage = Pick<
 export function loadStoredPlan(
   storage: Pick<Storage, "getItem">,
 ): StoredPlanState {
-  const text = storage.getItem(STORAGE_KEY);
-  if (text === null) return { status: "none" };
+  let text: string | null;
+  try {
+    text = storage.getItem(STORAGE_KEY);
+  } catch {
+    return { status: "none", isStorageBlocked: true };
+  }
+  if (text === null) return { status: "none", isStorageBlocked: false };
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -49,7 +55,7 @@ export function loadStoredPlan(
 
 /**
  * Saves a stored plan, and returns it opened, with whether the storage took it. A browser's storage refuses a save when
- * it's full, for example. Throws rather than write a stored plan the next load would refuse.
+ * it's full or blocked. Throws rather than write a stored plan the next load would refuse.
  */
 export function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
@@ -83,6 +89,13 @@ export function memoryStorage(): StoredPlanStorage {
   };
 }
 
+/** Stands in for a browser's local storage while the browser blocks it. Every read, save and removal throws. */
+export const blockedStorage: StoredPlanStorage = {
+  getItem: refuseAccess,
+  setItem: refuseAccess,
+  removeItem: refuseAccess,
+};
+
 /**
  * Opens a stored plan's data: upgrades it to the current schema version, then checks the whole stored plan. Data
  * without a valid schema version, or with a newer one than this planner's, is neither upgraded nor checked.
@@ -96,4 +109,8 @@ export function openStoredPlan(data: unknown): StoredPlanOpenResult {
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   const { storedPlan } = storedPlanCheck(upgrade(data, schemaVersion));
   return storedPlan ? { status: "opened", storedPlan } : { status: "refused" };
+}
+
+function refuseAccess(): never {
+  throw new DOMException("Storage is blocked", "SecurityError");
 }
