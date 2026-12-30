@@ -12,9 +12,11 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import ToggleButton from "@mui/material/ToggleButton";
 import ToggleButtonGroup from "@mui/material/ToggleButtonGroup";
+import Typography from "@mui/material/Typography";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { useId, useState } from "react";
 import {
+  lastPublishedTaxYear,
   partnerKeys,
   type AccountYear,
   type HouseholdProfile,
@@ -81,6 +83,10 @@ export function AuditView({
           <ToggleButton value="future">Future dollars</ToggleButton>
           <ToggleButton value="today">Today's dollars</ToggleButton>
         </ToggleButtonGroup>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
+          Tax brackets and limits are all published up to {lastPublishedTaxYear}
+          . After that, some are estimated.
+        </Typography>
       </Box>
       {/* The table scrolls inside this box. The box takes focus, so the arrow keys can scroll the table. The box has
           no padding, so no figures show between the box's edge and the headings or years that stay in view. */}
