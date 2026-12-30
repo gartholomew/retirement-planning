@@ -38,7 +38,7 @@ export function bcTaxLines(
   // BC Income Tax Act s.4.301, 2026: https://www.bclaws.gov.bc.ca/civix/document/id/complete/statreg/96215_01#section4.301
   const taxReductionCredit = creditLeftAt(
     taxFacts.netIncome,
-    figures.taxReductionCredit,
+    figures.taxReductionCreditFigures,
   );
   return {
     taxBeforeCredits,

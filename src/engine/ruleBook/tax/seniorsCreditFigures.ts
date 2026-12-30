@@ -2,6 +2,6 @@ import type { ShrinkingCreditFigures } from "@/engine/ruleBook/tax/shrinkingCred
 
 /** The figures one government's seniors' credit amounts are worked out from. */
 export interface SeniorsCreditFigures {
-  readonly ageAmount: ShrinkingCreditFigures;
+  readonly ageAmountFigures: ShrinkingCreditFigures;
   readonly maximumPensionIncomeAmount: number;
 }

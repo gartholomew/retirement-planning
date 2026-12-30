@@ -13,15 +13,15 @@ describe("the federal tax figures", () => {
     {
       year: 2026,
       taxBracketThresholds: [0, 58_523, 117_045, 181_440, 258_482],
-      basicPersonalAmount: { maximum: 16_452, minimum: 14_829 },
-      ageAmount: { maximum: 9_208, fullUpToNetIncome: 46_432 },
+      basicPersonalAmountFigures: { maximum: 16_452, minimum: 14_829 },
+      ageAmountFigures: { maximum: 9_208, fullUpToNetIncome: 46_432 },
       maximumCanadaEmploymentAmount: 1_501,
     },
     {
       year: 2027,
       taxBracketThresholds: [0, 60_044, 120_088, 186_157, 265_203],
-      basicPersonalAmount: { maximum: 16_879, minimum: 15_214 },
-      ageAmount: { maximum: 9_448, fullUpToNetIncome: 47_639 },
+      basicPersonalAmountFigures: { maximum: 16_879, minimum: 15_214 },
+      ageAmountFigures: { maximum: 9_448, fullUpToNetIncome: 47_639 },
       maximumCanadaEmploymentAmount: 1_540,
     },
   ])(
@@ -29,16 +29,18 @@ describe("the federal tax figures", () => {
     ({
       year,
       taxBracketThresholds,
-      basicPersonalAmount,
-      ageAmount,
+      basicPersonalAmountFigures,
+      ageAmountFigures,
       maximumCanadaEmploymentAmount,
     }) => {
       const figures = unknownInflation.federalTaxFiguresIn(year);
       expect(figures.taxBrackets.map(({ threshold }) => threshold)).toEqual(
         taxBracketThresholds,
       );
-      expect(figures.basicPersonalAmount).toMatchObject(basicPersonalAmount);
-      expect(figures.ageAmount).toMatchObject(ageAmount);
+      expect(figures.basicPersonalAmountFigures).toMatchObject(
+        basicPersonalAmountFigures,
+      );
+      expect(figures.ageAmountFigures).toMatchObject(ageAmountFigures);
       expect(figures.maximumCanadaEmploymentAmount).toBe(
         maximumCanadaEmploymentAmount,
       );
@@ -76,11 +78,11 @@ describe("the BC tax figures", () => {
     ]);
     // BC's basic tax credits page, 2026: https://www2.gov.bc.ca/gov/content/taxes/income-taxes/personal/credits/basic
     expect(figures.basicPersonalAmount).toBe(13_216);
-    expect(figures.ageAmount).toMatchObject({
+    expect(figures.ageAmountFigures).toMatchObject({
       maximum: 5_927,
       fullUpToNetIncome: 44_119,
     });
-    expect(figures.taxReductionCredit).toMatchObject({
+    expect(figures.taxReductionCreditFigures).toMatchObject({
       // A change in the law set the $690 for 2026, so no indexation factor raises it to that year.
       maximum: 690,
       fullUpToNetIncome: 25_570,
@@ -103,9 +105,9 @@ describe("the BC tax figures", () => {
       inflation: (year) => (year === 2030 ? 0.5 : 1),
       wageGrowth: () => 0,
     });
-    const { taxReductionCredit } = highInflation.bcTaxFiguresIn(2031);
+    const { taxReductionCreditFigures } = highInflation.bcTaxFiguresIn(2031);
     // Half as much again as 2026's $690.
-    expect(taxReductionCredit.maximum).toBe(1_035);
+    expect(taxReductionCreditFigures.maximum).toBe(1_035);
   });
 });
 

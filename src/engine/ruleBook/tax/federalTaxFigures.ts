@@ -11,7 +11,7 @@ export interface FederalTaxFigures extends SeniorsCreditFigures {
   /** What each dollar of a credit amount takes off the tax. */
   readonly creditRate: number;
   /** `maximum` up to `fullUpToNetIncome`, falling evenly to `minimum` at `minimumFromNetIncome`. */
-  readonly basicPersonalAmount: {
+  readonly basicPersonalAmountFigures: {
     readonly maximum: number;
     readonly minimum: number;
     readonly fullUpToNetIncome: number;
@@ -52,14 +52,14 @@ export function federalTaxFiguresIn(
     // ITA s.248(1) "appropriate percentage", 2026: the lowest rate in s.117(2): https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-248.html
     creditRate: lowestRate,
     // ITA s.118(1.1), 2026, which states the maximum for 2023 and the minimum for 2020: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
-    basicPersonalAmount: {
+    basicPersonalAmountFigures: {
       maximum: indexedAmount({ amount: 15_000, year: 2023 }),
       minimum: indexedAmount({ amount: 12_298, year: 2020 }),
       fullUpToNetIncome: fourthBracketThreshold,
       minimumFromNetIncome: topBracketThreshold,
     },
     // ITA s.118(2), 2026, which states the maximum for 2009 and the net income for 1999: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
-    ageAmount: {
+    ageAmountFigures: {
       maximum: indexedAmount({ amount: 6_408, year: 2009 }),
       fullUpToNetIncome: indexedAmount({ amount: 25_921, year: 1999 }),
       reductionRate: 0.15,

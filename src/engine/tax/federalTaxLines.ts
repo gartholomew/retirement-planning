@@ -53,7 +53,7 @@ function federalCreditAmountsFrom(
     /** Line 30000. */
     basicPersonalAmount: basicPersonalAmountAt(
       taxFacts.netIncome,
-      figures.basicPersonalAmount,
+      figures.basicPersonalAmountFigures,
     ),
     /** Line 30100. */
     ageAmount,
@@ -81,7 +81,7 @@ function basicPersonalAmountAt(
     minimum,
     fullUpToNetIncome,
     minimumFromNetIncome,
-  }: FederalTaxFigures["basicPersonalAmount"],
+  }: FederalTaxFigures["basicPersonalAmountFigures"],
 ) {
   const fallingRange = minimumFromNetIncome - fullUpToNetIncome;
   const netIncomeIntoRange = Math.min(
