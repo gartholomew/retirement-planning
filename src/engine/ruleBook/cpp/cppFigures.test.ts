@@ -57,7 +57,7 @@ describe("the YMPE", () => {
     [99, 0],
     [199, 100],
   ])(
-    "rounds a rise of $%i to $%i, down to a multiple of $100",
+    "rounds a rise of %i dollars to %i dollars, down to a multiple of 100 dollars",
     (ympeRise, roundedYmpeRise) => {
       expect(ympeAfter(ympeRisingBy(ympeRise), 1)).toBe(
         lastPublishedYmpe + roundedYmpeRise,
@@ -67,7 +67,7 @@ describe("the YMPE", () => {
 
   // Floating point can put a rise meant to be a multiple of $100 just under it, so several are tried.
   test.each([100, 200, 300, 400, 500, 600, 700, 800, 900, 1_000, 1_100, 1_200])(
-    "keeps the whole of a $%i rise, already a multiple of $100",
+    "keeps the whole of a rise of %i dollars, already a multiple of 100 dollars",
     (ympeRise) => {
       expect(ympeAfter(ympeRisingBy(ympeRise), 1)).toBe(
         lastPublishedYmpe + ympeRise,

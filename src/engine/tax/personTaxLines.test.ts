@@ -521,7 +521,7 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     );
 
   test.each(["pay", "interest", "rrifPayments"])(
-    "is never below $0 on %s",
+    "is never below zero on %s",
     (kind) => {
       for (const amount of amounts) {
         const { federal, bc } = taxOn({ [kind]: amount });

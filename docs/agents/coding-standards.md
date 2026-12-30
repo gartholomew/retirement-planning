@@ -60,7 +60,7 @@ A change that takes a function out of its module's index moves its tests to an i
 
 Shared test data that must be valid is built through the check the app uses, such as `householdDraftCheck`, and never gets a test of its own.
 
-A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. A test's name leaves nothing for the reader to fill in: "a year with more than one row", not "more than one".
+A file groups its tests in `describe` blocks named for what they test, and each test's name finishes the sentence with one claim, the rule the test pins: `describe("a death age")`, `test("is from the age reached in the balance date's year to 120")`. A test's name leaves nothing for the reader to fill in: "a year with more than one row", not "more than one". A `test.each` name gives a fixed amount in words, such as "100 dollars", because Vitest reads `$` and a digit as a placeholder.
 
 An e2e test is a Playwright test that takes one path through the planner, from opening it to an outcome, such as exploring the example household or opening a plan link. It runs in a real browser against the production image, and fails on any console error or accessibility violation. It's always called an e2e test, never a journey, browser test, UI test or scenario.
 
