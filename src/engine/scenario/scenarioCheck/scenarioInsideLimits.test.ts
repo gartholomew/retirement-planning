@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   bothWorking,
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   fcacExampleMortgage,
   newScenarioWith,
   withFacts,
@@ -16,11 +16,11 @@ import {
 
 const september2026 = { year: 2026, month: 9 };
 // Born in 1985, partner A turns 65 in 2050 and 70 in 2055.
-const working = exampleProfileWith(bothWorking, {
+const working = exampleHouseholdProfileWith(bothWorking, {
   people: { partnerA: { born: { year: 1985, month: 3 }, pay: 72_000 } },
   balanceDate: september2026,
 });
-const profileWithPartnerARetired = withFacts(working, {
+const householdProfileWithPartnerARetired = withFacts(working, {
   people: { partnerA: { isRetired: true } },
 });
 const holdingShares = withFacts(working, {
@@ -54,7 +54,7 @@ const scenarioPrepayingIn = (...years: number[]) =>
 /** A scenario saved for one household profile, brought inside the limits of another. */
 interface TestCase {
   name: string;
-  profile: HouseholdProfile;
+  householdProfile: HouseholdProfile;
   scenario: Scenario;
   expectedKnockOnChanges: KnockOnChange[];
 }
@@ -62,7 +62,7 @@ interface TestCase {
 const cases: TestCase[] = [
   {
     name: "changes a newly retired person's retirement date to none",
-    profile: profileWithPartnerARetired,
+    householdProfile: householdProfileWithPartnerARetired,
     scenario: newScenarioWith(working, {
       levers: { people: { partnerA: { plannedRetirementYear: 2040 } } },
     }),
@@ -76,7 +76,7 @@ const cases: TestCase[] = [
   },
   {
     name: "changes the headline solved for to sustainable spending once no one is working",
-    profile: withFacts(profileWithPartnerARetired, {
+    householdProfile: withFacts(householdProfileWithPartnerARetired, {
       people: { partnerB: { isRetired: true } },
     }),
     scenario: newScenarioWith(
@@ -103,8 +103,8 @@ const cases: TestCase[] = [
   },
   {
     name: "changes the retirement date of someone working again from none to the year they turn 65",
-    profile: working,
-    scenario: newScenarioWith(profileWithPartnerARetired, {
+    householdProfile: working,
+    scenario: newScenarioWith(householdProfileWithPartnerARetired, {
       levers: { people: { partnerA: { plannedRetirementYear: null } } },
     }),
     expectedKnockOnChanges: [
@@ -118,7 +118,7 @@ const cases: TestCase[] = [
   {
     // Born in 1984 instead, partner A turns 70 in 2054.
     name: "changes a retirement date after the year the person turns 70 to that year",
-    profile: withFacts(working, {
+    householdProfile: withFacts(working, {
       people: { partnerA: { born: { year: 1984, month: 3 } } },
     }),
     scenario: newScenarioWith(working, {
@@ -135,7 +135,9 @@ const cases: TestCase[] = [
   {
     // Part-time pay is never more than career pay.
     name: "changes part-time pay above career pay to career pay",
-    profile: withFacts(working, { people: { partnerA: { pay: 50_000 } } }),
+    householdProfile: withFacts(working, {
+      people: { partnerA: { pay: 50_000 } },
+    }),
     scenario: newScenarioWith(working, {
       levers: {
         people: { partnerA: { partTimeYears: 2, partTimePay: 60_000 } },
@@ -152,7 +154,7 @@ const cases: TestCase[] = [
   {
     // Every household's retirement spending is from $30,000 to $150,000.
     name: "changes retirement spending below $30,000 to $30,000",
-    profile: working,
+    householdProfile: working,
     scenario: newScenarioWith(working, {
       levers: { retirementSpending: 20_000 },
     }),
@@ -163,7 +165,7 @@ const cases: TestCase[] = [
   {
     // CPP starts from 60 to 70.
     name: "changes a CPP start age below 60 to 60",
-    profile: working,
+    householdProfile: working,
     scenario: newScenarioWith(working, {
       levers: { people: { partnerA: { cppStartAge: 59 } } },
     }),
@@ -178,7 +180,9 @@ const cases: TestCase[] = [
   {
     // Born in 1985, partner A reaches 42 in 2027.
     name: "changes a death age below the age reached in the balance date's year to that age",
-    profile: withFacts(working, { balanceDate: { year: 2027, month: 1 } }),
+    householdProfile: withFacts(working, {
+      balanceDate: { year: 2027, month: 1 },
+    }),
     scenario: newScenarioWith(working, {
       assumptions: { deathAges: { partnerA: 41 } },
     }),
@@ -189,7 +193,7 @@ const cases: TestCase[] = [
   {
     // With a mortgage, the renewal rate is from 1% to 10%. Without one, it has no limit.
     name: "changes a renewal rate below 1% to 1% once there's a mortgage",
-    profile: withFacts(working, { mortgage: fcacExampleMortgage }),
+    householdProfile: withFacts(working, { mortgage: fcacExampleMortgage }),
     scenario: newScenarioWith(withFacts(working, { mortgage: null }), {
       assumptions: { mortgageRenewalRate: 0 },
     }),
@@ -202,7 +206,7 @@ const cases: TestCase[] = [
     // In January 2027 prepayments start in 2028, the year after the balance date's.
     // FCAC's example is paid off in September 2051, so a 2028 prepayment is inside its limits.
     name: "drops one-time events dated before their new earliest year",
-    profile: withFacts(holdingShares, {
+    householdProfile: withFacts(holdingShares, {
       mortgage: fcacExampleMortgage,
       balanceDate: { year: 2027, month: 1 },
     }),
@@ -240,7 +244,7 @@ const cases: TestCase[] = [
   {
     // Prepayments need a mortgage.
     name: "drops the saved prepayments once there's no mortgage",
-    profile: withFacts(working, { mortgage: null }),
+    householdProfile: withFacts(working, { mortgage: null }),
     scenario: scenarioPrepayingIn(2027, 2030),
     expectedKnockOnChanges: [
       {
@@ -255,7 +259,7 @@ const cases: TestCase[] = [
   },
   {
     name: "drops a payout whose holder no longer holds employer shares",
-    profile: withFacts(holdingShares, {
+    householdProfile: withFacts(holdingShares, {
       people: { partnerA: { employerShares: null } },
     }),
     scenario: newScenarioWith(holdingShares, {
@@ -275,7 +279,7 @@ const cases: TestCase[] = [
     // Born in 1984 and 1986, dying at the same ages, they die in 2079 and 2083.
     // The death ages stay, though the payout and the cost would have them alive.
     name: "changes a one-time event's year after a new death year to that year",
-    profile: withFacts(holdingShares, {
+    householdProfile: withFacts(holdingShares, {
       people: {
         partnerA: { born: { year: 1984, month: 3 } },
         partnerB: { born: { year: 1986, month: 8 } },
@@ -306,7 +310,7 @@ const cases: TestCase[] = [
   },
   {
     name: "drops a prepayment whose year changes to one an earlier prepayment changed to",
-    profile: nearlyPaidOff,
+    householdProfile: nearlyPaidOff,
     scenario: scenarioPrepayingIn(2028, 2029),
     expectedKnockOnChanges: [
       {
@@ -322,7 +326,7 @@ const cases: TestCase[] = [
   },
   {
     name: "drops a prepayment whose year changes to one another prepayment is already in",
-    profile: nearlyPaidOff,
+    householdProfile: nearlyPaidOff,
     scenario: scenarioPrepayingIn(2029, 2027),
     expectedKnockOnChanges: [
       {
@@ -334,7 +338,9 @@ const cases: TestCase[] = [
   {
     // At 2.5%, 24 monthly payments of $1,000 leave some of $24,000 owing, so the last is the 25th, in October 2028.
     name: "changes a prepayment's year to the mortgage's last when an earlier prepayment is in a year before it",
-    profile: withFacts(nearlyPaidOff, { mortgage: { balance: 24_000 } }),
+    householdProfile: withFacts(nearlyPaidOff, {
+      mortgage: { balance: 24_000 },
+    }),
     scenario: scenarioPrepayingIn(2027, 2030),
     expectedKnockOnChanges: [
       {
@@ -347,7 +353,9 @@ const cases: TestCase[] = [
   {
     // At 2.5%, 2 monthly payments of $1,000 pay off $1,500 in November 2026.
     name: "drops the saved prepayments once the mortgage is paid off in the balance date's year",
-    profile: withFacts(nearlyPaidOff, { mortgage: { balance: 1_500 } }),
+    householdProfile: withFacts(nearlyPaidOff, {
+      mortgage: { balance: 1_500 },
+    }),
     scenario: scenarioPrepayingIn(2027),
     expectedKnockOnChanges: [
       {
@@ -359,18 +367,21 @@ const cases: TestCase[] = [
 ];
 
 describe("bringing a scenario inside its scenario limits", () => {
-  test.each(cases)("$name", ({ profile, scenario, expectedKnockOnChanges }) => {
-    expect(scenarioInsideLimits(profile, scenario).knockOnChanges).toEqual(
-      expectedKnockOnChanges,
-    );
-  });
+  test.each(cases)(
+    "$name",
+    ({ householdProfile, scenario, expectedKnockOnChanges }) => {
+      expect(
+        scenarioInsideLimits(householdProfile, scenario).knockOnChanges,
+      ).toEqual(expectedKnockOnChanges);
+    },
+  );
 
   test("leaves no refusals", () => {
-    for (const { name, profile, scenario } of cases)
+    for (const { name, householdProfile, scenario } of cases)
       expect(
         scenarioRefusals(
-          profile,
-          scenarioInsideLimits(profile, scenario).scenario,
+          householdProfile,
+          scenarioInsideLimits(householdProfile, scenario).scenario,
         ),
         name,
       ).toEqual([]);

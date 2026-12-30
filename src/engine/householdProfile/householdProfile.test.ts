@@ -1,5 +1,5 @@
 import { describe, expect, expectTypeOf, test } from "vitest";
-import { exampleProfileWith } from "@/engine/exampleHousehold.helpers.test";
+import { exampleHouseholdProfileWith } from "@/engine/exampleHousehold.helpers.test";
 import {
   householdDraftSchema,
   householdProfileSchema,
@@ -27,11 +27,11 @@ describe("the household draft schema", () => {
 
 describe("numbers", () => {
   test.each([Number.NaN, Infinity, -Infinity])("keep out %s", (balance) => {
-    const profile = exampleProfileWith({
+    const householdProfile = exampleHouseholdProfileWith({
       people: { partnerA: { rrsp: { balance } } },
     });
     expect(
-      householdProfileSchema.safeParse(profile).error?.issues,
+      householdProfileSchema.safeParse(householdProfile).error?.issues,
     ).toMatchObject([
       {
         code: "invalid_type",
@@ -47,7 +47,7 @@ describe("the mortgage", () => {
     // $10,000 a month covers the interest on $100,000 at any rate up to 25%.
     const issuesAtRate = (rate: number) =>
       householdProfileSchema.safeParse(
-        exampleProfileWith({
+        exampleHouseholdProfileWith({
           mortgage: {
             balance: 100_000,
             amountFirstBorrowed: 100_000,

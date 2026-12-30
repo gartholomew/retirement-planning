@@ -13,15 +13,15 @@ import { z } from "@/engine/zod";
 
 /** Every value the scenario schema, a scenario limit or another rule refuses. The engine only runs a scenario with none. */
 export function scenarioRefusals(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): Refusal<ScenarioRefusalReason>[] {
   // The limits are worked out from the scenario, so they're checked only once it passes the scenario schema.
   const result = looseScenarioSchema.safeParse(scenario);
   if (!result.success) return schemaRefusals(result.error.issues);
-  const limits = scenarioLimits(profile, scenario);
+  const limits = scenarioLimits(householdProfile, scenario);
   return [
-    ...leversCheck(profile, scenario.levers, limits.levers).refusals,
+    ...leversCheck(householdProfile, scenario.levers, limits.levers).refusals,
     ...assumptionsCheck(scenario.assumptions, limits.assumptions).refusals,
     ...oneTimeEventsCheck(scenario.oneTimeEvents, limits.oneTimeEvents)
       .refusals,

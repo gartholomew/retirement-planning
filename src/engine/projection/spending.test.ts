@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   bothWorking,
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
@@ -11,11 +11,11 @@ describe("the household's spending", () => {
   const retirementSpending = 40_000;
 
   test("is spending while working until the first retirement date, then retirement spending", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking,
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       levers: {
         retirementSpending,
         people: {
@@ -25,17 +25,17 @@ describe("the household's spending", () => {
       },
       assumptions: { inflation: 0 },
     });
-    const [, y2028, y2029] = runScenario(profile, scenario).years;
+    const [, y2028, y2029] = runScenario(householdProfile, scenario).years;
     expect(y2028).toMatchObject({ year: 2028, spending: 50_000 });
     expect(y2029).toMatchObject({ year: 2029, spending: 40_000 });
   });
 
   test("stays flat in today's dollars", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 12 },
       spendingWhileWorking,
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       levers: {
         people: {
           partnerA: { plannedRetirementYear: 2050 },
@@ -44,17 +44,17 @@ describe("the household's spending", () => {
       },
       assumptions: { inflation: 0.05 },
     });
-    const [y2027] = runScenario(profile, scenario).years;
+    const [y2027] = runScenario(householdProfile, scenario).years;
     // 1.05 × $50,000
     expect(y2027?.spending).toBeCloseTo(52_500);
   });
 
   test("is scaled to the opening year's months", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate: { year: 2026, month: 9 },
       spendingWhileWorking,
     });
-    const scenario = newScenarioWith(profile, {
+    const scenario = newScenarioWith(householdProfile, {
       levers: {
         people: {
           partnerA: { plannedRetirementYear: 2050 },
@@ -62,7 +62,7 @@ describe("the household's spending", () => {
         },
       },
     });
-    const [y2026] = runScenario(profile, scenario).years;
+    const [y2026] = runScenario(householdProfile, scenario).years;
     // October to December: 3/12 × $50,000
     expect(y2026?.spending).toBe(12_500);
   });

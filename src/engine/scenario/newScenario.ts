@@ -7,7 +7,7 @@ import { scenarioInsideLimits } from "@/engine/scenario/scenarioCheck";
  * The scenario a household starts from: solving for spending, with each working person retiring in the year they
  * turn 65, CPP and OAS at 65, the default assumptions and no one-time events. Each value is inside the scenario limits.
  */
-export function newScenario(profile: HouseholdProfile): Scenario {
+export function newScenario(householdProfile: HouseholdProfile): Scenario {
   const personLevers = {
     // Inside the scenario limits, a working person with no retirement date retires in the year they turn 65.
     plannedRetirementYear: null,
@@ -20,7 +20,7 @@ export function newScenario(profile: HouseholdProfile): Scenario {
     levers: {
       solvedFor: "sustainableSpending",
       // Retirement spending, like spending while working, leaves out the mortgage.
-      retirementSpending: profile.spendingWhileWorking,
+      retirementSpending: householdProfile.spendingWhileWorking,
       people: { partnerA: { ...personLevers }, partnerB: { ...personLevers } },
     },
     assumptions: {
@@ -33,7 +33,7 @@ export function newScenario(profile: HouseholdProfile): Scenario {
       oneTimeCosts: [],
     },
   };
-  return scenarioInsideLimits(profile, defaults).scenario;
+  return scenarioInsideLimits(householdProfile, defaults).scenario;
 }
 
 // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: one death age for both; give each

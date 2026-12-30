@@ -49,7 +49,7 @@ export interface AccountOwner {
 
 /** Every year of a projection, from the opening year to the year of the last death. */
 export function projectionYears(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): ProjectionYear[] {
   const { inflation, wageGrowth } = scenario.assumptions;
@@ -59,27 +59,30 @@ export function projectionYears(
     inflation: () => inflation,
     wageGrowth: () => wageGrowth,
   });
-  const { lastDeathYear } = deathsOf(profile, scenario);
+  const { lastDeathYear } = deathsOf(householdProfile, scenario);
   const years: ProjectionYear[] = [];
   for (
-    let year = openingYearOf(profile.balanceDate);
+    let year = openingYearOf(householdProfile.balanceDate);
     year <= lastDeathYear;
     year++
   )
-    years.push(projectionYearIn(year, profile, scenario, rules));
+    years.push(projectionYearIn(year, householdProfile, scenario, rules));
   return years;
 }
 
 function projectionYearIn(
   year: number,
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
   rules: RuleBook,
 ): ProjectionYear {
-  const { balanceDate, people } = profile;
+  const { balanceDate, people } = householdProfile;
   const { inflation, investmentReturn } = scenario.assumptions;
   const months = projectionYearMonths(balanceDate, year);
-  const { calendarYearPayIn, projectionYearPayIn } = payOf(profile, scenario);
+  const { calendarYearPayIn, projectionYearPayIn } = payOf(
+    householdProfile,
+    scenario,
+  );
   const retirementDates = retirementDatesOf(scenario);
   const payYearBefore = calendarYearPayIn(year - 1);
   return {

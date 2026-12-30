@@ -3,7 +3,7 @@ import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
 import { defaultAssumptions } from "@/engine/rules";
 import {
   bothWorking,
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   testHouseholds,
 } from "@/engine/exampleHousehold.helpers.test";
 import { newScenario } from "@/engine/scenario/newScenario";
@@ -13,7 +13,7 @@ const balanceDate = { year: 2026, month: 9 };
 
 describe("a new scenario", () => {
   test("solves for spending, retires each working person in the year they turn 65, and starts CPP and OAS at 65", () => {
-    const profile = exampleProfileWith(bothWorking, {
+    const householdProfile = exampleHouseholdProfileWith(bothWorking, {
       balanceDate,
       spendingWhileWorking: 56_000,
       people: {
@@ -29,7 +29,7 @@ describe("a new scenario", () => {
     };
     // Leaves out the assumptions. "Takes … from the default assumptions" checks each default, and the death ages are a
     // shortcut until the planning-age table.
-    expect(newScenario(profile)).toMatchObject({
+    expect(newScenario(householdProfile)).toMatchObject({
       levers: {
         solvedFor: "sustainableSpending",
         // The household's spending while working, which, like retirement spending, leaves out the mortgage.
@@ -59,8 +59,10 @@ describe("a new scenario", () => {
 
   test.each(Object.entries(testHouseholds))(
     "passes the scenario refusals with %s",
-    (_household, { profile }) => {
-      expect(scenarioRefusals(profile, newScenario(profile))).toEqual([]);
+    (_household, { householdProfile }) => {
+      expect(
+        scenarioRefusals(householdProfile, newScenario(householdProfile)),
+      ).toEqual([]);
     },
   );
 });

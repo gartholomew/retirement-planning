@@ -24,14 +24,14 @@ export interface ScenarioField<S extends Scenario> {
 
 /** The lever or assumption at a path. null when it doesn't apply, such as the retirement date of someone already retired. */
 export function scenarioField<S extends Scenario>(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: S,
   path: ScenarioFieldPath,
 ): ScenarioField<S> | null {
   const keys = path.split(".");
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- The path's type leads only to limits, or to null where a field doesn't apply.
   const limits = valueAt(
-    scenarioLimits(profile, scenario),
+    scenarioLimits(householdProfile, scenario),
     keys,
   ) as Limits | null;
   // The limits on levers and assumptions are laid out like the scenario, so the same keys lead to the field's value.
@@ -45,7 +45,10 @@ export function scenarioField<S extends Scenario>(
     value,
     scenarioWith,
     refusalOf: (newValue) => {
-      const refusals = scenarioRefusals(profile, scenarioWith(newValue));
+      const refusals = scenarioRefusals(
+        householdProfile,
+        scenarioWith(newValue),
+      );
       return (
         refusals.find((refusal) => refusal.path.join(".") === path) ??
         refusals[0]

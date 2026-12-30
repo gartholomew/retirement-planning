@@ -17,17 +17,17 @@ import {
 
 /** Some limits depend on the scenario itself: its death ages and one-time events. */
 export function scenarioLimits(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
 ): ScenarioLimits {
-  const deaths = deathsOf(profile, scenario);
+  const deaths = deathsOf(householdProfile, scenario);
   return {
-    levers: leverLimits(profile),
+    levers: leverLimits(householdProfile),
     assumptions: assumptionLimits(
-      profile,
-      lowestDeathAgeByPerson(profile, scenario.oneTimeEvents, deaths),
+      householdProfile,
+      lowestDeathAgeByPerson(householdProfile, scenario.oneTimeEvents, deaths),
     ),
-    oneTimeEvents: oneTimeEventLimits(profile, deaths),
+    oneTimeEvents: oneTimeEventLimits(householdProfile, deaths),
   };
 }
 

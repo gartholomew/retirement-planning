@@ -19,24 +19,27 @@ import {
 // household's own test keeps it valid.
 
 /** The example household's profile with these facts, a later fact winning over an earlier one. */
-export const exampleProfileWith = (...facts: DeepPartial<HouseholdProfile>[]) =>
-  withFacts(exampleHouseholdProfile, ...facts);
+export const exampleHouseholdProfileWith = (
+  ...facts: DeepPartial<HouseholdProfile>[]
+) => withFacts(exampleHouseholdProfile, ...facts);
 
 /**
  * The new scenario for this profile with these facts, a later fact winning over an earlier one. A fact given as a
- * function of a profile, such as `bothDyingIn(2029)`, is called with `profile`. The scenario agrees with the profile as
- * the planner's would: someone already retired has no retirement date.
+ * function of a profile, such as `bothDyingIn(2029)`, is called with `householdProfile`. The scenario agrees with the
+ * profile as the planner's would: someone already retired has no retirement date.
  */
 export const newScenarioWith = (
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   ...facts: (
     | DeepPartial<Scenario>
-    | ((profile: HouseholdProfile) => DeepPartial<Scenario>)
+    | ((householdProfile: HouseholdProfile) => DeepPartial<Scenario>)
   )[]
 ) =>
   withFacts(
-    newScenario(profile),
-    ...facts.map((fact) => (typeof fact === "function" ? fact(profile) : fact)),
+    newScenario(householdProfile),
+    ...facts.map((fact) =>
+      typeof fact === "function" ? fact(householdProfile) : fact,
+    ),
   );
 
 /** Both people already retired at the balance date. */
@@ -52,10 +55,10 @@ export const bothWorking = {
 /** Both people dying at the end of `year`: a fact for `newScenarioWith`, worked out from its profile. */
 export const bothDyingIn =
   (year: number) =>
-  (profile: HouseholdProfile): DeepPartial<Scenario> => ({
+  (householdProfile: HouseholdProfile): DeepPartial<Scenario> => ({
     assumptions: {
       deathAges: eachPartner((partnerKey) =>
-        ageReachedIn(profile.people[partnerKey].born, year),
+        ageReachedIn(householdProfile.people[partnerKey].born, year),
       ),
     },
   });
@@ -107,14 +110,17 @@ export const fcacExampleMortgage: NonNullable<HouseholdProfile["mortgage"]> = {
 };
 
 // A household with FCAC's example mortgage passes validation, so a change that breaks the mortgage fails at import.
-validProfileWith({ mortgage: fcacExampleMortgage });
+validHouseholdProfileWith({ mortgage: fcacExampleMortgage });
 
 /**
  * Fictional households at the edges the engine handles, each with a scenario, for the tests of what holds in every
  * household. Each passes validation, so an invalid one fails at import.
  */
 export const testHouseholds = {
-  "the example household": validHousehold(validProfileWith(), exampleScenario),
+  "the example household": validHousehold(
+    validHouseholdProfileWith(),
+    exampleScenario,
+  ),
   "a large age gap": testHouseholdWith({
     people: {
       partnerA: { born: { year: 1960, month: 5 }, isRetired: false },
@@ -179,32 +185,38 @@ export function withFacts(base: unknown, ...facts: unknown[]): unknown {
 }
 
 /** The example household's profile with these facts, which must pass validation. */
-function validProfileWith(...facts: DeepPartial<HouseholdProfile>[]) {
-  const profile = exampleProfileWith(...facts);
-  const { balanceDate, ...draft } = profile;
+function validHouseholdProfileWith(...facts: DeepPartial<HouseholdProfile>[]) {
+  const householdProfile = exampleHouseholdProfileWith(...facts);
+  const { balanceDate, ...draft } = householdProfile;
   const { refusals } = householdDraftCheck(draft, balanceDate);
   if (refusals.length > 0)
     throw new Error(
       `The household profile has refusals: ${JSON.stringify(refusals)}`,
     );
-  return profile;
+  return householdProfile;
 }
 
 /** The example household with these facts, and its new scenario with these. Both must pass validation. */
 function testHouseholdWith(
-  profileFacts: DeepPartial<HouseholdProfile>,
+  householdProfileFacts: DeepPartial<HouseholdProfile>,
   scenarioFacts: DeepPartial<Scenario> = {},
 ) {
-  const profile = validProfileWith(profileFacts);
-  return validHousehold(profile, newScenarioWith(profile, scenarioFacts));
+  const householdProfile = validHouseholdProfileWith(householdProfileFacts);
+  return validHousehold(
+    householdProfile,
+    newScenarioWith(householdProfile, scenarioFacts),
+  );
 }
 
 /** A household profile and a scenario for it, which must pass validation. */
-function validHousehold(profile: HouseholdProfile, scenario: Scenario) {
-  const refusals = scenarioRefusals(profile, scenario);
+function validHousehold(
+  householdProfile: HouseholdProfile,
+  scenario: Scenario,
+) {
+  const refusals = scenarioRefusals(householdProfile, scenario);
   if (refusals.length > 0)
     throw new Error(`The scenario has refusals: ${JSON.stringify(refusals)}`);
-  return { profile, scenario };
+  return { householdProfile, scenario };
 }
 
 // Function declarations, so the test households can use them as the file loads.

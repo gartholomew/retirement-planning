@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { HouseholdProfile, Person, YearMonth } from "@/engine";
 import {
-  exampleProfileWith,
+  exampleHouseholdProfileWith,
   fcacExampleMortgage,
   withFacts,
   type DeepPartial,
@@ -178,7 +178,7 @@ describe("the balances last updated a stored plan starts with", () => {
   test("are all in the balance date's month", () => {
     const store = new StoredPlanStore(memoryStorage());
     store.startStoredPlan(
-      exampleProfileWith({
+      exampleHouseholdProfileWith({
         balanceDate: november,
         mortgage: fcacExampleMortgage,
       }),
@@ -200,7 +200,7 @@ describe("the month the mortgage balance was last updated", () => {
       mortgageMonth: YearMonth | null,
     ) =>
       balancesLastUpdatedRefusals(
-        exampleProfileWith({
+        exampleHouseholdProfileWith({
           mortgage: hasMortgage ? fcacExampleMortgage : null,
           balanceDate: september,
         }),
@@ -226,7 +226,10 @@ describe("the balance date", () => {
   test("is refused unless it's the latest of the balances last updated", () => {
     const refusalsWithBalanceDate = (balanceDate: YearMonth) =>
       balancesLastUpdatedRefusals(
-        exampleProfileWith({ mortgage: fcacExampleMortgage, balanceDate }),
+        exampleHouseholdProfileWith({
+          mortgage: fcacExampleMortgage,
+          balanceDate,
+        }),
         { people: { partnerA: september, partnerB: july }, mortgage: october },
       );
     const refused = [

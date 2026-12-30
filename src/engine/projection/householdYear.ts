@@ -36,7 +36,7 @@ export interface PersonYear extends AccountYears {
  * end.
  */
 export function projectYear(
-  profile: HouseholdProfile,
+  householdProfile: HouseholdProfile,
   scenario: Scenario,
   projectionYear: ProjectionYear,
   investments: Investments,
@@ -46,7 +46,11 @@ export function projectYear(
   }));
   // TODO(https://github.com/gartholomew/retirement-planning/issues/77): shortcut: treats both people as alive until
   // the last death, so survivor spending is ignored; use survivor spending after the first death.
-  const spending = householdSpending(profile, scenario, projectionYear);
+  const spending = householdSpending(
+    householdProfile,
+    scenario,
+    projectionYear,
+  );
   // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: counts no CPP, so each person's
   // earnings record and CPP start age are ignored; add each person's CPP pension to their cash income.
   // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: counts no OAS, so each person's years
