@@ -6,7 +6,7 @@ import {
   whatsLeft,
   yearMoneyRunsOut,
 } from "@/engine/projection/outcomes";
-import { projectionYears } from "@/engine/projection/projectionYear";
+import { scenarioYears } from "@/engine/projection/scenarioYear";
 import {
   projectYear,
   type HouseholdYear,
@@ -42,9 +42,9 @@ export function runScenario(
 ): Projection {
   const years: HouseholdYear[] = [];
   let investments = openingInvestments(householdProfile);
-  for (const projectionYear of projectionYears(householdProfile, scenario)) {
+  for (const scenarioYear of scenarioYears(householdProfile, scenario)) {
     const { householdYear, endInvestments } = projectYear(
-      projectionYear,
+      scenarioYear,
       investments,
     );
     years.push(householdYear);

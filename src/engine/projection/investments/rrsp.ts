@@ -6,34 +6,34 @@ import {
 } from "@/engine/projection/investments/accounts";
 import type {
   AccountOwner,
-  ProjectionYear,
-} from "@/engine/projection/projectionYear";
+  ScenarioYear,
+} from "@/engine/projection/scenarioYear";
 
 /** Starts the year of a person's RRSP, or of the RRIF it becomes. */
 export function startRrspYear(
   { balance, contributionRoomLeft }: RegisteredAccountState,
   owner: AccountOwner,
-  projectionYear: ProjectionYear,
+  scenarioYear: ScenarioYear,
 ) {
   const conversionYear = rrifConversionYear(owner);
   const rrifMinimum = rrifMinimumIn(
-    projectionYear,
+    scenarioYear,
     owner,
     conversionYear,
     balance,
   );
   const contributionRoom =
-    contributionRoomLeft + contributionRoomAddedIn(projectionYear, owner);
+    contributionRoomLeft + contributionRoomAddedIn(scenarioYear, owner);
   const { balanceAtMidYear, finishYear } = startAccountYear({
     start: balance,
-    halfYearGrowth: projectionYear.halfYearGrowth,
+    halfYearGrowth: scenarioYear.halfYearGrowth,
   });
   return {
     rrifMinimum,
     // ITA s.146.3(2)(f), 2026: a RRIF takes transfers from other plans, but no contributions.
     // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.3.html
     usableContributionRoom:
-      projectionYear.year >= conversionYear ? 0 : contributionRoom,
+      scenarioYear.year >= conversionYear ? 0 : contributionRoom,
     /** The most a shortfall can take: what the account holds halfway through the year, less the RRIF minimum. */
     withdrawableBalance: balanceAtMidYear - rrifMinimum,
     finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
@@ -76,7 +76,7 @@ function rrifConversionYear({ born, retirementYear }: AccountOwner) {
  * the RRIF conversion. It's scaled to the year's months, like every yearly amount in a short opening year.
  */
 function rrifMinimumIn(
-  { year, months, ruleBook }: ProjectionYear,
+  { year, months, ruleBook }: ScenarioYear,
   { born }: AccountOwner,
   conversionYear: number,
   startBalance: number,
@@ -96,7 +96,7 @@ function rrifMinimumIn(
  * already including it.
  */
 function contributionRoomAddedIn(
-  { year, doesStartOn1January, ruleBook }: ProjectionYear,
+  { year, doesStartOn1January, ruleBook }: ScenarioYear,
   { payYearBefore }: AccountOwner,
 ) {
   if (!doesStartOn1January) return 0;

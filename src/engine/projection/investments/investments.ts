@@ -22,8 +22,8 @@ import { startTfsaYear } from "@/engine/projection/investments/tfsa";
 import { total } from "@/engine/projection/investments/total";
 import type {
   AccountOwner,
-  ProjectionYear,
-} from "@/engine/projection/projectionYear";
+  ScenarioYear,
+} from "@/engine/projection/scenarioYear";
 
 /** What each person's accounts hold, and the contribution room left in their RRSPs and TFSAs. */
 export type Investments = PerPartner<{
@@ -49,19 +49,19 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
  */
 export function projectInvestments(
   investments: Investments,
-  projectionYear: ProjectionYear,
+  scenarioYear: ScenarioYear,
 ): {
   rrifMinimum: PerPartner<number>;
   accountYears: PerPartner<AccountYears>;
   shortfallLeft: number;
   endInvestments: Investments;
 } {
-  const { cashIncome, costs, accountOwnerByPerson } = projectionYear;
+  const { cashIncome, costs, accountOwners } = scenarioYear;
   const startedAccountYears = eachPartner((partnerKey) =>
     startPersonAccountYears(
       investments[partnerKey],
-      accountOwnerByPerson[partnerKey],
-      projectionYear,
+      accountOwners[partnerKey],
+      scenarioYear,
     ),
   );
   const rrifMinimum = eachPartner(
@@ -150,11 +150,11 @@ const openingRegisteredAccount = (
 const startPersonAccountYears = (
   { rrsp, tfsa, nonRegistered }: Investments[PartnerKey],
   owner: AccountOwner,
-  projectionYear: ProjectionYear,
+  scenarioYear: ScenarioYear,
 ) => ({
-  rrsp: startRrspYear(rrsp, owner, projectionYear),
-  tfsa: startTfsaYear(tfsa, projectionYear),
-  nonRegistered: startNonRegisteredYear(nonRegistered, projectionYear),
+  rrsp: startRrspYear(rrsp, owner, scenarioYear),
+  tfsa: startTfsaYear(tfsa, scenarioYear),
+  nonRegistered: startNonRegisteredYear(nonRegistered, scenarioYear),
 });
 
 /** Finishes the year of each of a person's accounts, with the year's contributions and shortfall withdrawals. */

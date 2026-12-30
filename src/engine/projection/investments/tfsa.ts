@@ -3,18 +3,18 @@ import {
   type RegisteredAccountState,
   type SavingAndDrawdown,
 } from "@/engine/projection/investments/accounts";
-import type { ProjectionYear } from "@/engine/projection/projectionYear";
+import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
 /** Starts the year of a person's TFSA. */
 export function startTfsaYear(
   { balance, contributionRoomLeft }: RegisteredAccountState,
-  projectionYear: ProjectionYear,
+  scenarioYear: ScenarioYear,
 ) {
   const contributionRoom =
-    contributionRoomLeft + contributionRoomAddedIn(projectionYear);
+    contributionRoomLeft + contributionRoomAddedIn(scenarioYear);
   const { balanceAtMidYear, finishYear } = startAccountYear({
     start: balance,
-    halfYearGrowth: projectionYear.halfYearGrowth,
+    halfYearGrowth: scenarioYear.halfYearGrowth,
   });
   return {
     usableContributionRoom: contributionRoom,
@@ -48,5 +48,5 @@ const contributionRoomAddedIn = ({
   year,
   doesStartOn1January,
   ruleBook,
-}: ProjectionYear) =>
+}: ScenarioYear) =>
   doesStartOn1January ? ruleBook.tfsaDollarLimitIn(year) : 0;
