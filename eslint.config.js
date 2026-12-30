@@ -5,6 +5,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import jsxA11y from "eslint-plugin-jsx-a11y-x";
 import perfectionist from "eslint-plugin-perfectionist";
 import promise from "eslint-plugin-promise";
+import unicorn from "eslint-plugin-unicorn";
 import reactHooks from "eslint-plugin-react-hooks";
 import { reactRefresh } from "eslint-plugin-react-refresh";
 import noUnneededEffect from "eslint-plugin-react-you-might-not-need-an-effect";
@@ -51,6 +52,17 @@ const hashPrivateMember = {
     ":matches(PropertyDefinition, MethodDefinition, AccessorProperty) > PrivateIdentifier.key",
   message: "Mark a class's private member with `private`, not #.",
 };
+
+// Booleans that keep their names. The library or browser beside each one names it, except `retired`.
+const booleansNamedElsewhere = [
+  ...["abort", "inclusive", "jitless"], // Zod
+  ...["checked", "exact", "force", "pressed", "selected", "visible"], // Playwright
+  ...["disablePortal", "error"], // MUI
+  "eager", // Vite
+  ...["aria-modal", "readOnly", "spellCheck", "useGrouping"], // the browser
+  // The stored plan's own field, so renaming it takes a new schema version.
+  "retired",
+];
 
 const upgradeImportsMessage =
   "An upgrade writes out the shapes it reads. It imports only z from @/engine and the Upgrade type from @/storedPlan/migrations.";
@@ -105,6 +117,7 @@ export default defineConfig([
       "@eslint-community/eslint-comments": comments,
       perfectionist,
       promise,
+      unicorn,
     },
     languageOptions: {
       parserOptions: {
@@ -147,6 +160,22 @@ export default defineConfig([
             ],
             "unknown",
           ],
+        },
+      ],
+    },
+  },
+  {
+    // The config files are left out, since tools name nearly every boolean in them.
+    files: ["src/**/*.{ts,tsx}", "e2e/**/*.ts"],
+    rules: {
+      "unicorn/consistent-boolean-name": [
+        "error",
+        {
+          checkMethods: "always",
+          checkFields: "always",
+          // Added to the rule's own list.
+          prefixes: { would: true },
+          ignore: [`^(${booleansNamedElsewhere.join("|")})$`],
         },
       ],
     },

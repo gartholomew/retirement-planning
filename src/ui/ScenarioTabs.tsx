@@ -40,7 +40,7 @@ export function ScenarioTabs({
   const [nameFieldAnchor, setNameFieldAnchor] = useState<HTMLElement | null>(
     null,
   );
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   // Another browser tab can delete the selected scenario. Whatever was open on the scenario's tab here closes, rather
   // than rename or delete the scenario selected in its place.
   const [previousSelectedId, setPreviousSelectedId] = useState(
@@ -51,7 +51,7 @@ export function ScenarioTabs({
     if (!scenarios.some(({ id }) => id === previousSelectedId)) {
       setMenuAnchor(null);
       setNameFieldAnchor(null);
-      setDeleteDialogOpen(false);
+      setIsDeleteDialogOpen(false);
     }
   }
   const selectedIndex = scenarios.indexOf(selectedScenario);
@@ -60,8 +60,8 @@ export function ScenarioTabs({
   const scenarioSelectedAfterDeletion =
     scenarios[selectedIndex + 1] ?? scenarios[selectedIndex - 1];
   // Another browser tab can delete every other scenario. The dialog goes, and doesn't come back with the next scenario.
-  if (deleteDialogOpen && !scenarioSelectedAfterDeletion)
-    setDeleteDialogOpen(false);
+  if (isDeleteDialogOpen && !scenarioSelectedAfterDeletion)
+    setIsDeleteDialogOpen(false);
   const focusSelectedTabAfter = (update: () => void) => {
     // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- the tab now selected has to be on the page, and in selectedTabRef, before it can take the focus.
     flushSync(update);
@@ -176,7 +176,7 @@ export function ScenarioTabs({
           );
         }}
         onDelete={() => {
-          setDeleteDialogOpen(true);
+          setIsDeleteDialogOpen(true);
         }}
       />
       {scenarioSelectedAfterDeletion && (
@@ -184,12 +184,12 @@ export function ScenarioTabs({
           // A deleted scenario's dialog goes with it, rather than fade out with the next scenario's name in it.
           key={selectedScenario.id}
           scenarioName={selectedScenario.name}
-          open={deleteDialogOpen}
+          isOpen={isDeleteDialogOpen}
           onCancel={() => {
-            setDeleteDialogOpen(false);
+            setIsDeleteDialogOpen(false);
           }}
           onDelete={() => {
-            setDeleteDialogOpen(false);
+            setIsDeleteDialogOpen(false);
             saveAndSelectScenario(
               { type: "scenarioDeleted", id: selectedScenario.id },
               scenarioSelectedAfterDeletion.id,
@@ -340,17 +340,17 @@ function ScenarioMenu({
 
 function DeleteScenarioDialog({
   scenarioName,
-  open,
+  isOpen,
   onCancel,
   onDelete,
 }: {
   scenarioName: string;
-  open: boolean;
+  isOpen: boolean;
   onCancel: () => void;
   onDelete: () => void;
 }) {
   return (
-    <Dialog open={open} onClose={onCancel}>
+    <Dialog open={isOpen} onClose={onCancel}>
       <DialogTitle>Delete "{scenarioName}"?</DialogTitle>
       <DialogActions>
         <Button onClick={onCancel}>Cancel</Button>

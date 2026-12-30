@@ -15,7 +15,7 @@ export function SliderField({
   helperText,
   format,
   step,
-  narrow = false,
+  isNarrow = false,
   limits,
   value,
   refusalReasonOf,
@@ -28,7 +28,7 @@ export function SliderField({
   format: Intl.NumberFormatOptions;
   step: number;
   /** For a two-digit age or number of years, or a calendar year: a narrow field. */
-  narrow?: boolean;
+  isNarrow?: boolean;
   limits: Limits;
   value: number;
   /** Why the planner refuses a value, or undefined if it takes it. */
@@ -66,7 +66,7 @@ export function SliderField({
   return (
     <Stack role="group" aria-label={label}>
       {/* A grid stretches the field to the box's width. */}
-      <Box sx={{ display: "grid", width: narrow ? "7.5rem" : undefined }}>
+      <Box sx={{ display: "grid", width: isNarrow ? "7.5rem" : undefined }}>
         <NumberField
           label={label}
           value={refused ? refused.value : value}

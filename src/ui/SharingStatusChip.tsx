@@ -17,7 +17,7 @@ export function SharingStatusChip({
   onClick: () => void;
 }) {
   const isPhone = useIsPhone();
-  const isAmber = sharingStatus.shareReminderDue;
+  const isAmber = sharingStatus.isShareReminderDue;
   return (
     <Chip
       label={sharingStatusInWords(sharingStatus, isPhone)}

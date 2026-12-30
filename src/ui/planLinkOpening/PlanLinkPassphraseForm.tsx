@@ -6,16 +6,16 @@ import { useState } from "react";
 
 /** Asks for the passphrase that opens a plan link. */
 export function PlanLinkPassphraseForm({
-  passphraseWasWrong,
-  opening,
+  wasPassphraseWrong,
+  isOpeningLink,
   onSubmit,
   dismissLabel,
   onDismiss,
 }: {
   /** Whether the passphrase submitted last didn't open the link. */
-  passphraseWasWrong: boolean;
+  wasPassphraseWrong: boolean;
   /** Whether the link is being opened with the submitted passphrase, which can take long enough to notice. */
-  opening: boolean;
+  isOpeningLink: boolean;
   onSubmit: (passphrase: string) => void;
   dismissLabel: string;
   onDismiss: () => void;
@@ -41,13 +41,13 @@ export function PlanLinkPassphraseForm({
           onChange={(event) => {
             setPassphrase(event.target.value);
           }}
-          error={passphraseWasWrong}
+          error={wasPassphraseWrong}
           helperText={
-            passphraseWasWrong
+            wasPassphraseWrong
               ? "That passphrase doesn't open this link, or the link is incomplete."
               : "The one chosen when the plan was first shared"
           }
-          slotProps={{ htmlInput: { readOnly: opening } }}
+          slotProps={{ htmlInput: { readOnly: isOpeningLink } }}
         />
         <Stack direction="row" spacing={1} sx={{ justifyContent: "flex-end" }}>
           <Button onClick={onDismiss}>{dismissLabel}</Button>
@@ -55,7 +55,7 @@ export function PlanLinkPassphraseForm({
             type="submit"
             variant="contained"
             disabled={passphrase === ""}
-            loading={opening}
+            loading={isOpeningLink}
           >
             Open
           </Button>

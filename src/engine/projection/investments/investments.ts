@@ -51,7 +51,8 @@ export function investmentsYear(
   shortfallLeft: number;
   endInvestments: Investments;
 } {
-  const { halfYearGrowth, contributionRoomAdded, hasRrif } = projectionYear;
+  const { halfYearGrowth, contributionRoomAdded, rrifConversionDoneByPerson } =
+    projectionYear;
   const rrifMinimum = rrifMinimumsOf(investments, projectionYear);
   const cashIncomeAndRrifMinimum = eachPartner(
     (partnerKey) =>
@@ -73,7 +74,10 @@ export function investmentsYear(
     surplus,
     earnedIncome: eachPartner((partnerKey) => cashIncome[partnerKey].pay),
     cashIncomeAndRrifMinimum,
-    usableContributionRoom: usableContributionRoomOf(contributionRoom, hasRrif),
+    usableContributionRoom: usableContributionRoomOf(
+      contributionRoom,
+      rrifConversionDoneByPerson,
+    ),
   });
   const { shortfallWithdrawals, shortfallLeft } = shortfallDrawdown(
     shortfall,
@@ -200,10 +204,12 @@ const contributionRoomOf = (
  */
 const usableContributionRoomOf = (
   contributionRoom: PerPartner<ContributionRoomByAccount>,
-  hasRrif: PerPartner<boolean>,
+  rrifConversionDoneByPerson: PerPartner<boolean>,
 ): PerPartner<ContributionRoomByAccount> =>
   eachPartner((partnerKey) => ({
-    rrsp: hasRrif[partnerKey] ? 0 : contributionRoom[partnerKey].rrsp,
+    rrsp: rrifConversionDoneByPerson[partnerKey]
+      ? 0
+      : contributionRoom[partnerKey].rrsp,
     tfsa: contributionRoom[partnerKey].tfsa,
   }));
 

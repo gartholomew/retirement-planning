@@ -23,7 +23,7 @@ import { useIsPhone } from "@/ui/useIsPhone";
  * share it. At its foot, it offers to remove the plan from this browser.
  */
 export function SharePanel({
-  open,
+  isOpen,
   onClose,
   storedPlan,
   sharingStatus,
@@ -31,7 +31,7 @@ export function SharePanel({
   onShare,
   onRemovePlan,
 }: {
-  open: boolean;
+  isOpen: boolean;
   onClose: () => void;
   storedPlan: StoredPlan;
   sharingStatus: SharingStatus;
@@ -42,7 +42,7 @@ export function SharePanel({
   onRemovePlan: () => void;
 }) {
   const { plan, passphraseKey } = storedPlan;
-  const [derivingKey, setDerivingKey] = useState(false);
+  const [isDerivingKey, setIsDerivingKey] = useState(false);
   const passphraseFieldRef = useRef<HTMLInputElement>(null);
   const copyLinkButtonRef = useRef<HTMLButtonElement>(null);
   const focusNextSharingStep = () => {
@@ -52,7 +52,7 @@ export function SharePanel({
   };
   const isPhone = useIsPhone();
   const setPlanPassphrase = async (passphrase: string) => {
-    setDerivingKey(true);
+    setIsDerivingKey(true);
     // "Set passphrase" stops loading even when deriving the key fails. That isn't done in a `try`/`finally`, since React
     // Compiler doesn't optimise a component that has one.
     try {
@@ -60,14 +60,14 @@ export function SharePanel({
     } catch (error) {
       reportError(error);
     }
-    setDerivingKey(false);
+    setIsDerivingKey(false);
   };
   return (
     <DialogDrawer
       label="Share the plan"
       anchor={isPhone ? "bottom" : "right"}
       // The drawer gets no onClose, so Escape or a press outside the panel doesn't lose a passphrase being typed.
-      open={open}
+      isOpen={isOpen}
     >
       <Stack spacing={2} sx={{ p: 2 }}>
         <Stack
@@ -81,7 +81,7 @@ export function SharePanel({
               waits until it's set. */}
           <IconButton
             aria-label="Close"
-            disabled={derivingKey}
+            disabled={isDerivingKey}
             onClick={onClose}
           >
             <CloseIcon />
@@ -98,7 +98,7 @@ export function SharePanel({
         ) : (
           <SetPassphraseForm
             passphraseFieldRef={passphraseFieldRef}
-            derivingKey={derivingKey}
+            isDerivingKey={isDerivingKey}
             onSubmit={(passphrase) => {
               void setPlanPassphrase(passphrase);
             }}
@@ -107,7 +107,7 @@ export function SharePanel({
         )}
         <RemovePlanSection
           // Waits, like "Close", until a passphrase being set is saved. A removed plan has nowhere to save it.
-          disabled={derivingKey}
+          isDisabled={isDerivingKey}
           savedScenarioCount={plan.scenarios.length}
           sharingStatus={sharingStatus}
           onShareFirst={focusNextSharingStep}

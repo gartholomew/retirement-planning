@@ -24,9 +24,9 @@ describe("a scenario's retirement dates", () => {
         },
       },
     });
-    const { retirementStartedIn } = retirementDatesOf(scenario);
-    expect(retirementStartedIn(2039)).toBe(false);
-    expect(retirementStartedIn(2040)).toBe(true);
+    const { hasRetirementStartedIn } = retirementDatesOf(scenario);
+    expect(hasRetirementStartedIn(2039)).toBe(false);
+    expect(hasRetirementStartedIn(2040)).toBe(true);
   });
 
   test("start the household's retirement by the opening year when someone is already retired", () => {
@@ -38,6 +38,6 @@ describe("a scenario's retirement dates", () => {
     const scenario = newScenarioWith(profile, {
       levers: { people: { partnerA: { plannedRetirementYear: 2040 } } },
     });
-    expect(retirementDatesOf(scenario).retirementStartedIn(2026)).toBe(true);
+    expect(retirementDatesOf(scenario).hasRetirementStartedIn(2026)).toBe(true);
   });
 });

@@ -8,13 +8,13 @@ import type { ReactNode } from "react";
 export function DialogDrawer({
   label,
   anchor,
-  open,
+  isOpen,
   onClose,
   children,
 }: {
   label: string;
   anchor: "bottom" | "right";
-  open: boolean;
+  isOpen: boolean;
   /** Called for Escape and for a press outside the drawer. Without it, both leave the drawer open. */
   onClose?: () => void;
   children: ReactNode;
@@ -22,7 +22,7 @@ export function DialogDrawer({
   return (
     <Drawer
       anchor={anchor}
-      open={open}
+      open={isOpen}
       onClose={onClose}
       slotProps={{
         paper: {

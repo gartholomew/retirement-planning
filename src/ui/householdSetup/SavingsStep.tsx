@@ -152,9 +152,9 @@ function EmployerSharesFields({
         control={
           <Checkbox
             checked={employerShares !== null}
-            onChange={(_event, holdsShares) => {
+            onChange={(_event, hasShares) => {
               onPersonChange({
-                employerShares: holdsShares ? { purchaseYear: null } : null,
+                employerShares: hasShares ? { purchaseYear: null } : null,
               });
             }}
           />

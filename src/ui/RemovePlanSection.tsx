@@ -12,42 +12,42 @@ import { monthAndDay } from "@/ui/monthAndDay";
 
 /** The "Remove the plan from this browser" button, and the dialog that asks before removing it. */
 export function RemovePlanSection({
-  disabled,
+  isDisabled,
   savedScenarioCount,
   sharingStatus,
   onShareFirst,
   onRemove,
 }: {
-  disabled: boolean;
+  isDisabled: boolean;
   savedScenarioCount: number;
   sharingStatus: SharingStatus;
   /** Called once "Share first" has closed the dialog and the button has the focus back, so it can move the focus on. */
   onShareFirst: () => void;
   onRemove: () => void;
 }) {
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const closeDialog = () => {
-    setDialogOpen(false);
+  const [isRemovePlanDialogOpen, setIsRemovePlanDialogOpen] = useState(false);
+  const closeRemovePlanDialog = () => {
+    setIsRemovePlanDialogOpen(false);
   };
   return (
     <>
       <Button
-        disabled={disabled}
+        disabled={isDisabled}
         onClick={() => {
-          setDialogOpen(true);
+          setIsRemovePlanDialogOpen(true);
         }}
         sx={{ alignSelf: "flex-start" }}
       >
         Remove the plan from this browser
       </Button>
       <RemovePlanDialog
-        open={dialogOpen}
+        isOpen={isRemovePlanDialogOpen}
         savedScenarioCount={savedScenarioCount}
         sharingStatus={sharingStatus}
-        onCancel={closeDialog}
+        onCancel={closeRemovePlanDialog}
         onShareFirst={() => {
           // eslint-disable-next-line @eslint-react/dom-no-flush-sync -- a closing dialog gives the focus back to the button that opened it, which has to happen before `onShareFirst` moves the focus.
-          flushSync(closeDialog);
+          flushSync(closeRemovePlanDialog);
           onShareFirst();
         }}
         onRemove={onRemove}
@@ -61,14 +61,14 @@ export function RemovePlanSection({
  * will be lost and offers "Share first".
  */
 function RemovePlanDialog({
-  open,
+  isOpen,
   savedScenarioCount,
   sharingStatus,
   onCancel,
   onShareFirst,
   onRemove,
 }: {
-  open: boolean;
+  isOpen: boolean;
   savedScenarioCount: number;
   sharingStatus: SharingStatus;
   onCancel: () => void;
@@ -79,7 +79,7 @@ function RemovePlanDialog({
   const scenarioOrScenarios =
     savedScenarioCount === 1 ? "scenario" : "scenarios";
   return (
-    <Dialog open={open} onClose={onCancel}>
+    <Dialog open={isOpen} onClose={onCancel}>
       <DialogTitle>Remove the plan from this browser?</DialogTitle>
       <DialogContent>
         <DialogContentText>

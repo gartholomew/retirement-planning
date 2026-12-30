@@ -10,7 +10,7 @@ import {
   type Refusal,
   type YearMonth,
 } from "@/engine";
-import { holdsSameData } from "@/storedPlan/holdsSameData";
+import { haveSameData } from "@/storedPlan/haveSameData";
 import type { HouseholdAction } from "@/storedPlan/householdAction";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
@@ -48,9 +48,10 @@ export function markBalancesUpdated(
 ): BalancesLastUpdated {
   const { people, mortgage } = plan.householdProfile;
   const lastUpdatedOnceMarked = <Month extends YearMonth | null>(
-    changed: boolean,
+    hasBalanceChanged: boolean,
     lastUpdated: Month,
-  ) => (type === "balancesUpdated" || changed ? clockMonth : lastUpdated);
+  ) =>
+    type === "balancesUpdated" || hasBalanceChanged ? clockMonth : lastUpdated;
   return {
     people: eachPartner((partnerKey) =>
       lastUpdatedOnceMarked(
@@ -113,6 +114,6 @@ export function balancesLastUpdatedRefusals(
 /** Whether any field of a person's RRSP, TFSA or non-registered account differs. A field added to an account counts too. */
 function haveAccountsChanged(before: Person, after: Person) {
   return (["rrsp", "tfsa", "nonRegistered"] as const).some(
-    (account) => !holdsSameData(before[account], after[account]),
+    (account) => !haveSameData(before[account], after[account]),
   );
 }

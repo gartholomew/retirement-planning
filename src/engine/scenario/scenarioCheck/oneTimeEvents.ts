@@ -200,7 +200,12 @@ function prepaymentsCheck(
           ...refusals,
           ...oneAYearRefusals(prepayment, i, prepayments, path),
         ],
-        insideLimits: changesToHeldYear(prepayment, i, prepayments, yearLimits)
+        insideLimits: wouldChangeToHeldYear(
+          prepayment,
+          i,
+          prepayments,
+          yearLimits,
+        )
           ? null
           : insideLimits,
       };
@@ -225,9 +230,12 @@ function oneTimeEventCheck<T extends OneTimeEvent>(
   // A one-time event dated before its limits is past. The balances already hold one that happened.
   // Limits hold no year when the latest year they allow is before the earliest, such as the prepayment limits of a
   // mortgage paid off in the balance date's year.
-  const dropped =
+  const isOneTimeEventDropped =
     oneTimeEvent.year < yearLimits.min || yearLimits.max < yearLimits.min;
-  return { refusals, insideLimits: dropped ? null : { ...oneTimeEvent, year } };
+  return {
+    refusals,
+    insideLimits: isOneTimeEventDropped ? null : { ...oneTimeEvent, year },
+  };
 }
 
 /**
@@ -266,7 +274,7 @@ function oneAYearRefusals(
  * Whether a prepayment dated after its limits would change to a year another holds: one dated in the latest year they
  * allow, or an earlier one also dated after them. There's at most one prepayment a year, so this one is dropped.
  */
-function changesToHeldYear(
+function wouldChangeToHeldYear(
   { year }: MortgagePrepayment,
   i: number,
   prepayments: MortgagePrepayment[],

@@ -6,7 +6,7 @@ from pathlib import Path
 SCRIPT = Path(__file__).with_name("conventional-commit.sh")
 
 
-def accepts(subject):
+def is_accepted(subject):
     return subprocess.run([SCRIPT, subject], capture_output=True).returncode == 0
 
 
@@ -15,11 +15,11 @@ class ConventionalCommitTest(unittest.TestCase):
         for subject in ["docs(glossary): add plan link", "fix: round ties up", "feat!: bump the schema version",
                         "refactor(engine)!: split the rule book"]:
             with self.subTest(subject):
-                self.assertTrue(accepts(subject))
+                self.assertTrue(is_accepted(subject))
 
     def test_rejects_anything_else(self):
         for subject in ["Fix: round ties up", "feature: add plan link", "feat: Add plan link", "feat:add plan link",
                         "feat(Glossary): add plan link", "feat(plan link): add", "feat(): add plan link",
                         "add plan link", ""]:
             with self.subTest(subject):
-                self.assertFalse(accepts(subject))
+                self.assertFalse(is_accepted(subject))

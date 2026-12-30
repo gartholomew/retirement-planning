@@ -1,4 +1,4 @@
-import { holdsSameData } from "@/storedPlan/holdsSameData";
+import { haveSameData } from "@/storedPlan/haveSameData";
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
 export type UnsharedChange =
@@ -18,7 +18,7 @@ export function unsharedChangesOf({
   const sharedPlan = lastShare.plan;
   const addedOrChangedScenarios = scenarios.filter(
     (scenario) =>
-      !holdsSameData(
+      !haveSameData(
         scenario,
         sharedPlan.scenarios.find(({ id }) => id === scenario.id),
       ),
@@ -27,7 +27,7 @@ export function unsharedChangesOf({
     (sharedScenario) => !scenarios.some(({ id }) => id === sharedScenario.id),
   );
   return [
-    ...(holdsSameData(householdProfile, sharedPlan.householdProfile)
+    ...(haveSameData(householdProfile, sharedPlan.householdProfile)
       ? []
       : [{ kind: "household" } as const]),
     ...[...addedOrChangedScenarios, ...deletedScenarios].map(

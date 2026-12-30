@@ -68,7 +68,7 @@ export function LeversPanel(props: LeversPanelProps) {
                 }
                 format={calendarYearFormat}
                 step={1}
-                narrow
+                isNarrow
               />
             )}
           </FoldingGroup>
@@ -154,7 +154,7 @@ function AssumptionsGroup(props: LeversPanelProps) {
           }
           format={ageFormat}
           step={1}
-          narrow
+          isNarrow
         />
       ))}
       {assumptionSliderField(
@@ -315,7 +315,7 @@ function ScenarioSliderField({
 }: LeversPanelProps &
   Pick<
     ComponentProps<typeof SliderField>,
-    "label" | "format" | "step" | "narrow"
+    "label" | "format" | "step" | "isNarrow"
   > & {
     path: ScenarioFieldPath;
     /** The text shown under the field while it holds no refusal. */

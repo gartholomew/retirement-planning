@@ -332,6 +332,19 @@ const cases: TestCase[] = [
     ],
   },
   {
+    // At 2.5%, 24 monthly payments of $1,000 leave some of $24,000 owing, so the last is the 25th, in October 2028.
+    name: "changes a prepayment's year to the mortgage's last when an earlier prepayment is in a year before it",
+    profile: withFacts(nearlyPaidOff, { mortgage: { balance: 24_000 } }),
+    scenario: scenarioPrepayingIn(2027, 2030),
+    expectedKnockOnChanges: [
+      {
+        path: ["oneTimeEvents", "mortgagePrepayments", 1, "year"],
+        from: 2030,
+        to: 2028,
+      },
+    ],
+  },
+  {
     // At 2.5%, 2 monthly payments of $1,000 pay off $1,500 in November 2026.
     name: "drops the saved prepayments once the mortgage is paid off in the balance date's year",
     profile: withFacts(nearlyPaidOff, { mortgage: { balance: 1_500 } }),

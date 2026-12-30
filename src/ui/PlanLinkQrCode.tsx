@@ -15,7 +15,7 @@ export function PlanLinkQrCode({
   planLink: string;
   onShow: () => void;
 }) {
-  const [qrCodeShown, setQrCodeShown] = useState(false);
+  const [isQrCodeShown, setIsQrCodeShown] = useState(false);
   if (planLink.length > longestQrCodeLinkLength)
     return (
       <Typography variant="body2">
@@ -26,12 +26,12 @@ export function PlanLinkQrCode({
         household no longer needs.
       </Typography>
     );
-  if (qrCodeShown) return <QrCode link={planLink} />;
+  if (isQrCodeShown) return <QrCode link={planLink} />;
   return (
     <Button
       variant="outlined"
       onClick={() => {
-        setQrCodeShown(true);
+        setIsQrCodeShown(true);
         onShow();
       }}
     >

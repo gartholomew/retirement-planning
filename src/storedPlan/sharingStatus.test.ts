@@ -16,14 +16,14 @@ describe("the share reminder", () => {
         exampleStoredPlanWith({ lastShare: null }),
         Date.parse("2026-12-01T12:00"),
       ),
-    ).toHaveProperty("shareReminderDue", true);
+    ).toHaveProperty("isShareReminderDue", true);
   });
 
   // The share reminder is due once a change has been unshared for more than 7 days.
   test.each([
     ["isn't due on the 7th day", "2026-12-08T12:00", false],
     ["is due on the 8th day", "2026-12-09T12:00", true],
-  ])("%s after the first unshared change", (_case, now, due) => {
+  ])("%s after the first unshared change", (_case, now, isShareReminderDue) => {
     const storedPlan = exampleStoredPlanWith({
       plan: changedPlan,
       lastShare: {
@@ -33,8 +33,8 @@ describe("the share reminder", () => {
       },
     });
     expect(sharingStatusOf(storedPlan, Date.parse(now))).toHaveProperty(
-      "shareReminderDue",
-      due,
+      "isShareReminderDue",
+      isShareReminderDue,
     );
   });
 });
@@ -119,6 +119,6 @@ describe("a plan that's the same as last shared", () => {
     // More than 7 days after that time, so the share reminder would be due if the time decided it.
     expect(
       sharingStatusOf(storedPlan, Date.parse("2026-12-20T12:00")),
-    ).toMatchObject({ unsharedChanges: null, shareReminderDue: false });
+    ).toMatchObject({ unsharedChanges: null, isShareReminderDue: false });
   });
 });
