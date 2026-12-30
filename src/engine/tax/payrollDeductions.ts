@@ -3,7 +3,7 @@ import {
   monthsSinceYearZero,
   type YearMonth,
 } from "@/engine/dates";
-import type { RuleBook } from "@/engine/rules";
+import type { RuleBook } from "@/engine/ruleBook";
 
 /** What a person pays into CPP and EI out of a year's pay. */
 export interface PayrollDeductions {

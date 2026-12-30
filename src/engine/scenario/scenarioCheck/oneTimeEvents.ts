@@ -9,7 +9,7 @@ import {
 } from "@/engine/householdProfile";
 import type { Refusal } from "@/engine/refusal";
 import { repeatedIdRefusals } from "@/engine/repeatedIdRefusals";
-import { minimumPrepayment } from "@/engine/rules";
+import { minimumPrepayment } from "@/engine/minimumPrepayment";
 import type { Deaths } from "@/engine/scenario/deaths";
 import type {
   EquityPayout,

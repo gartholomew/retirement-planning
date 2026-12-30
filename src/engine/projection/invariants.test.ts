@@ -4,7 +4,7 @@ import { partnerKeys, type PerPartner } from "@/engine/householdProfile";
 import type { PersonYear } from "@/engine/projection/householdYear";
 import type { RegisteredAccountYear } from "@/engine/projection/investments";
 import { runScenario } from "@/engine/projection/runScenario";
-import { ruleBook } from "@/engine/rules";
+import { ruleBook } from "@/engine/ruleBook";
 
 // What holds in every year of every test household's projection. toBeCloseTo checks to the cent by default.
 describe.each(Object.entries(testHouseholds))(
@@ -12,7 +12,7 @@ describe.each(Object.entries(testHouseholds))(
   (_household, { householdProfile, scenario }) => {
     const { years } = runScenario(householdProfile, scenario);
     const { inflation, wageGrowth } = scenario.assumptions;
-    const rules = ruleBook({
+    const scenarioRuleBook = ruleBook({
       inflation: () => inflation,
       wageGrowth: () => wageGrowth,
     });
@@ -142,7 +142,7 @@ describe.each(Object.entries(testHouseholds))(
           ).toBeCloseTo(
             contributionRoomAfterContributions(tfsa) +
               tfsa.withdrawals +
-              rules.tfsaDollarLimitIn(year + 1),
+              scenarioRuleBook.tfsaDollarLimitIn(year + 1),
           );
         }
       }

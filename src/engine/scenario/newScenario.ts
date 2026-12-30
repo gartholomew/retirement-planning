@@ -1,5 +1,5 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
-import { defaultAssumptionValues } from "@/engine/rules";
+import { defaultAssumptionValues } from "@/engine/defaultAssumptions";
 import type { Scenario } from "@/engine/scenario/scenario";
 import { scenarioInsideLimits } from "@/engine/scenario/scenarioCheck";
 

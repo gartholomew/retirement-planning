@@ -1,5 +1,5 @@
 import type { HouseholdProfile } from "@/engine/householdProfile";
-import { defaultAssumptionValues } from "@/engine/rules";
+import { defaultAssumptionValues } from "@/engine/defaultAssumptions";
 import type { Scenario } from "@/engine/scenario";
 
 // A fictional household, built in so the planner can be explored before anything real is entered. Every figure but the

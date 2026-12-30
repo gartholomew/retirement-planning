@@ -5,6 +5,8 @@ export {
   yearMonthSchema,
   type YearMonth,
 } from "@/engine/dates";
+export { defaultAssumptions } from "@/engine/defaultAssumptions";
+export { minimumPrepayment } from "@/engine/minimumPrepayment";
 export {
   exampleHouseholdProfile,
   exampleScenario,
@@ -18,6 +20,7 @@ export {
   perPartnerSchema,
   readEarningsTable,
   maxTotalTfsaDollarLimitsAt,
+  rrspDeadlineIn,
   type FieldPath,
   type FlaggedEarningsTableRow,
   type HouseholdDraft,
@@ -43,11 +46,6 @@ export {
   repeatedIdRefusals,
   type RepeatedIdRefusalReason,
 } from "@/engine/repeatedIdRefusals";
-export {
-  defaultAssumptions,
-  minimumPrepayment,
-  rrspDeadlineIn,
-} from "@/engine/rules";
 export {
   deathsOf,
   newScenario,

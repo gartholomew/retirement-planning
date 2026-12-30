@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { cppRetirementPension } from "@/engine/benefits/cppRetirementPension";
-import { ruleBook } from "@/engine/rules";
+import { ruleBook } from "@/engine/ruleBook";
 
 // No public interface shows another start age yet.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/74): move these to the projection, which starts each

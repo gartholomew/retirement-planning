@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { exampleHouseholdProfile } from "@/engine/exampleHousehold";
-import { defaultAssumptions } from "@/engine/rules";
+import { defaultAssumptions } from "@/engine/defaultAssumptions";
 import {
   bothWorking,
   exampleHouseholdProfileWith,
