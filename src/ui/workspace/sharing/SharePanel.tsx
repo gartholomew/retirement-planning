@@ -4,12 +4,8 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { useRef, useState } from "react";
 import { derivePassphraseKey } from "@/planLink";
-import type {
-  PassphraseKey,
-  Share,
-  SharingStatus,
-  StoredPlan,
-} from "@/storedPlan";
+import type { SharingStatus, StoredPlan, StoredPlanAction } from "@/storedPlan";
+import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { useIsPhone } from "@/ui/useIsPhone";
 import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
 import { PlanLinkSection } from "@/ui/workspace/sharing/PlanLinkSection";
@@ -27,17 +23,15 @@ export function SharePanel({
   onClose,
   storedPlan,
   sharingStatus,
-  onPassphraseSet,
-  onShare,
+  onStoredPlanAction,
   onRemovePlan,
 }: {
   isOpen: boolean;
   onClose: () => void;
   storedPlan: StoredPlan;
   sharingStatus: SharingStatus;
-  onPassphraseSet: (passphraseKey: PassphraseKey) => void;
-  /** Called each time the plan link is copied or sent, or its QR code is shown, with the share the link carries. */
-  onShare: (share: Share) => void;
+  /** Called once the plan passphrase is set, and each time the plan is shared. */
+  onStoredPlanAction: (action: StoredPlanAction) => void;
   /** Called once the household confirms removing the plan. */
   onRemovePlan: () => void;
 }) {
@@ -56,7 +50,10 @@ export function SharePanel({
     // "Set passphrase" stops loading even when deriving the key fails. That isn't done in a `try`/`finally`, since React
     // Compiler doesn't optimise a component that has one.
     try {
-      onPassphraseSet(await derivePassphraseKey(passphrase));
+      onStoredPlanAction({
+        type: "passphraseSet",
+        passphraseKey: await derivePassphraseKey(passphrase),
+      });
     } catch (error) {
       reportError(error);
     }
@@ -93,7 +90,10 @@ export function SharePanel({
             plan={plan}
             passphraseKey={passphraseKey}
             copyLinkButtonRef={copyLinkButtonRef}
-            onShare={onShare}
+            onShare={(share) => {
+              onStoredPlanAction({ type: "planShared", share });
+              void requestPersistentStorage();
+            }}
           />
         ) : (
           <SetPassphraseForm

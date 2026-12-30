@@ -14,7 +14,6 @@ import {
 } from "@/storedPlan";
 import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { productName } from "@/ui/productName";
-import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { useStartOfToday } from "@/ui/useStartOfToday";
 import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
 import { LeversPanel } from "@/ui/workspace/LeversPanel";
@@ -170,13 +169,7 @@ export function Workspace({
         }}
         storedPlan={storedPlan}
         sharingStatus={sharingStatus}
-        onPassphraseSet={(passphraseKey) => {
-          onStoredPlanAction({ type: "passphraseSet", passphraseKey });
-        }}
-        onShare={(share) => {
-          onStoredPlanAction({ type: "planShared", share });
-          void requestPersistentStorage();
-        }}
+        onStoredPlanAction={onStoredPlanAction}
         onRemovePlan={onRemovePlan}
       />
     </Box>
