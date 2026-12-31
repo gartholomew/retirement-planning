@@ -2,7 +2,8 @@
 import "@fontsource-variable/source-sans-3/wght.css";
 import "@fontsource-variable/source-serif-4/wght.css";
 import { createTheme } from "@mui/material/styles";
-// Types only: tells TypeScript that `theme.vars` is always there. The charts take their light and dark colours from it.
+// Types only. MUI types `theme.vars` as optional, but `cssVariables` below always creates it.
+// The charts read their colours from `theme.vars`, so the colours follow light and dark mode.
 import type {} from "@mui/material/themeCssVarsAugmentation";
 
 declare module "@mui/material/styles" {
