@@ -98,7 +98,7 @@ Styling and theming follow MUI's guides for Material UI 9: `.claude/skills/mater
 
 Comments say why: the rule, the constraint, the surprise. A doc comment adds what its name can't say.
 
-A comment gives the one reason its reader needs, usually in one to three lines. An untrue or unclear claim is cut or narrowed before words are added to fix it.
+Beyond what the Sources section asks for, a comment gives the one reason its reader needs, usually in one to three lines. An untrue or unclear claim is cut or narrowed before words are added.
 
 Comments are written for a reader who has only the file, never the issue, pull request or conversation behind it. They use the plain words of the code and the glossary: the example household _passes validation_; code outside the engine _imports_ it. Each sentence makes one claim and reads without the line above it, leaving nothing for the reader to fill in: "once there are no refusals", not "once there are none". A pronoun has only one thing it could mean; otherwise the sentence repeats the noun. A comment quotes the on-screen text it names, such as "Next" or "Review", so the label reads as a label and not as a word in the sentence.
 
