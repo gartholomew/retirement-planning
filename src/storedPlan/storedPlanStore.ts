@@ -15,12 +15,14 @@ import {
 import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
 /**
- * Holds a stored plan while the page is open, and saves each change to its storage. A change is given as an action, never
+ * Holds a stored plan while the page is open, and saves each change to its storage. When a save fails, the store still
+ * holds the change, and the next change tries to save the whole stored plan again. A change is given as an action, never
  * as a changed stored plan, since a screen's own stored plan could be out of date.
  */
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
   private latestStoredPlanState: StoredPlanState;
+  private didLatestStorageUseFail = false;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
@@ -45,7 +47,18 @@ export class StoredPlanStore {
     return this.latestStoredPlanState;
   }
 
-  /** Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called. */
+  /**
+   * Whether the last save of the stored plan failed, as it does when a browser's storage is full. Removing or reloading
+   * the stored plan makes it false.
+   */
+  get isStorageFailing(): boolean {
+    return this.didLatestStorageUseFail;
+  }
+
+  /**
+   * Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called.
+   * `isStorageFailing` changes only when `storedPlanState` does, and is set before the call.
+   */
   subscribe(onStoredPlanStateChange: () => void): () => void {
     this.subscribers.add(onStoredPlanStateChange);
     return () => {
@@ -93,17 +106,18 @@ export class StoredPlanStore {
     if (this.latestStoredPlanState.status !== "opened")
       throw new Error("Can't remove the stored plan: no stored plan is open");
     this.storage.removeItem(STORAGE_KEY);
-    this.setStoredPlanState({ status: "none" });
+    this.reloadStoredPlan();
   }
 
   private reloadStoredPlan() {
-    this.setStoredPlanState(loadStoredPlan(this.storage));
+    const storedPlanState = loadStoredPlan(this.storage);
+    this.didLatestStorageUseFail = false;
+    this.setStoredPlanState(storedPlanState);
   }
 
-  // TODO(https://github.com/gartholomew/retirement-planning/issues/330): shortcut: a failed save only throws, which no screen shows; tell the household.
   private setStoredPlan(storedPlan: StoredPlan) {
-    // Saved first, so a failed save leaves `storedPlanState` as it was.
-    saveStoredPlan(this.storage, storedPlan);
+    const { isSaved } = saveStoredPlan(this.storage, storedPlan);
+    this.didLatestStorageUseFail = !isSaved;
     this.setStoredPlanState({ status: "opened", storedPlan });
   }
 

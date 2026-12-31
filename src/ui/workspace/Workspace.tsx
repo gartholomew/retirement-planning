@@ -15,10 +15,12 @@ import {
 import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { productName } from "@/ui/productName";
 import { useStartOfToday } from "@/ui/useStartOfToday";
+import { useIsStorageFailing } from "@/ui/useIsStorageFailing";
 import { useStoredPlanState } from "@/ui/useStoredPlanState";
 import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
 import { LeversPanel } from "@/ui/workspace/LeversPanel";
 import { ProjectionPanel } from "@/ui/workspace/ProjectionPanel";
+import { SaveWarningBanner } from "@/ui/workspace/SaveWarningBanner";
 import { ScenarioTabs } from "@/ui/workspace/ScenarioTabs";
 import {
   SharePanel,
@@ -41,6 +43,7 @@ export function Workspace({
   isOpenedBySetup: boolean;
 }) {
   const storedPlanState = useStoredPlanState(store);
+  const isStorageFailing = useIsStorageFailing(store);
   const startOfToday = useStartOfToday();
   const [isLeversSheetOpen, setIsLeversSheetOpen] = useState(false);
   const [isSharePanelOpen, setIsSharePanelOpen] = useState(false);
@@ -82,10 +85,19 @@ export function Workspace({
             This is the fictional example household. Edits aren't saved.
           </Alert>
         ) : (
-          <SharingBanner
-            sharingStatus={sharingStatus}
-            onOpenSharePanel={openSharePanel}
-          />
+          <>
+            {isStorageFailing ? (
+              <SaveWarningBanner
+                sharingStatus={sharingStatus}
+                onOpenSharePanel={openSharePanel}
+              />
+            ) : (
+              <SharingBanner
+                sharingStatus={sharingStatus}
+                onOpenSharePanel={openSharePanel}
+              />
+            )}
+          </>
         )}
         <Box
           sx={{

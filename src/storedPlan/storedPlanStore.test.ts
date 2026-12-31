@@ -66,27 +66,6 @@ describe("a change", () => {
     ]);
   });
 
-  test("that can't be saved leaves the stored plan as it was, and throws the storage's error", () => {
-    const storage = memoryStorage();
-    const store = new StoredPlanStore(storage);
-    store.startStoredPlan(exampleHouseholdProfileWith({}));
-    const storedPlanStateBefore = store.storedPlanState;
-    const subscriber = vi.fn();
-    store.subscribe(subscriber);
-    storage.setItem = () => {
-      throw new DOMException("", "QuotaExceededError");
-    };
-    expect(() => {
-      store.changeStoredPlan({
-        type: "scenarioAdded",
-        id: "b",
-        scenario: second,
-      });
-    }).toThrow(DOMException);
-    expect(store.storedPlanState).toBe(storedPlanStateBefore);
-    expect(subscriber).not.toHaveBeenCalled();
-  });
-
   test("isn't passed on to a subscriber that has unsubscribed", () => {
     const store = inMemoryStoreOf(storedPlan);
     const subscriber = vi.fn();
@@ -94,6 +73,71 @@ describe("a change", () => {
     unsubscribe();
     store.changeStoredPlan(renaming);
     expect(subscriber).not.toHaveBeenCalled();
+  });
+});
+
+describe("a failed save", () => {
+  test("leaves the change open, with storage marked as failing", () => {
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    const store = new StoredPlanStore(storage);
+    storage.isFull = true;
+    store.changeStoredPlan(renaming);
+    expect(store.storedPlanState).toMatchObject({
+      status: "opened",
+      storedPlan: { plan: { scenarios: [{ name: "Retire early" }, second] } },
+    });
+    expect(store.isStorageFailing).toBe(true);
+  });
+
+  test("marks storage as failing before subscribers hear of the change", () => {
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    const store = new StoredPlanStore(storage);
+    const storageFailingAtEachCall: boolean[] = [];
+    store.subscribe(() => {
+      storageFailingAtEachCall.push(store.isStorageFailing);
+    });
+    storage.isFull = true;
+    store.changeStoredPlan(renaming);
+    expect(storageFailingAtEachCall).toEqual([true]);
+  });
+
+  test("is made up for by the next change's save, which has both changes", () => {
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    const store = new StoredPlanStore(storage);
+    storage.isFull = true;
+    store.changeStoredPlan(renaming);
+    storage.isFull = false;
+    store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
+    expect(store.isStorageFailing).toBe(false);
+    expect(new StoredPlanStore(storage).storedPlanState).toHaveProperty(
+      "storedPlan.plan.scenarios",
+      [{ ...first, name: "Retire early" }],
+    );
+  });
+
+  test("at the end of household setup still opens the new stored plan, with storage marked as failing", () => {
+    const storage = storageHolding(null);
+    storage.isFull = true;
+    const store = new StoredPlanStore(storage);
+    const householdProfile = exampleHouseholdProfileWith({});
+    store.startStoredPlan(householdProfile);
+    expect(store.storedPlanState).toMatchObject({
+      status: "opened",
+      storedPlan: { plan: { householdProfile } },
+    });
+    expect(store.isStorageFailing).toBe(true);
+  });
+
+  test("of a plan from a link still opens it, with storage marked as failing", () => {
+    const storage = storageHolding(null);
+    storage.isFull = true;
+    const store = new StoredPlanStore(storage);
+    store.takeStoredPlanFromLink(storedPlan);
+    expect(store.storedPlanState).toEqual({
+      status: "opened",
+      storedPlan,
+    });
+    expect(store.isStorageFailing).toBe(true);
   });
 });
 
@@ -118,6 +162,21 @@ describe("starting a new stored plan", () => {
       store.startStoredPlan(exampleHouseholdProfileWith({}));
     }).toThrow("already has a stored plan");
     expect(storage.text).toBe(text);
+  });
+});
+
+describe("a stored plan with refusals", () => {
+  test("throws rather than open, even when storage is full", () => {
+    const storage = storageHolding(null);
+    storage.isFull = true;
+    const store = new StoredPlanStore(storage);
+    expect(() => {
+      store.startStoredPlan(
+        // Spending must be a number.
+        exampleHouseholdProfileWith({ spendingWhileWorking: Number.NaN }),
+      );
+    }).toThrow("The stored plan has refusals");
+    expect(store.storedPlanState.status).toBe("none");
   });
 });
 
@@ -169,6 +228,15 @@ describe("removing the stored plan", () => {
     expect(storage.text).toBeNull();
     expect(store.storedPlanState).toEqual({ status: "none" });
     expect(subscriber).toHaveBeenCalledOnce();
+  });
+
+  test("leaves storage no longer marked as failing, after a failed save", () => {
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    const store = new StoredPlanStore(storage);
+    storage.isFull = true;
+    store.changeStoredPlan(renaming);
+    store.removeStoredPlan();
+    expect(store.isStorageFailing).toBe(false);
   });
 
   test.each(storageWithNoPlanToOpen)(
@@ -238,11 +306,27 @@ describe("a change another tab makes", () => {
     );
   });
 
+  test("replaces a change this tab couldn't save, with storage no longer marked as failing", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    storage.isFull = true;
+    store.changeStoredPlan(renaming);
+    storage.isFull = false;
+    changeInAnotherTab(JSON.stringify(changedStoredPlan));
+    expect(store.storedPlanState).toEqual({
+      status: "opened",
+      storedPlan: changedStoredPlan,
+    });
+    expect(store.isStorageFailing).toBe(false);
+  });
+
   test("opens the plan another tab's setup finished with", () => {
     storage.text = null;
     const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(JSON.stringify(storedPlan));
-    expect(store.storedPlanState).toEqual({ status: "opened", storedPlan });
+    expect(store.storedPlanState).toEqual({
+      status: "opened",
+      storedPlan,
+    });
   });
 
   test.each([

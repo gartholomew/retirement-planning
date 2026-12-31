@@ -1,11 +1,16 @@
-/** A browser's local storage, holding this text as the stored plan. null when it holds none. */
+/**
+ * A browser's local storage, holding this text as the stored plan. null when it holds none. It refuses each save while
+ * `isFull` is true.
+ */
 export function storageHolding(text: string | null) {
   return {
     text,
+    isFull: false,
     getItem() {
       return this.text;
     },
     setItem(_key: string, newText: string) {
+      if (this.isFull) throw new DOMException("", "QuotaExceededError");
       this.text = newText;
     },
     removeItem() {

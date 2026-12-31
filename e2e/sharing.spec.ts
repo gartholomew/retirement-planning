@@ -17,12 +17,6 @@ import {
   test,
 } from "@e2e/fixtures";
 
-// Chrome lets the tab in use write to the clipboard, but Playwright's Chromium asks. Firefox has no such permission.
-test.beforeEach(async ({ context, browserName }) => {
-  if (browserName === "chromium")
-    await context.grantPermissions(["clipboard-write"]);
-});
-
 test.describe('the "Share the plan" panel', () => {
   test("asks for the passphrase the first time only", async ({ page }) => {
     await openSavedHousehold(page);

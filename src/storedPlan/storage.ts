@@ -40,17 +40,26 @@ export function loadStoredPlan(
   return openStoredPlan(data);
 }
 
-/** Throws rather than write a stored plan the next load would refuse. */
+/**
+ * Saves a stored plan, and returns whether the storage took it. A browser's storage refuses a save when it's full, for
+ * example. Throws rather than write a stored plan the next load would refuse.
+ */
 export function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
-) {
+): { isSaved: boolean } {
   const { refusals } = storedPlanCheck(storedPlan);
   if (refusals.length > 0)
     throw new Error(
       `The stored plan has refusals: ${JSON.stringify(refusals)}`,
     );
-  storage.setItem(STORAGE_KEY, JSON.stringify(storedPlan));
+  const text = JSON.stringify(storedPlan);
+  try {
+    storage.setItem(STORAGE_KEY, text);
+  } catch {
+    return { isSaved: false };
+  }
+  return { isSaved: true };
 }
 
 /** Storage held in memory, for as long as the page is open. */
