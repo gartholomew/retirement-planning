@@ -77,26 +77,28 @@ describe("a change", () => {
 });
 
 describe("a failed save", () => {
-  test("leaves the change open, marked as not saved", () => {
+  test("leaves the change open, with storage marked as failing", () => {
     const storage = storageHolding(JSON.stringify(storedPlan));
     const store = new StoredPlanStore(storage);
     storage.isFull = true;
     store.changeStoredPlan(renaming);
     expect(store.storedPlanState).toMatchObject({
       status: "opened",
-      isSaved: false,
       storedPlan: { plan: { scenarios: [{ name: "Retire early" }, second] } },
     });
+    expect(store.isStorageFailing).toBe(true);
   });
 
-  test("still tells subscribers of the change", () => {
+  test("marks storage as failing before subscribers hear of the change", () => {
     const storage = storageHolding(JSON.stringify(storedPlan));
     const store = new StoredPlanStore(storage);
-    const subscriber = vi.fn();
-    store.subscribe(subscriber);
+    const seenIsStorageFailingValues: boolean[] = [];
+    store.subscribe(() => {
+      seenIsStorageFailingValues.push(store.isStorageFailing);
+    });
     storage.isFull = true;
     store.changeStoredPlan(renaming);
-    expect(subscriber).toHaveBeenCalledOnce();
+    expect(seenIsStorageFailingValues).toEqual([true]);
   });
 
   test("is made up for by the next change's save, which has both changes", () => {
@@ -106,14 +108,14 @@ describe("a failed save", () => {
     store.changeStoredPlan(renaming);
     storage.isFull = false;
     store.changeStoredPlan({ type: "scenarioDeleted", id: "b" });
-    expect(store.storedPlanState).toHaveProperty("isSaved", true);
+    expect(store.isStorageFailing).toBe(false);
     expect(new StoredPlanStore(storage).storedPlanState).toHaveProperty(
       "storedPlan.plan.scenarios",
       [{ ...first, name: "Retire early" }],
     );
   });
 
-  test("at the end of household setup still opens the new stored plan, marked as not saved", () => {
+  test("at the end of household setup still opens the new stored plan, with storage marked as failing", () => {
     const storage = storageHolding(null);
     storage.isFull = true;
     const store = new StoredPlanStore(storage);
@@ -121,21 +123,21 @@ describe("a failed save", () => {
     store.startStoredPlan(householdProfile);
     expect(store.storedPlanState).toMatchObject({
       status: "opened",
-      isSaved: false,
       storedPlan: { plan: { householdProfile } },
     });
+    expect(store.isStorageFailing).toBe(true);
   });
 
-  test("of a plan from a link still opens it, marked as not saved", () => {
+  test("of a plan from a link still opens it, with storage marked as failing", () => {
     const storage = storageHolding(null);
     storage.isFull = true;
     const store = new StoredPlanStore(storage);
     store.takeStoredPlanFromLink(storedPlan);
     expect(store.storedPlanState).toEqual({
       status: "opened",
-      isSaved: false,
       storedPlan,
     });
+    expect(store.isStorageFailing).toBe(true);
   });
 });
 
@@ -194,7 +196,6 @@ describe("taking a link's plan", () => {
     store.takeStoredPlanFromLink(storedPlanFromLink);
     expect(store.storedPlanState).toEqual({
       status: "opened",
-      isSaved: true,
       storedPlan: storedPlanFromLink,
     });
     expect(new StoredPlanStore(storage).storedPlanState).toEqual(
@@ -232,6 +233,15 @@ describe("removing the stored plan", () => {
     expect(subscriber).toHaveBeenCalledOnce();
   });
 
+  test("ends the storage failure a full storage caused", () => {
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    const store = new StoredPlanStore(storage);
+    storage.isFull = true;
+    store.changeStoredPlan(renaming);
+    store.removeStoredPlan();
+    expect(store.isStorageFailing).toBe(false);
+  });
+
   test.each(storageWithNoPlanToOpen)(
     "throws and leaves storage as it was, when %s",
     (_case, text) => {
@@ -267,7 +277,7 @@ describe("blocked storage", () => {
     );
   });
 
-  test("still opens a new stored plan and its changes, marked as not saved", () => {
+  test("still opens a new stored plan and its changes, with storage marked as failing", () => {
     const store = StoredPlanStore.openFromBrowser();
     store.startStoredPlan(exampleHouseholdProfileWith({}));
     store.changeStoredPlan({
@@ -277,9 +287,9 @@ describe("blocked storage", () => {
     });
     expect(store.storedPlanState).toMatchObject({
       status: "opened",
-      isSaved: false,
       storedPlan: { plan: { scenarios: [{ name: "Scenario 1" }, second] } },
     });
+    expect(store.isStorageFailing).toBe(true);
   });
 
   test("unblocked while the page is open, keeps the stored plan the page couldn't open", () => {
@@ -287,7 +297,7 @@ describe("blocked storage", () => {
     const storage = storageHolding(JSON.stringify(storedPlan));
     vi.stubGlobal("localStorage", storage);
     store.startStoredPlan(exampleHouseholdProfileWith({}));
-    expect(store.storedPlanState).toHaveProperty("isSaved", false);
+    expect(store.isStorageFailing).toBe(true);
     expect(storage.text).toBe(JSON.stringify(storedPlan));
   });
 
@@ -343,7 +353,6 @@ describe("a change another tab makes", () => {
     changeInAnotherTab(JSON.stringify(changedStoredPlan));
     expect(store.storedPlanState).toEqual({
       status: "opened",
-      isSaved: true,
       storedPlan: changedStoredPlan,
     });
   });
@@ -374,9 +383,9 @@ describe("a change another tab makes", () => {
     changeInAnotherTab(JSON.stringify(changedStoredPlan));
     expect(store.storedPlanState).toEqual({
       status: "opened",
-      isSaved: true,
       storedPlan: changedStoredPlan,
     });
+    expect(store.isStorageFailing).toBe(false);
   });
 
   test("opens the plan another tab's setup finished with", () => {
@@ -385,7 +394,6 @@ describe("a change another tab makes", () => {
     changeInAnotherTab(JSON.stringify(storedPlan));
     expect(store.storedPlanState).toEqual({
       status: "opened",
-      isSaved: true,
       storedPlan,
     });
   });
@@ -420,7 +428,6 @@ describe("a change another tab makes", () => {
     changeInAnotherTab(JSON.stringify(changedStoredPlan));
     expect(store.storedPlanState).toEqual({
       status: "opened",
-      isSaved: true,
       storedPlan: exampleStoredPlan,
     });
   });

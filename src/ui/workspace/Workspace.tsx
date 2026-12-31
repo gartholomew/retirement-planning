@@ -15,6 +15,7 @@ import {
 import { GitHubAndColorSchemeButtons } from "@/ui/GitHubAndColorSchemeButtons";
 import { productName } from "@/ui/productName";
 import { useStartOfToday } from "@/ui/useStartOfToday";
+import { useIsStorageFailing } from "@/ui/useIsStorageFailing";
 import { useStoredPlanState } from "@/ui/useStoredPlanState";
 import { DialogDrawer } from "@/ui/workspace/DialogDrawer";
 import { LeversPanel } from "@/ui/workspace/LeversPanel";
@@ -36,6 +37,7 @@ export function Workspace({
   isExample: boolean;
 }) {
   const storedPlanState = useStoredPlanState(store);
+  const isStorageFailing = useIsStorageFailing(store);
   const startOfToday = useStartOfToday();
   const [isLeversSheetOpen, setIsLeversSheetOpen] = useState(false);
   const [isSharePanelOpen, setIsSharePanelOpen] = useState(false);
@@ -48,7 +50,7 @@ export function Workspace({
   );
   // App shows the workspace only while its store has a stored plan open, so this never blanks the screen.
   if (storedPlanState.status !== "opened") return null;
-  const { storedPlan, isSaved } = storedPlanState;
+  const { storedPlan } = storedPlanState;
   const { householdProfile, scenarios } = storedPlan.plan;
   const sharingStatus = sharingStatusOf(storedPlan, startOfToday);
   const changeStoredPlan = (action: StoredPlanAction) => {
@@ -78,13 +80,13 @@ export function Workspace({
           </Alert>
         ) : (
           <>
-            {isSaved ? (
-              <SharingBanner
+            {isStorageFailing ? (
+              <SaveWarningBanner
                 sharingStatus={sharingStatus}
                 onOpenSharePanel={openSharePanel}
               />
             ) : (
-              <SaveWarningBanner
+              <SharingBanner
                 sharingStatus={sharingStatus}
                 onOpenSharePanel={openSharePanel}
               />

@@ -7,15 +7,12 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 export const STORAGE_KEY = "plan";
 
 /**
- * Whether a stored plan was found, what opening it found, and whether the latest one is saved. A stored plan the
- * planner starts, changes or takes from a plan link counts as opened.
+ * Whether a stored plan was found, and what opening it found. A stored plan the planner starts, changes or takes from a
+ * plan link counts as opened.
  */
 export type StoredPlanState =
   // isStorageBlocked is true when the browser doesn't let the page read its storage, which may hold a stored plan.
-  | { status: "none"; isStorageBlocked: boolean }
-  // isSaved is false once a save of the stored plan fails, until a later save succeeds.
-  | { status: "opened"; storedPlan: StoredPlan; isSaved: boolean }
-  | Exclude<StoredPlanOpenResult, { status: "opened" }>;
+  { status: "none"; isStorageBlocked: boolean } | StoredPlanOpenResult;
 
 /** What opening a stored plan finds. */
 export type StoredPlanOpenResult =
@@ -47,20 +44,17 @@ export function loadStoredPlan(
   } catch {
     return { status: "refused" };
   }
-  const openResult = openStoredPlan(data);
-  return openResult.status === "opened"
-    ? { ...openResult, isSaved: true }
-    : openResult;
+  return openStoredPlan(data);
 }
 
 /**
- * Saves a stored plan, and returns it opened, with whether the storage took it. A browser's storage refuses a save when
- * it's full or blocked. Throws rather than write a stored plan the next load would refuse.
+ * Saves a stored plan, and returns whether the storage took it. A browser's storage refuses a save when it's full or
+ * blocked. Throws rather than write a stored plan the next load would refuse.
  */
 export function saveStoredPlan(
   storage: Pick<Storage, "setItem">,
   storedPlan: StoredPlan,
-): StoredPlanState {
+): { isSaved: boolean } {
   const { refusals } = storedPlanCheck(storedPlan);
   if (refusals.length > 0)
     throw new Error(
@@ -70,9 +64,9 @@ export function saveStoredPlan(
   try {
     storage.setItem(STORAGE_KEY, text);
   } catch {
-    return { status: "opened", storedPlan, isSaved: false };
+    return { isSaved: false };
   }
-  return { status: "opened", storedPlan, isSaved: true };
+  return { isSaved: true };
 }
 
 /** Storage held in memory, for as long as the page is open. */
