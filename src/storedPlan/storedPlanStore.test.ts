@@ -226,10 +226,7 @@ describe("removing the stored plan", () => {
     store.subscribe(subscriber);
     store.removeStoredPlan();
     expect(storage.text).toBeNull();
-    expect(store.storedPlanState).toEqual({
-      status: "none",
-      isStorageBlocked: false,
-    });
+    expect(store.storedPlanState).toEqual({ status: "none" });
     expect(subscriber).toHaveBeenCalledOnce();
   });
 
@@ -269,12 +266,10 @@ describe("blocked storage", () => {
     vi.restoreAllMocks();
   });
 
-  const blockedStoredPlanState = { status: "none", isStorageBlocked: true };
-
-  test("is told apart from storage with no stored plan", () => {
-    expect(StoredPlanStore.openFromBrowser().storedPlanState).toEqual(
-      blockedStoredPlanState,
-    );
+  test("opens no stored plan, with storage marked as failing", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    expect(store.storedPlanState).toEqual({ status: "none" });
+    expect(store.isStorageFailing).toBe(true);
   });
 
   test("still opens a new stored plan and its changes, with storage marked as failing", () => {
@@ -317,7 +312,8 @@ describe("blocked storage", () => {
     const store = StoredPlanStore.openFromBrowser();
     store.startStoredPlan(exampleHouseholdProfileWith({}));
     store.removeStoredPlan();
-    expect(store.storedPlanState).toEqual(blockedStoredPlanState);
+    expect(store.storedPlanState).toEqual({ status: "none" });
+    expect(store.isStorageFailing).toBe(true);
   });
 });
 
@@ -404,10 +400,7 @@ describe("a change another tab makes", () => {
   ])("leaves no stored plan open once it's %s", (_case, key) => {
     const store = StoredPlanStore.openFromBrowser();
     changeInAnotherTab(null, key);
-    expect(store.storedPlanState).toEqual({
-      status: "none",
-      isStorageBlocked: false,
-    });
+    expect(store.storedPlanState).toEqual({ status: "none" });
   });
 
   test("finds a newer stored plan, saved by a newer version of the planner", () => {

@@ -73,7 +73,6 @@ describe("a browser with nothing stored", () => {
   test("has no stored plan", () => {
     expect(new StoredPlanStore(storageHolding(null)).storedPlanState).toEqual({
       status: "none",
-      isStorageBlocked: false,
     });
   });
 });

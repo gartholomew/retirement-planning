@@ -39,7 +39,9 @@ describe("a new stored plan", () => {
     expect(() => {
       new StoredPlanStore(storage).startStoredPlan(refusedHouseholdProfile);
     }).toThrow(/spendingWhileWorking/);
-    expect(new StoredPlanStore(storage).storedPlanState.status).toBe("none");
+    expect(new StoredPlanStore(storage).storedPlanState).toEqual({
+      status: "none",
+    });
   });
 
   test("holds one scenario, Scenario 1, at the new-scenario defaults", () => {

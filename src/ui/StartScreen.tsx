@@ -15,10 +15,12 @@ import photo from "@/ui/startScreenPhoto.webp";
 /** What the planner shows while this browser has no stored plan open. */
 export function StartScreen({
   browserStoredPlanState,
+  isStorageFailing,
   onSetUp,
   onExploreExample,
 }: {
   browserStoredPlanState: Exclude<StoredPlanState, { status: "opened" }>;
+  isStorageFailing: boolean;
   onSetUp: () => void;
   onExploreExample: () => void;
 }) {
@@ -59,12 +61,12 @@ export function StartScreen({
             Reload this page to get the new version.
           </Alert>
         )}
-        {browserStoredPlanState.status === "none" &&
-          browserStoredPlanState.isStorageBlocked && (
-            <Alert severity="warning">
-              This browser is blocking storage, so it can't open or save a plan.
-            </Alert>
-          )}
+        {/* No save fails while no stored plan is open, so failing storage is storage the browser blocks. */}
+        {isStorageFailing && (
+          <Alert severity="warning">
+            This browser is blocking storage, so it can't open or save a plan.
+          </Alert>
+        )}
         {browserStoredPlanState.status === "refused" && (
           <Alert severity="error">This browser's plan can't be opened.</Alert>
         )}

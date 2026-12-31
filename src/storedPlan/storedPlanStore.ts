@@ -23,12 +23,14 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
   private latestStoredPlanState: StoredPlanState;
-  private didStorageFail = false;
+  private didStorageFail: boolean;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
     this.storage = storage;
-    this.latestStoredPlanState = loadStoredPlan(storage);
+    const { storedPlanState, isStorageReadable } = loadStoredPlan(storage);
+    this.latestStoredPlanState = storedPlanState;
+    this.didStorageFail = !isStorageReadable;
   }
 
   /**
@@ -60,7 +62,7 @@ export class StoredPlanStore {
     return this.latestStoredPlanState;
   }
 
-  /** Whether the last read or save of the stored plan failed, as a save does when a browser's storage is full. */
+  /** Whether the last read or save of the stored plan failed, as each does when a browser blocks its storage. */
   get isStorageFailing(): boolean {
     return this.didStorageFail;
   }
@@ -115,14 +117,14 @@ export class StoredPlanStore {
     try {
       this.storage.removeItem(STORAGE_KEY);
     } catch {
-      // Blocked storage refuses the removal. The reload then leaves no stored plan open, and says storage is blocked.
+      // Blocked storage refuses the removal. The reload then leaves no stored plan open, and storage marked as failing.
     }
     this.reloadStoredPlan();
   }
 
   private reloadStoredPlan() {
-    const storedPlanState = loadStoredPlan(this.storage);
-    this.didStorageFail = false;
+    const { storedPlanState, isStorageReadable } = loadStoredPlan(this.storage);
+    this.didStorageFail = !isStorageReadable;
     this.setStoredPlanState(storedPlanState);
   }
 

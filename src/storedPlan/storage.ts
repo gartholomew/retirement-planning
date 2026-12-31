@@ -10,9 +10,7 @@ export const STORAGE_KEY = "plan";
  * Whether a stored plan was found, and what opening it found. A stored plan the planner starts, changes or takes from a
  * plan link counts as opened.
  */
-export type StoredPlanState =
-  // isStorageBlocked is true when the browser doesn't let the page read its storage, which may hold a stored plan.
-  { status: "none"; isStorageBlocked: boolean } | StoredPlanOpenResult;
+export type StoredPlanState = { status: "none" } | StoredPlanOpenResult;
 
 /** What opening a stored plan finds. */
 export type StoredPlanOpenResult =
@@ -27,24 +25,21 @@ export type StoredPlanStorage = Pick<
   "getItem" | "setItem" | "removeItem"
 >;
 
-/** Opens this browser's stored plan. A refused stored plan is left as it was. */
-export function loadStoredPlan(
-  storage: Pick<Storage, "getItem">,
-): StoredPlanState {
+/**
+ * Opens this browser's stored plan, and returns whether the storage let it be read. A browser that blocks storage
+ * doesn't, and may hold a stored plan even so. A refused stored plan is left as it was.
+ */
+export function loadStoredPlan(storage: Pick<Storage, "getItem">): {
+  storedPlanState: StoredPlanState;
+  isStorageReadable: boolean;
+} {
   let text: string | null;
   try {
     text = storage.getItem(STORAGE_KEY);
   } catch {
-    return { status: "none", isStorageBlocked: true };
+    return { storedPlanState: { status: "none" }, isStorageReadable: false };
   }
-  if (text === null) return { status: "none", isStorageBlocked: false };
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return { status: "refused" };
-  }
-  return openStoredPlan(data);
+  return { storedPlanState: storedPlanStateOf(text), isStorageReadable: true };
 }
 
 /**
@@ -103,6 +98,18 @@ export function openStoredPlan(data: unknown): StoredPlanOpenResult {
   if (schemaVersion > SCHEMA_VERSION) return { status: "newer" };
   const { storedPlan } = storedPlanCheck(upgrade(data, schemaVersion));
   return storedPlan ? { status: "opened", storedPlan } : { status: "refused" };
+}
+
+/** What opening the text found in storage finds. The text is null when storage holds no stored plan. */
+function storedPlanStateOf(text: string | null): StoredPlanState {
+  if (text === null) return { status: "none" };
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { status: "refused" };
+  }
+  return openStoredPlan(data);
 }
 
 function refuseAccess(): never {
