@@ -8,12 +8,8 @@ import {
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
-import {
-  openingInvestments,
-  projectInvestments,
-} from "@/engine/projection/investments";
+import { projectInvestmentsWithoutTax } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
-import { scenarioYears } from "@/engine/projection/scenarioYear";
 
 describe("an account", () => {
   test("earns the investment return, compounded over the opening year's months", () => {
@@ -56,14 +52,7 @@ describe("an account", () => {
       ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025, inflation: 0, wageGrowth: 0 },
     });
-    const [y2027] = scenarioYears(householdProfile, scenario).map(
-      (scenarioYear) =>
-        projectInvestments(
-          openingInvestments(householdProfile),
-          scenarioYear,
-          0,
-        ),
-    );
+    const [y2027] = projectInvestmentsWithoutTax(householdProfile, scenario);
     const rrsp = y2027?.accountYears.partnerA.rrsp;
     expect(rrsp?.contributions).toBe(20_000);
     // 10.25% of $100,000, and half a year's 5% of $20,000.
@@ -87,14 +76,7 @@ describe("an account", () => {
       ...bothRetiringIn(2050),
       assumptions: { investmentReturn: 0.1025 },
     });
-    const [y2026] = scenarioYears(householdProfile, scenario).map(
-      (scenarioYear) =>
-        projectInvestments(
-          openingInvestments(householdProfile),
-          scenarioYear,
-          0,
-        ),
-    );
+    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
     const rrsp = y2026?.accountYears.partnerA.rrsp;
     // July to December: 6/12 × $40,000
     expect(rrsp?.contributions).toBe(20_000);

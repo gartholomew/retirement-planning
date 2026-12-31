@@ -6,12 +6,8 @@ import {
   exampleHouseholdProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
-import {
-  openingInvestments,
-  projectInvestments,
-} from "@/engine/projection/investments";
+import { projectInvestmentsWithoutTax } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
-import { scenarioYears } from "@/engine/projection/scenarioYear";
 
 describe("the saving order", () => {
   // July to December's pay is $20,000 and $30,000, and spending $10,000: a surplus of $40,000.
@@ -33,14 +29,7 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = scenarioYears(householdProfile, scenario).map(
-      (scenarioYear) =>
-        projectInvestments(
-          openingInvestments(householdProfile),
-          scenarioYear,
-          0,
-        ),
-    );
+    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
     expect(y2026?.accountYears.partnerA).toMatchObject({
       rrsp: { contributions: 10_000 },
       nonRegistered: { contributions: 0 },
@@ -69,14 +58,7 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = scenarioYears(householdProfile, scenario).map(
-      (scenarioYear) =>
-        projectInvestments(
-          openingInvestments(householdProfile),
-          scenarioYear,
-          0,
-        ),
-    );
+    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
     // $30,000 left after the RRSP contribution room.
     expect(y2026?.accountYears.partnerA).toMatchObject({
       tfsa: { contributions: 15_000 },
@@ -107,14 +89,7 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = scenarioYears(householdProfile, scenario).map(
-      (scenarioYear) =>
-        projectInvestments(
-          openingInvestments(householdProfile),
-          scenarioYear,
-          0,
-        ),
-    );
+    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
     expect(y2026?.accountYears.partnerA.tfsa.contributions).toBe(5_000);
     expect(y2026?.accountYears.partnerB.tfsa.contributions).toBe(35_000);
   });
@@ -137,14 +112,7 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = scenarioYears(householdProfile, scenario).map(
-      (scenarioYear) =>
-        projectInvestments(
-          openingInvestments(householdProfile),
-          scenarioYear,
-          0,
-        ),
-    );
+    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
     // $30,000 left, split 20:30.
     expect(y2026?.accountYears.partnerA).toMatchObject({
       rrsp: { contributions: 2_000 },
