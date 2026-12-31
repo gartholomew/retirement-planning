@@ -32,10 +32,13 @@ import { visuallyHidden } from "@/ui/workspace/visuallyHidden";
 /** Yearly amounts from a projection as a chart in today's dollars, with a table of them for screen readers. */
 export function ProjectionChart({
   title,
+  note,
   years,
   series,
 }: {
   title: string;
+  /** Shows under the chart. */
+  note?: string | undefined;
   years: ProjectionYear[];
   series: ProjectionChartSeries[];
 }) {
@@ -122,6 +125,11 @@ export function ProjectionChart({
             <ChartsTooltip trigger="axis" />
           </ChartsWrapper>
         </ChartsDataProvider>
+        {note && (
+          <Typography variant="body2" color="textSecondary">
+            {note}
+          </Typography>
+        )}
         <Box sx={visuallyHidden}>
           <YearlyAmountsTable titleId={titleId} years={years} series={series} />
         </Box>

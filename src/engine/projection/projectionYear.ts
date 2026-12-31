@@ -14,7 +14,7 @@ import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 /** What the household's money does in a year, in future dollars. */
 export interface ProjectionYear extends Pick<
   ScenarioYear,
-  "year" | "priceIndex"
+  "year" | "months" | "priceIndex"
 > {
   people: PerPartner<PersonYear>;
   /** The household's living spending: spending while working, or retirement spending. */
@@ -35,7 +35,7 @@ export function projectYear(
   scenarioYear: ScenarioYear,
   investments: Investments,
 ): { projectionYear: ProjectionYear; endInvestments: Investments } {
-  const { year, priceIndex, cashIncome, costs } = scenarioYear;
+  const { year, months, priceIndex, cashIncome, costs } = scenarioYear;
   const taxAmountsByPerson = householdTax(scenarioYear, investments);
   const { rrifMinimum, accountYears, shortfallLeft, endInvestments } =
     projectInvestments(
@@ -45,6 +45,7 @@ export function projectYear(
     );
   const projectionYear = {
     year,
+    months,
     priceIndex,
     people: eachPartner((partnerKey) => ({
       pay: cashIncome[partnerKey].pay,

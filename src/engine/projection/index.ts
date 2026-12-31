@@ -1,3 +1,4 @@
+export { totalTaxAndPayrollDeductions } from "@/engine/projection/householdTax";
 export type {
   AccountYear,
   RegisteredAccountYear,

@@ -13,13 +13,13 @@ test.describe("the projection charts, for the example household,", () => {
       legend: ["RRSP/RRIF", "TFSA", "Non-registered"],
     },
     {
-      title: "Income and spending (today's dollars)",
+      title: "Income, withdrawals and spending (today's dollars)",
       legend: [
         "Pay",
         "RRSP/RRIF withdrawals",
         "TFSA withdrawals",
         "Non-registered withdrawals",
-        "Spending",
+        "Spending, tax and deductions",
       ],
     },
   ]) {
@@ -60,7 +60,7 @@ test.describe("the projection charts, for the example household,", () => {
     // Back to the chart above the button.
     await page.keyboard.press("Shift+Tab");
     const chart = page.getByRole("region", {
-      name: "Income and spending (today's dollars)",
+      name: "Income, withdrawals and spending (today's dollars)",
     });
     await expect(chart.locator(":has(> :focus)")).toHaveCSS(
       "outline-style",
@@ -72,19 +72,29 @@ test.describe("the projection charts, for the example household,", () => {
     ).toBeVisible();
   });
 
-  test("give screen readers each year's income and spending in today's dollars", async ({
+  test("say which months a short opening year covers", async ({ page }) => {
+    await openExampleHousehold(page);
+    // The example's balances were last updated in September 2026.
+    await expect(
+      page.getByText("2026 covers October to December.", { exact: true }),
+    ).toBeVisible();
+  });
+
+  test("give screen readers each year's pay, spending, tax and deductions in today's dollars", async ({
     page,
   }) => {
     await openExampleHousehold(page);
     const table = page.getByRole("table", {
-      name: "Income and spending (today's dollars)",
+      name: "Income, withdrawals and spending (today's dollars)",
     });
-    // October to December: 3/12 of Alex's pay of $72,000 and Sam's of $64,000, and of $56,000 of spending.
+    // October to December: 3/12 of Alex's pay of $72,000 and Sam's of $64,000. The line is 3/12 of $56,000 of spending,
+    // Sam's tax of $2,242, and both people's CPP and EI of $2,461. The audit view's tests give the sources of the last two.
     expect(await amountIn(table, 2026, "Pay")).toBe("$34,000");
-    expect(await amountIn(table, 2026, "Spending")).toBe("$14,000");
-    // Both are retired by 2060, and the example spends $60,000 a year in today's dollars. In future dollars it's more.
-    expect(await amountIn(table, 2060, "Pay")).toBe("$0");
-    expect(await amountIn(table, 2060, "Spending")).toBe("$60,000");
+    expect(await amountIn(table, 2026, "Spending, tax and deductions")).toBe(
+      "$18,700",
+    );
+    // A year's pay of $136,000 grows by 3.1% and prices by 2.1%. In future dollars it's $140,200.
+    expect(await amountIn(table, 2027, "Pay")).toBe("$137,300");
   });
 
   test("give screen readers the RRSP/RRIF amount left at the last death, as the headline card shows it", async ({

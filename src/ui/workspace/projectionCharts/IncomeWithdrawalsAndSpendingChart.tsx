@@ -1,9 +1,13 @@
 import { useTheme } from "@mui/material/styles";
-import type { Projection } from "@/engine";
+import {
+  totalTaxAndPayrollDeductions,
+  type Projection,
+  type ProjectionYear,
+} from "@/engine";
 import { householdTotal } from "@/ui/workspace/projectionCharts/householdTotal";
 import { ProjectionChart } from "@/ui/workspace/projectionCharts/ProjectionChart";
 
-/** Each projection year's income, stacked by source, against its spending. */
+/** Each projection year's pay and withdrawals, stacked by source, against its spending, tax and payroll deductions. */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: draws no CPP; add it to the bars.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: draws no OAS; add it to the bars.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: draws no equity payout; add it to the
@@ -12,11 +16,16 @@ import { ProjectionChart } from "@/ui/workspace/projectionCharts/ProjectionChart
 // add them to it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/80): shortcut: the line leaves out prepayments; add
 // them to it.
-export function IncomeAndSpendingChart({ years }: Pick<Projection, "years">) {
+// TODO(https://github.com/gartholomew/retirement-planning/issues/83): shortcut: the line leaves out one-time costs; add
+// them to it.
+export function IncomeWithdrawalsAndSpendingChart({
+  years,
+}: Pick<Projection, "years">) {
   const { chart, text } = useTheme().vars.palette;
   return (
     <ProjectionChart
-      title="Income and spending (today's dollars)"
+      title="Income, withdrawals and spending (today's dollars)"
+      note={openingYearNote(years)}
       years={years}
       series={[
         {
@@ -46,12 +55,25 @@ export function IncomeAndSpendingChart({ years }: Pick<Projection, "years">) {
           ),
         },
         {
-          label: "Spending",
+          label: "Spending, tax and deductions",
           drawnAs: "line",
           color: text.primary,
-          amount: ({ spending }) => spending,
+          amount: ({ spending, people }) =>
+            spending + totalTaxAndPayrollDeductions(people),
         },
       ]}
     />
   );
 }
+
+/** Says which months a short opening year covers, since its amounts are lower than a whole year's. */
+function openingYearNote([openingYear]: ProjectionYear[]) {
+  if (!openingYear || openingYear.months === 12) return undefined;
+  const { months } = openingYear;
+  const year = String(openingYear.year);
+  if (months === 1) return `${year} covers December only.`;
+  const firstMonth = monthName.format(new Date(openingYear.year, 12 - months));
+  return `${year} covers ${firstMonth} to December.`;
+}
+
+const monthName = new Intl.DateTimeFormat("en-CA", { month: "long" });
