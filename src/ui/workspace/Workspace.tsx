@@ -30,9 +30,15 @@ import {
 export function Workspace({
   store,
   isExample,
+  isOpenedBySetup,
 }: {
   store: StoredPlanStore;
   isExample: boolean;
+  /**
+   * Whether "Open the workspace", at the end of household setup, opened the workspace. The workspace then starts with the
+   * first scenario's name field open.
+   */
+  isOpenedBySetup: boolean;
 }) {
   const storedPlanState = useStoredPlanState(store);
   const startOfToday = useStartOfToday();
@@ -100,6 +106,7 @@ export function Workspace({
                 householdProfile={householdProfile}
                 scenarios={scenarios}
                 selectedScenario={selectedScenario}
+                isNameFieldOpenAtFirst={isOpenedBySetup}
                 onSelect={setSelectedScenarioId}
                 onStoredPlanAction={changeStoredPlan}
               />

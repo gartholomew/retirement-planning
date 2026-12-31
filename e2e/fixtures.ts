@@ -65,7 +65,14 @@ export async function setUpHousehold(page: Page) {
     .getByLabel("Household spending per year, while working")
     .fill("56000");
   await page.getByRole("button", { name: "Next" }).click();
+  await openWorkspaceFromSetup(page);
+}
+
+// From the "Review" step, opens the workspace, and keeps the first scenario's suggested name.
+export async function openWorkspaceFromSetup(page: Page) {
   await page.getByRole("button", { name: "Open the workspace" }).click();
+  // Saves the suggested name, since a click while the name field is open only closes it.
+  await scenarioNameField(page).press("Enter");
 }
 
 // Starts setup for a fictional household, Alex and Sam, and completes its first step, "Ages and pay".
