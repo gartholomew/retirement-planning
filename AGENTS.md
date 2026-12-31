@@ -22,7 +22,13 @@ Everything else keeps its usual style. Code review leaves STE100 out of its find
 
 ## Coding standards
 
-Before writing or reviewing code, read `docs/agents/coding-standards.md`: naming, modules and imports, order within a file, tests, source citations, on-screen text, styling, comments and dependency versions.
+Reviewers read all of `docs/agents/coding-standards.md` before they start. Authors look up a section when a question comes up, and don't wait for one in three cases:
+
+- Before writing an engine rule, a yearly figure or a test's reference value, read the standards' Sources section.
+- Before changing `package.json`, read the standards' Dependency versions section.
+- Before writing on-screen text, read `docs/agents/ui-copy.md`.
+
+The other sections of the standards cover names, modules and imports, order within a file, tests, styling and comments.
 
 ## Pull requests
 
