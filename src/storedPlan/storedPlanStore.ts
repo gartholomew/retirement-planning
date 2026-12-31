@@ -22,7 +22,7 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
   private latestStoredPlanState: StoredPlanState;
-  private didStorageFail = false;
+  private didLatestStorageUseFail = false;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
@@ -47,12 +47,18 @@ export class StoredPlanStore {
     return this.latestStoredPlanState;
   }
 
-  /** Whether the last read or save of the stored plan failed, as a save does when a browser's storage is full. */
+  /**
+   * Whether the last save of the stored plan failed, as it does when a browser's storage is full. Removing or reloading
+   * the stored plan makes it false.
+   */
   get isStorageFailing(): boolean {
-    return this.didStorageFail;
+    return this.didLatestStorageUseFail;
   }
 
-  /** Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called. */
+  /**
+   * Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called.
+   * `isStorageFailing` changes only when `storedPlanState` does, and is set before the call.
+   */
   subscribe(onStoredPlanStateChange: () => void): () => void {
     this.subscribers.add(onStoredPlanStateChange);
     return () => {
@@ -105,13 +111,13 @@ export class StoredPlanStore {
 
   private reloadStoredPlan() {
     const storedPlanState = loadStoredPlan(this.storage);
-    this.didStorageFail = false;
+    this.didLatestStorageUseFail = false;
     this.setStoredPlanState(storedPlanState);
   }
 
   private setStoredPlan(storedPlan: StoredPlan) {
     const { isSaved } = saveStoredPlan(this.storage, storedPlan);
-    this.didStorageFail = !isSaved;
+    this.didLatestStorageUseFail = !isSaved;
     this.setStoredPlanState({ status: "opened", storedPlan });
   }
 

@@ -92,13 +92,13 @@ describe("a failed save", () => {
   test("marks storage as failing before subscribers hear of the change", () => {
     const storage = storageHolding(JSON.stringify(storedPlan));
     const store = new StoredPlanStore(storage);
-    const seenIsStorageFailingValues: boolean[] = [];
+    const storageFailingAtEachCall: boolean[] = [];
     store.subscribe(() => {
-      seenIsStorageFailingValues.push(store.isStorageFailing);
+      storageFailingAtEachCall.push(store.isStorageFailing);
     });
     storage.isFull = true;
     store.changeStoredPlan(renaming);
-    expect(seenIsStorageFailingValues).toEqual([true]);
+    expect(storageFailingAtEachCall).toEqual([true]);
   });
 
   test("is made up for by the next change's save, which has both changes", () => {
@@ -230,7 +230,7 @@ describe("removing the stored plan", () => {
     expect(subscriber).toHaveBeenCalledOnce();
   });
 
-  test("ends the storage failure a full storage caused", () => {
+  test("leaves storage no longer marked as failing, after a failed save", () => {
     const storage = storageHolding(JSON.stringify(storedPlan));
     const store = new StoredPlanStore(storage);
     storage.isFull = true;
@@ -306,7 +306,7 @@ describe("a change another tab makes", () => {
     );
   });
 
-  test("replaces a change this tab couldn't save", () => {
+  test("replaces a change this tab couldn't save, with storage no longer marked as failing", () => {
     const store = StoredPlanStore.openFromBrowser();
     storage.isFull = true;
     store.changeStoredPlan(renaming);
