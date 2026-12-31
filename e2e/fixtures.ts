@@ -140,8 +140,12 @@ export async function openAuditView(page: Page) {
   return page.getByRole("dialog", { name: "Year by year" });
 }
 
-// Each person's RRSP and then TFSA contribution room in the audit view's row for a year, Alex's before Sam's.
-export async function contributionRoomsIn(auditView: Locator, year: number) {
+// The amounts under every column with this label in the audit view's row for a year, Alex's before Sam's.
+export async function auditViewAmountsIn(
+  auditView: Locator,
+  year: number,
+  columnLabel: string,
+) {
   const yearRow = auditView.getByRole("row").filter({
     has: auditView.page().getByRole("rowheader", {
       name: String(year),
@@ -156,9 +160,7 @@ export async function contributionRoomsIn(auditView: Locator, year: number) {
     .getByRole("columnheader")
     .allTextContents();
   const amounts = await yearRow.getByRole("cell").allTextContents();
-  return amounts.filter(
-    (_, index) => columnLabels[index] === "Contribution room",
-  );
+  return amounts.filter((_, index) => columnLabels[index] === columnLabel);
 }
 
 // Opens the "Share the plan" panel from the status chip, and gives it back.

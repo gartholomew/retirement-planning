@@ -1,5 +1,5 @@
 import {
-  contributionRoomsIn,
+  auditViewAmountsIn,
   expect,
   expectAccessible,
   openAuditView,
@@ -53,11 +53,25 @@ test.describe("the audit view, for the example household,", () => {
   }) => {
     await openExampleHousehold(page);
     const auditView = await openAuditView(page);
-    expect(await contributionRoomsIn(auditView, 2026)).toEqual([
-      "$21,400",
-      "$12,500",
-      "$34,800",
-      "$23,000",
+    // Alex's RRSP and TFSA contribution room, then Sam's.
+    expect(
+      await auditViewAmountsIn(auditView, 2026, "Contribution room"),
+    ).toEqual(["$21,400", "$12,500", "$34,800", "$23,000"]);
+  });
+
+  test("shows each person's CPP contributions and EI premium in the opening year", async ({
+    page,
+  }) => {
+    await openExampleHousehold(page);
+    const auditView = await openAuditView(page);
+    // October to December: 3/12 of what 2026's pay owes. Alex's $72,000 owes $4,075.75 to CPP, 5.95% of the pay above
+    // the $3,500 basic exemption, and the maximum EI premium of $1,123.07. Sam's $64,000 owes $3,599.75 to CPP and an
+    // EI premium of $1,043.20, 1.63% of it.
+    // https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html
+    // https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html
+    expect(await auditViewAmountsIn(auditView, 2026, "CPP and EI")).toEqual([
+      "$1,300",
+      "$1,161",
     ]);
   });
 });

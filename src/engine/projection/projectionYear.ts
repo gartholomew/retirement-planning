@@ -1,4 +1,5 @@
 import { eachPartner, type PerPartner } from "@/engine/householdProfile";
+import { householdTax } from "@/engine/projection/householdTax";
 import {
   projectInvestments,
   type Investments,
@@ -7,8 +8,8 @@ import {
 import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
 /**
- * What the household's money does in a year, in future dollars: each person's pay, RRIF minimum and accounts, the
- * household's spending, and the shortfall left.
+ * What the household's money does in a year, in future dollars: each person's pay, payroll deductions, RRIF minimum
+ * and accounts, the household's spending, and the shortfall left.
  */
 export interface ProjectionYear extends Pick<
   ScenarioYear,
@@ -21,9 +22,10 @@ export interface ProjectionYear extends Pick<
   shortfallLeft: number;
 }
 
-/** A person's pay, RRIF minimum and accounts in a projection year. */
+/** A person's pay, payroll deductions, RRIF minimum and accounts in a projection year. */
 export interface PersonYear extends PersonAccountYears {
   pay: number;
+  payrollDeductions: number;
   /** Part of their RRIF's withdrawals. $0 until the year after the RRIF conversion. */
   rrifMinimum: number;
 }
@@ -34,13 +36,19 @@ export function projectYear(
   investments: Investments,
 ): { projectionYear: ProjectionYear; endInvestments: Investments } {
   const { year, priceIndex, cashIncome, costs } = scenarioYear;
+  const payrollDeductions = householdTax(scenarioYear);
   const { rrifMinimum, accountYears, shortfallLeft, endInvestments } =
-    projectInvestments(investments, scenarioYear);
+    projectInvestments(
+      investments,
+      scenarioYear,
+      payrollDeductions.partnerA + payrollDeductions.partnerB,
+    );
   const projectionYear = {
     year,
     priceIndex,
     people: eachPartner((partnerKey) => ({
       pay: cashIncome[partnerKey].pay,
+      payrollDeductions: payrollDeductions[partnerKey],
       rrifMinimum: rrifMinimum[partnerKey],
       ...accountYears[partnerKey],
     })),

@@ -6,6 +6,7 @@ import {
   exampleHouseholdProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
+import { investmentsYearsWithoutTaxOrPayrollDeductions } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
 describe("the saving order", () => {
@@ -27,15 +28,16 @@ describe("the saving order", () => {
         },
       },
     );
-    const [y2026] = runScenario(
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
       householdProfile,
-      newScenarioWith(householdProfile, bothRetiringIn(2050)),
-    ).years;
-    expect(y2026?.people.partnerA).toMatchObject({
+      scenario,
+    );
+    expect(y2026?.accountYears.partnerA).toMatchObject({
       rrsp: { contributions: 10_000 },
       nonRegistered: { contributions: 0 },
     });
-    expect(y2026?.people.partnerB).toMatchObject({
+    expect(y2026?.accountYears.partnerB).toMatchObject({
       rrsp: { contributions: 30_000 },
       nonRegistered: { contributions: 0 },
     });
@@ -59,13 +61,16 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = runScenario(householdProfile, scenario).years;
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // $30,000 left after the RRSP contribution room.
-    expect(y2026?.people.partnerA).toMatchObject({
+    expect(y2026?.accountYears.partnerA).toMatchObject({
       tfsa: { contributions: 15_000 },
       nonRegistered: { contributions: 0 },
     });
-    expect(y2026?.people.partnerB).toMatchObject({
+    expect(y2026?.accountYears.partnerB).toMatchObject({
       rrsp: { contributions: 10_000 },
       tfsa: { contributions: 15_000 },
       nonRegistered: { contributions: 0 },
@@ -90,9 +95,12 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = runScenario(householdProfile, scenario).years;
-    expect(y2026?.people.partnerA.tfsa.contributions).toBe(5_000);
-    expect(y2026?.people.partnerB.tfsa.contributions).toBe(35_000);
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
+    expect(y2026?.accountYears.partnerA.tfsa.contributions).toBe(5_000);
+    expect(y2026?.accountYears.partnerB.tfsa.contributions).toBe(35_000);
   });
 
   test("puts the rest of the surplus in non-registered once all RRSP and TFSA contribution room is full, split by each person's cash income and RRIF minimum", () => {
@@ -113,14 +121,17 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = runScenario(householdProfile, scenario).years;
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // $30,000 left, split 20:30.
-    expect(y2026?.people.partnerA).toMatchObject({
+    expect(y2026?.accountYears.partnerA).toMatchObject({
       rrsp: { contributions: 2_000 },
       tfsa: { contributions: 1_000 },
       nonRegistered: { contributions: 12_000 },
     });
-    expect(y2026?.people.partnerB).toMatchObject({
+    expect(y2026?.accountYears.partnerB).toMatchObject({
       rrsp: { contributions: 3_000 },
       tfsa: { contributions: 4_000 },
       nonRegistered: { contributions: 18_000 },

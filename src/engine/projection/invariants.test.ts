@@ -32,7 +32,7 @@ describe.each(Object.entries(testHouseholds))(
           }
     });
 
-    test("pays each year's spending and contributions from its pay and withdrawals, short by the shortfall left", () => {
+    test("pays each year's spending, contributions and payroll deductions from its pay and withdrawals, short by the shortfall left", () => {
       for (const { year, people, spending, shortfallLeft } of years) {
         const pay = people.partnerA.pay + people.partnerB.pay;
         const withdrawals = total(accountKinds, (kind) =>
@@ -41,8 +41,10 @@ describe.each(Object.entries(testHouseholds))(
         const contributions = total(accountKinds, (kind) =>
           contributionsTo(kind, people),
         );
+        const payrollDeductions =
+          people.partnerA.payrollDeductions + people.partnerB.payrollDeductions;
         expect(pay + withdrawals + shortfallLeft, String(year)).toBeCloseTo(
-          spending + contributions,
+          spending + contributions + payrollDeductions,
         );
       }
     });
