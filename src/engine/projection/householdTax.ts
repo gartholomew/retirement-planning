@@ -7,8 +7,8 @@ import { personTaxLines } from "@/engine/tax";
  * Each person's payroll deductions over the year's months, in future dollars. In a short opening year they are the
  * months' share of a whole year's, worked out on pay at its yearly rate.
  */
-// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: leaves out tax, so personTaxLines is
-// given no income but pay; give it all of a person's income, and add their tax.
+// TODO(https://github.com/gartholomew/retirement-planning/issues/66): shortcut: leaves out tax, and gives
+// personTaxLines only a person's pay; give it the rest of their income and their RRSP contributions, and add their tax.
 export const householdTax = ({
   year,
   months,
@@ -23,8 +23,10 @@ export const householdTax = ({
         pay: wholeYearAmountOf(cashIncome[partnerKey].pay, months),
         interest: 0,
         capitalGains: 0,
+        rrspWithdrawals: 0,
         rrifPayments: 0,
         oas: 0,
+        rrspContributions: 0,
       },
       year,
       ruleBook,

@@ -14,7 +14,15 @@ import {
 /** A person's income and the federal and BC tax on it, by line of their return, for any year from 2026. */
 export function personTaxLines(
   born: YearMonth,
-  { pay, interest, capitalGains, rrifPayments, oas }: PersonIncome,
+  {
+    pay,
+    interest,
+    capitalGains,
+    rrspWithdrawals,
+    rrifPayments,
+    oas,
+    rrspContributions,
+  }: PersonTaxReturnAmounts,
   year: number,
   ruleBook: RuleBook,
 ): PersonTaxLines {
@@ -30,8 +38,10 @@ export function personTaxLines(
     pay +
     interest +
     taxableCapitalGains +
+    rrspWithdrawals +
     rrifPayments +
     oas -
+    rrspContributions -
     additionalCppDeduction;
   const oasRecoveryTax = oasRecoveryTaxAt(
     netIncomeBeforeOasRecoveryTax,
@@ -39,7 +49,8 @@ export function personTaxLines(
     federalTaxFigures,
   );
   // ITA s.60(w), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-60.html
-  const netIncome = netIncomeBeforeOasRecoveryTax - oasRecoveryTax;
+  // ITA s.3(f), 2026: deductions never take income below $0: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-3.html
+  const netIncome = Math.max(netIncomeBeforeOasRecoveryTax - oasRecoveryTax, 0);
   // TODO(https://github.com/gartholomew/retirement-planning/issues/81): shortcut: takes off no lifetime capital gains
   // exemption; take it off to reach taxable income.
   const taxableIncome = netIncome;
@@ -63,18 +74,31 @@ export function personTaxLines(
   };
 }
 
-/** A person's income for a year, in that year's dollars. */
-interface PersonIncome {
+/** What a person's tax return for a year starts from, in that year's dollars: each kind of income, and RRSP contributions. */
+interface PersonTaxReturnAmounts {
   /** Line 10100. */
   pay: number;
   /** Line 12100. */
   interest: number;
   /** The whole of the year's gains, less its losses, and never below 0. Half is taxed. */
   capitalGains: number;
+  /**
+   * Line 12900. An RRSP's withdrawals aren't pension income, so they don't count for the pension income amount at any
+   * age.
+   */
+  // ITA s.146(8), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
+  // ITA s.118(7) "pension income", 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-118.html
+  rrspWithdrawals: number;
   /** Line 11500 from the year the person turns 65, and line 13000 before it. */
   rrifPayments: number;
   /** Line 11300. */
   oas: number;
+  /** Line 20800: the RRSP contributions made in the year, all deducted from that year's income. */
+  // ITA s.146(5), 2026: https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.html
+  // Left out: s.146(5) also lets a person deduct a contribution in a later year, or one made in a year's first 60 days in
+  // the year before. For someone taxed at a higher rate in that other year, that would save up to 53.5% of the
+  // contribution, the highest federal and BC rates together.
+  rrspContributions: number;
 }
 
 // The 2025 return for BC, Steps 2 to 5: https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5010-r/5010-r-25e.pdf
