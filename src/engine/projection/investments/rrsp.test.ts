@@ -8,6 +8,7 @@ import {
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
+import { investmentsYearsWithoutTaxOrPayrollDeductions } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
 // Aged 71 at the start of 2027, whose RRIF factor is 5.28%.
@@ -142,10 +143,15 @@ describe("a RRIF minimum", () => {
       levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
-    const [y2027] = runScenario(householdProfile, scenario).years;
+    const [y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // 5.28% of $1,000,000, and the $7,200 of spending it doesn't cover.
-    expect(y2027?.people.partnerA.rrsp.withdrawals).toBeCloseTo(52_800);
-    expect(y2027?.people.partnerA.nonRegistered.withdrawals).toBeCloseTo(7_200);
+    expect(y2027?.accountYears.partnerA.rrsp.withdrawals).toBeCloseTo(52_800);
+    expect(y2027?.accountYears.partnerA.nonRegistered.withdrawals).toBeCloseTo(
+      7_200,
+    );
   });
 
   test("beyond spending goes to TFSA contribution room, then to non-registered, split by each person's cash income and RRIF minimum", () => {
@@ -172,11 +178,14 @@ describe("a RRIF minimum", () => {
       levers: { retirementSpending: 30_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
-    const [y2027] = runScenario(householdProfile, scenario).years;
+    const [y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // Minimums of $52,800 and $26,400 leave $49,200. 2027's TFSA dollar limit takes $7,500 each, and the other $34,200
     // splits 2:1.
     // https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
-    const { partnerA, partnerB } = y2027?.people ?? {};
+    const { partnerA, partnerB } = y2027?.accountYears ?? {};
     expect(partnerA?.tfsa.contributions).toBe(7_500);
     expect(partnerB?.tfsa.contributions).toBe(7_500);
     expect(partnerA?.nonRegistered.contributions).toBeCloseTo(22_800);
@@ -382,11 +391,16 @@ describe("a person's RRSP contribution room", () => {
       },
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
+    const [y2026, y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // July to December's pay: 6/12 × $40,000.
-    expect(y2026?.people.partnerA.rrsp.contributions).toBe(20_000);
+    expect(y2026?.accountYears.partnerA.rrsp.contributions).toBe(20_000);
     // $5,000 left, and 18% of 2026's $40,000.
-    expect(y2027?.people.partnerA.rrsp.contributionRoom).toBeCloseTo(12_200);
+    expect(y2027?.accountYears.partnerA.rrsp.contributionRoom).toBeCloseTo(
+      12_200,
+    );
   });
 
   test("stays below $0 for someone who contributed too much, so 1 January's addition starts from there", () => {

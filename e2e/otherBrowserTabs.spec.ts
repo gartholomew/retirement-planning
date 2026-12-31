@@ -128,6 +128,7 @@ test.describe("a browser tab opened earlier", () => {
 
     await setUpHousehold(await openAnotherTab(page));
     await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+    await expect(scenarioNameField(page)).toBeHidden();
     await expectAccessible(page);
   });
 
@@ -137,14 +138,25 @@ test.describe("a browser tab opened earlier", () => {
     await setUpHousehold(page);
     await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
 
-    const otherTab = await openAnotherTab(page);
-    await otherTab.evaluate(() => {
-      localStorage.removeItem("plan");
-    });
+    await removePlanInAnotherTab(page);
     await expect(
       page.getByRole("button", { name: "Set up the household" }),
     ).toBeEnabled();
     await expectAccessible(page);
+  });
+
+  test("opens the example household with no scenario's name field open once another browser tab removes the plan set up here", async ({
+    page,
+  }) => {
+    await setUpHousehold(page);
+    await removePlanInAnotherTab(page);
+    await page
+      .getByRole("button", { name: "Explore the example household" })
+      .click();
+    await expect(
+      page.getByRole("tab", { name: "Retire at 65", selected: true }),
+    ).toBeVisible();
+    await expect(scenarioNameField(page)).toBeHidden();
   });
 });
 
@@ -152,6 +164,13 @@ async function openAnotherTab(page: Page) {
   const otherTab = await page.context().newPage();
   await otherTab.goto("/");
   return otherTab;
+}
+
+async function removePlanInAnotherTab(page: Page) {
+  const otherTab = await openAnotherTab(page);
+  await otherTab.evaluate(() => {
+    localStorage.removeItem("plan");
+  });
 }
 
 const sliderFieldTextBox = (page: Page, label: string) =>

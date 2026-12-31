@@ -1,16 +1,18 @@
 import {
-  contributionRoomsIn,
+  auditViewAmountsIn,
   enterAgesAndPay,
   expect,
   expectAccessible,
   isPhone,
   openAuditView,
+  openWorkspaceFromSetup,
+  scenarioNameField,
   test,
 } from "@e2e/fixtures";
 import type { Page } from "@playwright/test";
 
 test.describe("setting up the household", () => {
-  test("opens the workspace on the stored plan, after a reload too", async ({
+  test("keeps the name typed for the first scenario as the workspace opens", async ({
     page,
   }) => {
     await page.goto("/");
@@ -83,15 +85,23 @@ test.describe("setting up the household", () => {
     await expectAccessible(page);
 
     await page.getByRole("button", { name: "Open the workspace" }).click();
-    await expect(
-      page.getByRole("tab", { name: "Scenario 1", selected: true }),
-    ).toBeVisible();
+    await expect(scenarioNameField(page)).toHaveValue("Scenario 1");
+    await expect(scenarioNameField(page)).toBeFocused();
+    await expectAccessible(page);
+    // Typed over the selected name.
+    await page.keyboard.type("Retire early");
+    await page.keyboard.press("Enter");
+    await expect(scenarioNameField(page)).toBeHidden();
+    const renamedTab = page.getByRole("tab", {
+      name: "Retire early",
+      selected: true,
+    });
+    await expect(renamedTab).toBeFocused();
     await expectAccessible(page);
 
     await page.reload();
-    await expect(
-      page.getByRole("tab", { name: "Scenario 1", selected: true }),
-    ).toBeVisible();
+    await expect(renamedTab).toBeVisible();
+    await expect(scenarioNameField(page)).toBeHidden();
   });
 
   test("won't continue past an earnings record with a line it can't read", async ({
@@ -216,7 +226,7 @@ test.describe("setting up the household", () => {
     ])
       await expect(page.getByText(line)).toBeVisible();
     await expectAccessible(page);
-    await page.getByRole("button", { name: "Open the workspace" }).click();
+    await openWorkspaceFromSetup(page);
 
     const auditView = await openAuditView(page);
     const openingYearRow = auditView.getByRole("row").filter({
@@ -226,13 +236,11 @@ test.describe("setting up the household", () => {
       await expect(
         openingYearRow.getByRole("cell", { name: balance, exact: true }),
       ).toBeVisible();
-    // Alex contributed $500 more than their TFSA contribution room, which shows as $0. Sam's fields were left blank.
-    expect(await contributionRoomsIn(auditView, 2026)).toEqual([
-      "$21,400",
-      "$0",
-      "$0",
-      "$0",
-    ]);
+    // Alex's RRSP and TFSA contribution room, then Sam's. Alex contributed $500 more than their TFSA contribution room,
+    // which shows as $0. Sam's fields were left blank.
+    expect(
+      await auditViewAmountsIn(auditView, 2026, "Contribution room"),
+    ).toEqual(["$21,400", "$0", "$0", "$0"]);
   });
 
   test('"Next" still works after a warning that the TFSA contribution room is more than the TFSA dollar limits add up to', async ({

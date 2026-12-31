@@ -42,6 +42,12 @@ function CurrentScreen() {
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,
   );
+  const [isWorkspaceOpenedBySetup, setIsWorkspaceOpenedBySetup] =
+    useState(false);
+  // Another browser tab can take away the plan set up here, by removing it or storing one this tab can't open. The next
+  // workspace counts as opened by setup only if setup finishes again.
+  if (isWorkspaceOpenedBySetup && browserStoredPlanState.status !== "opened")
+    setIsWorkspaceOpenedBySetup(false);
   const { planLink, arrivalCount, dismissPlanLink } = useArrivedPlanLink();
   const takePlanFromLink = (storedPlan: StoredPlan) => {
     browserStore.takeStoredPlanFromLink(storedPlan);
@@ -81,6 +87,7 @@ function CurrentScreen() {
             isStorageFailing={isStorageFailing}
             onFinishSetup={(householdProfile) => {
               browserStore.startStoredPlan(householdProfile);
+              setIsWorkspaceOpenedBySetup(true);
               void requestPersistentStorage();
             }}
             onExploreExample={() => {
@@ -103,6 +110,7 @@ function CurrentScreen() {
         key={isExploringExample ? "example" : "browser"}
         store={exampleStore ?? browserStore}
         isExample={isExploringExample}
+        isOpenedBySetup={isWorkspaceOpenedBySetup}
       />
       {planLink !== null && browserStoredPlanState.status === "opened" && (
         <OpenPlanDialog

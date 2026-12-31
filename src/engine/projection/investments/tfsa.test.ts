@@ -8,6 +8,7 @@ import {
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
+import { investmentsYearsWithoutTaxOrPayrollDeductions } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
 describe("a person's TFSA contribution room", () => {
@@ -101,11 +102,14 @@ describe("a person's TFSA contribution room", () => {
       },
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026, y2027] = runScenario(householdProfile, scenario).years;
+    const [y2026, y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // July to December's pay: 6/12 × $40,000.
-    expect(y2026?.people.partnerA.tfsa.contributions).toBe(20_000);
+    expect(y2026?.accountYears.partnerA.tfsa.contributions).toBe(20_000);
     // $5,000 left, and 2027's limit of $7,500.
-    expect(y2027?.people.partnerA.tfsa.contributionRoom).toBe(12_500);
+    expect(y2027?.accountYears.partnerA.tfsa.contributionRoom).toBe(12_500);
   });
 
   test("stays below $0 for someone who contributed too much, so 1 January's addition starts from there", () => {
