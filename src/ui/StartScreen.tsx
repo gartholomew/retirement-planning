@@ -61,7 +61,7 @@ export function StartScreen({
             Reload this page to get the new version.
           </Alert>
         )}
-        {/* No save fails while no stored plan is open, so failing storage is storage the browser blocks. */}
+        {/* A failed save leaves a stored plan open, so on this screen, failing storage means the browser blocks it. */}
         {isStorageFailing && (
           <Alert severity="warning">
             This browser is blocking storage, so it can't open or save a plan.

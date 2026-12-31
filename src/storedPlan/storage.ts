@@ -26,8 +26,8 @@ export type StoredPlanStorage = Pick<
 >;
 
 /**
- * Opens this browser's stored plan, and returns whether the storage let it be read. A browser that blocks storage
- * doesn't, and may hold a stored plan even so. A refused stored plan is left as it was.
+ * Opens this browser's stored plan, and returns whether its storage could be read. Storage that the browser blocks can't
+ * be read, but may still hold a stored plan. A refused stored plan is left as it was.
  */
 export function loadStoredPlan(storage: Pick<Storage, "getItem">): {
   storedPlanState: StoredPlanState;
@@ -39,7 +39,7 @@ export function loadStoredPlan(storage: Pick<Storage, "getItem">): {
   } catch {
     return { storedPlanState: { status: "none" }, isStorageReadable: false };
   }
-  return { storedPlanState: storedPlanStateOf(text), isStorageReadable: true };
+  return { storedPlanState: openStoredPlanText(text), isStorageReadable: true };
 }
 
 /**
@@ -100,8 +100,8 @@ export function openStoredPlan(data: unknown): StoredPlanOpenResult {
   return storedPlan ? { status: "opened", storedPlan } : { status: "refused" };
 }
 
-/** What opening the text found in storage finds. The text is null when storage holds no stored plan. */
-function storedPlanStateOf(text: string | null): StoredPlanState {
+/** Opens the stored plan that storage holds as this text. The text is null when storage holds no stored plan. */
+function openStoredPlanText(text: string | null): StoredPlanState {
   if (text === null) return { status: "none" };
   let data: unknown;
   try {

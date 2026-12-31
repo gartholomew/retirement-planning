@@ -22,15 +22,13 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
  */
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
-  private latestStoredPlanState: StoredPlanState;
-  private didStorageFail: boolean;
+  private latestStoredPlanState: StoredPlanState = { status: "none" };
+  private didStorageFail = false;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
     this.storage = storage;
-    const { storedPlanState, isStorageReadable } = loadStoredPlan(storage);
-    this.latestStoredPlanState = storedPlanState;
-    this.didStorageFail = !isStorageReadable;
+    this.loadFromStorage();
   }
 
   /**
@@ -52,7 +50,7 @@ export class StoredPlanStore {
     window.addEventListener("storage", ({ key }) => {
       // The key is null when another tab clears local storage. Any other key is something else's, such as the colour
       // scheme's.
-      if (key === STORAGE_KEY || key === null) store.reloadStoredPlan();
+      if (key === STORAGE_KEY || key === null) store.loadFromStorage();
     });
     return store;
   }
@@ -117,12 +115,12 @@ export class StoredPlanStore {
     try {
       this.storage.removeItem(STORAGE_KEY);
     } catch {
-      // Blocked storage refuses the removal. The reload then leaves no stored plan open, and storage marked as failing.
+      // Blocked storage refuses the removal. Loading from it then leaves no stored plan open, and storage marked as failing.
     }
-    this.reloadStoredPlan();
+    this.loadFromStorage();
   }
 
-  private reloadStoredPlan() {
+  private loadFromStorage() {
     const { storedPlanState, isStorageReadable } = loadStoredPlan(this.storage);
     this.didStorageFail = !isStorageReadable;
     this.setStoredPlanState(storedPlanState);
