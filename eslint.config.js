@@ -383,14 +383,26 @@ export default defineConfig([
   },
   {
     // Vitest's tests, not Playwright's: a table of cases runs as test.each, each case its own test, every test
-    // sits in a describe block named for what it tests, and a toThrow names the error it expects, since a bare one
-    // passes on any error.
+    // sits in a describe block named for what it tests, a toThrow names the error it expects, since a bare one
+    // passes on any error, and a test.each name holds no fixed dollar amount in figures.
     files: ["src/**/*.test.ts"],
     plugins: { vitest },
     rules: {
       "vitest/prefer-each": "error",
       "vitest/require-top-level-describe": "error",
       "vitest/require-to-throw-message": "error",
+      "no-restricted-syntax": [
+        "error",
+        zodConfigCall,
+        hashPrivateMember,
+        // A template's own `$` before a `${...}` counts too, since the value could start with a digit.
+        {
+          selector:
+            "CallExpression[callee.callee.property.name='each'] > :matches(Literal[value=/\\$\\d/], TemplateLiteral:has(TemplateElement[value.raw=/\\$(\\d|$)/]))",
+          message:
+            'Vitest reads $ and a digit in this name as a placeholder. Give a fixed amount in words, such as "100 dollars", and a row\'s value as $field or %s.',
+        },
+      ],
     },
   },
   {
