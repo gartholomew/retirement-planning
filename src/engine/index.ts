@@ -36,6 +36,7 @@ export {
 } from "@/engine/householdProfile";
 export {
   runScenario,
+  totalTaxAndPayrollDeductions,
   type AccountYear,
   type PersonYear,
   type Projection,

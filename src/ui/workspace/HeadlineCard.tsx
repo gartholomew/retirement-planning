@@ -2,7 +2,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import type { Projection } from "@/engine";
-import { dollarFormat } from "@/ui/dollarFormat";
+import { dollarsToNearest100 } from "@/ui/dollarFormat";
 
 /** Whether a scenario's money lasts, from its projection. */
 export function HeadlineCard({
@@ -53,9 +53,3 @@ export function HeadlineCard({
     </Card>
   );
 }
-
-// The card's money is to the nearest $100, so it claims no more precision than the projection has.
-const dollarsToNearest100 = new Intl.NumberFormat("en-CA", {
-  ...dollarFormat,
-  roundingIncrement: 100,
-});

@@ -57,7 +57,7 @@ const hashPrivateMember = {
 const booleansNamedElsewhere = [
   ...["abort", "inclusive", "jitless"], // Zod
   ...["checked", "exact", "force", "pressed", "selected", "visible"], // Playwright
-  ...["disablePortal", "error"], // MUI
+  ...["area", "disablePortal", "error", "tickInterval", "tickLabelInterval"], // MUI
   "eager", // Vite
   ...["aria-modal", "readOnly", "spellCheck", "useGrouping"], // the browser
 ];

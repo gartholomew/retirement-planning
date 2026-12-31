@@ -2,14 +2,27 @@
 import "@fontsource-variable/source-sans-3/wght.css";
 import "@fontsource-variable/source-serif-4/wght.css";
 import { createTheme } from "@mui/material/styles";
+// Types only. MUI types `theme.vars` as optional, but `cssVariables` below always creates it.
+// The charts read their colours from `theme.vars`, so the colours follow light and dark mode.
+import type {} from "@mui/material/themeCssVarsAugmentation";
 
 declare module "@mui/material/styles" {
   interface Palette {
     headline: Palette["primary"];
+    chart: ChartColors;
   }
   interface PaletteOptions {
     headline?: PaletteOptions["primary"];
+    chart?: ChartColors;
   }
+}
+
+/** Pay and each kind of account keep one colour on every chart. */
+interface ChartColors {
+  pay: string;
+  rrsp: string;
+  tfsa: string;
+  nonRegistered: string;
 }
 
 const headingFont = { fontFamily: '"Source Serif 4 Variable", Georgia, serif' };
@@ -26,6 +39,12 @@ export const theme = createTheme({
         text: { primary: "#141a24", secondary: "#4f5868" },
         divider: "#d9dee7",
         headline: { main: "#1f4b8f", contrastText: "#ffffff" },
+        chart: {
+          pay: "#d5a13c",
+          rrsp: "#5637a7",
+          tfsa: "#0486d3",
+          nonRegistered: "#3bcabb",
+        },
         // MUI's default red, #d32f2f, falls below 4.5:1 contrast on the page's background. MUI's own darker red,
         // #c62828, passes.
         error: { main: "#c62828" },
@@ -41,6 +60,12 @@ export const theme = createTheme({
         text: { primary: "#e6eaf0", secondary: "#aab3c2" },
         divider: "#2a313d",
         headline: { main: "#28467a", contrastText: "#ffffff" },
+        chart: {
+          pay: "#bd891c",
+          rrsp: "#6145b6",
+          tfsa: "#007fca",
+          nonRegistered: "#00ab9d",
+        },
       },
     },
   },
