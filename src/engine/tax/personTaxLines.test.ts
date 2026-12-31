@@ -4,12 +4,14 @@ import { personTaxLines } from "@/engine/tax";
 
 // Every figure for 2026 is published, so no growth assumed for later years reaches it.
 const noGrowth = ruleBook({ inflation: () => 0, wageGrowth: () => 0 });
-const noIncome = {
+const zeroTaxReturnAmounts = {
   pay: 0,
   interest: 0,
   capitalGains: 0,
+  rrspWithdrawals: 0,
   rrifPayments: 0,
   oas: 0,
+  rrspContributions: 0,
 };
 
 describe("a person's tax", () => {
@@ -89,7 +91,7 @@ describe("a person's tax", () => {
     ({ interest, capitalGains, federalTax, bcTax }) => {
       const { federal, bc } = personTaxLines(
         bornJune1986,
-        { ...noIncome, interest, capitalGains },
+        { ...zeroTaxReturnAmounts, interest, capitalGains },
         2026,
         noGrowth,
       );
@@ -129,7 +131,7 @@ describe("a person's tax", () => {
     ({ pay, taxableIncome, federalTax, bcTax }) => {
       const taxLines = personTaxLines(
         bornJune1986,
-        { ...noIncome, pay },
+        { ...zeroTaxReturnAmounts, pay },
         2026,
         noGrowth,
       );
@@ -270,7 +272,7 @@ describe("a person's tax", () => {
     ({ born, interest, rrifPayments, federalTax, bcTax }) => {
       const { federal, bc } = personTaxLines(
         born,
-        { ...noIncome, interest, rrifPayments },
+        { ...zeroTaxReturnAmounts, interest, rrifPayments },
         2026,
         noGrowth,
       );
@@ -278,6 +280,50 @@ describe("a person's tax", () => {
       expect(Math.abs(bc.tax - bcTax)).toBeLessThanOrEqual(1);
     },
   );
+
+  // Recorded from the same calculator on 31 December 2026, with the inputs of the interest cases above. The first test also
+  // changes the birth year, to 1960. RRSP withdrawals are its "RRSP/RRIF withdrawals (when not eligible for pension tax credit)", and RRSP
+  // contributions its RRSP deduction. Outputs: lines 23600, 26000, 42000 and 42800, in whole dollars.
+  test("gives no pension income amount for the RRSP withdrawals of a person of 66 whose RRSP isn't a RRIF yet", () => {
+    const { federal, bc } = personTaxLines(
+      { year: 1960, month: 6 },
+      { ...zeroTaxReturnAmounts, interest: 41_000, rrspWithdrawals: 3_000 },
+      2026,
+      noGrowth,
+    );
+    expect(federal.creditAmounts.pensionIncomeAmount).toBe(0);
+    expect(bc.creditAmounts.pensionIncomeAmount).toBe(0);
+    // With $3,000 of RRIF payments instead, the pension income amount would take $280 off the federal tax and $56 off
+    // the BC tax.
+    expect(Math.abs(federal.tax - 2_568)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bc.tax - 1_358)).toBeLessThanOrEqual(1);
+  });
+
+  test("is on their income less their RRSP contributions", () => {
+    const { netIncome, taxableIncome, federal, bc } = personTaxLines(
+      bornJune1986,
+      { ...zeroTaxReturnAmounts, interest: 55_500, rrspContributions: 10_000 },
+      2026,
+      noGrowth,
+    );
+    expect(netIncome).toBe(45_500);
+    expect(taxableIncome).toBe(45_500);
+    expect(Math.abs(federal.tax - 4_067)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bc.tax - 1_808)).toBeLessThanOrEqual(1);
+  });
+
+  test("is on $0 when their RRSP contributions are more than their income", () => {
+    const { netIncome, taxableIncome, federal, bc } = personTaxLines(
+      bornJune1986,
+      { ...zeroTaxReturnAmounts, interest: 5_000, rrspContributions: 10_000 },
+      2026,
+      noGrowth,
+    );
+    expect(netIncome).toBe(0);
+    expect(taxableIncome).toBe(0);
+    expect(federal.tax).toBe(0);
+    expect(bc.tax).toBe(0);
+  });
 });
 
 describe("a person's OAS recovery tax", () => {
@@ -325,7 +371,7 @@ describe("a person's OAS recovery tax", () => {
     ({ interest, oasRecoveryTax, taxableIncome, federalTax, bcTax }) => {
       const taxLines = personTaxLines(
         { year: 1956, month: 6 },
-        { ...noIncome, interest, oas: 9_000 },
+        { ...zeroTaxReturnAmounts, interest, oas: 9_000 },
         2026,
         noGrowth,
       );
@@ -341,12 +387,28 @@ describe("a person's OAS recovery tax", () => {
       expect(Math.abs(taxLines.bc.tax - bcTax)).toBeLessThanOrEqual(1);
     },
   );
+
+  test("is worked out on their income less their RRSP contributions", () => {
+    const { oasRecoveryTax } = personTaxLines(
+      { year: 1956, month: 6 },
+      {
+        ...zeroTaxReturnAmounts,
+        interest: 97_000,
+        oas: 9_000,
+        rrspContributions: 10_000,
+      },
+      2026,
+      noGrowth,
+    );
+    // TaxTips' OAS recovery tax above on $87,000 of interest.
+    expect(Math.abs(oasRecoveryTax - 102)).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("a person's payroll deductions", () => {
   const bornUnder70 = { year: 2000, month: 6 };
   const deductionsFrom = (pay: number, year: number, born = bornUnder70) =>
-    personTaxLines(born, { ...noIncome, pay }, year, noGrowth)
+    personTaxLines(born, { ...zeroTaxReturnAmounts, pay }, year, noGrowth)
       .payrollDeductions;
   const contributionsUpToYmpe = (pay: number, year: number) => {
     const { baseCppContribution, firstAdditionalCppContribution } =
@@ -512,24 +574,27 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     ...Array.from({ length: 200 }, (_, step) => step * 5_000),
     ...thresholds,
   ];
-  const taxOn = (income: Partial<typeof noIncome>) =>
+  const taxOn = (taxReturnAmounts: Partial<typeof zeroTaxReturnAmounts>) =>
     personTaxLines(
       bornToTurn65,
-      { ...noIncome, ...income },
+      { ...zeroTaxReturnAmounts, ...taxReturnAmounts },
       year,
       risingPrices,
     );
 
-  test.each(["pay", "interest", "rrifPayments"])(
-    "is never below zero on %s",
-    (kind) => {
-      for (const amount of amounts) {
-        const { federal, bc } = taxOn({ [kind]: amount });
-        expect(federal.tax, String(amount)).toBeGreaterThanOrEqual(0);
-        expect(bc.tax, String(amount)).toBeGreaterThanOrEqual(0);
-      }
-    },
-  );
+  test.each([
+    "pay",
+    "interest",
+    "rrspWithdrawals",
+    "rrifPayments",
+    "rrspContributions",
+  ])("is never below zero on %s", (kind) => {
+    for (const amount of amounts) {
+      const { federal, bc } = taxOn({ [kind]: amount });
+      expect(federal.tax, String(amount)).toBeGreaterThanOrEqual(0);
+      expect(bc.tax, String(amount)).toBeGreaterThanOrEqual(0);
+    }
+  });
 
   test("includes an OAS recovery tax from $0 to the OAS received", () => {
     for (const interest of amounts)
@@ -613,6 +678,11 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
       rising: "capitalGains",
     },
     {
+      about: "RRSP withdrawals",
+      startingKind: "rrspWithdrawals",
+      rising: "rrspWithdrawals",
+    },
+    {
       about: "RRIF payments",
       startingKind: "rrifPayments",
       rising: "rrifPayments",
@@ -621,11 +691,15 @@ describe.each([2026, 2030, 2060])("a person's tax in %i", (year) => {
     "never falls with a dollar more $about",
     ({ startingKind, rising, ...otherIncome }) => {
       for (const amount of amounts) {
-        const income = { ...noIncome, ...otherIncome, [startingKind]: amount };
-        const tax = taxOn(income);
+        const taxReturnAmounts = {
+          ...zeroTaxReturnAmounts,
+          ...otherIncome,
+          [startingKind]: amount,
+        };
+        const tax = taxOn(taxReturnAmounts);
         const taxWithADollarMore = taxOn({
-          ...income,
-          [rising]: income[rising] + 1,
+          ...taxReturnAmounts,
+          [rising]: taxReturnAmounts[rising] + 1,
         });
         expect(
           taxWithADollarMore.federal.tax,

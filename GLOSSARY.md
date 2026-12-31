@@ -457,7 +457,7 @@ _Avoid_: Current tax year, latest year
 ### Tax
 
 **Net income**:
-A person's income for a year as the tax return counts it, with any capital gain counted at the capital gains inclusion rate, and less the additional CPP deduction and the OAS recovery tax. It decides how much of a shrinking credit a person keeps.
+A person's income for a year as the tax return counts it, with any capital gain counted at the capital gains inclusion rate, and less their RRSP contributions, the additional CPP deduction and the OAS recovery tax. It is never below $0. It decides how much of a shrinking credit a person keeps.
 _Avoid_: Take-home pay, after-tax income
 
 **Additional CPP deduction**:
@@ -497,7 +497,7 @@ A credit amount, federal and BC, for a person who is 65 or older by the end of t
 _Avoid_: Seniors' amount, age credit
 
 **Pension income amount**:
-A credit amount, federal and BC, for a person who is 65 or older by the end of the year and has a RRIF: the year's RRIF payments, up to a maximum that never grows. CPP and OAS don't count for it.
+A credit amount, federal and BC, for a person who is 65 or older by the end of the year and has a RRIF: the year's RRIF payments, up to a maximum that never grows. CPP, OAS and RRSP withdrawals don't count for it.
 _Avoid_: Pension credit, pension amount
 
 **Seniors' credit amounts**:
