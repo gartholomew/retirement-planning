@@ -32,6 +32,9 @@ class GatesTest(NpmStandInTestCase):
                 result = self.run_script("check.sh", FAILING_GATES=gates)
                 self.assertEqual((result.returncode, result.stderr), (1, f"Failed: {gates}\n"))
 
+    def test_a_check_that_passes_says_so_on_its_last_line(self):
+        self.assertEqual(self.run_script("check.sh").stdout.splitlines()[-1:], ["All gates passed."])
+
     def test_a_push_that_carries_no_commit_runs_no_gate(self):
         for refs in ["", f"(delete) {NO_COMMIT} refs/heads/a {'1' * 40}\n"]:
             with self.subTest(refs):
