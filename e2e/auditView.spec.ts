@@ -74,4 +74,24 @@ test.describe("the audit view, for the example household,", () => {
       "$1,161",
     ]);
   });
+
+  test("shows each person's taxable income and tax in the opening year", async ({
+    page,
+  }) => {
+    await openExampleHousehold(page);
+    const auditView = await openAuditView(page);
+    const amountsOf = (columnLabel: string) =>
+      auditViewAmountsIn(auditView, 2026, columnLabel);
+    // October to December: 3/12 of what TaxTips.ca's calculator has for Sam's 2026 pay of $64,000, recorded on 31
+    // December 2026: $63,395 of taxable income, $6,113 of federal tax and $2,858 of BC tax.
+    // https://www.taxtips.ca/calculators/canadian-tax/canadian-tax-calculator.htm
+    // Pay of $34,000 less $14,000 of spending, Sam's tax of $2,242 and the $2,461 of CPP and EI above leaves $15,297,
+    // which goes into Alex's RRSP. Taking that and $171 of additional CPP contributions from Alex's $18,000 of pay
+    // leaves $2,532, too little to owe tax.
+    expect(await amountsOf("Taxable income")).toEqual(["$2,532", "$15,849"]);
+    expect(await amountsOf("Federal tax")).toEqual(["$0", "$1,528"]);
+    expect(await amountsOf("BC tax")).toEqual(["$0", "$714"]);
+    // Nobody in the example gets OAS yet.
+    expect(await amountsOf("OAS recovery tax")).toEqual(["$0", "$0"]);
+  });
 });

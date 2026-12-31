@@ -241,6 +241,13 @@ const personColumns: Column<PersonYear>[] = [
   { label: "Career pay", amount: ({ pay }) => pay },
   { label: "CPP and EI", amount: ({ payrollDeductions }) => payrollDeductions },
   { label: "RRIF minimum", amount: ({ rrifMinimum }) => rrifMinimum },
+  { label: "Taxable income", amount: ({ taxableIncome }) => taxableIncome },
+  { label: "Federal tax", amount: ({ federalTax }) => federalTax },
+  { label: "BC tax", amount: ({ bcTax }) => bcTax },
+  {
+    label: "OAS recovery tax",
+    amount: ({ oasRecoveryTax }) => oasRecoveryTax,
+  },
 ];
 
 const accountColumns: Column<AccountYear>[] = [

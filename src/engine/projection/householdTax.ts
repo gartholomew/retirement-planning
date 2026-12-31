@@ -13,8 +13,9 @@ import {
 import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 import { personTaxLines } from "@/engine/tax";
 
-/** What a person's taxes and payroll deductions come to over a projection year's months, in future dollars. */
+/** A person's taxable income, taxes and payroll deductions over a projection year's months, in future dollars. */
 export interface PersonTaxAmounts {
+  taxableIncome: number;
   federalTax: number;
   bcTax: number;
   oasRecoveryTax: number;
@@ -123,21 +124,23 @@ function personTaxAmounts(
   { year, months, cashIncome, accountOwners, ruleBook }: ScenarioYear,
   { rrspContributions, rrspWithdrawals, rrifPayments }: AccountTaxReturnAmounts,
 ): PersonTaxAmounts {
-  const { federal, bc, oasRecoveryTax, payrollDeductions } = personTaxLines(
-    accountOwners[partnerKey].born,
-    {
-      pay: wholeYearAmountOf(cashIncome[partnerKey].pay, months),
-      interest: 0,
-      capitalGains: 0,
-      rrspWithdrawals: wholeYearAmountOf(rrspWithdrawals, months),
-      rrifPayments: wholeYearAmountOf(rrifPayments, months),
-      oas: 0,
-      rrspContributions: wholeYearAmountOf(rrspContributions, months),
-    },
-    year,
-    ruleBook,
-  );
+  const { taxableIncome, federal, bc, oasRecoveryTax, payrollDeductions } =
+    personTaxLines(
+      accountOwners[partnerKey].born,
+      {
+        pay: wholeYearAmountOf(cashIncome[partnerKey].pay, months),
+        interest: 0,
+        capitalGains: 0,
+        rrspWithdrawals: wholeYearAmountOf(rrspWithdrawals, months),
+        rrifPayments: wholeYearAmountOf(rrifPayments, months),
+        oas: 0,
+        rrspContributions: wholeYearAmountOf(rrspContributions, months),
+      },
+      year,
+      ruleBook,
+    );
   return {
+    taxableIncome: yearlyAmountOverMonths(taxableIncome, months),
     federalTax: yearlyAmountOverMonths(federal.tax, months),
     bcTax: yearlyAmountOverMonths(bc.tax, months),
     oasRecoveryTax: yearlyAmountOverMonths(oasRecoveryTax, months),
