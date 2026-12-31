@@ -23,7 +23,7 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
   private latestStoredPlanState: StoredPlanState = { status: "none" };
-  private didStorageFail = false;
+  private didLatestStorageUseFail = false;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
@@ -62,10 +62,13 @@ export class StoredPlanStore {
 
   /** Whether the last read or save of the stored plan failed, as each does when a browser blocks its storage. */
   get isStorageFailing(): boolean {
-    return this.didStorageFail;
+    return this.didLatestStorageUseFail;
   }
 
-  /** Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called. */
+  /**
+   * Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called.
+   * `isStorageFailing` changes only when `storedPlanState` does, and is set before the call.
+   */
   subscribe(onStoredPlanStateChange: () => void): () => void {
     this.subscribers.add(onStoredPlanStateChange);
     return () => {
@@ -115,20 +118,21 @@ export class StoredPlanStore {
     try {
       this.storage.removeItem(STORAGE_KEY);
     } catch {
-      // Blocked storage refuses the removal. Loading from it then leaves no stored plan open, and storage marked as failing.
+      // Blocked storage refuses the removal. Loading from it then leaves no stored plan open, and marks storage as
+      // failing.
     }
     this.loadFromStorage();
   }
 
   private loadFromStorage() {
     const { storedPlanState, isStorageReadable } = loadStoredPlan(this.storage);
-    this.didStorageFail = !isStorageReadable;
+    this.didLatestStorageUseFail = !isStorageReadable;
     this.setStoredPlanState(storedPlanState);
   }
 
   private setStoredPlan(storedPlan: StoredPlan) {
     const { isSaved } = saveStoredPlan(this.storage, storedPlan);
-    this.didStorageFail = !isSaved;
+    this.didLatestStorageUseFail = !isSaved;
     this.setStoredPlanState({ status: "opened", storedPlan });
   }
 
