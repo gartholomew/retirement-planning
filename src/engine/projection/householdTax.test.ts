@@ -53,6 +53,17 @@ describe("a person's payroll deductions", () => {
   });
 });
 
+describe("a person's taxable income", () => {
+  test("in the opening year is its months' share of the whole year's", () => {
+    const householdProfile = householdProfileWithOnePay(september2026);
+    const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
+    const [y2026] = runScenario(householdProfile, scenario).years;
+    // October to December: 3/12 of the whole year's $79,073. toBeCloseTo's -1 allows $5, since TaxTips' figures are in
+    // whole dollars.
+    expect(y2026?.people.partnerA.taxableIncome).toBeCloseTo(19_768.25, -1);
+  });
+});
+
 // TaxTips.ca's 2026 federal and BC tax, in whole dollars, as personTaxLines.test.ts records it from its calculator:
 // https://www.taxtips.ca/calculators/canadian-tax/canadian-tax-calculator.htm
 // A test that sets spending to what an income leaves after TaxTips' tax gets that income and tax back to within a few
