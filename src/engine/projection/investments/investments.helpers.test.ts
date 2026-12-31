@@ -9,8 +9,8 @@ import type { Scenario } from "@/engine/scenario";
 /**
  * Every projection year's investments, with $0 of tax and payroll deductions.
  *
- * An atypical seam: tests normally call `runScenario`, but it takes CPP and EI off pay, which changes how much is left
- * to contribute.
+ * An atypical seam: tests normally call `runScenario`. It takes payroll deductions off pay, which changes how much is
+ * left to contribute.
  */
 export function investmentsYearsWithoutTaxOrPayrollDeductions(
   householdProfile: HouseholdProfile,
