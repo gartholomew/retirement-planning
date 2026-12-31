@@ -8,7 +8,7 @@ import {
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
-import { projectInvestmentsWithoutTax } from "@/engine/projection/investments/investments.helpers.test";
+import { investmentsYearsWithoutTaxOrPayrollDeductions } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
 // Aged 71 at the start of 2027, whose RRIF factor is 5.28%.
@@ -143,7 +143,10 @@ describe("a RRIF minimum", () => {
       levers: { retirementSpending: 60_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
-    const [y2027] = projectInvestmentsWithoutTax(householdProfile, scenario);
+    const [y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // 5.28% of $1,000,000, and the $7,200 of spending it doesn't cover.
     expect(y2027?.accountYears.partnerA.rrsp.withdrawals).toBeCloseTo(52_800);
     expect(y2027?.accountYears.partnerA.nonRegistered.withdrawals).toBeCloseTo(
@@ -175,7 +178,10 @@ describe("a RRIF minimum", () => {
       levers: { retirementSpending: 30_000 },
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
-    const [y2027] = projectInvestmentsWithoutTax(householdProfile, scenario);
+    const [y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // Minimums of $52,800 and $26,400 leave $49,200. 2027's TFSA dollar limit takes $7,500 each, and the other $34,200
     // splits 2:1.
     // https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html
@@ -385,7 +391,7 @@ describe("a person's RRSP contribution room", () => {
       },
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026, y2027] = projectInvestmentsWithoutTax(
+    const [y2026, y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
       householdProfile,
       scenario,
     );

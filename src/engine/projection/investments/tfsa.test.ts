@@ -8,7 +8,7 @@ import {
   newScenarioWith,
   noInvestments,
 } from "@/engine/exampleHousehold.helpers.test";
-import { projectInvestmentsWithoutTax } from "@/engine/projection/investments/investments.helpers.test";
+import { investmentsYearsWithoutTaxOrPayrollDeductions } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
 describe("a person's TFSA contribution room", () => {
@@ -102,7 +102,7 @@ describe("a person's TFSA contribution room", () => {
       },
     });
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026, y2027] = projectInvestmentsWithoutTax(
+    const [y2026, y2027] = investmentsYearsWithoutTaxOrPayrollDeductions(
       householdProfile,
       scenario,
     );

@@ -6,7 +6,7 @@ import {
   exampleHouseholdProfileWith,
   newScenarioWith,
 } from "@/engine/exampleHousehold.helpers.test";
-import { projectInvestmentsWithoutTax } from "@/engine/projection/investments/investments.helpers.test";
+import { investmentsYearsWithoutTaxOrPayrollDeductions } from "@/engine/projection/investments/investments.helpers.test";
 import { runScenario } from "@/engine/projection/runScenario";
 
 describe("the saving order", () => {
@@ -29,7 +29,10 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     expect(y2026?.accountYears.partnerA).toMatchObject({
       rrsp: { contributions: 10_000 },
       nonRegistered: { contributions: 0 },
@@ -58,7 +61,10 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // $30,000 left after the RRSP contribution room.
     expect(y2026?.accountYears.partnerA).toMatchObject({
       tfsa: { contributions: 15_000 },
@@ -89,7 +95,10 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     expect(y2026?.accountYears.partnerA.tfsa.contributions).toBe(5_000);
     expect(y2026?.accountYears.partnerB.tfsa.contributions).toBe(35_000);
   });
@@ -112,7 +121,10 @@ describe("the saving order", () => {
       },
     );
     const scenario = newScenarioWith(householdProfile, bothRetiringIn(2050));
-    const [y2026] = projectInvestmentsWithoutTax(householdProfile, scenario);
+    const [y2026] = investmentsYearsWithoutTaxOrPayrollDeductions(
+      householdProfile,
+      scenario,
+    );
     // $30,000 left, split 20:30.
     expect(y2026?.accountYears.partnerA).toMatchObject({
       rrsp: { contributions: 2_000 },
