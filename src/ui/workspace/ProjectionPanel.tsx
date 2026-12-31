@@ -6,12 +6,13 @@ import type { HouseholdProfile, Scenario } from "@/engine";
 import { ReloadButton } from "@/ui/ReloadButton";
 import { AuditView } from "@/ui/workspace/AuditView";
 import { HeadlineCard } from "@/ui/workspace/HeadlineCard";
+import { ProjectionCharts } from "@/ui/workspace/projectionCharts";
 import { useProjection } from "@/ui/workspace/useProjection";
 
 /**
- * A scenario's projection: its headline card, and "Year by year", which opens its audit view. Shows nothing until the
- * first projection arrives or fails. From a failure until the next projection arrives, shows a message with "Reload"
- * instead.
+ * A scenario's projection: its headline card, its charts, and "Year by year", which opens its audit view. Shows nothing
+ * until the first projection arrives or fails. From a failure until the next projection arrives, shows a message with
+ * "Reload" instead.
  */
 export function ProjectionPanel({
   householdProfile,
@@ -37,6 +38,7 @@ export function ProjectionPanel({
   return (
     <Stack spacing={2}>
       <HeadlineCard projection={projection} />
+      <ProjectionCharts years={projection.years} />
       <Button
         variant="outlined"
         onClick={() => {

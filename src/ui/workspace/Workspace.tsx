@@ -27,6 +27,7 @@ import {
   SharingBanner,
   SharingStatusChip,
 } from "@/ui/workspace/sharing";
+import { visuallyHidden } from "@/ui/workspace/visuallyHidden";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
@@ -258,16 +259,3 @@ function LeversAside({ children }: { children: ReactNode }) {
     </Box>
   );
 }
-
-// MUI's own visuallyHidden, from @mui/utils, which the app doesn't depend on directly.
-const visuallyHidden = {
-  border: 0,
-  clip: "rect(0 0 0 0)",
-  height: "1px",
-  margin: "-1px",
-  overflow: "hidden",
-  padding: 0,
-  position: "absolute",
-  whiteSpace: "nowrap",
-  width: "1px",
-} as const;

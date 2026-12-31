@@ -26,6 +26,7 @@ import {
   type RegisteredAccountYear,
 } from "@/engine";
 import { dollars } from "@/ui/dollarFormat";
+import { inTodaysDollars } from "@/ui/workspace/inTodaysDollars";
 
 /** A projection's audit view, in a pop-up titled "Year by year". Full screen in a window below 600px wide. */
 export function AuditView({
@@ -230,12 +231,13 @@ const projectionYearColumns = <Year,>(
     amount: (projectionYear) => amount(yearOf(projectionYear)),
   }));
 
-/** An amount from a projection year in the dollars shown. Dividing by the year's price index gives today's dollars. */
+/** An amount from a projection year in the dollars shown. */
 const amountIn = (
   dollarsShown: DollarsShown,
   amount: number,
-  { priceIndex }: ProjectionYear,
-) => (dollarsShown === "today" ? amount / priceIndex : amount);
+  projectionYear: ProjectionYear,
+) =>
+  dollarsShown === "today" ? inTodaysDollars(amount, projectionYear) : amount;
 
 const personColumns: Column<PersonYear>[] = [
   { label: "Career pay", amount: ({ pay }) => pay },

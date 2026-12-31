@@ -7,10 +7,6 @@
   // file's exports. With the test helpers left out, a helper's export that no test imports is reported.
   "vite": { "entry": [] },
   "vitest": { "entry": ["src/**/*.test.ts", "!src/**/*.helpers.test.ts"] },
-  "ignoreDependencies": [
-    // Chosen for the charts, which no screen draws yet.
-    "@mui/x-charts",
-  ],
   // A configuration hint, such as an entry in ignoreDependencies that's no longer needed, fails the check.
   "treatConfigHintsAsErrors": true,
   // An @internal tag on an export that app code uses fails the check.
