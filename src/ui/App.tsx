@@ -18,6 +18,7 @@ import {
 import { requestPersistentStorage } from "@/ui/requestPersistentStorage";
 import { StartScreen } from "@/ui/StartScreen";
 import { theme } from "@/ui/theme";
+import { useIsStorageFailing } from "@/ui/useIsStorageFailing";
 import { useStoredPlanState } from "@/ui/useStoredPlanState";
 import { Workspace } from "@/ui/workspace";
 
@@ -36,6 +37,7 @@ export function App() {
 function CurrentScreen() {
   const [browserStore] = useState(() => StoredPlanStore.openFromBrowser());
   const browserStoredPlanState = useStoredPlanState(browserStore);
+  const isStorageFailing = useIsStorageFailing(browserStore);
   // null until the example household is explored.
   const [exampleStore, setExampleStore] = useState<StoredPlanStore | null>(
     null,
@@ -82,6 +84,7 @@ function CurrentScreen() {
             // stores a plan that this tab can't open.
             key={browserStoredPlanState.status}
             browserStoredPlanState={browserStoredPlanState}
+            isStorageFailing={isStorageFailing}
             onFinishSetup={(householdProfile) => {
               browserStore.startStoredPlan(householdProfile);
               setIsWorkspaceOpenedBySetup(true);
@@ -125,10 +128,12 @@ function CurrentScreen() {
 /** The start screen, or household setup once it's started, while this browser has no stored plan open. */
 function StartOrSetupScreen({
   browserStoredPlanState,
+  isStorageFailing,
   onFinishSetup,
   onExploreExample,
 }: {
   browserStoredPlanState: Exclude<StoredPlanState, { status: "opened" }>;
+  isStorageFailing: boolean;
   onFinishSetup: (householdProfile: HouseholdProfile) => void;
   onExploreExample: () => void;
 }) {
@@ -137,6 +142,7 @@ function StartOrSetupScreen({
   return (
     <StartScreen
       browserStoredPlanState={browserStoredPlanState}
+      isStorageFailing={isStorageFailing}
       onSetUp={() => {
         setIsSettingUpHousehold(true);
       }}

@@ -252,6 +252,71 @@ describe("removing the stored plan", () => {
   );
 });
 
+describe("blocked storage", () => {
+  beforeEach(() => {
+    vi.stubGlobal("window", new EventTarget());
+    // A browser that blocks storage throws as soon as a page reads `localStorage`.
+    vi.spyOn(globalThis, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("", "SecurityError");
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  test("opens no stored plan, with storage marked as failing", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    expect(store.storedPlanState).toEqual({ status: "none" });
+    expect(store.isStorageFailing).toBe(true);
+  });
+
+  test("still opens a new stored plan and its changes, with storage marked as failing", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    store.startStoredPlan(exampleHouseholdProfileWith({}));
+    store.changeStoredPlan({
+      type: "scenarioAdded",
+      id: "b",
+      scenario: second,
+    });
+    expect(store.storedPlanState).toMatchObject({
+      status: "opened",
+      storedPlan: { plan: { scenarios: [{ name: "Scenario 1" }, second] } },
+    });
+    expect(store.isStorageFailing).toBe(true);
+  });
+
+  test("unblocked while the page is open, keeps the stored plan the page couldn't open", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    vi.stubGlobal("localStorage", storage);
+    store.startStoredPlan(exampleHouseholdProfileWith({}));
+    expect(store.isStorageFailing).toBe(true);
+    expect(storage.text).toBe(JSON.stringify(storedPlan));
+  });
+
+  test("that refuses only once it's read, then is unblocked, keeps the stored plan the page couldn't open", () => {
+    const storage = storageHolding(JSON.stringify(storedPlan));
+    const getItem = vi.spyOn(storage, "getItem").mockImplementation(() => {
+      throw new DOMException("", "SecurityError");
+    });
+    vi.stubGlobal("localStorage", storage);
+    const store = StoredPlanStore.openFromBrowser();
+    getItem.mockRestore();
+    store.startStoredPlan(exampleHouseholdProfileWith({}));
+    expect(storage.text).toBe(JSON.stringify(storedPlan));
+  });
+
+  test("still lets the household remove the plan from the open page", () => {
+    const store = StoredPlanStore.openFromBrowser();
+    store.startStoredPlan(exampleHouseholdProfileWith({}));
+    store.removeStoredPlan();
+    expect(store.storedPlanState).toEqual({ status: "none" });
+    expect(store.isStorageFailing).toBe(true);
+  });
+});
+
 describe("a change another tab makes", () => {
   const storage = storageHolding(null);
 

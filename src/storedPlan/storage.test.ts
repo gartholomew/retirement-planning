@@ -75,6 +75,12 @@ describe("a browser with nothing stored", () => {
       status: "none",
     });
   });
+
+  test("doesn't have its storage marked as failing", () => {
+    expect(new StoredPlanStore(storageHolding(null)).isStorageFailing).toBe(
+      false,
+    );
+  });
 });
 
 describe("a refused stored plan", () => {

@@ -1,6 +1,7 @@
 import type { HouseholdProfile } from "@/engine";
 import { newStoredPlan } from "@/storedPlan/newStoredPlan";
 import {
+  blockedStorage,
   loadStoredPlan,
   memoryStorage,
   saveStoredPlan,
@@ -21,23 +22,35 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
  */
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
-  private latestStoredPlanState: StoredPlanState;
+  private latestStoredPlanState: StoredPlanState = { status: "none" };
   private didLatestStorageUseFail = false;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
     this.storage = storage;
-    this.latestStoredPlanState = loadStoredPlan(storage);
+    this.loadFromStorage();
   }
 
-  /** Opens a store of this browser's stored plan, which follows each change another tab makes to it. */
+  /**
+   * Opens a store of this browser's stored plan, which follows each change another tab makes to it. When the browser
+   * blocks storage as the page opens, the store saves nothing until the page is reloaded, even if the browser stops
+   * blocking storage. Saving could overwrite a stored plan that the store couldn't read.
+   */
   static openFromBrowser(): StoredPlanStore {
-    const store = new StoredPlanStore(localStorage);
+    let storage: StoredPlanStorage;
+    try {
+      storage = localStorage;
+      // A browser may block storage only once it's read.
+      storage.getItem(STORAGE_KEY);
+    } catch {
+      return new StoredPlanStore(blockedStorage);
+    }
+    const store = new StoredPlanStore(storage);
     // The browser sends this event only to the tabs that didn't make the change.
     window.addEventListener("storage", ({ key }) => {
       // The key is null when another tab clears local storage. Any other key is something else's, such as the colour
       // scheme's.
-      if (key === STORAGE_KEY || key === null) store.reloadStoredPlan();
+      if (key === STORAGE_KEY || key === null) store.loadFromStorage();
     });
     return store;
   }
@@ -47,10 +60,7 @@ export class StoredPlanStore {
     return this.latestStoredPlanState;
   }
 
-  /**
-   * Whether the last save of the stored plan failed, as it does when a browser's storage is full. Removing or reloading
-   * the stored plan makes it false.
-   */
+  /** Whether the last read or save of the stored plan failed, as each does when a browser blocks its storage. */
   get isStorageFailing(): boolean {
     return this.didLatestStorageUseFail;
   }
@@ -105,13 +115,18 @@ export class StoredPlanStore {
   removeStoredPlan() {
     if (this.latestStoredPlanState.status !== "opened")
       throw new Error("Can't remove the stored plan: no stored plan is open");
-    this.storage.removeItem(STORAGE_KEY);
-    this.reloadStoredPlan();
+    try {
+      this.storage.removeItem(STORAGE_KEY);
+    } catch {
+      // Blocked storage refuses the removal. Loading from it then leaves no stored plan open, and marks storage as
+      // failing.
+    }
+    this.loadFromStorage();
   }
 
-  private reloadStoredPlan() {
-    const storedPlanState = loadStoredPlan(this.storage);
-    this.didLatestStorageUseFail = false;
+  private loadFromStorage() {
+    const { storedPlanState, isStorageReadable } = loadStoredPlan(this.storage);
+    this.didLatestStorageUseFail = !isStorageReadable;
     this.setStoredPlanState(storedPlanState);
   }
 

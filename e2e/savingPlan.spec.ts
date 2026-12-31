@@ -3,6 +3,7 @@ import {
   closeLevers,
   expect,
   expectAccessible,
+  openExampleHousehold,
   openLevers,
   openPanelWithPlanLink,
   openSavedHousehold,
@@ -90,6 +91,53 @@ test.describe("a browser with full storage", () => {
   });
 });
 
+test.describe("a browser that blocks storage", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(`
+      const refuseAccess = () => { throw new DOMException("", "SecurityError"); };
+      Object.defineProperty(window, "localStorage", { get: refuseAccess });
+      navigator.storage.persisted = async () => refuseAccess();
+    `);
+  });
+
+  test("is warned about on the start screen", async ({ page }) => {
+    await page.goto("/");
+    await expect(blockedStorageWarning(page)).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test("still opens the example household", async ({ page }) => {
+    await openExampleHousehold(page);
+    await openLevers(page);
+    const spending = sliderField(page, "Retirement spending");
+    await spending.getByRole("button", { name: "Increase" }).click();
+    // The example's $60,000, one step up.
+    await expect(spending.getByRole("textbox")).toHaveValue("$61,000");
+    await closeLevers(page);
+    await expect(page.getByText("Edits aren't saved.")).toBeVisible();
+    await expect(saveWarningAskingForShare(page)).toBeHidden();
+  });
+
+  test("opens the workspace after setup, with the save warning", async ({
+    page,
+  }) => {
+    await setUpHousehold(page);
+    await expect(page.getByRole("tab", { name: "Scenario 1" })).toBeVisible();
+    await expect(saveWarningAskingForShare(page)).toBeVisible();
+    await expectAccessible(page);
+  });
+});
+
+test("a browser that doesn't block storage shows no warning on the start screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("button", { name: "Set up the household" }),
+  ).toBeVisible();
+  await expect(blockedStorageWarning(page)).toBeHidden();
+});
+
 // Refuses each save, as full storage does, until the page calls `freeUpStorage`.
 const fullStorageScript = `{
   const setItem = Storage.prototype.setItem;
@@ -104,4 +152,9 @@ const fullStorageScript = `{
 const saveWarningAskingForShare = (page: Page) =>
   page.getByText(
     "This browser can't save the plan. Share it before closing this page to keep the latest version.",
+  );
+
+const blockedStorageWarning = (page: Page) =>
+  page.getByText(
+    "This browser is blocking storage, so it can't open or save a plan.",
   );
