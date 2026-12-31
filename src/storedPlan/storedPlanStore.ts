@@ -16,12 +16,13 @@ import type { StoredPlan } from "@/storedPlan/storedPlanSchema";
 
 /**
  * Holds a stored plan while the page is open, and saves each change to its storage. When a save fails, the store still
- * holds the change, and the next change tries to save the whole stored plan again. A change is given as an action, never as a
- * changed stored plan, since a screen's own stored plan could be out of date.
+ * holds the change, and the next change tries to save the whole stored plan again. A change is given as an action, never
+ * as a changed stored plan, since a screen's own stored plan could be out of date.
  */
 export class StoredPlanStore {
   private readonly storage: StoredPlanStorage;
   private latestStoredPlanState: StoredPlanState;
+  private didStorageFail = false;
   private readonly subscribers = new Set<() => void>();
 
   constructor(storage: StoredPlanStorage) {
@@ -44,6 +45,11 @@ export class StoredPlanStore {
   /** The same object until the stored plan is changed or reloaded, as React's `useSyncExternalStore` needs. */
   get storedPlanState(): StoredPlanState {
     return this.latestStoredPlanState;
+  }
+
+  /** Whether the last read or save of the stored plan failed, as a save does when a browser's storage is full. */
+  get isStorageFailing(): boolean {
+    return this.didStorageFail;
   }
 
   /** Calls `onStoredPlanStateChange` each time `storedPlanState` changes, until the returned function is called. */
@@ -94,15 +100,19 @@ export class StoredPlanStore {
     if (this.latestStoredPlanState.status !== "opened")
       throw new Error("Can't remove the stored plan: no stored plan is open");
     this.storage.removeItem(STORAGE_KEY);
-    this.setStoredPlanState({ status: "none" });
+    this.reloadStoredPlan();
   }
 
   private reloadStoredPlan() {
-    this.setStoredPlanState(loadStoredPlan(this.storage));
+    const storedPlanState = loadStoredPlan(this.storage);
+    this.didStorageFail = false;
+    this.setStoredPlanState(storedPlanState);
   }
 
   private setStoredPlan(storedPlan: StoredPlan) {
-    this.setStoredPlanState(saveStoredPlan(this.storage, storedPlan));
+    const { isSaved } = saveStoredPlan(this.storage, storedPlan);
+    this.didStorageFail = !isSaved;
+    this.setStoredPlanState({ status: "opened", storedPlan });
   }
 
   private setStoredPlanState(storedPlanState: StoredPlanState) {
