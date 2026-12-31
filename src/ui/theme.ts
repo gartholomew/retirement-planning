@@ -2,7 +2,7 @@
 import "@fontsource-variable/source-sans-3/wght.css";
 import "@fontsource-variable/source-serif-4/wght.css";
 import { createTheme } from "@mui/material/styles";
-// Types `theme.vars`, whose colours follow the colour scheme on screen.
+// Types only: tells TypeScript that `theme.vars` is always there. The charts take their light and dark colours from it.
 import type {} from "@mui/material/themeCssVarsAugmentation";
 
 declare module "@mui/material/styles" {

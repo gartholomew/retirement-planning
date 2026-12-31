@@ -3,6 +3,7 @@ import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
 import { useTheme } from "@mui/material/styles";
+import visuallyHidden from "@mui/utils/visuallyHidden";
 import { barClasses, BarPlot, FocusedBar } from "@mui/x-charts/BarChart";
 import { ChartsAxis } from "@mui/x-charts/ChartsAxis";
 import { ChartsAxisHighlight } from "@mui/x-charts/ChartsAxisHighlight";
@@ -27,7 +28,6 @@ import type { ProjectionYear } from "@/engine";
 import { dollarFormat, dollarsToNearest100 } from "@/ui/dollarFormat";
 import { useIsPhone } from "@/ui/useIsPhone";
 import { inTodaysDollars } from "@/ui/workspace/inTodaysDollars";
-import { visuallyHidden } from "@/ui/workspace/visuallyHidden";
 
 /** Yearly amounts from a projection as a chart in today's dollars, with a table of them for screen readers. */
 export function ProjectionChart({

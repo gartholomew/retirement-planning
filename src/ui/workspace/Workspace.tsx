@@ -6,6 +6,7 @@ import Fab from "@mui/material/Fab";
 import IconButton from "@mui/material/IconButton";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import visuallyHidden from "@mui/utils/visuallyHidden";
 import { useState, type ReactNode } from "react";
 import {
   sharingStatusOf,
@@ -27,7 +28,6 @@ import {
   SharingBanner,
   SharingStatusChip,
 } from "@/ui/workspace/sharing";
-import { visuallyHidden } from "@/ui/workspace/visuallyHidden";
 
 /** The scenario tabs over the levers panel and the projection panel. On a phone, the levers open in a bottom sheet. */
 export function Workspace({
