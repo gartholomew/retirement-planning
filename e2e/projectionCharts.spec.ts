@@ -1,4 +1,4 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Route } from "@playwright/test";
 import {
   expect,
   expectAccessible,
@@ -110,6 +110,51 @@ test.describe("the projection charts, for the example household,", () => {
     });
     // Sam dies last, in 2084 at 97.
     expect(await amountIn(table, 2084, "RRSP/RRIF")).toBe(rrspLeft);
+  });
+
+  test('show a message with "Reload" in their place when they fail to load', async ({
+    page,
+  }) => {
+    // A script that throws fails to load, as a missing one does, but without the console error that fails a test.
+    await page.route("**/assets/projectionCharts-*.js", (route) =>
+      route.fulfill({
+        contentType: "text/javascript",
+        body: "throw new Error()",
+      }),
+    );
+    await openExampleHousehold(page);
+    await expect(
+      page.getByText(
+        "The planner couldn't load the charts. Reload this page to try again.",
+      ),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reload" })).toBeVisible();
+    await expect(page.getByText(/^Lasts to \d{4}$/)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Year by year" }),
+    ).toBeVisible();
+    await expectAccessible(page);
+  });
+
+  test('hold back "Year by year" while they load, so they never push it down', async ({
+    page,
+  }) => {
+    const heldChartsRequest = new Promise<Route>((resolve) => {
+      void page.route("**/assets/projectionCharts-*.js", (route) => {
+        resolve(route);
+      });
+    });
+    // Firefox counts the page as loaded only once the charts are, so this doesn't wait for that.
+    await page.goto("/", { waitUntil: "commit" });
+    await page
+      .getByRole("button", { name: "Explore the example household" })
+      .click();
+    await expect(page.getByText(/^Lasts to \d{4}$/)).toBeVisible();
+    const yearByYear = page.getByRole("button", { name: "Year by year" });
+    await expect(yearByYear).toBeHidden();
+    await (await heldChartsRequest).continue();
+    await expect(yearByYear).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(2);
   });
 });
 
