@@ -32,7 +32,7 @@ describe.each(Object.entries(testHouseholds))(
           }
     });
 
-    test("pays each year's spending, contributions and payroll deductions from its pay and withdrawals, short by the shortfall left", () => {
+    test("pays each year's spending, contributions, tax and payroll deductions from its pay and withdrawals, short by the shortfall left", () => {
       for (const { year, people, spending, shortfallLeft } of years) {
         const pay = people.partnerA.pay + people.partnerB.pay;
         const withdrawals = total(accountKinds, (kind) =>
@@ -41,12 +41,25 @@ describe.each(Object.entries(testHouseholds))(
         const contributions = total(accountKinds, (kind) =>
           contributionsTo(kind, people),
         );
-        const payrollDeductions =
-          people.partnerA.payrollDeductions + people.partnerB.payrollDeductions;
+        const taxAndPayrollDeductions = total(
+          [people.partnerA, people.partnerB],
+          ({ federalTax, bcTax, oasRecoveryTax, payrollDeductions }) =>
+            federalTax + bcTax + oasRecoveryTax + payrollDeductions,
+        );
         expect(pay + withdrawals + shortfallLeft, String(year)).toBeCloseTo(
-          spending + contributions + payrollDeductions,
+          spending + contributions + taxAndPayrollDeductions,
         );
       }
+    });
+
+    test("never has a tax below $0", () => {
+      for (const { year, people } of years)
+        for (const partnerKey of partnerKeys)
+          for (const tax of ["federalTax", "bcTax", "oasRecoveryTax"] as const)
+            expect(
+              people[partnerKey][tax],
+              `${String(year)} ${partnerKey} ${tax}`,
+            ).toBeGreaterThanOrEqual(0);
     });
 
     test("never takes an account below $0", () => {

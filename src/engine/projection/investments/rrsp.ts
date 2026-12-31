@@ -2,6 +2,7 @@ import { ageAt, yearlyAmountOverMonths } from "@/engine/dates";
 import { doesStatedRrspContributionRoomIncludeJanuaryAdditionIn } from "@/engine/householdProfile";
 import {
   startAccountYear,
+  type AccountTaxReturnAmounts,
   type RegisteredAccountState,
   type SavingAndDrawdown,
 } from "@/engine/projection/investments/accounts";
@@ -17,6 +18,7 @@ export function startRrspYear(
   scenarioYear: ScenarioYear,
 ) {
   const conversionYear = rrifConversionYear(owner);
+  const isRrif = scenarioYear.year >= conversionYear;
   const rrifMinimum = rrifMinimumIn(
     scenarioYear,
     owner,
@@ -33,8 +35,7 @@ export function startRrspYear(
     rrifMinimum,
     // ITA s.146.3(2)(f), 2026: a RRIF takes transfers from other plans, but no contributions.
     // https://laws-lois.justice.gc.ca/eng/acts/I-3.3/section-146.3.html
-    usableContributionRoom:
-      scenarioYear.year >= conversionYear ? 0 : Math.max(contributionRoom, 0),
+    usableContributionRoom: isRrif ? 0 : Math.max(contributionRoom, 0),
     /** The most a shortfall can take: what the account holds halfway through the year, less the RRIF minimum. */
     withdrawableBalance: balanceAtMidYear - rrifMinimum,
     finishYear: ({ contributions, shortfallWithdrawal }: SavingAndDrawdown) => {
@@ -50,6 +51,11 @@ export function startRrspYear(
           balance: accountYear.end,
           contributionRoomLeft: contributionRoom - accountYear.contributions,
         },
+        taxReturnAmounts: {
+          rrspContributions: accountYear.contributions,
+          rrspWithdrawals: isRrif ? 0 : accountYear.withdrawals,
+          rrifPayments: isRrif ? accountYear.withdrawals : 0,
+        } satisfies AccountTaxReturnAmounts,
       };
     },
   };

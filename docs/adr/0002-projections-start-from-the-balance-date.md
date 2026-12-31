@@ -11,7 +11,7 @@ A household's balances, contribution room and mortgage balance are true only on 
 ## Consequences
 
 - Every engine module handles an opening year of fewer than 12 months.
-- A short opening year's tax has no outside reference, since tax calculators cover whole years. It rests on review.
+- No outside reference gives the tax of a short opening year, because tax calculators cover whole years. The tests compare it with the same share of a calculator's tax for the whole year.
 - Flagging stale balances is the UI's job.
 
 Decided in [Engine shape and yearly rule data](https://github.com/gartholomew/retirement-planning/issues/46).

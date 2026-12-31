@@ -30,7 +30,8 @@ describe("a shortfall", () => {
       assumptions: { investmentReturn: 0, inflation: 0 },
     });
     const [y2027] = runScenario(householdProfile, scenario).years;
-    // All $40,000 of non-registered, then $20,000 of the $40,000 in RRSPs, split 10:30.
+    // All $40,000 of non-registered, then $20,000 of the $40,000 in RRSPs, split 10:30. $5,000 and
+    // $15,000 are too little income for either person to owe tax.
     expect(y2027?.people.partnerA).toMatchObject({
       nonRegistered: { withdrawals: 30_000, end: 0 },
       rrsp: { withdrawals: 5_000, end: 5_000 },

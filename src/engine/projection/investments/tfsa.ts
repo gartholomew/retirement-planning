@@ -5,7 +5,7 @@ import {
 } from "@/engine/projection/investments/accounts";
 import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
-/** Starts the year of a person's TFSA. */
+/** Starts the year of a person's TFSA, which puts nothing on their tax return. */
 export function startTfsaYear(
   { balance, contributionRoomLeft }: RegisteredAccountState,
   scenarioYear: ScenarioYear,

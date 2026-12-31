@@ -14,9 +14,7 @@ test.describe("the levers panel, in the example household,", () => {
     page,
   }) => {
     const levers = await exampleHouseholdLevers(page);
-    // Retiring in 2030, Alex leaves enough to last on the example's $60,000 of retirement spending, but not on the
-    // most the planner allows, $150,000.
-    await alexRetirementDate(levers).getByRole("textbox").fill("2030");
+    // The example's money lasts on its $60,000 of retirement spending, but not on the most the planner allows, $150,000.
     await expect(page.getByText("Yup.", { exact: true })).toBeVisible();
 
     const spending = sliderField(levers, "Retirement spending");
