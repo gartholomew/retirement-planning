@@ -124,6 +124,8 @@ function HowItWorks() {
 }
 
 /** What to know before trusting the results: that they're estimates, and what the planner doesn't do yet. */
+// TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: says results leave out tax on
+// non-registered accounts; take that out once the projection pays it.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/74): shortcut: says results leave out CPP
 // pensions; take that out once the projection pays them.
 // TODO(https://github.com/gartholomew/retirement-planning/issues/76): shortcut: says results leave out OAS
@@ -138,7 +140,7 @@ function ResultsNotice() {
       <Typography>The results are estimates, not financial advice.</Typography>
       <Typography>
         This thing is still being built; results leave out CPP and OAS pensions,
-        part-time pay and mortgage payments.
+        part-time pay, mortgage payments and tax on non-registered accounts.
       </Typography>
     </Stack>
   );
