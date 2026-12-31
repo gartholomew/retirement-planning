@@ -1,10 +1,7 @@
 import { useTheme } from "@mui/material/styles";
-import {
-  totalTaxAndPayrollDeductions,
-  type Projection,
-  type ProjectionYear,
-} from "@/engine";
+import { totalTaxAndPayrollDeductions, type Projection } from "@/engine";
 import { householdTotal } from "@/ui/workspace/projectionCharts/householdTotal";
+import { openingYearNote } from "@/ui/workspace/projectionCharts/openingYearNote";
 import { ProjectionChart } from "@/ui/workspace/projectionCharts/ProjectionChart";
 
 /** Each projection year's pay and withdrawals, stacked by source, against its spending, tax and payroll deductions. */
@@ -25,7 +22,7 @@ export function IncomeWithdrawalsAndSpendingChart({
   return (
     <ProjectionChart
       title="Income, withdrawals and spending (today's dollars)"
-      note={openingYearNote(years)}
+      note={openingYearNote(years[0])}
       years={years}
       series={[
         {
@@ -65,15 +62,3 @@ export function IncomeWithdrawalsAndSpendingChart({
     />
   );
 }
-
-/** Says which months a short opening year covers, since its amounts are lower than a whole year's. */
-function openingYearNote([openingYear]: ProjectionYear[]) {
-  if (!openingYear || openingYear.months === 12) return undefined;
-  const { months } = openingYear;
-  const year = String(openingYear.year);
-  if (months === 1) return `${year} covers December only.`;
-  const firstMonth = monthName.format(new Date(openingYear.year, 12 - months));
-  return `${year} covers ${firstMonth} to December.`;
-}
-
-const monthName = new Intl.DateTimeFormat("en-CA", { month: "long" });

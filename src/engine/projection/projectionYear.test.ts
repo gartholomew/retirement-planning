@@ -15,6 +15,7 @@ describe("a projection year", () => {
     });
     const scenario = newScenarioWith(householdProfile, bothDyingIn(2028));
     expect(runScenario(householdProfile, scenario).years).toMatchObject([
+      // October to December.
       { year: 2026, months: 3 },
       { year: 2027, months: 12 },
       { year: 2028, months: 12 },

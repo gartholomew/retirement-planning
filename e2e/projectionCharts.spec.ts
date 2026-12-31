@@ -87,8 +87,9 @@ test.describe("the projection charts, for the example household,", () => {
     const table = page.getByRole("table", {
       name: "Income, withdrawals and spending (today's dollars)",
     });
-    // October to December: 3/12 of Alex's pay of $72,000 and Sam's of $64,000. The line is 3/12 of $56,000 of spending,
-    // Sam's tax of $2,242, and both people's CPP and EI of $2,461. The audit view's tests give the sources of the last two.
+    // October to December: 3/12 of Alex's pay of $72,000 and Sam's of $64,000. The line adds $14,000 of spending (3/12 of
+    // $56,000), Sam's $2,242 of tax and both people's $2,461 of CPP and EI. The audit view's tests give the sources of the
+    // tax, CPP and EI.
     expect(await amountIn(table, 2026, "Pay")).toBe("$34,000");
     expect(await amountIn(table, 2026, "Spending, tax and deductions")).toBe(
       "$18,700",

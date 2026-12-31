@@ -2,7 +2,7 @@ import type { Projection } from "@/engine";
 import { IncomeWithdrawalsAndSpendingChart } from "@/ui/workspace/projectionCharts/IncomeWithdrawalsAndSpendingChart";
 import { InvestmentsChart } from "@/ui/workspace/projectionCharts/InvestmentsChart";
 
-/** A projection's charts: the household's investments, then its income and withdrawals against its spending. */
+/** A projection's charts: the household's investments, then its income and withdrawals against its spending, tax and payroll deductions. */
 // TODO(https://github.com/gartholomew/retirement-planning/issues/86): shortcut: always draws the scenario as it's set;
 // draw it under the stress test that's switched on, and name the test.
 export function ProjectionCharts({ years }: Pick<Projection, "years">) {
