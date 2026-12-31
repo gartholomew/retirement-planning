@@ -43,6 +43,21 @@ export interface RegisteredAccountYear extends AccountYear {
   contributionRoom: number;
 }
 
+/**
+ * What a year of a person's accounts puts on their tax return. A TFSA puts nothing on it: its contributions aren't
+ * deducted, and its withdrawals aren't income.
+ */
+// CRA, "What is a TFSA", 2026: https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/what.html
+// TODO(https://github.com/gartholomew/retirement-planning/issues/67): shortcut: has nothing from the non-registered
+// account; add its interest and capital gains.
+export interface AccountTaxReturnAmounts {
+  rrspContributions: number;
+  /** $0 from the year of the RRIF conversion. */
+  rrspWithdrawals: number;
+  /** $0 until the year of the RRIF conversion. */
+  rrifPayments: number;
+}
+
 /** One year, for each of a person's accounts. */
 export interface PersonAccountYears extends PerAccount<AccountYear> {
   rrsp: RegisteredAccountYear;

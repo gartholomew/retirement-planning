@@ -1,5 +1,9 @@
 import { eachPartner, type PerPartner } from "@/engine/householdProfile";
-import { householdTax } from "@/engine/projection/householdTax";
+import {
+  householdTax,
+  totalTaxAndPayrollDeductions,
+  type PersonTaxAmounts,
+} from "@/engine/projection/householdTax";
 import {
   projectInvestments,
   type Investments,
@@ -7,10 +11,7 @@ import {
 } from "@/engine/projection/investments";
 import type { ScenarioYear } from "@/engine/projection/scenarioYear";
 
-/**
- * What the household's money does in a year, in future dollars: each person's pay, payroll deductions, RRIF minimum
- * and accounts, the household's spending, and the shortfall left.
- */
+/** What the household's money does in a year, in future dollars. */
 export interface ProjectionYear extends Pick<
   ScenarioYear,
   "year" | "priceIndex"
@@ -22,10 +23,9 @@ export interface ProjectionYear extends Pick<
   shortfallLeft: number;
 }
 
-/** A person's pay, payroll deductions, RRIF minimum and accounts in a projection year. */
-export interface PersonYear extends PersonAccountYears {
+/** A person's part of a projection year. */
+export interface PersonYear extends PersonTaxAmounts, PersonAccountYears {
   pay: number;
-  payrollDeductions: number;
   /** Part of their RRIF's withdrawals. $0 until the year after the RRIF conversion. */
   rrifMinimum: number;
 }
@@ -36,19 +36,19 @@ export function projectYear(
   investments: Investments,
 ): { projectionYear: ProjectionYear; endInvestments: Investments } {
   const { year, priceIndex, cashIncome, costs } = scenarioYear;
-  const payrollDeductions = householdTax(scenarioYear);
+  const taxAmountsByPerson = householdTax(scenarioYear, investments);
   const { rrifMinimum, accountYears, shortfallLeft, endInvestments } =
     projectInvestments(
       investments,
       scenarioYear,
-      payrollDeductions.partnerA + payrollDeductions.partnerB,
+      totalTaxAndPayrollDeductions(taxAmountsByPerson),
     );
   const projectionYear = {
     year,
     priceIndex,
     people: eachPartner((partnerKey) => ({
       pay: cashIncome[partnerKey].pay,
-      payrollDeductions: payrollDeductions[partnerKey],
+      ...taxAmountsByPerson[partnerKey],
       rrifMinimum: rrifMinimum[partnerKey],
       ...accountYears[partnerKey],
     })),

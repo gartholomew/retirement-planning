@@ -1,4 +1,5 @@
 export type {
+  AccountTaxReturnAmounts,
   AccountYear,
   PersonAccountYears,
   RegisteredAccountYear,

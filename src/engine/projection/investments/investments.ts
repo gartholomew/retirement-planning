@@ -10,6 +10,7 @@ import {
 import {
   eachAccount,
   type AccountState,
+  type AccountTaxReturnAmounts,
   type PerAccount,
   type PersonAccountYears,
   type RegisteredAccountState,
@@ -45,8 +46,8 @@ export const openingInvestments = ({ people }: HouseholdProfile): Investments =>
 
 /**
  * Moves a year's cash income, costs, tax and payroll deductions through the investments: each person's RRIF minimum,
- * their year for each account, how much of the shortfall the investments can't pay, and what the investments hold at
- * the year's end.
+ * their year for each account and what it puts on their tax return, how much of the shortfall the investments can't pay,
+ * and what the investments hold at the year's end.
  */
 export function projectInvestments(
   investments: Investments,
@@ -55,6 +56,7 @@ export function projectInvestments(
 ): {
   rrifMinimum: PerPartner<number>;
   accountYears: PerPartner<PersonAccountYears>;
+  taxReturnAmounts: PerPartner<AccountTaxReturnAmounts>;
   shortfallLeft: number;
   endInvestments: Investments;
 } {
@@ -111,6 +113,9 @@ export function projectInvestments(
     rrifMinimum,
     accountYears: eachPartner(
       (partnerKey) => finishedAccountYears[partnerKey].personAccountYears,
+    ),
+    taxReturnAmounts: eachPartner(
+      (partnerKey) => finishedAccountYears[partnerKey].taxReturnAmounts,
     ),
     shortfallLeft,
     endInvestments: eachPartner(
@@ -186,6 +191,7 @@ function finishPersonAccountYears(
       tfsa: tfsa.accountYear,
       nonRegistered: nonRegistered.accountYear,
     },
+    taxReturnAmounts: rrsp.taxReturnAmounts,
     accountsAtYearEnd: {
       rrsp: rrsp.accountAtYearEnd,
       tfsa: tfsa.accountAtYearEnd,
